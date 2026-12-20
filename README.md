@@ -1,4 +1,10 @@
-# service-template
+# devup-24
+
+Devup24: self-hosted service health-check and uptime monitoring by DevFive.
+
+> Base: dev-five-git/service-template @ f35f741cdd7e361a0a6cfae0e65cfc2cd7d8556a (tree 68dff9a04aa29e28cb6d91bce9cb2f900d142374), created 2026-12-21.
+
+<!-- template README follows -->
 
 데브파이브 서비스 프로젝트 템플릿입니다. 프론트 앱 두 개(`apps/front`, `apps/admin`)와 Rust API(`apis/api`)가 한 저장소에 있습니다.
 
