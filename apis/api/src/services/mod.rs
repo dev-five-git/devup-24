@@ -12,6 +12,7 @@ use sea_orm::{
 use serde::Serialize;
 use vespera::Schema;
 
+use crate::engine::check::HEARTBEAT_RECEIVED;
 use crate::models::monitor::MonitorStatus;
 use crate::models::{check_result, monitor_tag, tag};
 
@@ -83,6 +84,21 @@ pub async fn recent_checks<C: ConnectionTrait>(
             message: r.message,
         })
         .collect())
+}
+
+/// When a batch job last called its push URL (check records written by a push).
+pub async fn last_signal_at<C: ConnectionTrait>(
+    db: &C,
+    monitor_id: i32,
+) -> Result<Option<DateTime<Utc>>, DbErr> {
+    Ok(check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(monitor_id))
+        .filter(check_result::Column::Ok.eq(true))
+        .filter(check_result::Column::Message.eq(HEARTBEAT_RECEIVED))
+        .order_by_desc(check_result::Column::CheckedAt)
+        .one(db)
+        .await?
+        .map(|r| r.checked_at.with_timezone(&Utc)))
 }
 
 /// Tag names for each monitor id.

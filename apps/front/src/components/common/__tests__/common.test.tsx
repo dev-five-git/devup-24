@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test'
+import { describe, expect, it } from 'bun:test'
 import { render } from 'bun-test-env-dom'
 
 import { Button } from '../Button'
@@ -8,12 +8,6 @@ import { Select } from '../Select'
 import { StatusBadge } from '../StatusBadge'
 import { TextField } from '../TextField'
 import { Toggle } from '../Toggle'
-
-mock.module('next/link', () => ({
-  default: ({ children, ...props }: React.ComponentProps<'a'>) => (
-    <a {...props}>{children}</a>
-  ),
-}))
 
 const { NavItem } = await import('../NavItem')
 
@@ -46,6 +40,32 @@ describe('Button', () => {
       expect(container).toMatchSnapshot()
     },
   )
+})
+
+describe('Button as a link', () => {
+  it('renders an anchor with the same look and no button type', () => {
+    const { container } = render(
+      <Button href="/monitors/new" icon="plus">
+        감시 대상 추가
+      </Button>,
+    )
+    const link = container.querySelector('a')
+    expect(link?.getAttribute('href')).toBe('/monitors/new')
+    expect(link?.getAttribute('type')).toBeNull()
+    expect(container.querySelector('button')).toBeNull()
+    const button = render(
+      <Button icon="plus">감시 대상 추가</Button>,
+    ).container.querySelector('button')
+    expect(button?.getAttribute('type')).toBe('button')
+    // Same style classes apart from the link's text-decoration reset.
+    const linkClasses = new Set(link?.className.split(' '))
+    const buttonClasses = new Set(button?.className.split(' '))
+    expect([...buttonClasses].filter((c) => !linkClasses.has(c))).toEqual([])
+    expect([...linkClasses].filter((c) => !buttonClasses.has(c))).toHaveLength(
+      1,
+    )
+    expect(container).toMatchSnapshot()
+  })
 })
 
 describe('TextField', () => {

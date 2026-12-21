@@ -1,5 +1,5 @@
 [test]
-preload = ["bun-test-env-dom", "@devup-ui/bun-plugin"]
+preload = ["bun-test-env-dom", "@devup-ui/bun-plugin", "./apps/front/test-preload.tsx"]
 coverage = true
 coverageSkipTestFiles = true
 coverageThreshold = 1

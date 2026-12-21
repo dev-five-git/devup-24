@@ -1,0 +1,462 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "11:3768",
+  "output": "tsx",
+  "nodes": {
+    "11:3768": {
+      "elementIndex": 0,
+      "tag": "VStack",
+      "attributes": [
+        "alignItems=\"center\"",
+        "gap=\"16px\"",
+        "px=\"24px\"",
+        "py=\"56px\"",
+        "w=\"100%\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Center",
+        "Box",
+        "VStack",
+        "Text",
+        "Text",
+        "Center",
+        "Text"
+      ]
+    },
+    "11:3769": {
+      "elementIndex": 1,
+      "tag": "Center",
+      "attributes": [
+        "bg=\"$subtle\"",
+        "borderRadius=\"28px\"",
+        "boxSize=\"56px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Center",
+        "Box",
+        "VStack",
+        "Text",
+        "Text",
+        "Center",
+        "Text"
+      ]
+    },
+    "11:3770": {
+      "elementIndex": 2,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"28px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-magnifying-glass.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Center",
+        "Box",
+        "VStack",
+        "Text",
+        "Text",
+        "Center",
+        "Text"
+      ]
+    },
+    "11:3772": {
+      "elementIndex": 3,
+      "tag": "VStack",
+      "attributes": [
+        "alignItems=\"center\"",
+        "gap=\"6px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Center",
+        "Box",
+        "VStack",
+        "Text",
+        "Text",
+        "Center",
+        "Text"
+      ]
+    },
+    "11:3775": {
+      "elementIndex": 6,
+      "tag": "Center",
+      "attributes": [
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $strong\"",
+        "borderRadius=\"8px\"",
+        "h=\"40px\"",
+        "px=\"20px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Center",
+        "Box",
+        "VStack",
+        "Text",
+        "Text",
+        "Center",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "11:3775",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "11:3775",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3775",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "11:3775",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 106,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "11:3775",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:397"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "필터 지우기"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": false
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Secondary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Secondary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "version": 2,
+    "artifactId": "wx_hWIyZ7tyt63fAqTXhcFCkB0QEBcmRUrLcKAAbLFk",
+    "snapshotFingerprint": "796818c095b622969906b542cbb553d7f8cbd58d853bfa7aa538d6559800fce5",
+    "scopeNodeIds": [
+      "11:3768"
+    ],
+    "candidateCount": 0,
+    "candidates": [],
+    "aggregateCandidates": [],
+    "aggregateBindingKeys": [],
+    "coverageReceipt": {
+      "payload": {
+        "artifactId": "wx_hWIyZ7tyt63fAqTXhcFCkB0QEBcmRUrLcKAAbLFk",
+        "snapshotFingerprint": "796818c095b622969906b542cbb553d7f8cbd58d853bfa7aa538d6559800fce5",
+        "scopeNodeIds": [
+          "11:3768"
+        ],
+        "complete": true,
+        "pageCount": 1,
+        "candidates": [],
+        "bindingKeys": []
+      },
+      "signature": "00513de0b9a5bfdcced7c6ee33bc7bd8afa08eedcf3a82e27d8b9aa7847c6072"
+    },
+    "dataBindings": [],
+    "pageContracts": [],
+    "implemented": false,
+    "runtimeVerified": false,
+    "requiresReview": true,
+    "pagination": {
+      "pageIndex": 0,
+      "complete": true,
+      "accumulatedNodes": 10,
+      "cursorBudgetExceeded": false,
+      "nextAction": null
+    },
+    "evidenceLimits": {
+      "nodesScanned": 9,
+      "maxNodes": 8192,
+      "maxCandidates": 128,
+      "truncated": false
+    },
+    "guide": "devup://guide/usage#behavior-and-data-contracts"
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "11:3768",
+            "11:3769",
+            "11:3770",
+            "11:3772",
+            "11:3775"
+          ],
+          "assetUrls": [
+            "/icons/icon-magnifying-glass.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "11:3768",
+              "elementIndex": 0,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "11:3769",
+              "elementIndex": 1,
+              "tag": "Center"
+            },
+            {
+              "nodeId": "11:3770",
+              "elementIndex": 2,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3772",
+              "elementIndex": 3,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "11:3775",
+              "elementIndex": 6,
+              "tag": "Center"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "11:3768"
+  ],
+  "artifactId": "wx_hWIyZ7tyt63fAqTXhcFCkB0QEBcmRUrLcKAAbLFk",
+  "generatedStyles": [
+    {
+      "tag": "VStack",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"16px\"",
+        "px": "px=\"24px\"",
+        "py": "py=\"56px\"",
+        "w": "w=\"100%\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$subtle\"",
+        "borderRadius": "borderRadius=\"28px\"",
+        "boxSize": "boxSize=\"56px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"28px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-magnifying-glass.svg)\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Heading16SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$sub\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Center, Text, VStack } from \"@devup-ui/react\";\n\nexport function 결과없음() {\n  return (\n    <VStack\n      alignItems=\"center\"\n      gap=\"16px\"\n      px=\"24px\"\n      py=\"56px\"\n      w=\"100%\"\n    >\n      <Center bg=\"$subtle\" borderRadius=\"28px\" boxSize=\"56px\">\n        <Box\n          bg=\"$sub\"\n          boxSize=\"28px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/icon-magnifying-glass.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n      </Center>\n      <VStack alignItems=\"center\" gap=\"6px\">\n        <Text\n          color=\"$title\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Heading16SemiBold\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          조건에 맞는 감시 대상이 없습니다\n        </Text>\n        <Text\n          color=\"$sub\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Body14Regular\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          검색어를 바꾸거나 필터를 지워 보세요.\n        </Text>\n      </VStack>\n      <Center\n        appearance=\"none\"\n        bg=\"$surface\"\n        border=\"solid 1px $strong\"\n        borderRadius=\"8px\"\n        h=\"40px\"\n        px=\"20px\"\n      >\n    \n        <Text\n          color=\"$title\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Body14SemiBold\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          필터 지우기\n        </Text>\n      </Center>\n    </VStack>\n  );\n}\n"
+}

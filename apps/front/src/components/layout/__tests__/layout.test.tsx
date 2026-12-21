@@ -7,11 +7,6 @@ mock.module('next/navigation', () => ({
   redirect: mock(),
   usePathname: () => pathname,
 }))
-mock.module('next/link', () => ({
-  default: ({ children, ...props }: React.ComponentProps<'a'>) => (
-    <a {...props}>{children}</a>
-  ),
-}))
 
 const { isCurrent, SidebarNav } = await import('../SidebarNav')
 const { AdminSidebar } = await import('../AdminSidebar')

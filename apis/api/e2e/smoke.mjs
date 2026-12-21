@@ -303,6 +303,19 @@ check(
   byName['batch']?.status === 'up',
   byName['batch']?.status,
 )
+check(
+  'heartbeat list shows the last signal',
+  typeof byName['batch']?.lastSignalAt === 'string' &&
+    byName['devfive.kr']?.lastSignalAt === null,
+  byName['batch']?.lastSignalAt,
+)
+check(
+  'check record keeps the raw refusal detail',
+  (byName['closed port']?.recent.at(-1)?.message ?? '').startsWith(
+    '접속하지 못했습니다: ',
+  ),
+  byName['closed port']?.recent.at(-1)?.message,
+)
 r = await call('GET', '/api/monitors/counts?customerId=' + customerId)
 check(
   'counts',
@@ -329,6 +342,12 @@ check(
   r.status === 200 &&
     r.json.some((e) => e.kind === 'down' && e.monitorName === 'closed port'),
   r.json && r.json.map((e) => e.kind),
+)
+check(
+  'down event uses the short wording',
+  r.json?.find((e) => e.kind === 'down' && e.monitorName === 'closed port')
+    ?.message === '연결 거부',
+  r.json?.find((e) => e.kind === 'down')?.message,
 )
 r = await call('GET', '/api/incidents?state=open')
 const inc = r.json?.[0]

@@ -1,4 +1,5 @@
 import { Center, Text } from '@devup-ui/react'
+import Link from 'next/link'
 import type { ComponentProps } from 'react'
 
 import { Icon, type IconName } from './Icon'
@@ -14,15 +15,18 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   iconColor?: string
   /** 48px tall on mobile, 40px from the PC breakpoint (SCR-02 Mobile 360). */
   touch?: boolean
+  /** Renders a link that looks like the button (navigation, not an action). */
+  href?: string
 }
 
-/** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. */
+/** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. With href it is a link. */
 export function Button({
   variant = 'primary',
   size = 'md',
   icon,
   iconColor,
   touch = false,
+  href,
   children,
   type = 'button',
   ...props
@@ -46,7 +50,7 @@ export function Button({
         outlineOffset: '2px',
       }}
       appearance="none"
-      as="button"
+      as={href ? Link : 'button'}
       bg={
         {
           primary: '$primary',
@@ -72,6 +76,7 @@ export function Button({
           ? ['48px', null, null, null, '40px']
           : { md: '40px', sm: '32px' }[size]
       }
+      props={href ? { href } : { type }}
       px={{ md: '20px', sm: '16px' }[size]}
       py="0"
       selectors={{
@@ -92,7 +97,7 @@ export function Button({
           }[variant],
         },
       }}
-      type={type}
+      textDecoration={href ? 'none' : undefined}
       {...props}
     >
       {icon && (

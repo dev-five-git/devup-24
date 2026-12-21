@@ -36,7 +36,10 @@ pub struct Outcome {
     pub ok: bool,
     pub latency_ms: Option<i32>,
     pub status_code: Option<i32>,
+    /// Detail kept on the check record (may carry the OS or library error text).
     pub message: Option<String>,
+    /// Short Korean wording for events, incidents and alerts when the detail is too raw.
+    pub summary: Option<String>,
     pub cert_expires_at: Option<DateTime<Utc>>,
 }
 
@@ -48,6 +51,45 @@ impl Outcome {
             ..Self::default()
         }
     }
+
+    /// A failure whose detail is too raw for people: `summary` is what events and alerts show.
+    fn fail_as(summary: impl Into<String>, detail: impl Into<String>) -> Self {
+        Self {
+            summary: Some(summary.into()),
+            ..Self::fail(detail)
+        }
+    }
+
+    /// Text for events, incidents and alerts: the summary when there is one, else the detail.
+    pub fn headline(&self) -> Option<String> {
+        self.summary.clone().or_else(|| self.message.clone())
+    }
+}
+
+/// Short wording for frequent failures (screens and alerts; the detail stays on the check record).
+pub const REFUSED: &str = "연결 거부";
+pub const NOT_FOUND: &str = "주소를 찾을 수 없음";
+
+pub fn timed_out(seconds: i32) -> String {
+    format!("시간 초과 {seconds}초")
+}
+
+/// Names a failure from its error chain: refused connection or failed name lookup.
+fn classify(err: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
+    let mut cur: Option<&(dyn std::error::Error + 'static)> = Some(err);
+    while let Some(e) = cur {
+        if let Some(io) = e.downcast_ref::<std::io::Error>()
+            && io.kind() == std::io::ErrorKind::ConnectionRefused
+        {
+            return Some(REFUSED);
+        }
+        let text = e.to_string();
+        if text.contains("dns error") || text.contains("failed to lookup address") {
+            return Some(NOT_FOUND);
+        }
+        cur = e.source();
+    }
+    None
 }
 
 /// Message stored on check_result rows created by a batch-job push.
@@ -197,7 +239,7 @@ impl Checker {
         let started = Instant::now();
         let resp = match req.send().await {
             Ok(r) => r,
-            Err(e) => return Outcome::fail(describe_reqwest_error(&e)),
+            Err(e) => return describe_reqwest_error(&e, m.timeout_seconds),
         };
         let latency = elapsed_ms(started);
         let status = resp.status().as_u16();
@@ -212,6 +254,7 @@ impl Checker {
             latency_ms: Some(latency),
             status_code: Some(i32::from(status)),
             message: None,
+            summary: None,
             cert_expires_at,
         };
         if !accepted.iter().any(|r| r.contains(&status)) {
@@ -261,22 +304,26 @@ fn elapsed_ms(started: Instant) -> i32 {
     i32::try_from(started.elapsed().as_millis()).unwrap_or(i32::MAX)
 }
 
-fn describe_reqwest_error(e: &reqwest::Error) -> String {
+fn describe_reqwest_error(e: &reqwest::Error, timeout_seconds: i32) -> Outcome {
     if e.is_timeout() {
-        return "시간 제한 안에 응답이 없습니다".to_string();
+        return Outcome::fail_as(timed_out(timeout_seconds), "시간 제한 안에 응답이 없습니다");
     }
     if e.is_redirect() {
-        return "리디렉션 횟수를 넘었습니다".to_string();
+        return Outcome::fail("리디렉션 횟수를 넘었습니다");
     }
     // The innermost source names the real cause (refused, DNS, certificate, ...).
     let mut cause: &dyn std::error::Error = e;
     while let Some(next) = cause.source() {
         cause = next;
     }
-    if e.is_connect() {
+    let detail = if e.is_connect() {
         format!("접속하지 못했습니다: {cause}")
     } else {
         format!("요청 실패: {cause}")
+    };
+    match classify(e) {
+        Some(summary) => Outcome::fail_as(summary, detail),
+        None => Outcome::fail(detail),
     }
 }
 
@@ -405,8 +452,13 @@ async fn port(m: &CheckSpec, timeout: Duration) -> Outcome {
     let started = Instant::now();
     let addr = match tokio::time::timeout(timeout, resolve(host, port)).await {
         Ok(Ok(a)) => a,
-        Ok(Err(e)) => return Outcome::fail(e),
-        Err(_) => return Outcome::fail("시간 제한 안에 주소를 찾지 못했습니다"),
+        Ok(Err(e)) => return Outcome::fail_as(NOT_FOUND, e),
+        Err(_) => {
+            return Outcome::fail_as(
+                timed_out(m.timeout_seconds),
+                "시간 제한 안에 주소를 찾지 못했습니다",
+            );
+        }
     };
     match tokio::time::timeout(timeout, tokio::net::TcpStream::connect(addr)).await {
         Ok(Ok(_)) => Outcome {
@@ -415,8 +467,17 @@ async fn port(m: &CheckSpec, timeout: Duration) -> Outcome {
             message: Some(format!("{port} 포트 열림")),
             ..Outcome::default()
         },
-        Ok(Err(e)) => Outcome::fail(format!("{port} 포트에 접속하지 못했습니다: {e}")),
-        Err(_) => Outcome::fail("시간 제한 안에 접속하지 못했습니다"),
+        Ok(Err(e)) => {
+            let detail = format!("{port} 포트에 접속하지 못했습니다: {e}");
+            match classify(&e) {
+                Some(summary) => Outcome::fail_as(summary, detail),
+                None => Outcome::fail(detail),
+            }
+        }
+        Err(_) => Outcome::fail_as(
+            timed_out(m.timeout_seconds),
+            "시간 제한 안에 접속하지 못했습니다",
+        ),
     }
 }
 
@@ -428,8 +489,13 @@ async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
         Ok(ip) => ip,
         Err(_) => match tokio::time::timeout(timeout, resolve(host, 0)).await {
             Ok(Ok(a)) => a.ip(),
-            Ok(Err(e)) => return Outcome::fail(e),
-            Err(_) => return Outcome::fail("시간 제한 안에 주소를 찾지 못했습니다"),
+            Ok(Err(e)) => return Outcome::fail_as(NOT_FOUND, e),
+            Err(_) => {
+                return Outcome::fail_as(
+                    timed_out(m.timeout_seconds),
+                    "시간 제한 안에 주소를 찾지 못했습니다",
+                );
+            }
         },
     };
     let payload = [0u8; 56];
@@ -441,7 +507,10 @@ async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
             ..Outcome::default()
         },
         Ok(Err(e)) => Outcome::fail(format!("Ping 실패: {e}")),
-        Err(_) => Outcome::fail("시간 제한 안에 Ping 응답이 없습니다"),
+        Err(_) => Outcome::fail_as(
+            timed_out(m.timeout_seconds),
+            "시간 제한 안에 Ping 응답이 없습니다",
+        ),
     }
 }
 
@@ -471,8 +540,13 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
                 .iter()
                 .map(|r| r.data.to_string())
                 .collect(),
-            Ok(Err(e)) => return Outcome::fail(format!("DNS 조회 실패: {e}")),
-            Err(_) => return Outcome::fail("시간 제한 안에 DNS 응답이 없습니다"),
+            Ok(Err(e)) => return Outcome::fail_as(NOT_FOUND, format!("DNS 조회 실패: {e}")),
+            Err(_) => {
+                return Outcome::fail_as(
+                    timed_out(m.timeout_seconds),
+                    "시간 제한 안에 DNS 응답이 없습니다",
+                );
+            }
         };
     let latency = Some(elapsed_ms(started));
     match dns_verdict(&answers, m.dns_expected.as_deref()) {
@@ -641,5 +715,118 @@ mod tests {
         assert!(dns_verdict(&answers, Some("other.example.com")).is_err());
         assert!(dns_verdict(&[], None).is_err());
         assert!(dns_verdict(&answers, None).is_ok());
+    }
+
+    fn spec(kind: MonitorKind, target: &str, port: Option<i32>, timeout_seconds: i32) -> CheckSpec {
+        CheckSpec {
+            kind,
+            target: Some(target.to_string()),
+            port,
+            interval_seconds: 60,
+            timeout_seconds,
+            http_method: None,
+            accepted_status_codes: None,
+            max_redirects: None,
+            request_headers: None,
+            request_body: None,
+            ignore_tls_errors: false,
+            keyword: None,
+            keyword_rule: None,
+            keyword_case_sensitive: false,
+            json_path: None,
+            json_expected: None,
+            dns_record_type: None,
+            dns_resolver: None,
+            dns_expected: None,
+            created_at: Utc::now(),
+        }
+    }
+
+    /// A local port with nothing listening on it.
+    fn closed_port() -> u16 {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        l.local_addr().unwrap().port()
+    }
+
+    #[test]
+    fn headline_prefers_the_summary() {
+        assert_eq!(
+            Outcome::fail_as(REFUSED, "접속하지 못했습니다: Connection refused").headline(),
+            Some(REFUSED.to_string())
+        );
+        assert_eq!(
+            Outcome::fail("응답 코드 503").headline(),
+            Some("응답 코드 503".to_string())
+        );
+        assert_eq!(Outcome::default().headline(), None);
+        assert_eq!(timed_out(30), "시간 초과 30초");
+    }
+
+    #[tokio::test]
+    async fn refused_http_is_named_and_keeps_the_detail() {
+        let port = closed_port();
+        let url = format!("http://127.0.0.1:{port}/");
+        let o = Checker::default()
+            .run(&spec(MonitorKind::Http, &url, None, 5), None)
+            .await;
+        assert!(!o.ok);
+        assert_eq!(o.summary.as_deref(), Some(REFUSED));
+        assert!(o.message.unwrap().starts_with("접속하지 못했습니다: "));
+    }
+
+    #[tokio::test]
+    async fn silent_server_is_a_timeout_with_the_limit() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        // Accept and hold connections without answering.
+        let hold = tokio::spawn(async move {
+            let mut open = Vec::new();
+            while let Ok((socket, _)) = listener.accept().await {
+                open.push(socket);
+            }
+        });
+        let o = Checker::default()
+            .run(&spec(MonitorKind::Http, &url, None, 1), None)
+            .await;
+        hold.abort();
+        assert_eq!(o.summary.as_deref(), Some("시간 초과 1초"));
+        assert_eq!(o.message.as_deref(), Some("시간 제한 안에 응답이 없습니다"));
+    }
+
+    #[tokio::test]
+    async fn unknown_host_is_not_found() {
+        // .invalid never resolves (RFC 6761).
+        let o = Checker::default()
+            .run(
+                &spec(MonitorKind::Http, "http://devup24-check.invalid/", None, 10),
+                None,
+            )
+            .await;
+        assert_eq!(o.summary.as_deref(), Some(NOT_FOUND));
+        let o = Checker::default()
+            .run(
+                &spec(MonitorKind::Port, "devup24-check.invalid", Some(443), 10),
+                None,
+            )
+            .await;
+        assert_eq!(o.summary.as_deref(), Some(NOT_FOUND));
+        assert!(o.message.unwrap().starts_with("주소를 찾지 못했습니다"));
+    }
+
+    #[tokio::test]
+    async fn refused_port_is_named() {
+        let port = closed_port();
+        let o = Checker::default()
+            .run(
+                &spec(MonitorKind::Port, "127.0.0.1", Some(i32::from(port)), 5),
+                None,
+            )
+            .await;
+        assert_eq!(o.summary.as_deref(), Some(REFUSED));
+        assert!(
+            o.message
+                .unwrap()
+                .starts_with(&format!("{port} 포트에 접속하지 못했습니다: "))
+        );
     }
 }

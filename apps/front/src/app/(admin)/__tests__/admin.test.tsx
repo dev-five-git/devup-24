@@ -20,11 +20,6 @@ const redirect = mock((url: string) => {
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ get }) }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({ redirect, usePathname: () => '/' }))
-mock.module('next/link', () => ({
-  default: ({ children, ...props }: React.ComponentProps<'a'>) => (
-    <a {...props}>{children}</a>
-  ),
-}))
 
 const { default: AdminLayout } = await import('../layout')
 const { default: DashboardPage } = await import('../page')
@@ -125,6 +120,27 @@ describe('DashboardPage', () => {
       4 + events.length,
     )
     expect(container).toMatchSnapshot()
+  })
+
+  it('shows the getting started guide before any monitor exists (SCR-03-2)', async () => {
+    serve({ ...api, '/api/events': [], '/api/monitors': [] })
+    const { container } = render(await DashboardPage({}))
+    expect(container.querySelector('table')).toBeNull()
+    expect(container.querySelector('form')).toBeNull()
+    expect(container.textContent).toContain('아직 감시하는 대상이 없습니다')
+  })
+
+  it('keeps the table and says nothing matched (SCR-03-4)', async () => {
+    serve(api)
+    const { container } = render(
+      await DashboardPage({ searchParams: Promise.resolve({ q: '쇼핑몰' }) }),
+    )
+    expect(container.textContent).toContain('조건에 맞는 감시 대상이 없습니다')
+    expect(
+      container
+        .querySelector('a[aria-label="검색어 지우기"]')
+        ?.getAttribute('href'),
+    ).toBe('/')
   })
 
   it('applies the search filter from the address', async () => {

@@ -10,17 +10,13 @@ import {
 import { fireEvent, render } from 'bun-test-env-dom'
 
 import { AutoSubmit } from '../AutoSubmit'
-import { allTags, filterMonitors } from '../filter'
+import { allTags, filterMonitors, isFiltering, withoutSearch } from '../filter'
+import { GettingStarted } from '../GettingStarted'
 import { EVENT, KIND_LABEL, uptimeLabel } from '../labels'
 import { RecentBars, SLOTS } from '../RecentBars'
+import { latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
-import { events, failing, monitors } from './fixtures'
-
-mock.module('next/link', () => ({
-  default: ({ children, ...props }: React.ComponentProps<'a'>) => (
-    <a {...props}>{children}</a>
-  ),
-}))
+import { events, failing, monitors, moreKinds } from './fixtures'
 
 const { MonitorTable } = await import('../MonitorTable')
 const { MonitorToolbar } = await import('../MonitorToolbar')
@@ -118,15 +114,153 @@ describe('RecentBars', () => {
   })
 })
 
+const TZ = 'Asia/Seoul'
+
+describe('rowText', () => {
+  it('writes the second line for each kind', () => {
+    expect(subtitle({ kind: 'http', target: 'https://a.kr' }, TZ, NOW)).toBe(
+      'https://a.kr',
+    )
+    expect(subtitle({ kind: 'json', target: null }, TZ, NOW)).toBe('')
+    expect(
+      subtitle({ kind: 'port', port: 587, target: 'mail.devfive.kr' }, TZ, NOW),
+    ).toBe('mail.devfive.kr : 587')
+    expect(
+      subtitle(
+        { kind: 'port', port: null, target: 'mail.devfive.kr' },
+        TZ,
+        NOW,
+      ),
+    ).toBe('mail.devfive.kr')
+    expect(subtitle({ kind: 'port', target: null }, TZ, NOW)).toBe('')
+    expect(
+      subtitle(
+        { dnsRecordType: 'mx', kind: 'dns', target: 'devfive.kr' },
+        TZ,
+        NOW,
+      ),
+    ).toBe('devfive.kr · MX 레코드')
+    expect(subtitle({ kind: 'dns', target: 'devfive.kr' }, TZ, NOW)).toBe(
+      'devfive.kr · A 레코드',
+    )
+    expect(subtitle({ kind: 'dns', target: null }, TZ, NOW)).toBe(' · A 레코드')
+  })
+
+  it('shows the last batch signal or that none came yet', () => {
+    expect(
+      subtitle(
+        {
+          kind: 'heartbeat',
+          lastSignalAt: '2026-12-20T18:12:00Z',
+          target: null,
+        },
+        TZ,
+        NOW,
+      ),
+    ).toBe('마지막 신호 03:12')
+    expect(
+      subtitle(
+        {
+          kind: 'heartbeat',
+          lastSignalAt: '2026-12-19T09:30:00Z',
+          target: null,
+        },
+        TZ,
+        NOW,
+      ),
+    ).toBe('마지막 신호 12/19 18:30')
+    expect(
+      subtitle(
+        { kind: 'heartbeat', lastSignalAt: null, target: null },
+        TZ,
+        NOW,
+      ),
+    ).toBe('아직 신호 없음')
+  })
+
+  it('never shows 0ms', () => {
+    expect(latencyLabel(null)).toBe('-')
+    expect(latencyLabel(0)).toBe('1ms 미만')
+    expect(latencyLabel(1)).toBe('1ms')
+    expect(latencyLabel(182)).toBe('182ms')
+  })
+})
+
+describe('isFiltering and withoutSearch', () => {
+  it('knows when the list is narrowed', () => {
+    expect(isFiltering({})).toBe(false)
+    expect(isFiltering({ q: '  ', status: '', tag: '' })).toBe(false)
+    expect(isFiltering({ q: '쇼핑몰' })).toBe(true)
+    expect(isFiltering({ status: 'down' })).toBe(true)
+    expect(isFiltering({ tag: '운영' })).toBe(true)
+  })
+
+  it('clears only the search words', () => {
+    expect(withoutSearch({ q: 'a' })).toBe('/')
+    expect(withoutSearch({ q: 'a', status: 'down', tag: '운영' })).toBe(
+      `/?status=down&tag=${encodeURIComponent('운영')}`,
+    )
+  })
+})
+
 describe('MonitorTable', () => {
   it('renders the SCR-03 rows as a table', () => {
-    const { container } = render(<MonitorTable rows={monitors} />)
+    const { container } = render(
+      <MonitorTable now={NOW} rows={monitors} timezone={TZ} />,
+    )
     expect(container.querySelectorAll('tbody tr')).toHaveLength(4)
+    expect(
+      container.querySelector('tbody tr:nth-child(3) td')?.textContent,
+    ).toBe('야간 정산 배치아직 신호 없음')
     expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(7)
     expect(container.querySelector('caption')?.textContent).toBe('감시 목록')
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/monitors/1',
     )
+    expect(container).toMatchSnapshot()
+  })
+
+  it('writes port, DNS and batch rows like the design', () => {
+    const { container } = render(
+      <MonitorTable now={NOW} rows={moreKinds} timezone={TZ} />,
+    )
+    const firstCells = [
+      ...container.querySelectorAll('tbody tr td:first-child'),
+    ].map((td) => td.textContent)
+    expect(firstCells).toEqual([
+      '메일 서버 (587)mail.devfive.kr : 587',
+      'devfive.kr DNSdevfive.kr · A 레코드',
+      '야간 백업마지막 신호 03:12',
+    ])
+    expect(container.textContent).toContain('1ms 미만')
+    expect(container.textContent).not.toContain('0ms')
+  })
+
+  it('says nothing matched inside the table (SCR-03-4)', () => {
+    const { container } = render(
+      <MonitorTable now={NOW} rows={[]} timezone={TZ} />,
+    )
+    expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(7)
+    expect(container.querySelector('td')?.getAttribute('colspan')).toBe('7')
+    expect(container.textContent).toContain('조건에 맞는 감시 대상이 없습니다')
+    const reset = container.querySelector('tbody a')
+    expect(reset?.getAttribute('href')).toBe('/')
+    expect(reset?.getAttribute('type')).toBeNull()
+    expect(reset?.textContent).toBe('필터 지우기')
+    expect(container).toMatchSnapshot()
+  })
+})
+
+describe('GettingStarted', () => {
+  it('guides the first setup (SCR-03-2)', () => {
+    const { container } = render(<GettingStarted />)
+    expect(container.querySelector('h2')?.textContent).toBe(
+      '아직 감시하는 대상이 없습니다',
+    )
+    expect(container.querySelectorAll('ol li')).toHaveLength(3)
+    expect(
+      [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+    ).toEqual(['/monitors/new', '/channels'])
     expect(container).toMatchSnapshot()
   })
 })
@@ -154,7 +288,25 @@ describe('MonitorToolbar', () => {
     expect(
       container.querySelector('a[href="/monitors/new"]')?.textContent,
     ).toBe('감시 대상 추가')
+    expect(
+      container
+        .querySelector('a[aria-label="검색어 지우기"]')
+        ?.getAttribute('href'),
+    ).toBe(`/?status=down&tag=${encodeURIComponent('운영')}`)
+    expect(container.querySelector('a[href="/"]')?.textContent).toBe(
+      '필터 지우기',
+    )
     expect(container).toMatchSnapshot()
+  })
+
+  it('shows 필터 지우기 for a status filter alone (SCR-03-3)', () => {
+    const { container } = render(
+      <MonitorToolbar filter={{ status: 'down' }} tags={[]} />,
+    )
+    expect(container.querySelector('a[href="/"]')?.textContent).toBe(
+      '필터 지우기',
+    )
+    expect(container.querySelector('a[aria-label="검색어 지우기"]')).toBeNull()
   })
 
   it('starts empty', () => {
@@ -166,6 +318,8 @@ describe('MonitorToolbar', () => {
     expect(
       container.querySelectorAll('select[name="tag"] option'),
     ).toHaveLength(1)
+    expect(container.textContent).not.toContain('필터 지우기')
+    expect(container.querySelector('a[aria-label="검색어 지우기"]')).toBeNull()
   })
 })
 

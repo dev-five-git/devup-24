@@ -80,3 +80,44 @@ export const events: EventRow[] = [
     occurredAt: at(240),
   },
 ]
+
+/** Rows whose second line differs by kind (port, DNS, batch job with a signal). */
+export const moreKinds: MonitorRow[] = [
+  {
+    dnsRecordType: null,
+    id: 5,
+    kind: 'port',
+    lastLatencyMs: 21,
+    name: '메일 서버 (587)',
+    port: 587,
+    recent: [],
+    status: 'up',
+    tags: [],
+    target: 'mail.devfive.kr',
+    uptime24h: 100,
+  },
+  {
+    dnsRecordType: 'a',
+    id: 6,
+    kind: 'dns',
+    lastLatencyMs: 0,
+    name: 'devfive.kr DNS',
+    recent: [],
+    status: 'up',
+    tags: [],
+    target: 'devfive.kr',
+    uptime24h: 100,
+  },
+  {
+    id: 7,
+    kind: 'heartbeat',
+    lastLatencyMs: null,
+    lastSignalAt: '2026-12-20T18:12:00Z',
+    name: '야간 백업',
+    recent: [],
+    status: 'up',
+    tags: ['배치'],
+    target: null,
+    uptime24h: 100,
+  },
+]

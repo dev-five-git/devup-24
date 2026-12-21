@@ -1,0 +1,1399 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "11:3006",
+  "output": "tsx",
+  "nodes": {
+    "11:3006": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "w=\"100%\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3007": {
+      "elementIndex": 1,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $strong\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"40px\"",
+        "px=\"12px\"",
+        "w=\"320px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3008": {
+      "elementIndex": 2,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-magnifying-glass.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3010": {
+      "elementIndex": 5,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $strong\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"40px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "w=\"160px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3011": {
+      "elementIndex": 8,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $strong\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"40px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "w=\"160px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3012": {
+      "elementIndex": 14,
+      "tag": "Box",
+      "attributes": [
+        "flex=\"1\"",
+        "h=\"1px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3013": {
+      "elementIndex": 15,
+      "tag": "Center",
+      "attributes": [
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"40px\"",
+        "px=\"20px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3748": {
+      "elementIndex": 4,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "borderRadius=\"6px\"",
+        "boxSize=\"24px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/asset.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "11:3751": {
+      "elementIndex": 11,
+      "tag": "Center",
+      "attributes": [
+        "appearance=\"none\"",
+        "bg=\"transparent\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"40px\"",
+        "px=\"20px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "I11:3010;4:854": {
+      "elementIndex": 7,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/select-image.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "I11:3011;4:854": {
+      "elementIndex": 10,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/select-image-3.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "I11:3013;4:661": {
+      "elementIndex": 16,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"#FFF\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "I11:3751;4:693": {
+      "elementIndex": 12,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/button-image-3.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Flex",
+        "Box",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text",
+        "Box",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "11:3013",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:3013",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3013",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:3013",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 144,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3751",
+      "mainComponentId": "4:692",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Ghost"
+      },
+      "overriddenNodeId": "11:3751",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"transparent\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3751",
+      "mainComponentId": "4:692",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Ghost"
+      },
+      "overriddenNodeId": "11:3751",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 128,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"transparent\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3751",
+      "mainComponentId": "4:692",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Ghost"
+      },
+      "overriddenNodeId": "I11:3751;4:693",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"3px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3751",
+      "mainComponentId": "4:692",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Ghost"
+      },
+      "overriddenNodeId": "I11:3751;4:693;4:447",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"10px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I11:3751;4:693",
+      "mainComponentId": "4:448",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I11:3751;4:693",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"3px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I11:3751;4:693",
+      "mainComponentId": "4:448",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I11:3751;4:693;4:447",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"10px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3011",
+      "mainComponentId": "4:852",
+      "mainComponentSetId": "4:864",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:3011",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"160px\"",
+        "h=\"40px\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3011",
+      "mainComponentId": "4:852",
+      "mainComponentSetId": "4:864",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:3011",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 160,
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"160px\"",
+        "h=\"40px\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3010",
+      "mainComponentId": "4:852",
+      "mainComponentSetId": "4:864",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:3010",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"160px\"",
+        "h=\"40px\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:3010",
+      "mainComponentId": "4:852",
+      "mainComponentSetId": "4:864",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:3010",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 160,
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"160px\"",
+        "h=\"40px\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "pl=\"12px\"",
+        "pr=\"10px\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "11:3007",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:3010",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Value#4:201": {
+            "type": "TEXT",
+            "value": "상태: 전체"
+          }
+        },
+        "variantProperties": {
+          "State": "Default"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:864",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:864",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:3011",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Value#4:201": {
+            "type": "TEXT",
+            "value": "태그: 전체"
+          }
+        },
+        "variantProperties": {
+          "State": "Default"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:864",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:864",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:3013",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:397"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "감시 대상 추가"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": true
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Primary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Primary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:3751",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:448"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "필터 지우기"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": true
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Ghost"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Ghost"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 2,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZ1x2toQldxzr22soQH6h_0MX8TaWRgjC26f4/outputs/1X3tL-bp3hQZgWNdL864wA/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "11:3006",
+            "11:3007",
+            "11:3008",
+            "11:3010",
+            "11:3011",
+            "11:3012",
+            "11:3013",
+            "11:3748",
+            "11:3751",
+            "I11:3010;4:854",
+            "I11:3011;4:854",
+            "I11:3013;4:661",
+            "I11:3751;4:693"
+          ],
+          "assetUrls": [
+            "/icons/asset.svg",
+            "/icons/button-image-3.svg",
+            "/icons/button-image.svg",
+            "/icons/icon-magnifying-glass.svg",
+            "/icons/select-image-3.svg",
+            "/icons/select-image.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "11:3006",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "11:3007",
+              "elementIndex": 1,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "11:3008",
+              "elementIndex": 2,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3748",
+              "elementIndex": 4,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3010",
+              "elementIndex": 5,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "I11:3010;4:854",
+              "elementIndex": 7,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3011",
+              "elementIndex": 8,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "I11:3011;4:854",
+              "elementIndex": 10,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3751",
+              "elementIndex": 11,
+              "tag": "Center"
+            },
+            {
+              "nodeId": "I11:3751;4:693",
+              "elementIndex": 12,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3012",
+              "elementIndex": 14,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "11:3013",
+              "elementIndex": 15,
+              "tag": "Center"
+            },
+            {
+              "nodeId": "I11:3013;4:661",
+              "elementIndex": 16,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "11:3006"
+  ],
+  "artifactId": "wx_hWIyZ1x2toQldxzr22soQH6h_0MX8TaWRgjC26f4",
+  "generatedStyles": [
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "w": "w=\"100%\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\"",
+        "w": "w=\"320px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-magnifying-glass.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "borderRadius": "borderRadius=\"6px\"",
+        "boxSize": "boxSize=\"24px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/asset.svg)\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "pl": "pl=\"12px\"",
+        "pr": "pr=\"10px\"",
+        "w": "w=\"160px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"nowrap\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/select-image.svg)\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "pl": "pl=\"12px\"",
+        "pr": "pr=\"10px\"",
+        "w": "w=\"160px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"nowrap\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/select-image-3.svg)\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"transparent\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/button-image-3.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$default\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "flex": "flex=\"1\"",
+        "h": "h=\"1px\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$primary\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"#FFF\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/button-image.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"#FFF\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Center, Flex, Text } from \"@devup-ui/react\";\n\nexport function 도구막대() {\n  return (\n    <Flex alignItems=\"center\" gap=\"8px\" w=\"100%\">\n      <Flex\n        alignItems=\"center\"\n        bg=\"$surface\"\n        border=\"solid 1px $strong\"\n        borderRadius=\"8px\"\n        gap=\"8px\"\n        h=\"40px\"\n        px=\"12px\"\n        w=\"320px\"\n      >\n        <Box\n          bg=\"$sub\"\n          boxSize=\"16px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/icon-magnifying-glass.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n        <Text\n          color=\"$title\"\n          flex=\"1\"\n          overflowWrap=\"break-word\"\n          textWrap=\"pretty\"\n          typography=\"devup24Body14Regular\"\n          wordBreak=\"keep-all\"\n        >\n          쇼핑몰\n        </Text>\n        <Box\n          bg=\"$sub\"\n          borderRadius=\"6px\"\n          boxSize=\"24px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/asset.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n      </Flex>\n      <Flex\n        alignItems=\"center\"\n        bg=\"$surface\"\n        border=\"solid 1px $strong\"\n        borderRadius=\"8px\"\n        gap=\"8px\"\n        h=\"40px\"\n        pl=\"12px\"\n        pr=\"10px\"\n        w=\"160px\"\n      >\n        <Text\n          color=\"$title\"\n          flex=\"1\"\n          overflow=\"hidden\"\n          overflowWrap=\"break-word\"\n          textOverflow=\"ellipsis\"\n          typography=\"devup24Body14Regular\"\n          whiteSpace=\"nowrap\"\n          wordBreak=\"keep-all\"\n        >\n          상태: 전체\n        </Text>\n        <Box\n          bg=\"$sub\"\n          boxSize=\"16px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/select-image.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n      </Flex>\n      <Flex\n        alignItems=\"center\"\n        bg=\"$surface\"\n        border=\"solid 1px $strong\"\n        borderRadius=\"8px\"\n        gap=\"8px\"\n        h=\"40px\"\n        pl=\"12px\"\n        pr=\"10px\"\n        w=\"160px\"\n      >\n        <Text\n          color=\"$title\"\n          flex=\"1\"\n          overflow=\"hidden\"\n          overflowWrap=\"break-word\"\n          textOverflow=\"ellipsis\"\n          typography=\"devup24Body14Regular\"\n          whiteSpace=\"nowrap\"\n          wordBreak=\"keep-all\"\n        >\n          태그: 전체\n        </Text>\n        <Box\n          bg=\"$sub\"\n          boxSize=\"16px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/select-image-3.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n      </Flex>\n      <Center\n        appearance=\"none\"\n        bg=\"transparent\"\n        borderRadius=\"8px\"\n        gap=\"8px\"\n        h=\"40px\"\n        px=\"20px\"\n      >\n        <Box\n          bg=\"$sub\"\n          boxSize=\"16px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/button-image-3.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n        <Text\n          color=\"$default\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Body14SemiBold\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          필터 지우기\n        </Text>\n      </Center>\n      <Box flex=\"1\" h=\"1px\" />\n      <Center\n        appearance=\"none\"\n        bg=\"$primary\"\n        borderRadius=\"8px\"\n        gap=\"8px\"\n        h=\"40px\"\n        px=\"20px\"\n      >\n        <Box\n          bg=\"#FFF\"\n          boxSize=\"16px\"\n          flexShrink=\"0\"\n          maskImage=\"url(/icons/button-image.svg)\"\n          maskPos=\"center\"\n          maskRepeat=\"no-repeat\"\n          maskSize=\"contain\"\n        />\n        <Text\n          color=\"#FFF\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Body14SemiBold\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          감시 대상 추가\n        </Text>\n      </Center>\n    </Flex>\n  );\n}\n"
+}

@@ -7,14 +7,14 @@ import {
 } from '@/components/common/StatusBadge'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 
-import { KIND_LABEL, type MonitorKind, uptimeLabel } from './labels'
+import { KIND_LABEL, uptimeLabel } from './labels'
+import { NoResults } from './NoResults'
 import { RecentBars, type RecentCheck } from './RecentBars'
+import { latencyLabel, type RowSource, subtitle } from './rowText'
 
-export interface MonitorRow {
+export interface MonitorRow extends RowSource {
   id: number
   name: string
-  target: string | null
-  kind: MonitorKind
   status: MonitorStatus
   recent: RecentCheck[]
   uptime24h: number | null
@@ -32,8 +32,14 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '태그', w: '112px' },
 ]
 
+export interface MonitorTableProps {
+  rows: MonitorRow[]
+  timezone: string
+  now: Date
+}
+
 /** 감시 목록 (Figma 4:2151): a native table; first column keeps the 40px selection gutter. */
-export function MonitorTable({ rows }: { rows: MonitorRow[] }) {
+export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
   return (
     <Box
       bg="$surface"
@@ -69,6 +75,13 @@ export function MonitorTable({ rows }: { rows: MonitorRow[] }) {
           </Box>
         </Box>
         <Box as="tbody">
+          {rows.length === 0 && (
+            <Box as="tr">
+              <Box as="td" colSpan={COLUMNS.length} p="0">
+                <NoResults />
+              </Box>
+            </Box>
+          )}
           {rows.map((m) => (
             <Box
               key={m.id}
@@ -96,17 +109,15 @@ export function MonitorTable({ rows }: { rows: MonitorRow[] }) {
                   >
                     {m.name}
                   </Text>
-                  {m.target && (
-                    <Text
-                      color="$sub"
-                      overflow="hidden"
-                      textOverflow="ellipsis"
-                      typography="devup24Caption12Regular"
-                      whiteSpace="nowrap"
-                    >
-                      {m.target}
-                    </Text>
-                  )}
+                  <Text
+                    color="$sub"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                    typography="devup24Caption12Regular"
+                    whiteSpace="nowrap"
+                  >
+                    {subtitle(m, timezone, now)}
+                  </Text>
                 </VStack>
               </Box>
               <Box as="td" p="0">
@@ -151,7 +162,7 @@ export function MonitorTable({ rows }: { rows: MonitorRow[] }) {
                   typography="devup24Body14Regular"
                   whiteSpace="pre"
                 >
-                  {m.lastLatencyMs === null ? '-' : `${m.lastLatencyMs}ms`}
+                  {latencyLabel(m.lastLatencyMs)}
                 </Text>
               </Box>
               <Box as="td" p="0" pr="16px">

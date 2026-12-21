@@ -423,6 +423,9 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
               <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
                 야간 정산 배치
               </a>
+              <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                아직 신호 없음
+              </span>
             </div>
           </td>
           <td class="padding-0-0--255">
@@ -643,6 +646,164 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
 </div>"
 `;
 
+exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
+"<div>
+  <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
+    <table class="border-collapse-0-collapse--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+      <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+        감시 목록
+      </caption>
+      <thead class="background-0-_dl_subtle--255">
+        <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-56px--255 padding-right-0-0--255">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              이름 · 주소
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              종류
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 120px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              상태
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 204px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              최근 30회 확인
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 112px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              24시간 가용률
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              응답 시간
+            </span>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-16px--255" style="--width-0-: 112px;">
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+              태그
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="7" class="padding-0-0--255">
+            <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-16px--255 padding-right-0-24px--255 padding-left-0-24px--255 padding-bottom-0-56px--255 padding-top-0-56px--255 width-0-100_pc_--255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_subtle--255 border-radius-0-28px--255 height-0-56px--255 width-0-56px--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 28px; --width-0-: 28px; --mask-image-0-: url(/icons/magnifying-glass.svg);">
+                </div>
+              </div>
+              <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-6px--255">
+                <span class="color-0-_dl_title--255 typo-devup24Heading16SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  조건에 맞는 감시 대상이 없습니다
+                </span>
+                <span class="color-0-_dl_sub--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+                  검색어를 바꾸거나 필터를 지워 보세요.
+                </span>
+              </div>
+              <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                  필터 지우기
+                </span>
+              </a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>"
+`;
+
+exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
+"<div>
+  <section aria-labelledby="getting-started" class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-32px--255 padding-right-0-48px--255 padding-left-0-48px--255 padding-bottom-0-56px--255 padding-top-0-56px--255 width-0-100_pc_--255">
+    <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_primarySubtle--255 border-radius-0-36px--255 height-0-72px--255 width-0-72px--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 36px; --width-0-: 36px; --mask-image-0-: url(/icons/heartbeat.svg);">
+      </div>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-8px--255">
+      <h2 id="getting-started" class="color-0-_dl_title--255 margin-0-0--255 typo-devup24Heading20SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+        아직 감시하는 대상이 없습니다
+      </h2>
+      <span class="color-0-_dl_sub--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+        웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
+      </span>
+    </div>
+    <ol class="display-0-flex--0 flex-wrap-0-wrap--255 gap-0-16px--255 list-style-0-none--255 margin-0-0--255 max-width-0-872px--255 padding-0-0--255 width-0-100_pc_--255">
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            1
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            감시 대상 추가
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            웹사이트·API·서버·배치 작업
+          </span>
+        </div>
+      </li>
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            2
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            알림 채널 연결
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            Slack·잔디·메일
+          </span>
+        </div>
+      </li>
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            3
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            상태 페이지 만들기
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            고객에게 보여 줄 공개 화면
+          </span>
+        </div>
+      </li>
+    </ol>
+    <div class="display-0-flex--0 gap-0-12px--255">
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/monitors/new">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/plus.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          첫 감시 대상 추가
+        </span>
+      </a>
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/channels">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/bell.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          알림 채널 연결
+        </span>
+      </a>
+    </div>
+  </section>
+</div>"
+`;
+
 exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
 "<div>
   <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 width-0-100_pc_--255">
@@ -652,6 +813,10 @@ exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/magnifying-glass.svg);">
           </div>
           <input aria-label="이름이나 주소로 찾기" placeholder="이름이나 주소로 찾기" class="color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular" type="search" value="golden" name="q">
+          <a aria-label="검색어 지우기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 border-radius-0-6px--255 height-0-24px--255 width-0-24px--255 flex-shrink-0-0--255" href="/?status=down&amp;tag=%EC%9A%B4%EC%98%81">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x.svg);">
+            </div>
+          </a>
         </div>
         <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 160px;">
           <select aria-label="상태" name="status" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 padding-left-0-12px--255 padding-right-0-34px--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255 ">
@@ -701,12 +866,21 @@ exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
         </div>
       </form>
     </div>
+    <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x.svg);">
+      </div>
+      <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+        필터 지우기
+      </span>
+    </a>
     <div class="flex-0-1--255">
     </div>
-    <a class="display-0-flex--0 background-0-_dl_primaryPressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_primaryHover-_a__c_hover-255 align-items-0-center--255 background-0-_dl_primary--255 border-radius-0-8px--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 text-decoration-0-none--255 typo-devup24Body14SemiBold" href="/monitors/new">
+    <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/monitors/new">
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/plus.svg);">
       </div>
-      감시 대상 추가
+      <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+        감시 대상 추가
+      </span>
     </a>
   </div>
 </div>"

@@ -5,6 +5,7 @@ import {
   filterMonitors,
   type MonitorFilter,
 } from '@/components/dashboard/filter'
+import { GettingStarted } from '@/components/dashboard/GettingStarted'
 import { MonitorTable } from '@/components/dashboard/MonitorTable'
 import { MonitorToolbar } from '@/components/dashboard/MonitorToolbar'
 import { RecentEvents } from '@/components/dashboard/RecentEvents'
@@ -25,13 +26,23 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       <AdminHeader title="대시보드" username={data.username} />
       <VStack as="main" gap="24px" pb="40px" pt="32px" px="32px">
         <StatusCounts counts={data.counts} />
-        <MonitorToolbar filter={active} tags={allTags(data.monitors)} />
-        <MonitorTable rows={filterMonitors(data.monitors, active)} />
-        <RecentEvents
-          events={data.events}
-          now={data.servedAt}
-          timezone={data.timezone}
-        />
+        {data.monitors.length === 0 ? (
+          <GettingStarted />
+        ) : (
+          <>
+            <MonitorToolbar filter={active} tags={allTags(data.monitors)} />
+            <MonitorTable
+              now={data.servedAt}
+              rows={filterMonitors(data.monitors, active)}
+              timezone={data.timezone}
+            />
+            <RecentEvents
+              events={data.events}
+              now={data.servedAt}
+              timezone={data.timezone}
+            />
+          </>
+        )}
       </VStack>
     </>
   )

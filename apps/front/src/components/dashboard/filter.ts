@@ -32,3 +32,17 @@ export function allTags(list: { tags: string[] }[]): string[] {
     a.localeCompare(b, 'ko'),
   )
 }
+
+/** True while the list is narrowed by search, status or tag. */
+export function isFiltering(filter: MonitorFilter): boolean {
+  return Boolean(filter.q?.trim() || filter.status || filter.tag)
+}
+
+/** The dashboard address with the same status and tag but no search words. */
+export function withoutSearch(filter: MonitorFilter): string {
+  const params = new URLSearchParams()
+  if (filter.status) params.set('status', filter.status)
+  if (filter.tag) params.set('tag', filter.tag)
+  const query = params.toString()
+  return query ? `/?${query}` : '/'
+}

@@ -219,16 +219,10 @@ async fn last_heartbeat(db: &DatabaseConnection, m: &monitor::Model) -> Option<D
     if m.kind != MonitorKind::Heartbeat {
         return None;
     }
-    check_result::Entity::find()
-        .filter(check_result::Column::MonitorId.eq(m.id))
-        .filter(check_result::Column::Ok.eq(true))
-        .filter(check_result::Column::Message.eq(HEARTBEAT_RECEIVED))
-        .order_by_desc(check_result::Column::CheckedAt)
-        .one(db)
+    crate::services::last_signal_at(db, m.id)
         .await
         .ok()
         .flatten()
-        .map(|r| r.checked_at.with_timezone(&Utc))
 }
 
 fn alert_days(m: &monitor::Model) -> Vec<i32> {
@@ -283,22 +277,23 @@ async fn apply(
         .one(&txn)
         .await?;
 
+    let headline = outcome.headline();
     match next.transition {
         Transition::WentDown => {
             let inc = incident::ActiveModel {
                 monitor_id: Set(m.id),
                 started_at: Set(now_tz),
-                cause: Set(outcome.message.clone()),
+                cause: Set(headline.clone()),
                 last_notified_at: Set(Some(now_tz)),
                 ..Default::default()
             }
             .insert(&txn)
             .await?;
-            event(&txn, m, MonitorEventKind::Down, outcome.message.clone()).await?;
+            event(&txn, m, MonitorEventKind::Down, headline.clone()).await?;
             alerts.push(Alert::for_monitor(
                 AlertKind::Down,
                 m,
-                outcome.message.clone(),
+                headline.clone(),
                 Some(inc.id),
             ));
         }
@@ -313,11 +308,11 @@ async fn apply(
                 am.updated_at = Set(Some(now_tz));
                 am.update(&txn).await?;
             }
-            event(&txn, m, MonitorEventKind::Up, outcome.message.clone()).await?;
+            event(&txn, m, MonitorEventKind::Up, Some(lasted(down_for))).await?;
             alerts.push(Alert::for_monitor(
                 AlertKind::Up { down_for },
                 m,
-                outcome.message.clone(),
+                headline.clone(),
                 incident_id,
             ));
         }
@@ -335,7 +330,7 @@ async fn apply(
                     alerts.push(Alert::for_monitor(
                         AlertKind::Renotify { down_for },
                         m,
-                        outcome.message.clone(),
+                        headline.clone(),
                         Some(incident_id),
                     ));
                 }
@@ -388,6 +383,20 @@ async fn apply(
     Ok(())
 }
 
+/// "지속 4분", "지속 1시간 20분", "지속 1분 미만": how long an outage lasted (SCR-03 최근 이벤트).
+pub fn lasted(d: chrono::Duration) -> String {
+    let minutes = d.num_minutes();
+    if minutes < 1 {
+        return "지속 1분 미만".to_string();
+    }
+    let (h, m) = (minutes / 60, minutes % 60);
+    match (h, m) {
+        (0, m) => format!("지속 {m}분"),
+        (h, 0) => format!("지속 {h}시간"),
+        (h, m) => format!("지속 {h}시간 {m}분"),
+    }
+}
+
 async fn event<C: sea_orm::ConnectionTrait>(
     db: &C,
     m: &monitor::Model,
@@ -405,4 +414,18 @@ async fn event<C: sea_orm::ConnectionTrait>(
     .insert(db)
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::lasted;
+    use chrono::Duration;
+
+    #[test]
+    fn outage_length_reads_like_the_design() {
+        assert_eq!(lasted(Duration::seconds(40)), "지속 1분 미만");
+        assert_eq!(lasted(Duration::minutes(4)), "지속 4분");
+        assert_eq!(lasted(Duration::minutes(60)), "지속 1시간");
+        assert_eq!(lasted(Duration::minutes(80)), "지속 1시간 20분");
+    }
 }

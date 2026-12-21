@@ -1,14 +1,18 @@
-import { Box, Flex } from '@devup-ui/react'
+import { Box, Center, Flex } from '@devup-ui/react'
 import Link from 'next/link'
 
+import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { Select } from '@/components/common/Select'
 
 import { AutoSubmit } from './AutoSubmit'
-import type { MonitorFilter } from './filter'
+import { isFiltering, type MonitorFilter, withoutSearch } from './filter'
 import { STATUS_FILTERS } from './labels'
 
-/** 도구 막대 (Figma 4:2133): search, status and tag filters as a GET form, add button. */
+/**
+ * 도구 막대 (Figma 4:2133, 11:2175, 11:3006): search, status and tag filters as a GET form,
+ * 검색어 지우기 while searching, 필터 지우기 while anything narrows the list, add button.
+ */
 export function MonitorToolbar({
   filter,
   tags,
@@ -57,6 +61,24 @@ export function MonitorToolbar({
               type="search"
               typography="devup24Body14Regular"
             />
+            {filter.q?.trim() && (
+              <Center
+                _active={{ bg: '$pressed' }}
+                _focusVisible={{
+                  outline: '2px solid $ring',
+                  outlineOffset: '2px',
+                }}
+                _hover={{ bg: '$muted' }}
+                aria-label="검색어 지우기"
+                as={Link}
+                borderRadius="6px"
+                boxSize="24px"
+                flexShrink="0"
+                props={{ href: withoutSearch(filter) }}
+              >
+                <Icon bg="$sub" name="x" size="16px" />
+              </Center>
+            )}
           </Flex>
           <Select
             aria-label="상태"
@@ -86,26 +108,15 @@ export function MonitorToolbar({
           </Select>
         </Flex>
       </AutoSubmit>
+      {isFiltering(filter) && (
+        <Button href="/" icon="x" variant="ghost">
+          필터 지우기
+        </Button>
+      )}
       <Box flex="1" />
-      <Flex
-        _active={{ bg: '$primaryPressed' }}
-        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
-        _hover={{ bg: '$primaryHover' }}
-        alignItems="center"
-        as={Link}
-        bg="$primary"
-        borderRadius="8px"
-        color="#FFF"
-        gap="8px"
-        h="40px"
-        props={{ href: '/monitors/new' }}
-        px="20px"
-        textDecoration="none"
-        typography="devup24Body14SemiBold"
-      >
-        <Icon bg="#FFF" name="plus" size="16px" />
+      <Button href="/monitors/new" icon="plus">
         감시 대상 추가
-      </Flex>
+      </Button>
     </Flex>
   )
 }

@@ -351,8 +351,14 @@ pub struct MonitorListItem {
     pub name: String,
     pub kind: MonitorKind,
     pub target: Option<String>,
+    /// Port monitors: the port shown as "host : port".
+    pub port: Option<i32>,
+    /// DNS monitors: the record type shown as "name · A 레코드".
+    pub dns_record_type: Option<DnsRecordType>,
     pub status: MonitorStatus,
     pub last_checked_at: Option<DateTime<Utc>>,
+    /// Batch jobs: when the job last called its push URL; null before the first signal.
+    pub last_signal_at: Option<DateTime<Utc>>,
     pub last_latency_ms: Option<i32>,
     pub cert_expires_at: Option<DateTime<Utc>>,
     /// Percent with two decimals; null before the first check.
@@ -381,7 +387,15 @@ pub async fn list(
     let mut tags = services::tags_by_monitor(&state.db, &ids).await?;
     let mut out = Vec::with_capacity(rows.len());
     for m in rows {
+        let last_signal_at = if m.kind == MonitorKind::Heartbeat {
+            services::last_signal_at(&state.db, m.id).await?
+        } else {
+            None
+        };
         out.push(MonitorListItem {
+            last_signal_at,
+            port: m.port,
+            dns_record_type: m.dns_record_type,
             uptime24h: services::uptime_24h(&state.db, m.id).await?,
             recent: services::recent_checks(&state.db, m.id, 30).await?,
             tags: tags.remove(&m.id).unwrap_or_default(),

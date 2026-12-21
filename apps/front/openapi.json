@@ -3900,6 +3900,17 @@
             "type": "integer",
             "format": "int32"
           },
+          "dnsRecordType": {
+            "description": "DNS monitors: the record type shown as \"name · A 레코드\".",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DnsRecordType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "integer",
             "format": "int32"
@@ -3921,8 +3932,24 @@
             ],
             "format": "int32"
           },
+          "lastSignalAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Batch jobs: when the job last called its push URL; null before the first signal."
+          },
           "name": {
             "type": "string"
+          },
+          "port": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Port monitors: the port shown as \"host : port\"."
           },
           "recent": {
             "type": "array",
@@ -3961,8 +3988,11 @@
           "name",
           "kind",
           "target",
+          "port",
+          "dnsRecordType",
           "status",
           "lastCheckedAt",
+          "lastSignalAt",
           "lastLatencyMs",
           "certExpiresAt",
           "uptime24h",
