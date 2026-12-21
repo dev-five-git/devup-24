@@ -52,10 +52,12 @@ BrandingText "Devup24 ${VERSION}"
 !define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치하는 동안 잠시 기다려 주세요."
 !insertmacro MUI_PAGE_INSTFILES
 ; Button names in brackets, as on the folder page.
-!define MUI_FINISHPAGE_TEXT "Devup24의 설치가 완료되었습니다.$\r$\n$\r$\n설치 프로그램을 마치려면 [마침]을 누르세요."
+!define MUI_FINISHPAGE_TEXT "Devup24를 설치했습니다.$\r$\n$\r$\n설치 프로그램을 마치려면 [마침]을 누르세요."
 !define MUI_FINISHPAGE_LINK "관리 화면 열기 (http://localhost:3000)"
 !define MUI_FINISHPAGE_LINK_LOCATION "http://localhost:3000"
 !insertmacro MUI_PAGE_FINISH
+; Under the title 'Devup24 제거', not the same words again (검수 04:26).
+!define MUI_PAGE_HEADER_SUBTEXT "제거할 위치를 확인해 주세요."
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "Devup24를 아래 폴더에서 제거합니다. 계속하려면 [제거]를 누르세요."
 !insertmacro MUI_UNPAGE_CONFIRM
 !define MUI_PAGE_HEADER_TEXT "제거 중"
@@ -136,7 +138,7 @@ Section "Uninstall"
   Delete "$INSTDIR\uninstall.exe"
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
   ${If} ${FileExists} "$INSTDIR\data\*.*"
-    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "감시 기록과 설정이 들어 있는 data 폴더도 지울까요?$\r$\n위치: $INSTDIR\data$\r$\n지우면 되돌릴 수 없습니다. 남겨 두면 다시 설치할 때 그대로 씁니다." /SD IDNO IDNO keep
+    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "감시 기록과 설정이 들어 있는 data 폴더도 지울까요?$\r$\n위치: $INSTDIR\data$\r$\n지우면 되돌릴 수 없습니다.$\r$\n남겨 두면 다시 설치할 때 그대로 씁니다." /SD IDNO IDNO keep
     RMDir /r "$INSTDIR\data"
     keep:
   ${EndIf}
