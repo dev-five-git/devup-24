@@ -38,8 +38,14 @@ const full = (path) =>
   BASE && (path === '/' || path.startsWith('/?'))
     ? BASE + path.slice(1)
     : BASE + path
+// The screens also write the address without its scheme (상태 페이지 목록's 공개 주소).
+const bare = (url) => url.replace(/^https?:\/\//, '')
 const local = (text) =>
-  text.replaceAll(base + BASE, ORIGIN).replaceAll(base, ORIGIN)
+  text
+    .replaceAll(base + BASE, ORIGIN)
+    .replaceAll(base, ORIGIN)
+    .replaceAll(bare(base) + BASE, bare(ORIGIN))
+    .replaceAll(bare(base), bare(ORIGIN))
 const MAX_PAGES = 1500
 // Long lists page on and on (확인 기록 of 90 days); the first pages are enough to try paging.
 const MAX_PAGE_NUMBER = 3
