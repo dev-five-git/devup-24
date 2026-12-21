@@ -1,10 +1,7 @@
 import { DevupApi } from '@devup-api/fetch'
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
-let cookieHeader = ''
-mock.module('next/headers', () => ({
-  cookies: async () => ({ toString: () => cookieHeader }),
-}))
+import { cookieJar } from '../../../test-preload'
 
 const { API_ORIGIN, forwardCookie, serverApi } = await import('../api')
 const { proxyToApi } = await import('../proxy')
@@ -13,12 +10,12 @@ const realFetch = globalThis.fetch
 
 afterEach(() => {
   globalThis.fetch = realFetch
-  cookieHeader = ''
+  cookieJar.header = ''
 })
 
 describe('serverApi', () => {
   it('targets the API process and forwards the session cookie on every call', async () => {
-    cookieHeader = 'devup24_session=abc'
+    cookieJar.header = 'devup24_session=abc'
     const use = spyOn(DevupApi.prototype, 'use')
     const api = await serverApi()
     expect(api.getBaseUrl()).toBe(API_ORIGIN)

@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Center, Flex, keyframes, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import {
   type ReactNode,
   useActionState,
@@ -12,7 +12,8 @@ import {
 import type { BulkState } from '@/app/(admin)/bulk-state'
 import { bulkToast, initialBulkState } from '@/app/(admin)/bulk-state'
 import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
+import { Toast } from '@/components/common/Toast'
+import { ToastRegion } from '@/components/common/ToastRegion'
 
 type BulkAction = (state: BulkState, form: FormData) => Promise<BulkState>
 
@@ -55,18 +56,6 @@ function checkOnly(form: HTMLFormElement | null, ids: number[]): Selection {
     box.checked = ids.includes(Number(box.value))
   return readSelection(form)
 }
-
-const toastIn = keyframes({
-  '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
-  '100%': { opacity: 1, transform: 'translate(-50%, 0)' },
-})
-
-const toastLife = keyframes({
-  '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
-  '6%': { opacity: 1, transform: 'translate(-50%, 0)' },
-  '90%': { opacity: 1, transform: 'translate(-50%, 0)' },
-  '100%': { opacity: 0, transform: 'translate(-50%, 0)', visibility: 'hidden' },
-})
 
 /**
  * SCR-03-9: the monitor table inside one form. Row checkboxes (name="ids") and the
@@ -181,71 +170,16 @@ export function SelectionScope({
         {children}
       </VStack>
       {/* Outside the form: React resets a form after its action, and a form reset empties <output>. Stays mounted so screen readers announce each result. */}
-      <Box
-        as="output"
-        bottom="32px"
-        left="50%"
-        pointerEvents="none"
-        pos="fixed"
-        zIndex="10"
-      >
+      <ToastRegion>
         {toast && (
-          <Flex
+          <Toast
             key={state.id}
-            alignItems="center"
-            animation={
-              danger
-                ? `${toastIn} 240ms ease-out forwards`
-                : `${toastLife} 4s ease-out forwards`
-            }
-            bg="$surface"
-            border="solid 1px $borderDefault"
-            borderRadius="8px"
-            boxShadow="0 8px 24px 0 #12121A29"
-            gap="8px"
-            pl="16px"
-            pointerEvents={danger ? 'auto' : 'none'}
-            pr={danger ? '8px' : '16px'}
-            py={danger ? '8px' : '12px'}
-          >
-            <Icon
-              bg={danger ? '$danger' : '$statusUpFg'}
-              name={danger ? 'x-circle-fill' : 'check-circle-fill'}
-              size="20px"
-            />
-            <Text
-              color="$title"
-              typography="devup24Body14SemiBold"
-              whiteSpace="pre"
-            >
-              {toast.text}
-            </Text>
-            {danger && (
-              <Center
-                _active={{ bg: '$pressed' }}
-                _focusVisible={{
-                  outline: '2px solid $ring',
-                  outlineOffset: '2px',
-                }}
-                _hover={{ bg: '$muted' }}
-                appearance="none"
-                aria-label="닫기"
-                as="button"
-                bg="transparent"
-                border="none"
-                borderRadius="6px"
-                boxSize="28px"
-                cursor="pointer"
-                onClick={dismiss}
-                p="0"
-                type="button"
-              >
-                <Icon bg="$sub" name="x" size="16px" />
-              </Center>
-            )}
-          </Flex>
+            onClose={dismiss}
+            text={toast.text}
+            tone={danger ? 'danger' : 'success'}
+          />
         )}
-      </Box>
+      </ToastRegion>
     </>
   )
 }

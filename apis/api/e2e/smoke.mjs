@@ -479,6 +479,34 @@ r = await call('PUT', '/api/auth/password', {
 check('change password needs current', r.status === 401, r.json)
 r = await call('PUT', '/api/auth/password', {
   currentPassword: 'devup24-pass!',
+  newPassword: 'short',
+})
+check(
+  'short new password reads like 02-8',
+  r.status === 422 && r.json.message === '비밀번호는 10자 이상이어야 합니다',
+  r.json,
+)
+r = await call('PUT', '/api/auth/password', {
+  currentPassword: 'devup24-pass!',
+  newPassword: 'ADMIN',
+})
+check(
+  'username as password is refused first by length',
+  r.status === 422 && r.json.message === '비밀번호는 10자 이상이어야 합니다',
+  r.json,
+)
+r = await call('PUT', '/api/auth/password', {
+  currentPassword: 'devup24-pass!',
+  newPassword: 'devup24-pass!',
+})
+check(
+  'same password reads like 02-10',
+  r.status === 422 &&
+    r.json.message === '새 비밀번호는 지금 비밀번호와 달라야 합니다',
+  r.json,
+)
+r = await call('PUT', '/api/auth/password', {
+  currentPassword: 'devup24-pass!',
   newPassword: 'devup24-new-pass',
 })
 check('change password', r.status === 200 && r.json.ok, r.json)

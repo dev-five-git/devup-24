@@ -148,7 +148,8 @@ describe('DashboardPage', () => {
     serve({ ...api, '/api/events': [], '/api/monitors': [] })
     const { container } = render(await DashboardPage({}))
     expect(container.querySelector('table')).toBeNull()
-    expect(container.querySelector('form')).toBeNull()
+    // No search form in <main>; the header keeps its account menu forms.
+    expect(container.querySelector('main form')).toBeNull()
     expect(container.textContent).toContain('아직 감시하는 대상이 없습니다')
   })
 

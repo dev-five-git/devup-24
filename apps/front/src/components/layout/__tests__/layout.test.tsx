@@ -80,7 +80,11 @@ describe('AdminHeader', () => {
     const menu = container.querySelector('button[aria-label="메뉴 열기"]')
     expect(menu?.getAttribute('aria-controls')).toBe(ADMIN_MENU_ID)
     expect(menu?.getAttribute('aria-haspopup')).toBe('dialog')
-    expect(container.textContent).toContain('계정 admin')
+    expect(
+      container
+        .querySelector('button[aria-label="계정 admin"]')
+        ?.getAttribute('aria-haspopup'),
+    ).toBe('menu')
     expect(container).toMatchSnapshot()
   })
 })
@@ -94,7 +98,10 @@ describe('AdminDrawer', () => {
         <AdminDrawer openIncidents={1} />
       </>,
     )
-    const dialog = view.container.querySelector('dialog') as HTMLDialogElement
+    // The header's account menu has its own dialog (비밀번호 바꾸기); pick the drawer by id.
+    const dialog = view.container.querySelector(
+      `dialog#${ADMIN_MENU_ID}`,
+    ) as HTMLDialogElement
     const open = () =>
       fireEvent.click(
         view.container.querySelector(
@@ -157,5 +164,100 @@ describe('UpdateBanner', () => {
       <UpdateBanner update={{ current: '0.1.0', latest: null, show: true }} />,
     ).container
     expect(none.innerHTML).toBe('')
+  })
+})
+
+describe('AccountMenu', () => {
+  const menu = async () => {
+    const { AccountMenu } = await import('../AccountMenu')
+    const view = render(<AccountMenu username="admin" variant="chip" />)
+    const button = view.container.querySelector(
+      'button[aria-haspopup="menu"]',
+    ) as HTMLButtonElement
+    const list = view.container.querySelector('[role="menu"]') as HTMLElement
+    const items = () => [
+      ...list.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ]
+    return { button, items, list, view }
+  }
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)))
+
+  it('opens on the account button with 비밀번호 바꾸기 and 로그아웃', async () => {
+    const { button, items, list } = await menu()
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(button.textContent).toBe('admin')
+    fireEvent.click(button)
+    await frame()
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(list.getAttribute('aria-label')).toBe('계정')
+    expect(list.textContent).toBe('admin관리자비밀번호 바꾸기로그아웃')
+    expect(document.activeElement).toBe(items()[0])
+    expect(items()[1].closest('form')).not.toBeNull()
+    expect(list).toMatchSnapshot()
+  })
+
+  it('moves with ↑↓ Home End and closes on Esc back to the button', async () => {
+    const { button, items, list } = await menu()
+    fireEvent.keyDown(button, { key: 'ArrowUp' })
+    await frame()
+    expect(document.activeElement).toBe(items()[1])
+    fireEvent.keyDown(list, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(items()[0])
+    fireEvent.keyDown(list, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(items()[1])
+    fireEvent.keyDown(list, { key: 'Home' })
+    expect(document.activeElement).toBe(items()[0])
+    fireEvent.keyDown(list, { key: 'End' })
+    expect(document.activeElement).toBe(items()[1])
+    fireEvent.keyDown(list, { key: 'x' })
+    fireEvent.keyDown(list, { key: 'Escape' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(button)
+    fireEvent.keyDown(button, { key: 'Enter' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('closes on Tab, on a second press and on a press outside', async () => {
+    const { button, list } = await menu()
+    fireEvent.keyDown(button, { key: 'ArrowDown' })
+    fireEvent.keyDown(list, { key: 'Tab' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(button)
+    fireEvent.pointerDown(list)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.pointerDown(document.body)
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('opens 비밀번호 바꾸기 with focus in the first field', async () => {
+    const { button, items, view } = await menu()
+    fireEvent.click(button)
+    fireEvent.click(items()[0])
+    const dialog = view.container.querySelector('dialog') as HTMLDialogElement
+    expect(dialog.open).toBe(true)
+    expect(document.activeElement?.getAttribute('name')).toBe('currentPassword')
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    // [취소] closes and returns focus to the account button.
+    fireEvent.click(
+      [...dialog.querySelectorAll('button')].find(
+        (b) => b.textContent === '취소',
+      ) as HTMLButtonElement,
+    )
+    expect(dialog.open).toBe(false)
+    fireEvent(dialog, new Event('close'))
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('is a 44px icon button on Mobile 360', async () => {
+    const { AccountMenu } = await import('../AccountMenu')
+    const { container } = render(
+      <AccountMenu username="admin" variant="icon" />,
+    )
+    const button = container.querySelector('button') as HTMLButtonElement
+    expect(button.getAttribute('aria-label')).toBe('계정 admin')
+    expect(button.textContent).toBe('')
   })
 })

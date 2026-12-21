@@ -1,8 +1,8 @@
 import { Box, Center, Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
-import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 
+import { AccountMenu } from './AccountMenu'
 import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
@@ -51,14 +51,9 @@ export function AdminHeader({ title, username }: AdminHeaderProps) {
         </Text>
         <LiveBadge />
       </Flex>
-      <Center
-        boxSize="44px"
-        display={['flex', null, null, null, 'none']}
-        flexShrink="0"
-      >
-        <Icon bg="$textDefault" name="user-circle" size="24px" />
-        <VisuallyHidden>{`계정 ${username}`}</VisuallyHidden>
-      </Center>
+      <Box display={['block', null, null, null, 'none']}>
+        <AccountMenu username={username} variant="icon" />
+      </Box>
       <Flex
         alignItems="center"
         borderRadius="8px"
@@ -89,22 +84,9 @@ export function AdminHeader({ title, username }: AdminHeaderProps) {
       >
         <Icon bg="$sub" name="question" size="20px" />
       </Center>
-      <Flex
-        alignItems="center"
-        border="solid 1px $borderDefault"
-        borderRadius="8px"
-        display={['none', null, null, null, 'flex']}
-        gap="8px"
-        h="36px"
-        pl="8px"
-        pr="12px"
-      >
-        <Icon bg="$sub" name="user-circle" size="20px" />
-        <Text color="$title" typography="devup24Body14Medium" whiteSpace="pre">
-          {username}
-        </Text>
-        <Icon bg="$sub" name="caret-down" size="16px" />
-      </Flex>
+      <Box display={['none', null, null, null, 'block']}>
+        <AccountMenu username={username} variant="chip" />
+      </Box>
     </Flex>
   )
 }

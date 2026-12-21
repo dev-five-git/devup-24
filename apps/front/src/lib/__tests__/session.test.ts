@@ -1,7 +1,9 @@
-import { describe, expect, it, mock } from 'bun:test'
+import { beforeEach, describe, expect, it } from 'bun:test'
 
-const set = mock()
-mock.module('next/headers', () => ({ cookies: async () => ({ set }) }))
+import { cookieJar } from '../../../test-preload'
+
+const { set } = cookieJar
+beforeEach(() => set.mockClear())
 
 const { forwardSessionCookie } = await import('../session')
 

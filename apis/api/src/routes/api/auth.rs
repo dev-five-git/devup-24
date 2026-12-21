@@ -146,8 +146,9 @@ pub async fn logout(
 pub struct PasswordChange {
     #[garde(length(chars, min = 1, max = 128))]
     pub current_password: String,
-    /// 10 to 128 characters, different from the username.
-    #[garde(length(chars, min = 10, max = 128))]
+    /// 10 to 128 characters, different from the username. The minimum is checked by
+    /// check_password_policy so the error reads "비밀번호는 10자 이상이어야 합니다" (02-8 명세).
+    #[garde(length(chars, min = 1, max = 128))]
     pub new_password: String,
 }
 

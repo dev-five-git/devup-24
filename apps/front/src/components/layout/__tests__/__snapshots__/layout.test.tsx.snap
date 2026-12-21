@@ -88,12 +88,109 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
         </span>
       </div>
     </div>
-    <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-44px--255 width-0-44px--255 display-0-flex--255 display-4-none--255 flex-shrink-0-0--255">
-      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/user-circle.svg);">
+    <div class="display-0-block--255 display-4-none--255">
+      <div class="position-0-relative--255">
+        <button aria-controls="_r_2q_" aria-expanded="false" aria-haspopup="menu" aria-label="계정 admin" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 width-0-44px--255 cursor-0-pointer--255 justify-content-0-center--255 padding-0-0--255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/user-circle.svg);">
+          </div>
+        </button>
+        <div aria-label="계정" id="_r_2q_" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+          <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
+            <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+              admin
+            </span>
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+              관리자
+            </span>
+          </div>
+          <div class="padding-bottom-0-4px--255 padding-top-0-4px--255">
+            <hr class="background-0-_dl_borderDefault--255 border-0-none--255 height-0-1px--255 margin-0-0--255">
+          </div>
+          <button role="menuitem" tabindex="-1" type="button" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/key.svg);">
+            </div>
+            <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+              비밀번호 바꾸기
+            </span>
+          </button>
+          <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')">
+            <button role="menuitem" tabindex="-1" type="submit" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/sign-out.svg);">
+              </div>
+              <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+                로그아웃
+              </span>
+            </button>
+          </form>
+        </div>
+        <dialog aria-labelledby="_r_2q_-title" class="background-0-_dl_surface--255 border-0-none--255 border-radius-0-16px--255 box-shadow-0-0_s_16px_s_48px_s_0_s__h_12121A33--255 max-width-0-calc_lp_100_pc__s_-_s_32px_rp_--255 padding-0-24px--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-480px--255">
+          <form novalidate="" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+              <h2 id="_r_2q_-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
+                비밀번호 바꾸기
+              </h2>
+              <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-4-36px--255 width-0-44px--255 width-4-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+                </div>
+              </button>
+            </div>
+            <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-16px--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_2r_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  지금 비밀번호
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input id="_r_2r_" autocomplete="current-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="currentPassword">
+                </div>
+              </div>
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_2s_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  새 비밀번호
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input aria-describedby="_r_2s_-message" id="_r_2s_" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
+                </div>
+                <div class="display-0-flex--0 align-items-0-center--255 ">
+                  <span id="_r_2s_-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
+                    아이디와 다르게 10자 이상
+                  </span>
+                </div>
+              </div>
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_2t_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  새 비밀번호 확인
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input id="_r_2t_" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="confirmPassword">
+                </div>
+              </div>
+              <div class="display-0-flex--0 background-0-_dl_subtle--255 border-radius-0-8px--255 gap-0-8px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+                <div class="flex-shrink-0-0--255 padding-top-0-2px--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/info.svg);">
+                  </div>
+                </div>
+                <span class="color-0-_dl_textDefault--255 flex-0-1--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+                  바꾸면 다른 기기에서는 다시 로그인해야 합니다. 지금 이 화면의 로그인은 그대로입니다.
+                </span>
+              </div>
+            </div>
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-12px--255 justify-content-0-flex-end--255">
+              <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 height-0-48px--255 height-4-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                  취소
+                </span>
+              </button>
+              <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-48px--255 height-4-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                  바꾸기
+                </span>
+              </button>
+            </div>
+          </form>
+        </dialog>
+        <output class="bottom-0-32px--255 left-0-50_pc_--255 pointer-events-0-none--255 position-0-fixed--255 z-index-0-10--255">
+        </output>
       </div>
-      <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
-        계정 admin
-      </span>
     </div>
     <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 display-0-none--255 display-4-flex--255 gap-0-6px--255 height-0-36px--255 padding-right-0-12px--255 padding-left-0-12px--255">
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/translate.svg);">
@@ -108,13 +205,113 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/question.svg);">
       </div>
     </a>
-    <div class="display-0-flex--0 align-items-0-center--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 display-0-none--255 display-4-flex--255 gap-0-8px--255 height-0-36px--255 padding-left-0-8px--255 padding-right-0-12px--255">
-      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/user-circle.svg);">
-      </div>
-      <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
-        admin
-      </span>
-      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+    <div class="display-0-none--255 display-4-block--255">
+      <div class="position-0-relative--255">
+        <button aria-controls="_r_2u_" aria-expanded="false" aria-haspopup="menu" type="button" class="display-0-flex--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 color-0-inherit--255 cursor-0-pointer--255 font-family-0-inherit--255 font-size-0-inherit--255 gap-0-8px--255 height-0-36px--255 padding-left-0-8px--255 padding-right-0-12px--255 padding-bottom-0-0--255 padding-top-0-0--255 outline-0-2px_s_solid_s__dl_ring-_a__lb_aria-expanded_eq__dq_true_dq__rb_-255 outline-offset-0--1px-_a__lb_aria-expanded_eq__dq_true_dq__rb_-255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/user-circle.svg);">
+          </div>
+          <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+            admin
+          </span>
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+          </div>
+        </button>
+        <div aria-label="계정" id="_r_2u_" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+          <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
+            <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+              admin
+            </span>
+            <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+              관리자
+            </span>
+          </div>
+          <div class="padding-bottom-0-4px--255 padding-top-0-4px--255">
+            <hr class="background-0-_dl_borderDefault--255 border-0-none--255 height-0-1px--255 margin-0-0--255">
+          </div>
+          <button role="menuitem" tabindex="-1" type="button" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/key.svg);">
+            </div>
+            <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+              비밀번호 바꾸기
+            </span>
+          </button>
+          <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')">
+            <button role="menuitem" tabindex="-1" type="submit" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/sign-out.svg);">
+              </div>
+              <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+                로그아웃
+              </span>
+            </button>
+          </form>
+        </div>
+        <dialog aria-labelledby="_r_2u_-title" class="background-0-_dl_surface--255 border-0-none--255 border-radius-0-16px--255 box-shadow-0-0_s_16px_s_48px_s_0_s__h_12121A33--255 max-width-0-calc_lp_100_pc__s_-_s_32px_rp_--255 padding-0-24px--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-480px--255">
+          <form novalidate="" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+              <h2 id="_r_2u_-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
+                비밀번호 바꾸기
+              </h2>
+              <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-4-36px--255 width-0-44px--255 width-4-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+                </div>
+              </button>
+            </div>
+            <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-16px--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_2v_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  지금 비밀번호
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input id="_r_2v_" autocomplete="current-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="currentPassword">
+                </div>
+              </div>
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_30_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  새 비밀번호
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input aria-describedby="_r_30_-message" id="_r_30_" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
+                </div>
+                <div class="display-0-flex--0 align-items-0-center--255 ">
+                  <span id="_r_30_-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
+                    아이디와 다르게 10자 이상
+                  </span>
+                </div>
+              </div>
+              <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+                <label for="_r_31_" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                  새 비밀번호 확인
+                </label>
+                <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+                  <input id="_r_31_" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="confirmPassword">
+                </div>
+              </div>
+              <div class="display-0-flex--0 background-0-_dl_subtle--255 border-radius-0-8px--255 gap-0-8px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+                <div class="flex-shrink-0-0--255 padding-top-0-2px--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/info.svg);">
+                  </div>
+                </div>
+                <span class="color-0-_dl_textDefault--255 flex-0-1--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+                  바꾸면 다른 기기에서는 다시 로그인해야 합니다. 지금 이 화면의 로그인은 그대로입니다.
+                </span>
+              </div>
+            </div>
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-12px--255 justify-content-0-flex-end--255">
+              <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 height-0-48px--255 height-4-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                  취소
+                </span>
+              </button>
+              <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-48px--255 height-4-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                  바꾸기
+                </span>
+              </button>
+            </div>
+          </form>
+        </dialog>
+        <output class="bottom-0-32px--255 left-0-50_pc_--255 pointer-events-0-none--255 position-0-fixed--255 z-index-0-10--255">
+        </output>
       </div>
     </div>
   </header>
@@ -248,5 +445,37 @@ exports[`UpdateBanner names an ordinary release plainly and hides when closed 1`
       </button>
     </form>
   </div>
+</div>"
+`;
+
+exports[`AccountMenu opens on the account button with 비밀번호 바꾸기 and 로그아웃 1`] = `
+"<div aria-label="계정" id="_r_3i_" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-flex--255">
+  <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
+    <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+      admin
+    </span>
+    <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+      관리자
+    </span>
+  </div>
+  <div class="padding-bottom-0-4px--255 padding-top-0-4px--255">
+    <hr class="background-0-_dl_borderDefault--255 border-0-none--255 height-0-1px--255 margin-0-0--255">
+  </div>
+  <button role="menuitem" tabindex="-1" type="button" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/key.svg);">
+    </div>
+    <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+      비밀번호 바꾸기
+    </span>
+  </button>
+  <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')">
+    <button role="menuitem" tabindex="-1" type="submit" class="display-0-flex--0 width-0-100_pc_--255 text-align-0-left--255 padding-left-0-10px--255 padding-right-0-10px--255 gap-0-10px--255 cursor-0-pointer--255 border-radius-0-6px--255 border-0-none--255 background-0-transparent--255 appearance-0-none--255 align-items-0-center--255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_subtle-_a__c_focus-255 outline-0-none-_a__c_focus-255 background-0-_dl_muted-_a__c_active-255 height-0-44px--255 height-4-40px--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/sign-out.svg);">
+      </div>
+      <span class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-pre--255">
+        로그아웃
+      </span>
+    </button>
+  </form>
 </div>"
 `;

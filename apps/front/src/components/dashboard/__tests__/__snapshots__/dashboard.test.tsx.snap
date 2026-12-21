@@ -1297,7 +1297,7 @@ exports[`SCR-03-8 banners says when the shared failure began and how many failed
         <h2 id="probe-details-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
           함께 실패한 대상 1개
         </h2>
-        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-36px--255 width-0-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-4-36px--255 width-0-44px--255 width-4-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
           </div>
         </button>
