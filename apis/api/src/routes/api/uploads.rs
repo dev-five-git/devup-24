@@ -61,7 +61,7 @@ pub fn accept(input: &UploadInput) -> Result<Vec<u8>, ApiError> {
         .map_err(|_| ApiError::invalid("파일을 읽지 못했습니다. 다시 올려 주세요"))?;
     if bytes.len() > MAX_BYTES {
         return Err(ApiError::invalid(format!(
-            "1MB가 넘는 파일은 올릴 수 없습니다 ({}). 크기를 줄여 다시 올려 주세요",
+            "1MB가 넘는 파일은 올릴 수 없습니다 ({}). 크기를 줄여 다시 올려 주세요.",
             size_label(bytes.len())
         )));
     }
@@ -126,7 +126,7 @@ mod tests {
             accept(&input("image/png", &vec![0; MAX_BYTES * 24 / 10]))
                 .unwrap_err()
                 .message,
-            "1MB가 넘는 파일은 올릴 수 없습니다 (2.4MB). 크기를 줄여 다시 올려 주세요"
+            "1MB가 넘는 파일은 올릴 수 없습니다 (2.4MB). 크기를 줄여 다시 올려 주세요."
         );
         assert_eq!(
             accept(&input("image/jpeg", b"x")).unwrap_err().message,

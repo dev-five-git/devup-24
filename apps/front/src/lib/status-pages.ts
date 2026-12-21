@@ -1,5 +1,6 @@
 import { serverApi } from '@/lib/api'
 import { requestOrigin } from '@/lib/origin'
+import { offsetMinutes } from '@/lib/timezone'
 
 export type PageState = 'operational' | 'degraded' | 'outage' | 'maintenance'
 
@@ -45,6 +46,36 @@ export async function loadStatusPages() {
     origin,
     /** null: the list could not be loaded. */
     pages: pages.data ?? null,
+    username: me.data?.username ?? '',
+  }
+}
+
+/** Everything 08-2 상태 페이지 편집 needs; null when the page is not there. */
+export async function loadEditor(id: number, now = new Date()) {
+  const api = await serverApi()
+  const [me, page, monitors, settings, origin] = await Promise.all([
+    api.get('/api/auth/me'),
+    api.get('/api/status-pages/{id}', { params: { id } }),
+    api.get('/api/monitors', { query: {} }),
+    api.get('/api/settings'),
+    requestOrigin(),
+  ])
+  if (!page.data) return null
+  const installZone = settings.data?.timezone ?? 'Asia/Seoul'
+  const zone = page.data.timezone ?? installZone
+  const preview = await api.get('/api/status-pages/{id}/preview', {
+    params: { id },
+    query: { offsetMinutes: offsetMinutes(zone, now) },
+  })
+  return {
+    installZone,
+    monitors: (monitors.data ?? [])
+      .filter((m) => m.customerId === page.data.customerId)
+      .map((m) => ({ id: m.id, name: m.name })),
+    origin,
+    page: page.data,
+    /** null: the preview could not be loaded; the editor still works without it. */
+    preview: preview.data ?? null,
     username: me.data?.username ?? '',
   }
 }

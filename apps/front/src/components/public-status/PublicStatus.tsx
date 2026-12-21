@@ -1,27 +1,12 @@
 'use client'
 
-import { Text, VStack } from '@devup-ui/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
-import { clock } from '@/components/monitor/format'
-import {
-  changeText,
-  groupServices,
-  type PublicPage,
-  publicPath,
-} from '@/lib/public-status'
-import { gmtLabel, offsetMinutes } from '@/lib/timezone'
+import { changeText, type PublicPage, publicPath } from '@/lib/public-status'
 
-import { NoticeCard } from './NoticeCard'
-import { OverallBanner } from './OverallBanner'
-import { PastNotices } from './PastNotices'
-import { PublicFooter } from './PublicFooter'
-import { PublicHeader } from './PublicHeader'
-import { ServiceGroup } from './ServiceGroup'
-import { SkipLink } from './SkipLink'
-import { StaleBanner } from './StaleBanner'
+import { PublicStatusView } from './PublicStatusView'
 
 /** How often the page asks again (09-6: "1분마다 다시 시도합니다"). */
 export const REFRESH_MS = 60_000
@@ -66,72 +51,11 @@ export function PublicStatus({
     return () => clearInterval(timer)
   }, [slug])
 
-  const tz = page.timezone
-  const updatedAt = new Date(page.updatedAt)
-  const updated = `마지막 갱신 ${clock(page.updatedAt, tz)} (${gmtLabel(offsetMinutes(tz, updatedAt))})`
   return (
-    <VStack alignItems="center" bg="$canvas" minH="100dvh" pos="relative">
-      <SkipLink target="main" />
-      <PublicHeader
-        logoAlt={page.logoAlt}
-        logoUrl={page.logoUrl}
-        title={page.title}
-      />
-      <VStack
-        as="main"
-        flex="1"
-        gap={['24px', null, '32px']}
-        id="main"
-        maxW="912px"
-        outline="none"
-        pb={['32px', null, '56px']}
-        pt={['20px', null, '48px']}
-        px="16px"
-        tabIndex={-1}
-        w="100%"
-      >
-        {stale && <StaleBanner updated={updated} />}
-        <OverallBanner state={page.overall} updated={updated} />
-        {page.activeNotices.length > 0 && (
-          <VStack aria-labelledby="active-notices" as="section" gap="12px">
-            <Text
-              as="h2"
-              color="$title"
-              id="active-notices"
-              m="0"
-              typography="devup24Heading16SemiBold"
-            >
-              진행 중인 장애
-            </Text>
-            {page.activeNotices.map((n) => (
-              <NoticeCard key={n.id} notice={n} now={updatedAt} timeZone={tz} />
-            ))}
-          </VStack>
-        )}
-        {page.monitors.length > 0 && (
-          <VStack gap="16px">
-            {groupServices(page.monitors).map((g, i) => (
-              <ServiceGroup
-                key={`${g.name ?? ''}-${i}`}
-                name={g.name}
-                services={g.services}
-                timeZone={tz}
-              />
-            ))}
-          </VStack>
-        )}
-        {page.pastNotices.length > 0 && (
-          <PastNotices
-            notices={page.pastNotices}
-            now={updatedAt}
-            timeZone={tz}
-          />
-        )}
-      </VStack>
-      <PublicFooter footer={page.footer} />
+    <PublicStatusView page={page} stale={stale}>
       <ToastRegion>
         {toast && <Toast key={toast.key} text={toast.text} tone="success" />}
       </ToastRegion>
-    </VStack>
+    </PublicStatusView>
   )
 }
