@@ -30,6 +30,7 @@ export function DailyBars({
 }) {
   const [active, setActive] = useState<number | null>(null)
   const shown = active === null ? undefined : bars[active]
+  const gap = bars.length > 30 ? 2 : 4
 
   function key(event: KeyboardEvent<HTMLDivElement>) {
     const last = bars.length - 1
@@ -62,7 +63,7 @@ export function DailyBars({
         aria-label={label}
         aria-roledescription="막대 그래프"
         borderRadius="4px"
-        gap={bars.length > 30 ? '2px' : '4px'}
+        gap={`${gap}px`}
         h="24px"
         onBlur={clear}
         onKeyDown={key}
@@ -90,22 +91,27 @@ export function DailyBars({
         ))}
       </Flex>
       {shown && active !== null && (
+        // Beside the picked bar, centred on it (11:10875): left of a bar in the right half,
+        // right of one in the left half, so it never covers the 기간 tabs above.
         <Box
           bg="$inverse"
           borderRadius="8px"
-          bottom="calc(100% + 8px)"
-          left={`${((active + 0.5) / bars.length) * 100}%`}
+          left={
+            active < bars.length / 2
+              ? `calc((100% + ${gap}px) * ${(active + 1) / bars.length} - ${gap}px + 8px)`
+              : undefined
+          }
           pointerEvents="none"
           pos="absolute"
           px="12px"
           py="10px"
-          transform={
-            active / bars.length > 0.8
-              ? 'translateX(-100%)'
-              : active / bars.length < 0.2
-                ? undefined
-                : 'translateX(-50%)'
+          right={
+            active < bars.length / 2
+              ? undefined
+              : `calc(100% - (100% + ${gap}px) * ${active / bars.length} + 8px)`
           }
+          top="12px"
+          transform="translateY(-50%)"
           zIndex="1"
         >
           <Text

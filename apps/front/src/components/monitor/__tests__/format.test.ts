@@ -11,6 +11,7 @@ import {
   monthDay,
   outageAge,
   shortDate,
+  soFar,
 } from '../format'
 import { periodOf } from '../periods'
 
@@ -40,6 +41,9 @@ describe('monitor format', () => {
     expect(outageAge(720)).toBe('12분째')
     expect(outageAge(7200)).toBe('2시간째')
     expect(outageAge(10_140)).toBe('2시간 49분째')
+    // Counting the minute in progress, like 장애 N분째, for totals with an ongoing outage.
+    expect(soFar(12_059)).toBe('3시간 21분')
+    expect(duration(12_059)).toBe('3시간 20분')
   })
 
   it('counts certificate days and rounds the axis to four steps', () => {

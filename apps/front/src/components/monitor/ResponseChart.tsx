@@ -12,6 +12,7 @@ import {
   monthDay,
   outageAge,
   shortDate,
+  soFar,
 } from './format'
 import { type ChartBand, LineChart, type LinePoint } from './LineChart'
 import { type Period, PERIODS } from './periods'
@@ -118,6 +119,16 @@ function dayBars(daily: DailyData, timezone: string): DayBar[] {
   })
 }
 
+/** 합계 of the period: with an outage still going on it counts like 장애 띠 (3시간 21분). */
+function total(daily: DailyData): string {
+  const ongoing = daily.days.some((d) =>
+    d.incidents.some((i) => i.resolvedAt === null),
+  )
+  return ongoing
+    ? soFar(daily.incidentSeconds)
+    : duration(daily.incidentSeconds)
+}
+
 function dayPoints(daily: DailyData): LinePoint[] {
   const n = Math.max(1, daily.days.length - 1)
   return daily.days.map((d, i) => ({
@@ -186,7 +197,7 @@ export function ResponseChart({
         </Text>
         <Text color="$sub" typography="devup24Body14Regular" whiteSpace="pre">
           {daily.incidentCount > 0
-            ? `장애 ${daily.incidentCount}번, 합계 ${duration(daily.incidentSeconds)}`
+            ? `장애 ${daily.incidentCount}번, 합계 ${total(daily)}`
             : '장애 없음'}
         </Text>
       </Flex>

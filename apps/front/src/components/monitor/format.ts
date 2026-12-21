@@ -30,23 +30,30 @@ export function isoDate(iso: string, timeZone: string): string {
   return `${at.year}-${pad(at.month)}-${pad(at.day)}`
 }
 
-/** "3분", "1시간 20분", "1분 미만" (지속 시간). */
-export function duration(seconds: number): string {
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 1) return '1분 미만'
+function minutesText(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   if (hours === 0) return `${minutes}분`
   return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
 }
 
+/** "3분", "1시간 20분", "1분 미만" (지속 시간 of an outage that ended). */
+export function duration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60)
+  return minutes < 1 ? '1분 미만' : minutesText(minutes)
+}
+
+/**
+ * Time that still includes an ongoing outage, counting the minute in progress ("3시간 21분"):
+ * the same number as 장애 N분째, e.g. for 합계 (명세 11:11609).
+ */
+export function soFar(seconds: number): string {
+  return minutesText(Math.max(1, Math.ceil(seconds / 60)))
+}
+
 /** "12분째", "2시간 39분째": the outage is in its Nth minute, so the first minute is 1분째. */
 export function outageAge(seconds: number): string {
-  const minutes = Math.max(1, Math.ceil(seconds / 60))
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) return `${minutes}분째`
-  return rest === 0 ? `${hours}시간째` : `${hours}시간 ${rest}분째`
+  return `${soFar(seconds)}째`
 }
 
 /** How long an ongoing outage has lasted, the one wording of 장애 띠 and 최근 장애 (명세 11:11604). */

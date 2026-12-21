@@ -350,6 +350,23 @@ describe('DailyBars', () => {
       'up' | 'incident' | 'empty',
   }))
 
+  it('puts the balloon beside the bar, away from the tabs above', () => {
+    const { container } = render(
+      <DailyBars bars={bars} first="12월 12일" label="날짜별 가용률" />,
+    )
+    const graph = container.querySelector('[role=application]') as HTMLElement
+    // A bar in the right half: the balloon ends 8px left of it.
+    fireEvent.keyDown(graph, { key: 'End' })
+    expect(container.innerHTML).toContain(
+      'calc(100% - (100% + 4px) * 0.9 + 8px)',
+    )
+    // In the left half: it starts 8px right of it.
+    fireEvent.keyDown(graph, { key: 'Home' })
+    expect(container.innerHTML).toContain(
+      'calc((100% + 4px) * 0.1 - 4px + 8px)',
+    )
+  })
+
   it('picks a day by pointer or keys and reads it out', () => {
     const { container } = render(
       <DailyBars bars={bars} first="12월 12일" label="날짜별 가용률" />,
@@ -408,7 +425,8 @@ describe('ResponseChart and ResponseCard', () => {
     ],
     firstCheckedAt: '2026-12-15T03:00:00Z',
     incidentCount: 2,
-    incidentSeconds: 900,
+    // 14분 59초 so far: with the outage still going on, 합계 counts like 장애 띠.
+    incidentSeconds: 899,
     uptime: 99.91,
   }
 
@@ -442,6 +460,21 @@ describe('ResponseChart and ResponseCard', () => {
       '7일 가용률 99.91%장애 2번, 합계 15분',
     )
     expect(container.textContent).toContain('기록 시작일 2026-12-15')
+    const ended = render(
+      <ResponseChart
+        daily={{
+          ...daily,
+          days: daily.days.slice(0, 6),
+          incidentCount: 1,
+          incidentSeconds: 239,
+        }}
+        now={NOW}
+        period="7d"
+        raw={[]}
+        timezone={TZ}
+      />,
+    ).container
+    expect(ended.textContent).toContain('장애 1번, 합계 3분')
     const [bars] = container.querySelectorAll('[role=application]')
     fireEvent.keyDown(bars, { key: 'End' })
     expect(container.querySelector('output')?.textContent).toBe(
