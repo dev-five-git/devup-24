@@ -1275,6 +1275,9 @@ pub struct DeleteImpact {
     pub checks: u64,
     pub incidents: u64,
     pub status_pages: u64,
+    /// The first page showing the monitor (lowest id, as on 06-2): where 04-2's
+    /// [상태 페이지에 공지 올리기] posts. None when no page shows it.
+    pub status_page_id: Option<i32>,
 }
 
 /// SCR-04-6: what deleting the monitor removes with it.
@@ -1297,6 +1300,12 @@ pub async fn impact(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
             .filter(status_page_monitor::Column::MonitorId.eq(id))
             .count(&state.db)
             .await?,
+        status_page_id: status_page_monitor::Entity::find()
+            .filter(status_page_monitor::Column::MonitorId.eq(id))
+            .order_by_asc(status_page_monitor::Column::StatusPageId)
+            .one(&state.db)
+            .await?
+            .map(|l| l.status_page_id),
     }))
 }
 

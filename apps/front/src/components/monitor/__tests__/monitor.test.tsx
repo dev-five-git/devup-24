@@ -82,9 +82,8 @@ describe('OutageBanner (04-2)', () => {
     const { container } = render(
       <OutageBanner
         incident={incident}
-        monitorId={1}
         now={NOW}
-        statusPages={1}
+        statusPageId={2}
         timezone={TZ}
       />,
     )
@@ -93,18 +92,19 @@ describe('OutageBanner (04-2)', () => {
     const links = [...container.querySelectorAll('a')]
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['이 장애 보기', '/incidents/7'],
-      ['상태 페이지에 공지 올리기', noticeHref(1)],
+      ['상태 페이지에 공지 올리기', noticeHref(2, 7)],
     ])
-    expect(noticeHref(1)).toBe('/status-pages/notices/new?monitorId=1')
+    // The 08-4 route, this outage filled in: the old /status-pages/notices/new had no page
+    // and answered 404 (found by the demo crawl).
+    expect(noticeHref(2, 7)).toBe('/status-pages/2/notices/new?incident=7')
   })
 
   it('has no notice button without a status page and names unknown causes', () => {
     const { container } = render(
       <OutageBanner
         incident={{ ...incident, cause: null }}
-        monitorId={1}
         now={NOW}
-        statusPages={0}
+        statusPageId={null}
         timezone={TZ}
       />,
     )

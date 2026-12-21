@@ -8,16 +8,18 @@ import { ongoingFor } from './format'
 
 export interface OutageBannerProps {
   incident: { id: number; startedAt: string; cause: string | null }
-  /** Status pages showing this monitor; without one there is nowhere to post a notice. */
-  statusPages: number
-  monitorId: number
+  /** The first status page showing this monitor; without one there is nowhere to post. */
+  statusPageId: number | null
   timezone: string
   now: Date
 }
 
-/** 08-4 새 장애 공지 쓰기, title and affected monitor filled in (명세 11:11605). */
-export function noticeHref(monitorId: number): string {
-  return `/status-pages/notices/new?monitorId=${monitorId}`
+/**
+ * 08-4 새 장애 공지 쓰기 from this outage: title and affected service filled in (명세 11:11605),
+ * on the same page 06-2 posts to.
+ */
+export function noticeHref(statusPageId: number, incidentId: number): string {
+  return `/status-pages/${statusPageId}/notices/new?incident=${incidentId}`
 }
 
 /**
@@ -26,8 +28,7 @@ export function noticeHref(monitorId: number): string {
  */
 export function OutageBanner({
   incident,
-  statusPages,
-  monitorId,
+  statusPageId,
   timezone,
   now,
 }: OutageBannerProps) {
@@ -45,9 +46,9 @@ export function OutageBanner({
               이 장애 보기
             </Button>
           </Box>
-          {statusPages > 0 && (
+          {statusPageId != null && (
             <Button
-              href={noticeHref(monitorId)}
+              href={noticeHref(statusPageId, incident.id)}
               icon="broadcast"
               size="sm"
               touch

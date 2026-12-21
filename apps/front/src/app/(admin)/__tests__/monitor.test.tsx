@@ -84,7 +84,12 @@ const api = (extra: Record<string, unknown> = {}) => ({
     pageSize: 10,
     total: 1,
   },
-  '/api/monitors/{id}/impact': { checks: 12_960, incidents: 2, statusPages: 1 },
+  '/api/monitors/{id}/impact': {
+    checks: 12_960,
+    incidents: 2,
+    statusPageId: 2,
+    statusPages: 1,
+  },
   '/api/settings': { timezone: 'Asia/Seoul' },
   ...extra,
 })

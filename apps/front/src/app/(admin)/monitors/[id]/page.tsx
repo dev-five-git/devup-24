@@ -77,9 +77,8 @@ export default async function MonitorPage({
         {m.openIncident && (
           <OutageBanner
             incident={m.openIncident}
-            monitorId={m.id}
             now={data.now}
-            statusPages={data.impact.statusPages}
+            statusPageId={data.impact.statusPageId}
             timezone={data.timezone}
           />
         )}

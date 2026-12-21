@@ -4364,6 +4364,14 @@
             "format": "uint64",
             "minimum": 0
           },
+          "statusPageId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The first page showing the monitor (lowest id, as on 06-2): where 04-2's\n[상태 페이지에 공지 올리기] posts. None when no page shows it."
+          },
           "statusPages": {
             "type": "integer",
             "format": "uint64",
@@ -4373,7 +4381,8 @@
         "required": [
           "checks",
           "incidents",
-          "statusPages"
+          "statusPages",
+          "statusPageId"
         ]
       },
       "Deleted": {

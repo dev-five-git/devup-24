@@ -64,7 +64,12 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
     detail: detail.data,
     failedOnly,
     history: history.data ?? { items: [], page, pageSize: 10, total: 0 },
-    impact: impact.data ?? { checks: 0, incidents: 0, statusPages: 0 },
+    impact: impact.data ?? {
+      checks: 0,
+      incidents: 0,
+      statusPageId: null,
+      statusPages: 0,
+    },
     incidents: (incidents.data ?? []).slice(0, 5),
     now,
     period,
