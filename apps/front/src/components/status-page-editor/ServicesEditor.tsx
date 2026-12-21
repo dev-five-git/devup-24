@@ -210,11 +210,12 @@ export function ServicesEditor({
       !(await confirm({
         body: `안에 있는 서비스 ${g.items.length}개도 이 상태 페이지에서 빠집니다. [저장]을 눌러야 공개 화면에 반영됩니다.`,
         cancelLabel: '취소',
-        confirmLabel: '지우기',
+        // The 04-6 delete sentence: ‘이름’ …을 삭제할까요? / [삭제] (검수 20:52).
+        confirmLabel: '삭제',
         danger: true,
         title: g.name.trim()
-          ? `‘${g.name.trim()}’ 묶음을 지울까요?`
-          : '이름 없는 묶음을 지울까요?',
+          ? `‘${g.name.trim()}’ 묶음을 삭제할까요?`
+          : '이름 없는 묶음을 삭제할까요?',
       }))
     )
       return

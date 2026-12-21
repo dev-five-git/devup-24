@@ -47,8 +47,8 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
   }, [state.saved])
   return (
     <FormCard
-      description="모든 메일 채널이 이 서버로 보냅니다."
-      title="메일 서버"
+      description="메일 알림을 보낼 때 씁니다. 모든 메일 채널이 이 서버 하나를 함께 씁니다."
+      title="메일 서버 (SMTP)"
     >
       <Flex
         as="form"
@@ -100,11 +100,8 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
           />
           <TextField
             autoComplete="new-password"
-            helper={
-              saved?.hasPassword
-                ? '비워 두고 저장하면 저장된 비밀번호를 그대로 씁니다'
-                : '저장한 비밀번호는 다시 보이지 않습니다'
-            }
+            // Same line as 07-3-4; the placeholder already says an empty field keeps it.
+            helper="저장한 비밀번호는 다시 보이지 않습니다"
             label="비밀번호"
             name="password"
             placeholder={
@@ -123,7 +120,16 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
           placeholder="Devup24 <alerts@devfive.kr>"
           w="100%"
         />
-        <Flex justifyContent="flex-end">
+        <Flex alignItems="center" gap="16px" justifyContent="flex-end">
+          {/* No test button here: point to where it is. */}
+          <Text
+            color="$sub"
+            flex="1"
+            typography="devup24Caption12Regular"
+            wordBreak="keep-all"
+          >
+            보내기 시험은 이메일 알림 채널의 [시험 보내기]로 합니다.
+          </Text>
           <Button disabled={saving} type="submit">
             {saving ? '저장하는 중…' : '저장'}
           </Button>

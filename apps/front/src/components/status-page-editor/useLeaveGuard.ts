@@ -7,6 +7,8 @@ export const LEAVE: ConfirmOptions = {
   body: '저장하지 않은 내용은 공개 화면에 반영되지 않고 사라집니다.',
   cancelLabel: '계속 편집',
   confirmLabel: '떠나기',
+  // Red like 닫기: it throws the changes away (검수 21:13).
+  danger: true,
   title: '저장하지 않고 떠날까요?',
 }
 

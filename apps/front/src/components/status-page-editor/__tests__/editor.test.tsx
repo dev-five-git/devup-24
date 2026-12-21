@@ -611,14 +611,14 @@ describe('보여 줄 서비스', () => {
     expect(groups(container)).toHaveLength(2)
     fireEvent.click(handle('웹 묶음 지우기'))
     expect(ask().textContent).toBe(
-      '‘웹’ 묶음을 지울까요?안에 있는 서비스 2개도 이 상태 페이지에서 빠집니다. [저장]을 눌러야 공개 화면에 반영됩니다.취소지우기',
+      '‘웹’ 묶음을 삭제할까요?안에 있는 서비스 2개도 이 상태 페이지에서 빠집니다. [저장]을 눌러야 공개 화면에 반영됩니다.취소삭제',
     )
     await answer('취소')
     expect(groups(container)).toHaveLength(2)
     fireEvent.click(handle('웹 묶음 지우기'))
-    await answer('지우기')
+    await answer('삭제')
     fireEvent.click(handle('외부 연동 묶음 지우기'))
-    await answer('지우기')
+    await answer('삭제')
     expect(groups(container)).toEqual([])
     // With no 묶음 left, added services make a nameless one.
     fireEvent.click(button('감시 대상 추가'))

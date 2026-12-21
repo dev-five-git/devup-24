@@ -4,12 +4,16 @@ import { createElement, type ReactNode, useCallback, useState } from 'react'
 
 import { ConfirmDialog, type ConfirmOptions } from './ConfirmDialog'
 
-/** Closing a window with something typed in it (명세 11:17348). */
+/**
+ * Closing a window with something typed in it (명세 31:65781): a question like every confirm
+ * title here, and red because it throws the input away (04-6 [삭제]).
+ */
 export const DISCARD: ConfirmOptions = {
   body: '닫으면 지금까지 입력한 값은 저장되지 않습니다.',
   cancelLabel: '계속 입력',
   confirmLabel: '닫기',
-  title: '입력한 내용이 사라집니다',
+  danger: true,
+  title: '저장하지 않고 닫을까요?',
 }
 
 /**

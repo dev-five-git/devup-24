@@ -310,7 +310,7 @@ describe('/channels (SCR-07)', () => {
     // The 04-6 frame asks (검수 19:48), not the browser's confirm.
     fireEvent.click(button(dialog(), '닫기'))
     expect(ask()?.textContent).toBe(
-      '입력한 내용이 사라집니다닫으면 지금까지 입력한 값은 저장되지 않습니다.계속 입력닫기',
+      '저장하지 않고 닫을까요?닫으면 지금까지 입력한 값은 저장되지 않습니다.계속 입력닫기',
     )
     await act(async () => {
       fireEvent.click(button(ask(), '계속 입력'))

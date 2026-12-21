@@ -10,7 +10,12 @@ import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 import { useConfirm } from '@/components/common/useConfirm'
 import { FormCard } from '@/components/monitor-form/FormCard'
-import { RETENTION_MAX, RETENTION_MIN, retentionError } from '@/lib/retention'
+import {
+  RETENTION_DEFAULT,
+  RETENTION_MAX,
+  RETENTION_MIN,
+  retentionError,
+} from '@/lib/retention'
 
 /**
  * 확인 기록 보관 기간 (명세 11:23952): 7~730 days, refused under the field otherwise. Making it
@@ -36,7 +41,7 @@ export function RetentionCard({ days }: { days: number }) {
     if (
       next < saved &&
       !(await confirm({
-        body: `다음 정리 때 ${next}일보다 오래된 확인 기록이 지워집니다. 지운 기록은 되돌릴 수 없습니다.`,
+        body: `${next}일보다 오래된 확인 기록은 한 시간 안에 지워지고 되돌릴 수 없습니다.`,
         cancelLabel: '취소',
         confirmLabel: '줄이기',
         danger: true,
@@ -56,8 +61,9 @@ export function RetentionCard({ days }: { days: number }) {
 
   return (
     <FormCard
-      description="이 기간보다 오래된 확인 기록은 한 시간마다 정리합니다. 장애 이력은 지우지 않습니다."
-      title="확인 기록 보관 기간"
+      // Events and sent-alert logs go after a year (engine prune), so the design's sentence holds.
+      description="기간이 지난 확인 기록은 한 시간마다 지웁니다. 이벤트·알림 발송 기록은 1년 동안 남깁니다."
+      title="기록 보관 기간"
     >
       {failed && (
         <Text
@@ -71,14 +77,19 @@ export function RetentionCard({ days }: { days: number }) {
       <Flex alignItems="flex-end" gap="12px">
         <TextField
           error={error}
-          helper={error ? undefined : `${RETENTION_MIN}~${RETENTION_MAX}일`}
+          helper={
+            error
+              ? undefined
+              : `${RETENTION_MIN} ~ ${RETENTION_MAX}일 · 기본 ${RETENTION_DEFAULT}일`
+          }
           id="retention-days"
           inputMode="numeric"
-          label="보관 기간 (일)"
+          label="확인 기록 보관 기간"
           onChange={(e) => {
             setValue(e.target.value)
             setError(undefined)
           }}
+          unit="일"
           value={value}
           w="200px"
         />
