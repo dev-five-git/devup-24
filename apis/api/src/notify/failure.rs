@@ -89,6 +89,9 @@ pub fn describe(error: &str) -> Failure {
             "메일 서버(SMTP)를 먼저 정해 주세요.",
         );
     }
+    if let Some(mail) = mail_failure(&lower) {
+        return mail;
+    }
     if error.contains("메일") || lower.contains("smtp") {
         return failure(
             "메일을 보내지 못함",
@@ -101,6 +104,50 @@ pub fn describe(error: &str) -> Failure {
         "보내지 못했습니다",
         "주소를 확인한 뒤 다시 시험해 주세요.",
     )
+}
+
+/// Mail failures seen against real servers (smtp.gmail.com 587/465, badssl.com): the login the
+/// server asks for, its certificate, and a security setting that does not fit the port.
+fn mail_failure(lower: &str) -> Option<Failure> {
+    const CHECK_LOGIN: &str = "설정에서 메일 서버의 아이디와 비밀번호를 확인해 주세요.";
+    const CHECK_CERT: &str = "메일 서버 주소가 맞는지, 서버 인증서가 유효한지 확인해 주세요.";
+    if lower.contains("authentication") || lower.contains("(530)") || lower.contains("(535)") {
+        return Some(failure(
+            "메일 서버 로그인 실패",
+            "메일 서버가 로그인을 받아 주지 않았습니다",
+            CHECK_LOGIN,
+        ));
+    }
+    if lower.contains("certificate expired") {
+        return Some(failure(
+            "인증서 만료",
+            "메일 서버의 인증서가 만료됐습니다",
+            CHECK_CERT,
+        ));
+    }
+    if lower.contains("notvalidforname") || lower.contains("not valid for name") {
+        return Some(failure(
+            "인증서 주소 불일치",
+            "메일 서버의 인증서가 이 주소의 것이 아닙니다",
+            CHECK_CERT,
+        ));
+    }
+    if lower.contains("invalid peer certificate") {
+        return Some(failure(
+            "믿을 수 없는 인증서",
+            "메일 서버의 인증서를 믿을 수 없습니다",
+            CHECK_CERT,
+        ));
+    }
+    // TLS spoken to a STARTTLS port (or the other way round).
+    if lower.contains("corrupt message") || lower.contains("wrong version number") {
+        return Some(failure(
+            "보안 방식이 맞지 않음",
+            "메일 서버와 보안 방식이 맞지 않습니다",
+            "포트에 맞는 보안 방식을 고르세요. 보통 587은 STARTTLS, 465는 TLS입니다.",
+        ));
+    }
+    None
 }
 
 #[cfg(test)]
@@ -156,6 +203,38 @@ mod tests {
             "메일을 보내지 못함"
         );
         assert_eq!(describe("알 수 없음").reason, "보내지 못함");
+        // The library's words from real servers (smtp.gmail.com 587 and 465, expired.badssl.com).
+        let mail = |e: &str| describe(&format!("메일 발송 실패: {e}"));
+        let login = mail(
+            "permanent error (530): 5.7.0 Authentication Required. For more information, go to https://support.google.com/",
+        );
+        assert_eq!(login.reason, "메일 서버 로그인 실패");
+        assert_eq!(login.title, "메일 서버가 로그인을 받아 주지 않았습니다");
+        assert_eq!(
+            mail("permanent error (535): 5.7.8 Username and Password not accepted").reason,
+            "메일 서버 로그인 실패"
+        );
+        assert_eq!(
+            mail("Connection error: Connection error: invalid peer certificate: certificate expired: verification time 1797865041 (UNIX)").reason,
+            "인증서 만료"
+        );
+        assert_eq!(
+            mail("Connection error: invalid peer certificate: NotValidForName").reason,
+            "인증서 주소 불일치"
+        );
+        assert_eq!(
+            mail("Connection error: invalid peer certificate: UnknownIssuer").reason,
+            "믿을 수 없는 인증서"
+        );
+        let port = mail(
+            "Connection error: Connection error: received corrupt message of type InvalidContentType",
+        );
+        assert_eq!(port.reason, "보안 방식이 맞지 않음");
+        assert!(port.hint.contains("587은 STARTTLS, 465는 TLS"));
+        assert_eq!(
+            mail("permanent error (550): mailbox unavailable").reason,
+            "메일을 보내지 못함"
+        );
         assert_eq!(describe("응답 코드 abc").reason, "보내지 못함");
     }
 }
