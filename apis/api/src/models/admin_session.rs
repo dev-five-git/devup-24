@@ -18,6 +18,8 @@ pub struct Model {
     pub user_agent: Option<String>,
     #[sea_orm(default_value = "NOW()")]
     pub created_at: DateTimeWithTimeZone,
+    /// Version whose 새 버전 띠 this session closed. A security release closed here returns at the next login (SCR-03-10).
+    pub dismissed_update: Option<String>,
     #[sea_orm(belongs_to, from = "admin_user_id", to = "id")]
     pub admin_user: HasOne<super::admin_user::Entity>,
 }

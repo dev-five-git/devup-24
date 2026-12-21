@@ -83,6 +83,20 @@ describe('AdminLayout', () => {
     expect(container.textContent).toContain('본문')
   })
 
+  it('notes a newer release under the menu (SCR-03-10)', async () => {
+    serve({
+      '/api/auth/me': { username: 'admin' },
+      '/api/system/update': { available: true },
+    })
+    const { container } = render(await AdminLayout({ children: null }))
+    expect(container.querySelector('aside')?.textContent).toContain(
+      'v0.1.0 · 새 버전 있음',
+    )
+    expect(container.querySelector('dialog')?.textContent).toContain(
+      'v0.1.0 · 새 버전 있음',
+    )
+  })
+
   it('hides the count without open incidents', async () => {
     serve({ '/api/auth/me': { username: 'admin' } })
     const { container } = render(await AdminLayout({ children: null }))
@@ -101,9 +115,11 @@ describe('loadDashboard', () => {
       monitors: [],
       servedAt: NOW,
       timezone: 'Asia/Seoul',
+      update: { current: '', latest: null, show: false },
       username: '',
       warnings: { delivery: null, probe: null },
     })
+    expect(get).toHaveBeenCalledWith('/api/system/update')
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })
     expect(get).toHaveBeenCalledWith('/api/system/warnings')
   })
@@ -192,6 +208,46 @@ describe('DashboardPage', () => {
     expect(
       container.querySelector('main a[href="/channels"]')?.textContent,
     ).toBe('알림 채널 확인')
+  })
+
+  it('ends the banners with 새 버전 안내 (SCR-03-10)', async () => {
+    serve({
+      ...api,
+      '/api/system/update': {
+        available: true,
+        current: '0.1.0',
+        latest: {
+          notesUrl:
+            'https://github.com/dev-five-git/devup-24/releases/tag/v0.1.2',
+          security: true,
+          version: '0.1.2',
+        },
+        show: true,
+      },
+    })
+    const { container } = render(await DashboardPage({}))
+    const banner = container.querySelector('main > div') as HTMLElement
+    expect(banner.textContent).toStartWith(
+      '보안 수정이 들어간 새 버전 v0.1.2가 나왔습니다지금 쓰는 버전은 v0.1.0입니다. 업데이트하기 전에 백업해 주세요.바뀐 점 보기업데이트 방법',
+    )
+    const links = [...banner.querySelectorAll('a')]
+    expect(links.map((a) => [a.textContent, a.getAttribute('target')])).toEqual(
+      [
+        ['바뀐 점 보기', '_blank'],
+        ['업데이트 방법', '_blank'],
+      ],
+    )
+    expect(links[0].getAttribute('href')).toBe(
+      'https://github.com/dev-five-git/devup-24/releases/tag/v0.1.2',
+    )
+    expect(links[1].getAttribute('rel')).toBe('noreferrer')
+    const versions = [
+      ...banner.querySelectorAll<HTMLInputElement>('input[name="version"]'),
+    ]
+    expect(versions.map((v) => v.value)).toEqual(['0.1.2', '0.1.2'])
+    expect(
+      banner.querySelectorAll('button[aria-label="이 버전 다시 안 보기"]'),
+    ).toHaveLength(2)
   })
 
   it('applies the search filter from the address', async () => {

@@ -11,6 +11,8 @@ export interface IconButtonProps extends Omit<
   /** Accessible name; the button shows only the icon. */
   label: string
   iconColor?: string
+  /** sm: 32px from the PC breakpoint (✕ of a banner, 03-10), still 44px on mobile. */
+  size?: 'md' | 'sm'
 }
 
 /**
@@ -21,6 +23,7 @@ export function IconButton({
   icon,
   label,
   iconColor = '$title',
+  size = 'md',
   type = 'button',
   ...props
 }: IconButtonProps) {
@@ -33,7 +36,7 @@ export function IconButton({
       bg="transparent"
       border="none"
       borderRadius="8px"
-      boxSize="44px"
+      boxSize={size === 'sm' ? ['44px', null, null, null, '32px'] : '44px'}
       cursor="pointer"
       flexShrink="0"
       p="0"
@@ -44,7 +47,7 @@ export function IconButton({
       }}
       {...props}
     >
-      <Icon bg={iconColor} name={icon} size="24px" />
+      <Icon bg={iconColor} name={icon} size={size === 'sm' ? '20px' : '24px'} />
     </Center>
   )
 }

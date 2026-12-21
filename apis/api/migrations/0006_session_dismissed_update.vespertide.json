@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "Version whose 새 버전 띠 this session closed. A security release closed here returns at the next login (SCR-03-10).",
+        "name": "dismissed_update",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "admin_session",
+      "type": "add_column"
+    }
+  ],
+  "comment": "session dismissed update",
+  "created_at": "2026-12-21T06:27:18Z",
+  "id": "069989c7-3395-4ec7-a5a2-7bd061066693",
+  "version": 6
+}

@@ -1,4 +1,4 @@
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
 import { Icon, type IconName } from './Icon'
@@ -11,15 +11,24 @@ export interface BannerProps {
   title: string
   /** The second line. */
   children: ReactNode
-  /** One button; on Mobile 360 it goes under the text across the banner (03-7-M 20:12743). */
+  /** Buttons; on Mobile 360 they go under the text across the banner (03-7-M 20:12743). */
   action: ReactNode
+  /** ✕ at the end on PC; on Mobile 360 it stays beside the title. */
+  close?: ReactNode
 }
 
 /**
  * 띠 above the dashboard (Figma 11:6292, 11:7094, 11:7081): 감시 서버 인터넷 이상 (danger),
  * 알림 발송 실패 (warning), 연결 끊김 (neutral). Stacked in that order (명세 11:11591).
  */
-export function Banner({ tone, icon, title, children, action }: BannerProps) {
+export function Banner({
+  tone,
+  icon,
+  title,
+  children,
+  action,
+  close,
+}: BannerProps) {
   return (
     <Flex
       alignItems={['stretch', null, null, null, 'center']}
@@ -82,8 +91,19 @@ export function Banner({ tone, icon, title, children, action }: BannerProps) {
             {children}
           </Text>
         </VStack>
+        {close && (
+          <Box
+            display={['block', null, null, null, 'none']}
+            m="-12px -12px 0 0"
+          >
+            {close}
+          </Box>
+        )}
       </Flex>
       {action}
+      {close && (
+        <Box display={['none', null, null, null, 'block']}>{close}</Box>
+      )}
     </Flex>
   )
 }

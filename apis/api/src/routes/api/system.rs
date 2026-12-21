@@ -4,11 +4,19 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::{DateTime, Utc};
-use sea_orm::{ColumnTrait, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
-use serde::Serialize;
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder,
+    QuerySelect, Set,
+};
+use serde::{Deserialize, Serialize};
 use vespera::Schema;
-use vespera::axum::Json;
 use vespera::axum::extract::State;
+use vespera::axum::{Extension, Json};
+
+use crate::auth::CurrentAdmin;
+use crate::models::admin_session;
+use crate::services::settings;
+use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KEY, UpdateCheck};
 
 use crate::engine::check::FAILED;
 use crate::engine::probe;
@@ -174,6 +182,142 @@ pub async fn warnings(State(state): State<AppState>) -> ApiResult<SystemWarnings
         probe: probe_warning(&state).await?,
         delivery: delivery_warning(&state).await?,
     }))
+}
+
+/// 새 버전 안내 (SCR-03-10) and the version line under the sidebar.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateView {
+    /// This build, e.g. "0.1.0".
+    pub current: String,
+    /// Latest stable release seen by the last check.
+    pub latest: Option<Release>,
+    /// latest is newer than this build ("v0.1.0 · 새 버전 있음").
+    pub available: bool,
+    /// The banner shows: available and not closed (a security release only per session).
+    pub show: bool,
+    /// The daily check is on (SCR-13 일반).
+    pub enabled: bool,
+    pub checked_at: Option<DateTime<Utc>>,
+    /// Why the last check failed.
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DismissUpdate {
+    /// The version shown in the banner.
+    pub version: String,
+}
+
+async fn update_view(state: &AppState, admin: &CurrentAdmin) -> Result<UpdateView, ApiError> {
+    let check: UpdateCheck = settings::get(&state.db, UPDATE_KEY)
+        .await?
+        .unwrap_or_default();
+    let dismissed: Dismissed = settings::get(&state.db, DISMISSED_KEY)
+        .await?
+        .unwrap_or_default();
+    let session = admin_session::Entity::find_by_id(admin.session_id)
+        .one(&state.db)
+        .await?;
+    let session_dismissed = session.and_then(|s| s.dismissed_update);
+    let latest = check.latest.filter(|_| check.enabled);
+    Ok(UpdateView {
+        current: update::CURRENT.to_string(),
+        available: latest
+            .as_ref()
+            .is_some_and(|r| update::is_newer(&r.version, update::CURRENT)),
+        show: update::shows(
+            latest.as_ref(),
+            dismissed.version.as_deref(),
+            session_dismissed.as_deref(),
+        ),
+        latest,
+        enabled: check.enabled,
+        checked_at: check.checked_at,
+        error: check.error,
+    })
+}
+
+/// SCR-03-10: whether a newer release is out and whether its banner shows.
+#[vespera::route(get, path = "/update", tags = ["system"])]
+pub async fn update_status(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+) -> ApiResult<UpdateView> {
+    Ok(Json(update_view(&state, &admin).await?))
+}
+
+/// ✕ on the banner (이 버전 다시 안 보기). A security release is closed for this session only.
+#[vespera::route(post, path = "/update/dismiss", tags = ["system"])]
+pub async fn dismiss_update(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+    Json(input): Json<DismissUpdate>,
+) -> ApiResult<UpdateView> {
+    let check: UpdateCheck = settings::get(&state.db, UPDATE_KEY)
+        .await?
+        .unwrap_or_default();
+    let security = check
+        .latest
+        .as_ref()
+        .is_some_and(|r| r.security && r.version == input.version);
+    if !security {
+        settings::put(
+            &state.db,
+            DISMISSED_KEY,
+            &Dismissed {
+                version: Some(input.version.clone()),
+            },
+        )
+        .await?;
+    }
+    if let Some(session) = admin_session::Entity::find_by_id(admin.session_id)
+        .one(&state.db)
+        .await?
+    {
+        let mut am = session.into_active_model();
+        am.dismissed_update = Set(Some(input.version));
+        am.update(&state.db).await?;
+    }
+    Ok(Json(update_view(&state, &admin).await?))
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateSettings {
+    /// Daily check for a new release (off for servers without internet).
+    pub enabled: bool,
+}
+
+/// SCR-13 일반: turn the daily check on or off. Off hides the banner and the sidebar note.
+#[vespera::route(put, path = "/update", tags = ["system"])]
+pub async fn put_update(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+    Json(input): Json<UpdateSettings>,
+) -> ApiResult<UpdateView> {
+    let mut check: UpdateCheck = settings::get(&state.db, UPDATE_KEY)
+        .await?
+        .unwrap_or_default();
+    check.enabled = input.enabled;
+    settings::put(&state.db, UPDATE_KEY, &check).await?;
+    Ok(Json(update_view(&state, &admin).await?))
+}
+
+/// Checks for a new release now (SCR-13 [지금 확인]).
+#[vespera::route(post, path = "/update/check", tags = ["system"])]
+pub async fn check_update(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+) -> ApiResult<UpdateView> {
+    let http = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent(concat!("Devup24/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(ApiError::internal)?;
+    update::check(&state.db, &http).await;
+    Ok(Json(update_view(&state, &admin).await?))
 }
 
 #[cfg(test)]

@@ -4,7 +4,16 @@ import { version } from '../../../package.json'
 import { SidebarNav } from './SidebarNav'
 
 /** Admin / Sidebar (Figma 4:1026). PC only: Mobile 360 opens the same menu from AdminDrawer. */
-export function AdminSidebar({ openIncidents }: { openIncidents: number }) {
+export interface AdminSidebarProps {
+  openIncidents: number
+  /** A newer release is out: the version line reads "v0.1.0 · 새 버전 있음" (SCR-03-10). */
+  newVersion?: boolean
+}
+
+export function AdminSidebar({
+  openIncidents,
+  newVersion = false,
+}: AdminSidebarProps) {
   return (
     <VStack
       as="aside"
@@ -33,7 +42,7 @@ export function AdminSidebar({ openIncidents }: { openIncidents: number }) {
           typography="devup24Caption12Regular"
           whiteSpace="pre"
         >
-          {`v${version}`}
+          {newVersion ? `v${version} · 새 버전 있음` : `v${version}`}
         </Text>
       </Flex>
     </VStack>

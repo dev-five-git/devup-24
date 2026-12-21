@@ -12,6 +12,41 @@ import { Toggle } from '../Toggle'
 
 const { NavItem } = await import('../NavItem')
 
+describe('Button links', () => {
+  it('opens another site in a new tab', () => {
+    const { container } = render(
+      <Button external href="https://example.com/notes" icon="arrow-up-right">
+        바뀐 점 보기
+      </Button>,
+    )
+    const link = container.querySelector('a')
+    expect(link?.getAttribute('href')).toBe('https://example.com/notes')
+    expect(link?.getAttribute('target')).toBe('_blank')
+    expect(link?.getAttribute('rel')).toBe('noreferrer')
+  })
+
+  it('keeps in-app links in the same tab', () => {
+    const { container } = render(
+      <Button href="/channels">알림 채널 확인</Button>,
+    )
+    expect(container.querySelector('a')?.hasAttribute('target')).toBe(false)
+  })
+
+  it.each(['primary', 'secondary', 'ghost', 'danger'] as const)(
+    'renders the %s variant at both sizes',
+    (variant) => {
+      for (const size of ['md', 'sm'] as const) {
+        const { container } = render(
+          <Button size={size} touch variant={variant}>
+            저장
+          </Button>,
+        )
+        expect(container.querySelector('button')?.textContent).toBe('저장')
+      }
+    },
+  )
+})
+
 describe('Button', () => {
   it('renders a native button with type=button by default', () => {
     const { container } = render(<Button>저장</Button>)

@@ -20,6 +20,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   touch?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
+  /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
+  external?: boolean
 }
 
 /** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. With href it is a link. */
@@ -30,11 +32,15 @@ export function Button({
   iconColor,
   touch = false,
   href,
+  external = false,
   children,
   type = 'button',
   ...props
 }: ButtonProps) {
   const touchSm = touch && size === 'sm'
+  const link = external
+    ? { href, rel: 'noreferrer', target: '_blank' }
+    : { href }
   return (
     <Center
       _disabled={{
@@ -86,7 +92,7 @@ export function Button({
             : ['44px', null, null, null, '32px']
           : { md: '40px', sm: '32px' }[size]
       }
-      props={href ? { href } : { type }}
+      props={href ? link : { type }}
       px={
         touchSm
           ? ['20px', null, null, null, '16px']

@@ -107,3 +107,23 @@ describe('bulkAction', () => {
     expect(bulkToast({ id: 3, kind: 'pause' })).toBeNull()
   })
 })
+
+describe('dismissUpdate', () => {
+  it('closes the version shown in the banner and re-renders', async () => {
+    const { dismissUpdate } = await import('../update')
+    post.mockResolvedValue({ data: { show: false } })
+    const data = new FormData()
+    data.set('version', '0.1.2')
+    await dismissUpdate(data)
+    expect(post).toHaveBeenCalledWith('/api/system/update/dismiss', {
+      body: { version: '0.1.2' },
+    })
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it('does nothing without a version', async () => {
+    const { dismissUpdate } = await import('../update')
+    await dismissUpdate(new FormData())
+    expect(post).not.toHaveBeenCalled()
+  })
+})

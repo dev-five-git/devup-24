@@ -7,7 +7,16 @@ import { MobileMenu } from './MobileMenu'
 import { SidebarNav } from './SidebarNav'
 
 /** 메뉴 열림 (SCR-03-M2 11:8604): the sidebar menu in a drawer on Mobile 360. */
-export function AdminDrawer({ openIncidents }: { openIncidents: number }) {
+export interface AdminDrawerProps {
+  openIncidents: number
+  /** A newer release is out: the version line reads "v0.1.0 · 새 버전 있음" (SCR-03-10). */
+  newVersion?: boolean
+}
+
+export function AdminDrawer({
+  openIncidents,
+  newVersion = false,
+}: AdminDrawerProps) {
   return (
     <MobileMenu>
       <VStack h="100%">
@@ -31,7 +40,7 @@ export function AdminDrawer({ openIncidents }: { openIncidents: number }) {
             typography="devup24Caption12Regular"
             whiteSpace="pre"
           >
-            {`v${version}`}
+            {newVersion ? `v${version} · 새 버전 있음` : `v${version}`}
           </Text>
         </Flex>
       </VStack>

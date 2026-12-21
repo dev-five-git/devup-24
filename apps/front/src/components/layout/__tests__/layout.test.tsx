@@ -135,3 +135,27 @@ describe('AdminDrawer', () => {
     expect(dialog.open).toBe(false)
   })
 })
+
+describe('UpdateBanner', () => {
+  it('names an ordinary release plainly and hides when closed', async () => {
+    const { UpdateBanner } = await import('../UpdateBanner')
+    const latest = {
+      notesUrl: 'https://example.com/v0.2.0',
+      security: false,
+      version: '0.2.0',
+    }
+    const shown = render(
+      <UpdateBanner update={{ current: '0.1.0', latest, show: true }} />,
+    ).container
+    expect(shown.textContent).toStartWith('새 버전 v0.2.0가 나왔습니다')
+    expect(shown.firstElementChild).toMatchSnapshot()
+    const closed = render(
+      <UpdateBanner update={{ current: '0.1.0', latest, show: false }} />,
+    ).container
+    expect(closed.innerHTML).toBe('')
+    const none = render(
+      <UpdateBanner update={{ current: '0.1.0', latest: null, show: true }} />,
+    ).container
+    expect(none.innerHTML).toBe('')
+  })
+})

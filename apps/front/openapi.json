@@ -2685,6 +2685,148 @@
         }
       }
     },
+    "/api/system/update": {
+      "get": {
+        "operationId": "update_status",
+        "tags": [
+          "system"
+        ],
+        "summary": "SCR-03-10: whether a newer release is out and whether its banner shows.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "put_update",
+        "tags": [
+          "system"
+        ],
+        "summary": "SCR-13 일반: turn the daily check on or off. Off hides the banner and the sidebar note.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/update/check": {
+      "post": {
+        "operationId": "check_update",
+        "tags": [
+          "system"
+        ],
+        "summary": "Checks for a new release now (SCR-13 [지금 확인]).",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/update/dismiss": {
+      "post": {
+        "operationId": "dismiss_update",
+        "tags": [
+          "system"
+        ],
+        "summary": "✕ on the banner (이 버전 다시 안 보기). A security release is closed for this session only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/system/warnings": {
       "get": {
         "operationId": "warnings",
@@ -3168,6 +3310,18 @@
           "channelName",
           "otherChannels",
           "alertAt"
+        ]
+      },
+      "DismissUpdate": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The version shown in the banner."
+          }
+        },
+        "required": [
+          "version"
         ]
       },
       "DnsRecordType": {
@@ -4601,6 +4755,27 @@
           "message"
         ]
       },
+      "Release": {
+        "type": "object",
+        "properties": {
+          "notesUrl": {
+            "type": "string",
+            "description": "바뀐 점 보기: the release page of the public repository."
+          },
+          "security": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "description": "\"0.1.2\" (no leading v)."
+          }
+        },
+        "required": [
+          "version",
+          "security",
+          "notesUrl"
+        ]
+      },
       "RetentionInput": {
         "type": "object",
         "properties": {
@@ -5123,6 +5298,74 @@
           "message",
           "certExpiresAt",
           "testedAt"
+        ]
+      },
+      "UpdateSettings": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Daily check for a new release (off for servers without internet)."
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "UpdateView": {
+        "type": "object",
+        "description": "새 버전 안내 (SCR-03-10) and the version line under the sidebar.",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "latest is newer than this build (\"v0.1.0 · 새 버전 있음\")."
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "current": {
+            "type": "string",
+            "description": "This build, e.g. \"0.1.0\"."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "The daily check is on (SCR-13 일반)."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the last check failed."
+          },
+          "latest": {
+            "description": "Latest stable release seen by the last check.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Release"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "show": {
+            "type": "boolean",
+            "description": "The banner shows: available and not closed (a security release only per session)."
+          }
+        },
+        "required": [
+          "current",
+          "latest",
+          "available",
+          "show",
+          "enabled",
+          "checkedAt",
+          "error"
         ]
       },
       "Uptime": {

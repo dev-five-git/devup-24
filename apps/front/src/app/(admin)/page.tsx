@@ -17,6 +17,7 @@ import { SelectionScope } from '@/components/dashboard/SelectionScope'
 import { StatusCounts } from '@/components/dashboard/StatusCounts'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
+import { UpdateBanner } from '@/components/layout/UpdateBanner'
 import { loadDashboard } from '@/lib/dashboard'
 
 import { bulkAction } from './bulk'
@@ -57,6 +58,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           />
         )}
         <ConnectionBanner />
+        <UpdateBanner update={data.update} />
         <StatusCounts counts={data.counts} filter={active} />
         <Box display={['block', null, null, null, 'none']}>
           <MobileStatusCounts counts={data.counts} />

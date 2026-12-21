@@ -21,16 +21,18 @@ export default async function AdminLayout({
     const setup = await api.get('/api/setup')
     redirect(setup.data?.needsSetup ? '/setup' : '/login')
   }
-  const [open, settings] = await Promise.all([
+  const [open, settings, update] = await Promise.all([
     api.get('/api/incidents', { query: { state: 'open' } }),
     api.get('/api/settings'),
+    api.get('/api/system/update'),
   ])
   const openIncidents = open.data?.length ?? 0
+  const newVersion = update.data?.available ?? false
   return (
     <LiveStatus timezone={settings.data?.timezone ?? 'Asia/Seoul'}>
       <Flex bg="$canvas" minH="100dvh">
-        <AdminSidebar openIncidents={openIncidents} />
-        <AdminDrawer openIncidents={openIncidents} />
+        <AdminSidebar newVersion={newVersion} openIncidents={openIncidents} />
+        <AdminDrawer newVersion={newVersion} openIncidents={openIncidents} />
         <VStack flex="1" minW="0">
           {children}
         </VStack>

@@ -71,7 +71,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
 "<div>
   <header class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-bottom-0-solid_s_1px_s__dl_borderDefault--255 gap-0-4px--255 gap-4-12px--255 height-0-56px--255 height-4-64px--255 padding-left-0-4px--255 padding-left-4-32px--255 padding-right-0-4px--255 padding-right-4-24px--255">
     <div class="display-0-block--255 display-4-none--255">
-      <button aria-label="메뉴 열기" aria-controls="admin-menu" aria-haspopup="dialog" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 width-0-44px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 " type="button">
+      <button aria-label="메뉴 열기" aria-controls="admin-menu" aria-haspopup="dialog" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 height-0-44px--255 width-0-44px--255 " type="button">
         <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--title); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/list.svg);">
         </div>
       </button>
@@ -129,7 +129,7 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
       <div class="flex-0-1--255">
       </div>
       <form method="dialog">
-        <button aria-label="메뉴 닫기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 width-0-44px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 " type="submit">
+        <button aria-label="메뉴 닫기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 height-0-44px--255 width-0-44px--255 " type="submit">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--title); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/x.svg);">
           </div>
         </button>
@@ -194,4 +194,59 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
     </div>
   </div>
 </dialog>"
+`;
+
+exports[`UpdateBanner names an ordinary release plainly and hides when closed 1`] = `
+"<div class="display-0-flex--0 align-items-0-stretch--255 align-items-4-center--255 border-radius-0-8px--255 flex-direction-0-column--255 flex-direction-4-row--255 gap-0-12px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-16px--255 padding-bottom-4-12px--255 padding-top-0-16px--255 padding-top-4-12px--255 width-0-100_pc_--255 background-0-_dl_statusPendingBg--255 border-0-solid_s_1px_s__dl_statusPendingFg--255">
+  <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-4-center--255 flex-0-1--255 gap-0-10px--255 gap-4-12px--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-fill.svg);">
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+      <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
+        새 버전 v0.2.0가 나왔습니다
+      </span>
+      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+        지금 쓰는 버전은 v0.1.0입니다. 업데이트하기 전에 백업해 주세요.
+      </span>
+    </div>
+    <div class="display-0-block--255 display-4-none--255 margin-0--12px_s_-12px_s_0_s_0--255">
+      <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')">
+        <input type="hidden" value="0.2.0" name="version">
+        <button aria-label="이 버전 다시 안 보기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 height-0-44px--255 height-4-32px--255 width-0-44px--255 width-4-32px--255 " type="submit">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+          </div>
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="display-0-flex--0 gap-0-8px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 flex-4-initial--255">
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 gap-4-6px--255 height-0-44px--255 height-4-32px--255 padding-right-0-20px--255 padding-right-4-16px--255 padding-left-0-20px--255 padding-left-4-16px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="https://example.com/v0.2.0" rel="noreferrer" target="_blank">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/arrow-up-right.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+          바뀐 점 보기
+        </span>
+      </a>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 flex-4-initial--255">
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-4-6px--255 height-0-44px--255 height-4-32px--255 padding-right-0-20px--255 padding-right-4-16px--255 padding-left-0-20px--255 padding-left-4-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="https://github.com/dev-five-git/devup-24#업데이트" rel="noreferrer" target="_blank">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/arrow-up-right.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+          업데이트 방법
+        </span>
+      </a>
+    </div>
+  </div>
+  <div class="display-0-none--255 display-4-block--255">
+    <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')">
+      <input type="hidden" value="0.2.0" name="version">
+      <button aria-label="이 버전 다시 안 보기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255 background-0-_dl_pressed-_a__c_active-255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255 height-0-44px--255 height-4-32px--255 width-0-44px--255 width-4-32px--255 " type="submit">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+        </div>
+      </button>
+    </form>
+  </div>
+</div>"
 `;

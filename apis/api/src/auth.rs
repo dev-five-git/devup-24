@@ -62,6 +62,8 @@ const PUBLIC_PATHS: [&str; 4] = [
 pub struct CurrentAdmin {
     pub id: i32,
     pub username: String,
+    /// The admin_session row of this request.
+    pub session_id: i32,
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -252,6 +254,7 @@ pub async fn guard(State(state): State<AppState>, mut req: Request, next: Next) 
     req.extensions_mut().insert(CurrentAdmin {
         id: admin.id,
         username: admin.username,
+        session_id: session.id,
     });
     next.run(req).await
 }

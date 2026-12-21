@@ -138,6 +138,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
         probe: Mutex::new(ProbeState::default()),
     });
     tokio::spawn(supervise(shared.clone(), rx));
+    tokio::spawn(crate::services::update::run(db.clone()));
     tokio::spawn(housekeeping(db));
     EngineHandle { tx, events, shared }
 }

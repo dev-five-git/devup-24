@@ -55,6 +55,12 @@
       "type": "timestamptz",
       "nullable": false,
       "default": "NOW()"
+    },
+    {
+      "name": "dismissed_update",
+      "type": "text",
+      "nullable": true,
+      "comment": "Version whose 새 버전 띠 this session closed. A security release closed here returns at the next login (SCR-03-10)."
     }
   ]
 }
