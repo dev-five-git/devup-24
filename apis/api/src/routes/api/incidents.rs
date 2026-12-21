@@ -17,7 +17,8 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{incident, monitor};
+use crate::models::{check_result, incident, monitor};
+use crate::notify::{FINAL_ATTEMPT, retry_offsets};
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema, PartialEq, Eq)]
@@ -35,6 +36,8 @@ pub struct IncidentQuery {
     pub monitor_id: Option<i32>,
     /// Look back this many days (1 to 365, default 30).
     pub days: Option<i64>,
+    /// Start of the period instead of days, e.g. local midnight for 오늘 (SCR-06 기간).
+    pub since: Option<DateTime<Utc>>,
     pub state: Option<IncidentState>,
 }
 
@@ -49,9 +52,11 @@ pub struct IncidentItem {
     pub duration_seconds: i64,
     pub cause: Option<String>,
     pub note: Option<String>,
+    /// 보낸 알림: every delivery attempt recorded for the incident (SCR-06 "4건").
+    pub alerts_sent: i64,
 }
 
-fn item(i: incident::Model, name: String) -> IncidentItem {
+fn item(i: incident::Model, name: String, alerts_sent: i64) -> IncidentItem {
     let started = i.started_at.with_timezone(&Utc);
     let resolved = i.resolved_at.map(|t| t.with_timezone(&Utc));
     IncidentItem {
@@ -65,7 +70,31 @@ fn item(i: incident::Model, name: String) -> IncidentItem {
         resolved_at: resolved,
         cause: i.cause,
         note: i.note,
+        alerts_sent,
     }
+}
+
+/// Delivery attempts per incident.
+async fn alert_counts(
+    db: &sea_orm::DatabaseConnection,
+    ids: Vec<i32>,
+) -> Result<HashMap<i32, i64>, sea_orm::DbErr> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let rows: Vec<(Option<i32>, i64)> = notification_log::Entity::find()
+        .select_only()
+        .column(notification_log::Column::IncidentId)
+        .column_as(notification_log::Column::Id.count(), "n")
+        .filter(notification_log::Column::IncidentId.is_in(ids))
+        .group_by(notification_log::Column::IncidentId)
+        .into_tuple()
+        .all(db)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(id, n)| id.map(|id| (id, n)))
+        .collect())
 }
 
 #[vespera::route(get, tags = ["incidents"])]
@@ -89,7 +118,9 @@ pub async fn list(
     if names.is_empty() {
         return Ok(Json(vec![]));
     }
-    let since = Utc::now() - Duration::days(q.days.unwrap_or(30).clamp(1, 365));
+    let since = q
+        .since
+        .unwrap_or_else(|| Utc::now() - Duration::days(q.days.unwrap_or(30).clamp(1, 365)));
     let mut iq = incident::Entity::find()
         .filter(incident::Column::MonitorId.is_in(names.keys().copied().collect::<Vec<_>>()))
         .filter(incident::Column::StartedAt.gte(since.fixed_offset()));
@@ -103,11 +134,13 @@ pub async fn list(
         .limit(500)
         .all(&state.db)
         .await?;
+    let counts = alert_counts(&state.db, rows.iter().map(|i| i.id).collect()).await?;
     Ok(Json(
         rows.into_iter()
             .map(|i| {
                 let n = names.get(&i.monitor_id).cloned().unwrap_or_default();
-                item(i, n)
+                let sent = counts.get(&i.id).copied().unwrap_or(0);
+                item(i, n, sent)
             })
             .collect(),
     ))
@@ -120,8 +153,167 @@ pub struct DeliveryItem {
     pub channel_kind: Option<NotificationKind>,
     pub event: NotificationEvent,
     pub success: bool,
+    /// Raw detail, kept for 상세 확인 기록 only.
     pub error: Option<String>,
+    /// What the screen shows for a failed send: 응답 없음 (시간 초과), 응답 코드 500….
+    pub reason: Option<String>,
+    /// 1 for the first send, 2 and 3 for 다시 보내기.
+    pub attempt: i16,
+    /// A failed send that is sent again: minutes until the next try (1분 뒤 다시 보냄).
+    pub retry_in_minutes: Option<i64>,
     pub sent_at: DateTime<Utc>,
+}
+
+/// Short Korean wording for a failed send; the notifier's text carries the library's error.
+pub fn delivery_reason(error: &str) -> String {
+    let lower = error.to_lowercase();
+    if let Some(at) = error.find("응답 코드 ") {
+        return error[at..].trim().to_string();
+    }
+    if lower.contains("timed out") || lower.contains("timeout") {
+        return "응답 없음 (시간 초과)".to_string();
+    }
+    if lower.contains("connection refused") {
+        return "연결 거부".to_string();
+    }
+    if lower.contains("dns error") || lower.contains("failed to lookup address") {
+        return "주소를 찾을 수 없음".to_string();
+    }
+    "보내지 못함".to_string()
+}
+
+/// Minutes until the try after `attempt` (1 → 1분, 2 → 4분 more); none after the last.
+pub fn retry_gap(attempt: i16, offsets: [u64; 2]) -> Option<i64> {
+    let at = |n: i16| -> u64 {
+        match n {
+            1 => 0,
+            2 => offsets[0],
+            _ => offsets[1],
+        }
+    };
+    (attempt < FINAL_ATTEMPT).then(|| {
+        let gap = at(attempt + 1).saturating_sub(at(attempt));
+        i64::try_from(gap.div_ceil(60)).unwrap_or(i64::MAX)
+    })
+}
+
+/// Where a check sits in the outage (SCR-06-2 확인 기록).
+#[derive(Debug, Clone, Serialize, Schema, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum CheckPhase {
+    /// A failure before the outage: 확인 중 step/of.
+    Confirming,
+    /// The failure that opened the outage: → 장애 시작.
+    Started,
+    /// A success while recovering: 회복 확인 step/of.
+    Recovering,
+    /// The success that closed it: 회복 확인 step/of → 회복.
+    Recovered,
+}
+
+#[derive(Debug, Clone, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct IncidentCheck {
+    pub checked_at: DateTime<Utc>,
+    pub ok: bool,
+    pub latency_ms: Option<i32>,
+    /// 응답 코드 200, 시간 초과 30초….
+    pub text: String,
+    pub phase: Option<CheckPhase>,
+    pub step: Option<i32>,
+    pub of: Option<i32>,
+    /// Set on a row standing for checks left out of a long outage: how many.
+    pub skipped: Option<i64>,
+}
+
+/// Checks kept on each side of a long outage; the rest becomes one 생략 row.
+const KEEP_EACH_SIDE: usize = 6;
+
+/// The checks around an incident with their phase: the last success before it, the failures
+/// that confirmed it, and the successes that closed it. A long outage keeps its first and last
+/// rows and says how many lie between.
+pub fn incident_checks(
+    rows: &[check_result::Model],
+    started_at: DateTime<Utc>,
+    failure_threshold: i32,
+    recovery_threshold: i32,
+) -> Vec<IncidentCheck> {
+    let text = |r: &check_result::Model| {
+        r.summary
+            .clone()
+            .or_else(|| r.message.clone())
+            .unwrap_or_else(|| {
+                if r.ok {
+                    "-".to_string()
+                } else {
+                    crate::engine::check::FAILED.to_string()
+                }
+            })
+    };
+    let mut out: Vec<IncidentCheck> = Vec::new();
+    let mut failures = 0;
+    let mut successes = 0;
+    let mut open = false;
+    for r in rows {
+        let at = r.checked_at.with_timezone(&Utc);
+        let (phase, step, of) = if !open {
+            if r.ok {
+                failures = 0;
+                (None, None, None)
+            } else {
+                failures += 1;
+                if at >= started_at {
+                    open = true;
+                    (Some(CheckPhase::Started), None, None)
+                } else {
+                    (
+                        Some(CheckPhase::Confirming),
+                        Some(failures),
+                        Some(failure_threshold),
+                    )
+                }
+            }
+        } else if r.ok {
+            successes += 1;
+            let phase = if r.status.as_deref() == Some("up") {
+                CheckPhase::Recovered
+            } else {
+                CheckPhase::Recovering
+            };
+            (Some(phase), Some(successes), Some(recovery_threshold))
+        } else {
+            successes = 0;
+            (None, None, None)
+        };
+        out.push(IncidentCheck {
+            checked_at: at,
+            ok: r.ok,
+            latency_ms: r.latency_ms,
+            text: text(r),
+            phase,
+            step,
+            of,
+            skipped: None,
+        });
+    }
+    if out.len() <= KEEP_EACH_SIDE * 2 + 1 {
+        return out;
+    }
+    let tail = out.split_off(out.len() - KEEP_EACH_SIDE);
+    let middle = out.split_off(KEEP_EACH_SIDE);
+    let first = &middle[0];
+    out.push(IncidentCheck {
+        checked_at: first.checked_at,
+        ok: false,
+        latency_ms: None,
+        text: String::new(),
+        phase: None,
+        step: None,
+        of: None,
+        skipped: i64::try_from(middle.len()).ok(),
+    });
+    out.extend(tail);
+    out
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -129,6 +321,37 @@ pub struct DeliveryItem {
 pub struct IncidentDetail {
     pub incident: IncidentItem,
     pub deliveries: Vec<DeliveryItem>,
+    /// 확인 기록 (SCR-06-2): from the last success before the outage to the one that ended it.
+    pub checks: Vec<IncidentCheck>,
+}
+
+/// The checks from the last success before `started` to `until` (oldest first).
+async fn checks_around(
+    db: &sea_orm::DatabaseConnection,
+    monitor_id: i32,
+    started: DateTime<Utc>,
+    until: Option<DateTime<Utc>>,
+) -> Result<Vec<check_result::Model>, sea_orm::DbErr> {
+    let of_monitor =
+        || check_result::Entity::find().filter(check_result::Column::MonitorId.eq(monitor_id));
+    let last_ok = of_monitor()
+        .filter(check_result::Column::Ok.eq(true))
+        .filter(check_result::Column::CheckedAt.lt(started.fixed_offset()))
+        .order_by_desc(check_result::Column::CheckedAt)
+        .one(db)
+        .await?;
+    let from = last_ok.map_or(started - Duration::hours(1), |r| {
+        r.checked_at.with_timezone(&Utc)
+    });
+    let mut q = of_monitor().filter(check_result::Column::CheckedAt.gte(from.fixed_offset()));
+    if let Some(end) = until {
+        q = q.filter(check_result::Column::CheckedAt.lte(end.fixed_offset()));
+    }
+    q.order_by_asc(check_result::Column::CheckedAt)
+        .order_by_asc(check_result::Column::Id)
+        .limit(5000)
+        .all(db)
+        .await
 }
 
 async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
@@ -136,11 +359,19 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
         .one(&state.db)
         .await?
         .ok_or_else(|| ApiError::not_found("장애"))?;
-    let name = monitor::Entity::find_by_id(i.monitor_id)
+    let m = monitor::Entity::find_by_id(i.monitor_id)
         .one(&state.db)
-        .await?
-        .map(|m| m.name)
-        .unwrap_or_default();
+        .await?;
+    let started = i.started_at.with_timezone(&Utc);
+    let resolved = i.resolved_at.map(|t| t.with_timezone(&Utc));
+    let rows = checks_around(&state.db, i.monitor_id, started, resolved).await?;
+    let checks = incident_checks(
+        &rows,
+        started,
+        m.as_ref().map_or(1, |m| m.failure_threshold),
+        m.as_ref().map_or(1, |m| m.recovery_threshold),
+    );
+    let name = m.map(|m| m.name).unwrap_or_default();
     let logs = notification_log::Entity::find()
         .filter(notification_log::Column::IncidentId.eq(id))
         .order_by_asc(notification_log::Column::SentAt)
@@ -158,18 +389,30 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
             .map(|c| (c.id, c))
             .collect()
     };
+    let sent = i64::try_from(logs.len()).unwrap_or(i64::MAX);
+    let offsets = retry_offsets();
     Ok(IncidentDetail {
-        incident: item(i, name),
+        incident: item(i, name, sent),
+        checks,
         deliveries: logs
             .into_iter()
             .map(|l| {
                 let ch = l.channel_id.and_then(|c| channels.get(&c));
+                let attempt = l.attempt.unwrap_or(1);
                 DeliveryItem {
                     channel_name: ch.map(|c| c.name.clone()),
                     channel_kind: ch.map(|c| c.kind.clone()),
                     event: l.event,
                     success: l.success,
+                    reason: (!l.success)
+                        .then(|| delivery_reason(l.error.as_deref().unwrap_or_default())),
                     error: l.error,
+                    attempt,
+                    retry_in_minutes: if l.success {
+                        None
+                    } else {
+                        retry_gap(attempt, offsets)
+                    },
                     sent_at: l.sent_at.with_timezone(&Utc),
                 }
             })
@@ -188,7 +431,8 @@ pub async fn get_one(
 #[derive(Debug, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct NoteInput {
-    #[garde(length(chars, max = 5000))]
+    /// 메모: 1,000자까지 (SCR-06-2).
+    #[garde(length(chars, max = 1000))]
     pub note: Option<String>,
 }
 
@@ -211,4 +455,118 @@ pub async fn note(
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
     am.update(&state.db).await?;
     Ok(Json(load(&state, id).await?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(minute: i64, ok: bool, status: &str, summary: &str) -> check_result::Model {
+        let base = DateTime::parse_from_rfc3339("2026-11-06T02:15:00Z").unwrap();
+        check_result::Model {
+            id: minute,
+            monitor_id: 1,
+            checked_at: base + Duration::minutes(minute),
+            ok,
+            latency_ms: ok.then_some(400),
+            status_code: None,
+            message: None,
+            in_maintenance: false,
+            status: Some(status.to_string()),
+            summary: Some(summary.to_string()),
+            note: None,
+            duration_seconds: None,
+        }
+    }
+
+    #[test]
+    fn checks_read_like_06_2() {
+        let rows = [
+            row(0, true, "up", "응답 코드 200"),
+            row(1, false, "up", "시간 초과 30초"),
+            row(2, false, "up", "시간 초과 30초"),
+            row(3, false, "down", "시간 초과 30초"),
+            row(4, false, "down", "시간 초과 30초"),
+            row(5, true, "down", "응답 코드 200"),
+            row(6, false, "down", "응답 코드 503"),
+            row(7, true, "down", "응답 코드 200"),
+            row(8, true, "up", "응답 코드 200"),
+        ];
+        let started = rows[3].checked_at.with_timezone(&Utc);
+        let checks = incident_checks(&rows, started, 3, 2);
+        let phases: Vec<_> = checks
+            .iter()
+            .map(|c| (c.phase.clone(), c.step, c.of))
+            .collect();
+        assert_eq!(
+            phases,
+            vec![
+                (None, None, None),
+                (Some(CheckPhase::Confirming), Some(1), Some(3)),
+                (Some(CheckPhase::Confirming), Some(2), Some(3)),
+                (Some(CheckPhase::Started), None, None),
+                (None, None, None),
+                (Some(CheckPhase::Recovering), Some(1), Some(2)),
+                // A failure while recovering starts the count again.
+                (None, None, None),
+                (Some(CheckPhase::Recovering), Some(1), Some(2)),
+                (Some(CheckPhase::Recovered), Some(2), Some(2)),
+            ]
+        );
+        assert_eq!(checks[0].text, "응답 코드 200");
+        assert_eq!(checks[0].latency_ms, Some(400));
+        assert!(checks.iter().all(|c| c.skipped.is_none()));
+    }
+
+    #[test]
+    fn a_long_outage_keeps_both_ends() {
+        let mut rows = vec![
+            row(0, true, "up", "응답 코드 200"),
+            row(1, false, "down", "연결 거부"),
+        ];
+        rows.extend((2..40).map(|m| row(m, false, "down", "연결 거부")));
+        rows.push(row(40, true, "up", "응답 코드 200"));
+        let started = rows[1].checked_at.with_timezone(&Utc);
+        let checks = incident_checks(&rows, started, 1, 1);
+        assert_eq!(checks.len(), KEEP_EACH_SIDE * 2 + 1);
+        let gap = &checks[KEEP_EACH_SIDE];
+        assert_eq!(gap.skipped, Some(41 - 2 * 6));
+        assert_eq!(gap.checked_at, rows[6].checked_at.with_timezone(&Utc));
+        assert_eq!(checks[1].phase, Some(CheckPhase::Started));
+        assert_eq!(checks.last().unwrap().phase, Some(CheckPhase::Recovered));
+        // Missing wording falls back to 접속 실패 / -.
+        let mut bare = row(0, false, "down", "");
+        bare.summary = None;
+        let mut ok = row(1, true, "up", "");
+        ok.summary = None;
+        let plain = incident_checks(&[bare, ok], started, 1, 1);
+        assert_eq!(plain[0].text, "접속 실패");
+        assert_eq!(plain[1].text, "-");
+    }
+
+    #[test]
+    fn delivery_failures_read_in_korean() {
+        assert_eq!(
+            delivery_reason("발송 실패: error sending request: operation timed out"),
+            "응답 없음 (시간 초과)"
+        );
+        assert_eq!(delivery_reason("발송 실패: 응답 코드 500"), "응답 코드 500");
+        assert_eq!(
+            delivery_reason("발송 실패: tcp connect error: Connection refused (os error 61)"),
+            "연결 거부"
+        );
+        assert_eq!(
+            delivery_reason("발송 실패: dns error: failed to lookup address"),
+            "주소를 찾을 수 없음"
+        );
+        assert_eq!(delivery_reason("SMTP 550"), "보내지 못함");
+    }
+
+    #[test]
+    fn retries_come_one_then_four_minutes_later() {
+        assert_eq!(retry_gap(1, [60, 300]), Some(1));
+        assert_eq!(retry_gap(2, [60, 300]), Some(4));
+        assert_eq!(retry_gap(3, [60, 300]), None);
+        assert_eq!(retry_gap(1, [5, 10]), Some(1));
+    }
 }

@@ -752,6 +752,19 @@
             }
           },
           {
+            "name": "since",
+            "in": "query",
+            "description": "Start of the period instead of days, e.g. local midnight for 오늘 (SCR-06 기간).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
             "name": "state",
             "in": "query",
             "required": false,
@@ -3372,6 +3385,16 @@
           "customerId"
         ]
       },
+      "CheckPhase": {
+        "type": "string",
+        "description": "Where a check sits in the outage (SCR-06-2 확인 기록).",
+        "enum": [
+          "confirming",
+          "started",
+          "recovering",
+          "recovered"
+        ]
+      },
       "CheckPoint": {
         "type": "object",
         "properties": {
@@ -3667,6 +3690,11 @@
       "DeliveryItem": {
         "type": "object",
         "properties": {
+          "attempt": {
+            "type": "integer",
+            "format": "int16",
+            "description": "1 for the first send, 2 and 3 for 다시 보내기."
+          },
           "channelKind": {
             "anyOf": [
               {
@@ -3687,10 +3715,26 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Raw detail, kept for 상세 확인 기록 only."
           },
           "event": {
             "$ref": "#/components/schemas/NotificationEvent"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the screen shows for a failed send: 응답 없음 (시간 초과), 응답 코드 500…."
+          },
+          "retryInMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "A failed send that is sent again: minutes until the next try (1분 뒤 다시 보냄)."
           },
           "sentAt": {
             "type": "string",
@@ -3706,6 +3750,9 @@
           "event",
           "success",
           "error",
+          "reason",
+          "attempt",
+          "retryInMinutes",
           "sentAt"
         ]
       },
@@ -4004,9 +4051,81 @@
           "head"
         ]
       },
+      "IncidentCheck": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latencyMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "of": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckPhase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "skipped": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Set on a row standing for checks left out of a long outage: how many."
+          },
+          "step": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "text": {
+            "type": "string",
+            "description": "응답 코드 200, 시간 초과 30초…."
+          }
+        },
+        "required": [
+          "checkedAt",
+          "ok",
+          "latencyMs",
+          "text",
+          "phase",
+          "step",
+          "of",
+          "skipped"
+        ]
+      },
       "IncidentDetail": {
         "type": "object",
         "properties": {
+          "checks": {
+            "type": "array",
+            "description": "확인 기록 (SCR-06-2): from the last success before the outage to the one that ended it.",
+            "items": {
+              "$ref": "#/components/schemas/IncidentCheck"
+            }
+          },
           "deliveries": {
             "type": "array",
             "items": {
@@ -4019,12 +4138,18 @@
         },
         "required": [
           "incident",
-          "deliveries"
+          "deliveries",
+          "checks"
         ]
       },
       "IncidentItem": {
         "type": "object",
         "properties": {
+          "alertsSent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "보낸 알림: every delivery attempt recorded for the incident (SCR-06 \"4건\")."
+          },
           "cause": {
             "type": [
               "string",
@@ -4072,7 +4197,8 @@
           "resolvedAt",
           "durationSeconds",
           "cause",
-          "note"
+          "note",
+          "alertsSent"
         ]
       },
       "IncidentQuery": {
@@ -4100,6 +4226,14 @@
             ],
             "format": "int32"
           },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Start of the period instead of days, e.g. local midnight for 오늘 (SCR-06 기간)."
+          },
           "state": {
             "anyOf": [
               {
@@ -4115,6 +4249,7 @@
           "customerId",
           "monitorId",
           "days",
+          "since",
           "state"
         ]
       },
@@ -4942,7 +5077,8 @@
               "string",
               "null"
             ],
-            "maxLength": 5000
+            "description": "메모: 1,000자까지 (SCR-06-2).",
+            "maxLength": 1000
           }
         }
       },
