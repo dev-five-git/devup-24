@@ -2,9 +2,8 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import type { Ref } from 'react'
 
 import { Button } from '@/components/common/Button'
+import { CopyField } from '@/components/common/CopyField'
 import { Icon } from '@/components/common/Icon'
-
-import { CopyButton } from '../setup/CopyButton'
 
 export const RESET_PASSWORD_DOC =
   'https://github.com/dev-five-git/devup-24#비밀번호-다시-정하기'
@@ -85,29 +84,7 @@ export function ForgotPasswordDialog({
             서버에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의
             로그인은 모두 끊깁니다.
           </Text>
-          <Flex alignItems="center" gap="8px">
-            <Flex
-              alignItems="center"
-              bg="$subtle"
-              border="solid 1px $borderDefault"
-              borderRadius="8px"
-              flex="1"
-              h="40px"
-              minW="0"
-              overflowX="auto"
-              px="12px"
-            >
-              <Text
-                as="code"
-                color="$title"
-                typography="devup24Body14Medium"
-                whiteSpace="nowrap"
-              >
-                {command}
-              </Text>
-            </Flex>
-            <CopyButton text={command} />
-          </Flex>
+          <CopyField command={command} />
           <Flex
             _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
             alignItems="center"

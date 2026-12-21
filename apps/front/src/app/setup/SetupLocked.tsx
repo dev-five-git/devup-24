@@ -1,8 +1,7 @@
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Text, VStack } from '@devup-ui/react'
 
+import { CopyField } from '@/components/common/CopyField'
 import { RemainingTime } from '@/components/common/RemainingTime'
-
-import { CopyButton } from './CopyButton'
 
 /** Whole minutes left until `lockedUntil`, at least 1 while locked. */
 export function remainingMinutes(
@@ -58,28 +57,7 @@ export function SetupLocked({ minutes, command }: SetupLockedProps) {
           코드를 찾을 수 없으면 서버에서 아래 명령으로 새 코드를 만들 수
           있습니다.
         </Text>
-        <Flex alignItems="center" gap="8px">
-          <Flex
-            alignItems="center"
-            bg="$subtle"
-            border="solid 1px $borderDefault"
-            borderRadius="8px"
-            flex="1"
-            minW="0"
-            px="12px"
-            py="10px"
-          >
-            <Text
-              as="code"
-              color="$title"
-              flex="1"
-              typography="devup24Body14Medium"
-            >
-              {command}
-            </Text>
-          </Flex>
-          <CopyButton text={command} />
-        </Flex>
+        <CopyField command={command} />
       </VStack>
     </>
   )

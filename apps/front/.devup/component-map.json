@@ -120,6 +120,19 @@
       "artifactId": null,
       "states": [],
       "gaps": []
+    },
+    {
+      "mainComponent": "18:12714",
+      "name": "Copy Field",
+      "file": "src/components/common/CopyField.tsx",
+      "generated": ".devup/exports/18-12714.component.tsx",
+      "artifactId": "wx_hWIyZqsO_DrtYmlIUg8WOGD92HjA1qPW2m7Oz8q8",
+      "states": [
+        "default",
+        "copied (2s)",
+        "failed (command selected)"
+      ],
+      "gaps": []
     }
   ],
   "pending": [

@@ -1,0 +1,80 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`CopyField shows the command with a copy button (Default) 1`] = `
+"<div>
+  <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 ">
+    <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
+      <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+          devup24 setup-code
+        </code>
+      </div>
+      <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/copy.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          복사
+        </span>
+      </button>
+    </div>
+    <span aria-live="polite" class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`CopyField copies, says 복사됨 and returns to 복사 (Copied) 1`] = `
+"<div>
+  <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 ">
+    <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
+      <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+          devup24 setup-code
+        </code>
+      </div>
+      <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          <span class="color-0-_dl_statusUpFg--255">
+            복사됨
+          </span>
+        </span>
+      </button>
+    </div>
+    <span aria-live="polite" class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+      복사했습니다
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`CopyField selects the command and explains Ctrl+C when copying fails (Failed) 1`] = `
+"<div>
+  <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 gap-0-8px--255">
+    <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
+      <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_primarySubtle--255 border-0-solid_s_1px_s__dl_ring--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+          devup24 setup-code
+        </code>
+      </div>
+      <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/copy.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          복사
+        </span>
+      </button>
+    </div>
+    <span aria-live="polite" class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+    </span>
+    <div role="alert" class="display-0-flex--0 align-items-0-center--255 gap-0-4px--255 max-width-0-100_pc_--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/warning-circle-fill.svg);">
+      </div>
+      <span class="color-0-_dl_statusDownFg--255 flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Medium word-break-0-keep-all--255">
+        복사하지 못했습니다. 선택된 명령을 Ctrl+C(맥은 ⌘+C)로 복사해 주세요.
+      </span>
+    </div>
+  </div>
+</div>"
+`;

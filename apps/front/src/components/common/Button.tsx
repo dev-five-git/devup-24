@@ -10,6 +10,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   variant?: ButtonVariant
   size?: ButtonSize
   icon?: IconName
+  /** Icon colour when the drawn state differs from the variant (e.g. Copy Field "복사됨"). */
+  iconColor?: string
 }
 
 /** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. */
@@ -17,6 +19,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   icon,
+  iconColor,
   children,
   type = 'button',
   ...props
@@ -90,9 +93,10 @@ export function Button({
           bg={
             props.disabled
               ? '$disabled'
-              : variant === 'primary' || variant === 'danger'
-                ? '#FFF'
-                : '$sub'
+              : (iconColor ??
+                (variant === 'primary' || variant === 'danger'
+                  ? '#FFF'
+                  : '$sub'))
           }
           name={icon}
           size="16px"

@@ -64,19 +64,23 @@ exports[`LoginForm renders SCR-02 with keep-signed-in checked 1`] = `
         <span class="color-0-_dl_textDefault--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Body14Regular word-break-0-keep-all--255">
           서버에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의 로그인은 모두 끊깁니다.
         </span>
-        <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
-          <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 overflow-x-0-auto--255 padding-right-0-12px--255 padding-left-0-12px--255">
-            <code class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-nowrap--255">
-              devup24 reset-password admin
-            </code>
-          </div>
-          <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
-            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/copy.svg);">
+        <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 ">
+          <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
+            <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255">
+              <code title="devup24 reset-password admin" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+                devup24 reset-password admin
+              </code>
             </div>
-            <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
-              복사
-            </span>
-          </button>
+            <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/copy.svg);">
+              </div>
+              <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                복사
+              </span>
+            </button>
+          </div>
+          <span aria-live="polite" class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+          </span>
         </div>
         <a href="https://github.com/dev-five-git/devup-24#비밀번호-다시-정하기" rel="noreferrer" target="_blank" class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_link--255 gap-0-4px--255 height-0-32px--255 text-decoration-0-none--255">
           <span class="typo-devup24Body14SemiBold white-space-0-pre--255">

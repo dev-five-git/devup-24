@@ -1,0 +1,1432 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "18:12714",
+  "output": "componentTsx",
+  "nodes": {
+    "18:12674": {
+      "elementIndex": 7,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "maxW=\"100%\"",
+        "w=\"480px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "18:12686": {
+      "elementIndex": 0,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "maxW=\"100%\"",
+        "w=\"480px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "18:12698": {
+      "elementIndex": 14,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "gap=\"8px\"",
+        "maxW=\"100%\"",
+        "w=\"480px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "18:12711": {
+      "elementIndex": 22,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusDownFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-warning-circle-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "VStack",
+        "Flex",
+        "Flex",
+        "Text",
+        "Center",
+        "Box",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "18:12711",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12711;4:465",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$statusDownFg\"",
+        "maskImage=\"url(/icons/icon-warning-circle-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12702",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12702",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12702",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12702",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 91,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12702",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12702;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"2px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12702",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12702;4:677;4:330",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"12px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12702;4:677",
+      "mainComponentId": "4:331",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12702;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"2px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12702;4:677",
+      "mainComponentId": "4:331",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12702;4:677;4:330",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"12px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12690",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12690",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12690",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12690",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 103,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12690",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12690;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "pt=\"4px\"",
+        "pb=\"3px\"",
+        "pl=\"2px\"",
+        "pr=\"1.5px\"",
+        "bg=\"$statusUpFg\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12690",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12690;4:677;4:318",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:234",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.24313725531101227,
+            "g": 0.41960784792900085,
+            "r": 0.05098039284348488
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"12.5px\"",
+        "h=\"9px\"",
+        "bg=\"$statusUpFg\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12690",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12690;4:679",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:234",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.24313725531101227,
+            "g": 0.41960784792900085,
+            "r": 0.05098039284348488
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "color=\"$statusUpFg\"",
+        "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\"",
+        "overflowWrap=\"break-word\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12690;4:677",
+      "mainComponentId": "4:319",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12690;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "pt=\"4px\"",
+        "pb=\"3px\"",
+        "pl=\"2px\"",
+        "pr=\"1.5px\"",
+        "bg=\"$statusUpFg\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12690;4:677",
+      "mainComponentId": "4:319",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12690;4:677;4:318",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:234",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.24313725531101227,
+            "g": 0.41960784792900085,
+            "r": 0.05098039284348488
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"12.5px\"",
+        "h=\"9px\"",
+        "bg=\"$statusUpFg\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12678",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12678",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12678",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "18:12678",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 91,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$surface\"",
+        "borderRadius=\"8px\"",
+        "border=\"solid 1px $strong\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12678",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12678;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"2px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "18:12678",
+      "mainComponentId": "4:676",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Secondary"
+      },
+      "overriddenNodeId": "I18:12678;4:677;4:330",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"12px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12678;4:677",
+      "mainComponentId": "4:331",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12678;4:677",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"2px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "I18:12678;4:677",
+      "mainComponentId": "4:331",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I18:12678;4:677;4:330",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:226",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"12px\"",
+        "bg=\"$sub\"",
+        "maskImage=\"url(/icons/button-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "18:12678",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:331"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "복사"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": true
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Secondary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Secondary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "18:12690",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:319"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "복사됨"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": true
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Secondary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Secondary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "18:12702",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:331"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "복사"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": true
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Secondary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Secondary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 7,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZqsO_DrtYmlIUg8WOGD92HjA1qPW2m7Oz8q8/outputs/wLoFEWc6fyIhrKWbWiE71g/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "componentTsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "18:12674",
+            "18:12686",
+            "18:12698",
+            "18:12711"
+          ],
+          "assetUrls": [
+            "/icons/button-image-3.svg",
+            "/icons/button-image-5.svg",
+            "/icons/button-image.svg",
+            "/icons/icon-warning-circle-fill.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "18:12686",
+              "elementIndex": 0,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "18:12674",
+              "elementIndex": 7,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "18:12698",
+              "elementIndex": 14,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "18:12711",
+              "elementIndex": 22,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "18:12714"
+  ],
+  "artifactId": "wx_hWIyZqsO_DrtYmlIUg8WOGD92HjA1qPW2m7Oz8q8",
+  "generatedStyles": [
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"480px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$subtle\"",
+        "border": "border=\"solid 1px $default\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "flex": "flex=\"1\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"nowrap\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusUpFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/button-image-3.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$statusUpFg\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"480px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$subtle\"",
+        "border": "border=\"solid 1px $default\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "flex": "flex=\"1\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"nowrap\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/button-image.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"480px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$primarySubtle\"",
+        "border": "border=\"solid 1px $ring\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "flex": "flex=\"1\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"nowrap\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/button-image-5.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"4px\"",
+        "maxW": "maxW=\"100%\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusDownFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-warning-circle-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$statusDownFg\"",
+        "flex": "flex=\"1\"",
+        "maxW": "maxW=\"100%\"",
+        "typography": "typography=\"devup24Caption12Medium\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Center, Flex, Text, VStack } from \"@devup-ui/react\";\n\nexport interface CopyFieldProps {\n  State: 'Default' | 'Copied' | 'Failed'\n  ShowIcon?: boolean\n  dockerExecDevup24Devup24SetupCode?: string\n  text1?: string\n  text1Variant2?: string\n  text2?: string\n}\n\nexport function CopyField({ State, ShowIcon = true, dockerExecDevup24Devup24SetupCode = \"docker exec devup24 devup24 setup-code\", text1 = \"복사됨\", text1Variant2 = \"복사\", text2 = \"복사하지 못했습니다. 선택된 명령을 Ctrl+C(맥은 ⌘+C)로 복사해 주세요.\" }: CopyFieldProps) {\n  return (\n    <>\n      {State === \"Copied\" && (\n        <VStack\n          flexShrink=\"0\"\n          maxW=\"100%\"\n          w=\"480px\"\n        >\n          <Flex\n            alignItems=\"center\"\n            gap=\"8px\"\n            maxW=\"100%\"\n          >\n            <Flex\n              alignItems=\"center\"\n              bg=\"$subtle\"\n              border=\"solid 1px $default\"\n              borderRadius=\"8px\"\n              flex=\"1\"\n              h=\"40px\"\n              px=\"12px\"\n            >\n              <Text\n                color=\"$title\"\n                flex=\"1\"\n                overflow=\"hidden\"\n                textOverflow=\"ellipsis\"\n                typography=\"devup24Body14Medium\"\n                whiteSpace=\"nowrap\"\n              >\n                {dockerExecDevup24Devup24SetupCode}\n              </Text>\n            </Flex>\n            <Center\n              appearance=\"none\"\n              bg=\"$surface\"\n              border=\"solid 1px $strong\"\n              borderRadius=\"8px\"\n              gap=\"8px\"\n              h=\"40px\"\n              px=\"20px\"\n            >\n              {ShowIcon && (\n                <Box\n                  bg=\"$statusUpFg\"\n                  boxSize=\"16px\"\n                  flexShrink=\"0\"\n                  maskImage=\"url(/icons/button-image-3.svg)\"\n                  maskPos=\"center\"\n                  maskRepeat=\"no-repeat\"\n                  maskSize=\"contain\"\n                />\n              )}\n              <Text\n                color=\"$statusUpFg\"\n                overflowWrap=\"break-word\"\n                typography=\"devup24Body14SemiBold\"\n                whiteSpace=\"pre\"\n                wordBreak=\"keep-all\"\n              >\n                {text1}\n              </Text>\n            </Center>\n          </Flex>\n        </VStack>\n      )}\n      {State === \"Default\" && (\n        <VStack\n          flexShrink=\"0\"\n          maxW=\"100%\"\n          w=\"480px\"\n        >\n          <Flex\n            alignItems=\"center\"\n            gap=\"8px\"\n            maxW=\"100%\"\n          >\n            <Flex\n              alignItems=\"center\"\n              bg=\"$subtle\"\n              border=\"solid 1px $default\"\n              borderRadius=\"8px\"\n              flex=\"1\"\n              h=\"40px\"\n              px=\"12px\"\n            >\n              <Text\n                color=\"$title\"\n                flex=\"1\"\n                overflow=\"hidden\"\n                textOverflow=\"ellipsis\"\n                typography=\"devup24Body14Medium\"\n                whiteSpace=\"nowrap\"\n              >\n                {dockerExecDevup24Devup24SetupCode}\n              </Text>\n            </Flex>\n            <Center\n              appearance=\"none\"\n              bg=\"$surface\"\n              border=\"solid 1px $strong\"\n              borderRadius=\"8px\"\n              gap=\"8px\"\n              h=\"40px\"\n              px=\"20px\"\n            >\n              {ShowIcon && (\n                <Box\n                  bg=\"$sub\"\n                  boxSize=\"16px\"\n                  flexShrink=\"0\"\n                  maskImage=\"url(/icons/button-image.svg)\"\n                  maskPos=\"center\"\n                  maskRepeat=\"no-repeat\"\n                  maskSize=\"contain\"\n                />\n              )}\n              <Text\n                color=\"$title\"\n                overflowWrap=\"break-word\"\n                typography=\"devup24Body14SemiBold\"\n                whiteSpace=\"pre\"\n                wordBreak=\"keep-all\"\n              >\n                {text1Variant2}\n              </Text>\n            </Center>\n          </Flex>\n        </VStack>\n      )}\n      {State === \"Failed\" && (\n        <VStack\n          flexShrink=\"0\"\n          gap=\"8px\"\n          maxW=\"100%\"\n          w=\"480px\"\n        >\n          <Flex\n            alignItems=\"center\"\n            gap=\"8px\"\n            maxW=\"100%\"\n          >\n            <Flex\n              alignItems=\"center\"\n              bg=\"$primarySubtle\"\n              border=\"solid 1px $ring\"\n              borderRadius=\"8px\"\n              flex=\"1\"\n              h=\"40px\"\n              px=\"12px\"\n            >\n              <Text\n                color=\"$title\"\n                flex=\"1\"\n                overflow=\"hidden\"\n                textOverflow=\"ellipsis\"\n                typography=\"devup24Body14Medium\"\n                whiteSpace=\"nowrap\"\n              >\n                {dockerExecDevup24Devup24SetupCode}\n              </Text>\n            </Flex>\n            <Center\n              appearance=\"none\"\n              bg=\"$surface\"\n              border=\"solid 1px $strong\"\n              borderRadius=\"8px\"\n              gap=\"8px\"\n              h=\"40px\"\n              px=\"20px\"\n            >\n              {ShowIcon && (\n                <Box\n                  bg=\"$sub\"\n                  boxSize=\"16px\"\n                  flexShrink=\"0\"\n                  maskImage=\"url(/icons/button-image-5.svg)\"\n                  maskPos=\"center\"\n                  maskRepeat=\"no-repeat\"\n                  maskSize=\"contain\"\n                />\n              )}\n              <Text\n                color=\"$title\"\n                overflowWrap=\"break-word\"\n                typography=\"devup24Body14SemiBold\"\n                whiteSpace=\"pre\"\n                wordBreak=\"keep-all\"\n              >\n                {text1Variant2}\n              </Text>\n            </Center>\n          </Flex>\n          <Flex\n            alignItems=\"center\"\n            gap=\"4px\"\n            maxW=\"100%\"\n          >\n            <Box\n              bg=\"$statusDownFg\"\n              boxSize=\"16px\"\n              flexShrink=\"0\"\n              maskImage=\"url(/icons/icon-warning-circle-fill.svg)\"\n              maskPos=\"center\"\n              maskRepeat=\"no-repeat\"\n              maskSize=\"contain\"\n            />\n            <Text\n              color=\"$statusDownFg\"\n              flex=\"1\"\n              maxW=\"100%\"\n              overflowWrap=\"break-word\"\n              textWrap=\"pretty\"\n              typography=\"devup24Caption12Medium\"\n              wordBreak=\"keep-all\"\n            >\n              {text2}\n            </Text>\n          </Flex>\n        </VStack>\n      )}\n    </>\n  )\n}"
+}

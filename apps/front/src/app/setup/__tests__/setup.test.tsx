@@ -18,7 +18,6 @@ const { timezoneOptions } = await import('../timezones')
 const { SetupForm } = await import('../SetupForm')
 const { default: SetupPage } = await import('../page')
 const { remainingMinutes } = await import('../SetupLocked')
-const { CopyButton } = await import('../CopyButton')
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData()
@@ -131,17 +130,6 @@ describe('lock screen helpers', () => {
     expect(remainingMinutes('2026-12-21T03:09:01Z', now)).toBe(10)
     expect(remainingMinutes('2026-12-21T03:09:00Z', now)).toBe(9)
     expect(remainingMinutes('2026-12-21T02:59:00Z', now)).toBe(1)
-  })
-
-  it('copies the command', () => {
-    const writeText = mock(async () => undefined)
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    })
-    const { container } = render(<CopyButton text="devup24 setup-code" />)
-    container.querySelector('button')?.click()
-    expect(writeText).toHaveBeenCalledWith('devup24 setup-code')
   })
 })
 
