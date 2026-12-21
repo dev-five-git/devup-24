@@ -1,4 +1,4 @@
-import { API_ORIGIN } from './api'
+import { API_ORIGIN } from './api-origin'
 
 const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 

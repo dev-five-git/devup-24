@@ -258,6 +258,57 @@
           "letterSpacing": "-0.01em"
         }
       ],
+      "devup24StatusHeadline": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "20px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.01em"
+        },
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.01em"
+        }
+      ],
+      "devup24NoticeTitle": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "0em"
+        },
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "20px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.01em"
+        }
+      ],
+      "devup24NoticeBody": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 400,
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "0em"
+        },
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 400,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "0em"
+        }
+      ],
       "devup24DetailTitle": [
         {
           "fontFamily": "Pretendard",

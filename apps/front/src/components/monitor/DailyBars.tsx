@@ -11,7 +11,8 @@ export interface DayBar {
   title: string
   /** "장애 3분 (09:12~09:15)", or null on a quiet day. */
   detail: string | null
-  tone: 'up' | 'incident' | 'empty'
+  /** down and maintenance are for the public page (09): an outage going on, a 점검 day. */
+  tone: 'up' | 'incident' | 'down' | 'maintenance' | 'empty'
 }
 
 /**
@@ -19,11 +20,17 @@ export interface DayBar {
  * arrow keys pick a day and show its balloon (명세 11:11605).
  */
 export function DailyBars({
+  axis = true,
   bars,
   first,
+  height = '24px',
   label,
 }: {
+  /** The 첫날 … 오늘 line under the bars; the public page draws its own (09). */
+  axis?: boolean
   bars: DayBar[]
+  /** 24px on 04 감시 상세, 32px on the public page (09). */
+  height?: '24px' | '32px'
   /** "8월 9일": the left end of the axis; the right end reads 오늘. */
   first: string
   label: string
@@ -64,7 +71,7 @@ export function DailyBars({
         aria-roledescription="막대 그래프"
         borderRadius="4px"
         gap={`${gap}px`}
-        h="24px"
+        h={height}
         onBlur={clear}
         onKeyDown={key}
         onPointerLeave={clear}
@@ -77,8 +84,10 @@ export function DailyBars({
             key={bar.date}
             bg={
               {
+                down: '$statusDownBar',
                 empty: '$statusEmptyBar',
                 incident: '$statusPendingBar',
+                maintenance: '$statusMaintenanceBar',
                 up: '$statusUpBar',
               }[bar.tone]
             }
@@ -110,7 +119,7 @@ export function DailyBars({
               ? undefined
               : `calc(100% - (100% + ${gap}px) * ${active / bars.length} + 8px)`
           }
-          top="12px"
+          top={height === '32px' ? '16px' : '12px'}
           transform="translateY(-50%)"
           zIndex="1"
         >
@@ -134,22 +143,24 @@ export function DailyBars({
           )}
         </Box>
       )}
-      <Flex justifyContent="space-between" mt="8px">
-        <Text
-          color="$sub"
-          typography="devup24Caption12Regular"
-          whiteSpace="pre"
-        >
-          {first}
-        </Text>
-        <Text
-          color="$sub"
-          typography="devup24Caption12Regular"
-          whiteSpace="pre"
-        >
-          오늘
-        </Text>
-      </Flex>
+      {axis && (
+        <Flex justifyContent="space-between" mt="8px">
+          <Text
+            color="$sub"
+            typography="devup24Caption12Regular"
+            whiteSpace="pre"
+          >
+            {first}
+          </Text>
+          <Text
+            color="$sub"
+            typography="devup24Caption12Regular"
+            whiteSpace="pre"
+          >
+            오늘
+          </Text>
+        </Flex>
+      )}
       <VisuallyHidden as="output">
         {shown ? [shown.title, shown.detail].filter(Boolean).join(' ') : ''}
       </VisuallyHidden>

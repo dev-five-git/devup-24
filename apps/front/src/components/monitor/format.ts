@@ -12,6 +12,28 @@ export function checkTime(iso: string, timeZone: string, now: Date): string {
   return sameDay ? clock : `${pad(at.month)}/${pad(at.day)} ${clock}`
 }
 
+/**
+ * A day's outage time: "3분 (09:12~09:15)", "12분째 (14:10~진행 중)"; null on a quiet day.
+ * 04 하루 막대 풍선 and 09 날짜별 표 both read it, so one day never reads two ways.
+ */
+export function dayOutage(
+  day: {
+    incidentSeconds: number
+    incidents: { startedAt: string; resolvedAt: string | null }[]
+  },
+  timeZone: string,
+): string | null {
+  const first = day.incidents[0]
+  if (day.incidentSeconds <= 0 || !first) return null
+  // An outage still going on reads like 장애 띠 and 최근 장애: "3시간 20분째".
+  const ongoing = day.incidents.some((i) => i.resolvedAt === null)
+  const lasted = ongoing
+    ? outageAge(day.incidentSeconds)
+    : duration(day.incidentSeconds)
+  const end = first.resolvedAt ? clock(first.resolvedAt, timeZone) : '진행 중'
+  return `${lasted} (${clock(first.startedAt, timeZone)}~${end})`
+}
+
 /** "11/03 09:12" (최근 장애 시작·끝). */
 export function dayTime(iso: string, timeZone: string): string {
   const at = zonedParts(timeZone, new Date(iso))

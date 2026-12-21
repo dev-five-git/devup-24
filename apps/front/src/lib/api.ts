@@ -1,8 +1,9 @@
 import { createApi, type Middleware } from '@devup-api/fetch'
 import { cookies } from 'next/headers'
 
-/** Address of the Devup24 API process. Browsers reach it through the /api/* proxy route. */
-export const API_ORIGIN = process.env.DEVUP24_API_URL ?? 'http://127.0.0.1:8000'
+import { API_ORIGIN } from './api-origin'
+
+export { API_ORIGIN }
 
 /**
  * Adds the visitor's cookies to an outgoing API request. A middleware rather than

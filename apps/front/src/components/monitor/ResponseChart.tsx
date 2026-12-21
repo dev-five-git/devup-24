@@ -6,11 +6,10 @@ import { zonedParts } from '@/lib/timezone'
 import { DailyBars, type DayBar } from './DailyBars'
 import {
   checkTime,
-  clock,
+  dayOutage,
   duration,
   isoDate,
   monthDay,
-  outageAge,
   shortDate,
   soFar,
 } from './format'
@@ -97,18 +96,10 @@ export function rawTicks(timezone: string, now: Date) {
 
 function dayBars(daily: DailyData, timezone: string): DayBar[] {
   return daily.days.map((d) => {
-    const outage = d.incidents[0]
-    // An outage still going on reads like 장애 띠 and 최근 장애: "3시간 20분째".
-    const ongoing = d.incidents.some((i) => i.resolvedAt === null)
-    const lasted = ongoing
-      ? outageAge(d.incidentSeconds)
-      : duration(d.incidentSeconds)
+    const outage = dayOutage(d, timezone)
     return {
       date: d.date,
-      detail:
-        d.incidentSeconds > 0 && outage
-          ? `장애 ${lasted} (${clock(outage.startedAt, timezone)}~${outage.resolvedAt ? clock(outage.resolvedAt, timezone) : '진행 중'})`
-          : null,
+      detail: outage && `장애 ${outage}`,
       title:
         d.uptime === null
           ? `${monthDay(d.date)} · 기록 없음`

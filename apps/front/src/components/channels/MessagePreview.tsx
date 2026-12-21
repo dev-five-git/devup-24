@@ -5,14 +5,14 @@ import { Box, Flex, Text, VStack } from '@devup-ui/react'
  * the recovery in green, the same colours as the messages themselves.
  */
 export function MessagePreview({ when, zone }: { when: string; zone: string }) {
-  const samples = [
+  const samples: { bar: 'down' | 'up'; lines: string[]; title: string }[] = [
     {
-      bar: '$statusDownBar',
+      bar: 'down',
       lines: [`${when} (${zone})`, '응답 코드 503'],
       title: '[장애] 감시 대상 이름',
     },
     {
-      bar: '$statusUpBar',
+      bar: 'up',
       lines: [`${when} (${zone}) · 지속 18분`],
       title: '[회복] 감시 대상 이름',
     },
@@ -24,7 +24,13 @@ export function MessagePreview({ when, zone }: { when: string; zone: string }) {
       </Text>
       {samples.map((s) => (
         <Flex key={s.title} bg="$subtle" borderRadius="8px" overflow="hidden">
-          <Box alignSelf="stretch" bg={s.bar} flexShrink="0" w="4px" />
+          {/* $token resolves only in literals, so the colour is picked in place. */}
+          <Box
+            alignSelf="stretch"
+            bg={{ down: '$statusDownBar', up: '$statusUpBar' }[s.bar]}
+            flexShrink="0"
+            w="4px"
+          />
           <VStack flex="1" gap="6px" px="14px" py="12px">
             <Text color="$title" typography="devup24Body14SemiBold">
               {s.title}
