@@ -77,6 +77,19 @@ pub fn verify_password(password: &str, phc: &str) -> bool {
         .unwrap_or(false)
 }
 
+pub const MIN_PASSWORD_CHARS: usize = 10;
+
+/// SCR-01 rule, shared by setup and password change: 10+ characters and not the username.
+pub fn check_password_policy(username: &str, password: &str) -> Result<(), ApiError> {
+    if password.chars().count() < MIN_PASSWORD_CHARS {
+        return Err(ApiError::invalid("비밀번호는 10자 이상이어야 합니다"));
+    }
+    if password.trim().eq_ignore_ascii_case(username.trim()) {
+        return Err(ApiError::invalid("비밀번호는 아이디와 달라야 합니다"));
+    }
+    Ok(())
+}
+
 pub fn needs_auth(path: &str) -> bool {
     let public = PUBLIC_PATHS.iter().any(|p| {
         if p.ends_with('/') {
@@ -229,6 +242,15 @@ mod tests {
         assert!(needs_auth("/api/monitors"));
         assert!(needs_auth("/api/auth/me"));
         assert!(needs_auth("/api/setupx"));
+    }
+
+    #[test]
+    fn password_policy_matches_setup_screen() {
+        assert!(check_password_policy("admin", "short-pw1").is_err());
+        assert!(check_password_policy("admin", "admin").is_err());
+        assert!(check_password_policy("devfive-ops", "DEVFIVE-OPS").is_err());
+        assert!(check_password_policy("admin", "ten-chars!").is_ok());
+        assert!(check_password_policy("admin", "한글비밀번호열자이상").is_ok());
     }
 
     #[test]

@@ -55,6 +55,13 @@ r = await call('POST', '/api/setup', {
 check('setup validation 422', r.status === 422, r.text.slice(0, 200))
 r = await call('POST', '/api/setup', {
   setupCode: code,
+  username: 'admin123456',
+  password: 'ADMIN123456',
+  customerName: 'x',
+})
+check('password must differ from username', r.status === 422, r.json)
+r = await call('POST', '/api/setup', {
+  setupCode: code,
   username: 'admin',
   password: 'devup24-pass!',
   customerName: '데브파이브(사내)',

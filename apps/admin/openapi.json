@@ -4072,7 +4072,8 @@
           },
           "newPassword": {
             "type": "string",
-            "minLength": 8,
+            "description": "10 to 128 characters, different from the username.",
+            "minLength": 10,
             "maxLength": 128
           }
         },
@@ -4295,7 +4296,8 @@
           },
           "password": {
             "type": "string",
-            "minLength": 8,
+            "description": "10 to 128 characters, different from the username.",
+            "minLength": 10,
             "maxLength": 128
           },
           "setupCode": {

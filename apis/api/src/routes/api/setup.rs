@@ -30,7 +30,8 @@ pub struct SetupRequest {
     pub setup_code: String,
     #[garde(length(chars, min = 3, max = 50))]
     pub username: String,
-    #[garde(length(chars, min = 8, max = 128))]
+    /// 10 to 128 characters, different from the username.
+    #[garde(length(chars, min = 10, max = 128))]
     pub password: String,
     /// The first customer, e.g. "데브파이브(사내)".
     #[garde(length(chars, min = 1, max = 100))]
@@ -68,6 +69,7 @@ pub async fn complete(
             "아이디는 영문, 숫자, . _ - 만 쓸 수 있습니다",
         ));
     }
+    auth::check_password_policy(&req.username, &req.password)?;
     let Some(setting) = app_setting::Entity::find_by_id(SETUP_KEY.to_string())
         .one(&state.db)
         .await?

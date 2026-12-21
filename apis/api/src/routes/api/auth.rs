@@ -135,7 +135,8 @@ pub async fn logout(
 pub struct PasswordChange {
     #[garde(length(chars, min = 1, max = 128))]
     pub current_password: String,
-    #[garde(length(chars, min = 8, max = 128))]
+    /// 10 to 128 characters, different from the username.
+    #[garde(length(chars, min = 10, max = 128))]
     pub new_password: String,
 }
 
@@ -163,6 +164,7 @@ pub async fn change_password(
             "새 비밀번호는 지금 비밀번호와 달라야 합니다",
         ));
     }
+    auth::check_password_policy(&user.username, &req.new_password)?;
     let mut am = user.into_active_model();
     am.password_hash = Set(auth::hash_password(&req.new_password)?);
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
