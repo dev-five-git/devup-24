@@ -138,8 +138,9 @@ fn classify_text(text: &str) -> Option<&'static str> {
 pub const HEARTBEAT_RECEIVED: &str = "신호를 받았습니다";
 /// Message stored on check_result rows created by a push with status=down.
 pub const HEARTBEAT_FAILED: &str = "실패 신호를 받았습니다";
-/// 실패 이유 문구 of a job that reported its own failure (status=down).
-pub const JOB_FAILED: &str = "작업이 실패를 알림";
+/// 실패 이유 문구 of a job that reported its own failure (status=down; 명세 18:12732). Not
+/// "알림": that word is kept for sending alerts.
+pub const JOB_FAILED: &str = "실패 신호 받음";
 
 /// Everything a check needs, independent of the DB row (also built from unsaved input for "지금 시험").
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -303,7 +303,7 @@ r = await call('GET', '/api/monitors/' + m4)
 check(
   'status=down is an outage at once, whatever the threshold',
   r.json?.status === 'down' &&
-    r.json?.openIncident?.cause === '작업이 실패를 알림' &&
+    r.json?.openIncident?.cause === '실패 신호 받음' &&
     r.json?.lastSignal?.ok === false &&
     r.json?.lastSignal?.note === '디스크 부족',
   r.json && { s: r.json.status, i: r.json.openIncident, l: r.json.lastSignal },
@@ -311,7 +311,7 @@ check(
 r = await call('GET', '/api/monitors/' + m4 + '/history')
 check(
   'reported failure reads its reason and the job message',
-  r.json?.items?.[0]?.text === '작업이 실패를 알림 · 디스크 부족',
+  r.json?.items?.[0]?.text === '실패 신호 받음 · 디스크 부족',
   r.json?.items?.[0],
 )
 // Out of the way of the list, count and incident checks below.
