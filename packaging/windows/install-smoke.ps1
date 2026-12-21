@@ -63,9 +63,38 @@ if ($env:DEVUP24_SCREENS) {
   if ($browser) {
     foreach ($size in @(@{ name = 'pc'; w = 1440; h = 900 }, @{ name = 'mobile'; w = 390; h = 844 })) {
       $file = Join-Path $env:DEVUP24_SCREENS "setup-$($size.name).png"
+      # Edge keeps its window about 500 wide at least, so a 390 window still laid the page out
+      # wider and the shot cut it on the right (9341e80). The phone width is an iframe of that
+      # width in a 600 window, and the shot is cut back to it afterwards.
+      $url = "$base/setup"
+      $window = $size.w
+      if ($size.w -lt 600) {
+        $frame = Join-Path $env:TEMP 'devup24-phone.html'
+        Set-Content -Encoding utf8 $frame "<html><body style='margin:0'><iframe src='$base/setup' style='border:0;width:$($size.w)px;height:$($size.h)px'></iframe></body></html>"
+        $url = ([Uri]$frame).AbsoluteUri
+        $window = 600
+      }
       $shot = Start-Process $browser -PassThru -ArgumentList '--headless=new', '--disable-gpu',
-        '--hide-scrollbars', "--window-size=$($size.w),$($size.h)", "--screenshot=$file", "$base/setup"
+        '--hide-scrollbars', '--force-device-scale-factor=1', "--window-size=$window,$($size.h)",
+        "--screenshot=$file", $url
       if (-not $shot.WaitForExit(30000)) { $shot.Kill() }
+      if ($window -ne $size.w -and (Test-Path $file)) {
+        # For review only: a failed cut leaves the wide shot and does not fail the install check.
+        try {
+          Add-Type -AssemblyName System.Drawing
+          $wide = [System.Drawing.Image]::FromFile($file)
+          $part = New-Object System.Drawing.Bitmap $size.w, $size.h
+          $pen = [System.Drawing.Graphics]::FromImage($part)
+          $box = New-Object System.Drawing.Rectangle 0, 0, $size.w, $size.h
+          $pen.DrawImage($wide, $box, $box, [System.Drawing.GraphicsUnit]::Pixel)
+          $pen.Dispose()
+          $wide.Dispose()
+          $part.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+          $part.Dispose()
+        } catch {
+          Write-Host "phone shot not cut: $_"
+        }
+      }
     }
     Write-Host "ok first-run screen captured with $browser"
   }
