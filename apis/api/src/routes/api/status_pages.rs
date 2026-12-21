@@ -410,6 +410,8 @@ pub struct NoticeItem {
     pub state: NoticeState,
     pub created_at: DateTime<Utc>,
     pub resolved_at: Option<DateTime<Utc>>,
+    /// The outage it was posted for, if any (06-2 공지 올리기).
+    pub incident_id: Option<i32>,
     /// Newest first.
     pub updates: Vec<NoticeUpdateItem>,
 }
@@ -451,6 +453,7 @@ pub async fn notices_for<C: ConnectionTrait>(
             state: n.state,
             created_at: n.created_at.with_timezone(&Utc),
             resolved_at: n.resolved_at.map(|t| t.with_timezone(&Utc)),
+            incident_id: n.incident_id,
             updates,
         });
     }

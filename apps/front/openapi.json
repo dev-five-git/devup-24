@@ -2118,6 +2118,19 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "offsetMinutes",
+            "in": "query",
+            "description": "UTC offset of the page's time zone in minutes for its local days, e.g. 540. Default 540.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            }
           }
         ],
         "responses": {
@@ -3960,6 +3973,18 @@
             "type": "string",
             "format": "date"
           },
+          "incidentSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds of outage within the day (날짜별 표 장애 시간 \"2분\")."
+          },
+          "incidents": {
+            "type": "array",
+            "description": "Outages touching the day (\"(14:10~14:12)\").",
+            "items": {
+              "$ref": "#/components/schemas/Span"
+            }
+          },
           "uptime": {
             "type": [
               "number",
@@ -3971,7 +3996,9 @@
         },
         "required": [
           "date",
-          "uptime"
+          "uptime",
+          "incidentSeconds",
+          "incidents"
         ]
       },
       "DeleteImpact": {
@@ -5483,6 +5510,14 @@
             "type": "integer",
             "format": "int32"
           },
+          "incidentId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The outage it was posted for, if any (06-2 공지 올리기)."
+          },
           "resolvedAt": {
             "type": [
               "string",
@@ -5515,6 +5550,7 @@
           "state",
           "createdAt",
           "resolvedAt",
+          "incidentId",
           "updates"
         ]
       },
@@ -5795,6 +5831,71 @@
           "days"
         ]
       },
+      "PublicNotice": {
+        "type": "object",
+        "properties": {
+          "affected": {
+            "type": "array",
+            "description": "영향: the page's services the outage was on, by the names shown on the page.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/NoticeState"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updates": {
+            "type": "array",
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/NoticeUpdateItem"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state",
+          "createdAt",
+          "resolvedAt",
+          "affected",
+          "updates"
+        ]
+      },
+      "PublicQuery": {
+        "type": "object",
+        "properties": {
+          "offsetMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "UTC offset of the page's time zone in minutes for its local days, e.g. 540. Default 540."
+          }
+        },
+        "required": [
+          "offsetMinutes"
+        ]
+      },
       "PublicState": {
         "type": "string",
         "enum": [
@@ -5811,7 +5912,7 @@
             "type": "array",
             "description": "Unresolved notices, newest first.",
             "items": {
-              "$ref": "#/components/schemas/NoticeItem"
+              "$ref": "#/components/schemas/PublicNotice"
             }
           },
           "description": {
@@ -5849,14 +5950,19 @@
               "$ref": "#/components/schemas/PublicMonitor"
             }
           },
+          "offsetMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The UTC offset in minutes the days were cut with (see offsetMinutes)."
+          },
           "overall": {
             "$ref": "#/components/schemas/PublicState"
           },
           "pastNotices": {
             "type": "array",
-            "description": "Resolved notices from the last 14 days.",
+            "description": "지난 장애: resolved notices of the last 90 days, newest first.",
             "items": {
-              "$ref": "#/components/schemas/NoticeItem"
+              "$ref": "#/components/schemas/PublicNotice"
             }
           },
           "timezone": {
@@ -5879,6 +5985,7 @@
           "footer",
           "language",
           "timezone",
+          "offsetMinutes",
           "overall",
           "updatedAt",
           "monitors",

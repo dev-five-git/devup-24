@@ -6,10 +6,10 @@ use chrono::{DateTime, Duration, FixedOffset, NaiveDate, Utc};
 use sea_orm::{
     ColumnTrait, ConnectionTrait, DbBackend, EntityTrait, QueryFilter, QueryOrder, Statement,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use vespera::Schema;
 use vespera::axum::Json;
-use vespera::axum::extract::{Path, State};
+use vespera::axum::extract::{Path, Query, State};
 use vespera::axum::http::{HeaderValue, header};
 use vespera::axum::response::{IntoResponse, Response};
 
@@ -18,14 +18,24 @@ use base64::engine::general_purpose::STANDARD;
 
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorStatus};
-use crate::models::{status_page, status_page_monitor, uploaded_file};
-use crate::routes::api::status_pages::{NoticeItem, notices_for};
+use crate::models::status_notice::NoticeState;
+use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
+use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::settings;
+use crate::services::stats::{Span, outages_on};
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
-/// Day boundaries follow KST until a time-zone setting exists.
-const OFFSET_HOURS: i32 = 9;
+/// Day boundaries when the caller does not say (Asia/Seoul). The page answers with the offset
+/// it used and its time zone, so a page in another zone asks again with that zone's offset.
+const DEFAULT_OFFSET_MINUTES: i32 = 540;
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicQuery {
+    /// UTC offset of the page's time zone in minutes for its local days, e.g. 540. Default 540.
+    pub offset_minutes: Option<i32>,
+}
 
 #[derive(Debug, Clone, Serialize, Schema, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -42,6 +52,10 @@ pub struct DayBar {
     pub date: NaiveDate,
     /// Percent with two decimals; null when there was no check that day.
     pub uptime: Option<f64>,
+    /// Seconds of outage within the day (날짜별 표 장애 시간 "2분").
+    pub incident_seconds: i64,
+    /// Outages touching the day ("(14:10~14:12)").
+    pub incidents: Vec<Span>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -57,6 +71,20 @@ pub struct PublicMonitor {
 
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
+pub struct PublicNotice {
+    pub id: i32,
+    pub title: String,
+    pub state: NoticeState,
+    pub created_at: DateTime<Utc>,
+    pub resolved_at: Option<DateTime<Utc>>,
+    /// 영향: the page's services the outage was on, by the names shown on the page.
+    pub affected: Vec<String>,
+    /// Newest first.
+    pub updates: Vec<NoticeUpdateItem>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
 pub struct PublicStatusPage {
     pub title: String,
     pub description: Option<String>,
@@ -68,13 +96,15 @@ pub struct PublicStatusPage {
     pub language: String,
     /// The zone times are shown in: the page's, else the install's.
     pub timezone: String,
+    /// The UTC offset in minutes the days were cut with (see offsetMinutes).
+    pub offset_minutes: i32,
     pub overall: PublicState,
     pub updated_at: DateTime<Utc>,
     pub monitors: Vec<PublicMonitor>,
     /// Unresolved notices, newest first.
-    pub active_notices: Vec<NoticeItem>,
-    /// Resolved notices from the last 14 days.
-    pub past_notices: Vec<NoticeItem>,
+    pub active_notices: Vec<PublicNotice>,
+    /// 지난 장애: resolved notices of the last 90 days, newest first.
+    pub past_notices: Vec<PublicNotice>,
 }
 
 pub fn public_state(s: &MonitorStatus) -> PublicState {
@@ -106,6 +136,7 @@ async fn daily<C: ConnectionTrait>(
     db: &C,
     ids: &[i32],
     since: DateTime<Utc>,
+    offset_minutes: i32,
 ) -> Result<Vec<(i32, String, bool, i64)>, sea_orm::DbErr> {
     if ids.is_empty() {
         return Ok(vec![]);
@@ -114,9 +145,9 @@ async fn daily<C: ConnectionTrait>(
     let list = ids.iter().map(i32::to_string).collect::<Vec<_>>().join(",");
     let day = match backend {
         DbBackend::Postgres => format!(
-            "to_char(checked_at AT TIME ZONE 'UTC' + interval '{OFFSET_HOURS} hours', 'YYYY-MM-DD')"
+            "to_char(checked_at AT TIME ZONE 'UTC' + interval '{offset_minutes} minutes', 'YYYY-MM-DD')"
         ),
-        _ => format!("substr(datetime(checked_at, '+{OFFSET_HOURS} hours'), 1, 10)"),
+        _ => format!("substr(datetime(checked_at, '{offset_minutes:+} minutes'), 1, 10)"),
     };
     let sql = format!(
         "SELECT monitor_id, {day} AS day, ok, COUNT(*) AS n FROM check_result \
@@ -147,7 +178,13 @@ async fn daily<C: ConnectionTrait>(
         .collect()
 }
 
-pub fn bars(rows: &[(String, bool, i64)], today: NaiveDate) -> (Vec<DayBar>, Option<f64>) {
+pub fn bars(
+    rows: &[(String, bool, i64)],
+    spans: &[Span],
+    offset: FixedOffset,
+    now: DateTime<Utc>,
+) -> (Vec<DayBar>, Option<f64>) {
+    let today = now.with_timezone(&offset).date_naive();
     let mut per_day: BTreeMap<String, (i64, i64)> = BTreeMap::new();
     for (day, ok, n) in rows {
         let e = per_day.entry(day.clone()).or_insert((0, 0));
@@ -167,15 +204,34 @@ pub fn bars(rows: &[(String, bool, i64)], today: NaiveDate) -> (Vec<DayBar>, Opt
             total_all += t;
             pct(*ok, *t)
         });
-        out.push(DayBar { date, uptime });
+        let (incident_seconds, incidents) = outages_on(spans, date, offset, now);
+        out.push(DayBar {
+            date,
+            uptime,
+            incident_seconds,
+            incidents,
+        });
     }
     (out, (total_all > 0).then(|| pct(ok_all, total_all)))
+}
+
+fn public_notice(n: NoticeItem, affected: Vec<String>) -> PublicNotice {
+    PublicNotice {
+        id: n.id,
+        title: n.title,
+        state: n.state,
+        created_at: n.created_at,
+        resolved_at: n.resolved_at,
+        affected,
+        updates: n.updates,
+    }
 }
 
 #[vespera::route(get, path = "/status/{slug}", tags = ["public"], error_status = [404])]
 pub async fn status_page(
     State(state): State<AppState>,
     Path(slug): Path<String>,
+    Query(q): Query<PublicQuery>,
 ) -> ApiResult<PublicStatusPage> {
     let page = status_page::Entity::find()
         .filter(status_page::Column::Slug.eq(slug))
@@ -201,7 +257,12 @@ pub async fn status_page(
             .collect()
     };
     let now = Utc::now();
-    let offset = FixedOffset::east_opt(OFFSET_HOURS * 3600).expect("valid offset");
+    let offset_minutes = q
+        .offset_minutes
+        .unwrap_or(DEFAULT_OFFSET_MINUTES)
+        .clamp(-840, 840);
+    let offset = FixedOffset::east_opt(offset_minutes * 60)
+        .ok_or_else(|| ApiError::invalid("시간대가 맞지 않습니다"))?;
     let today = now.with_timezone(&offset).date_naive();
     let since = (today - Duration::days(DAYS - 1))
         .and_hms_opt(0, 0, 0)
@@ -209,9 +270,31 @@ pub async fn status_page(
         .map(|d| d.with_timezone(&Utc))
         .unwrap_or(now - Duration::days(DAYS));
     let mut by_monitor: HashMap<i32, Vec<(String, bool, i64)>> = HashMap::new();
-    for (mid, day, ok, n) in daily(&state.db, &ids, since).await? {
+    for (mid, day, ok, n) in daily(&state.db, &ids, since, offset_minutes).await? {
         by_monitor.entry(mid).or_default().push((day, ok, n));
     }
+    let incidents = if ids.is_empty() {
+        vec![]
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::MonitorId.is_in(ids.clone()))
+            .filter(
+                sea_orm::Condition::any()
+                    .add(incident::Column::ResolvedAt.is_null())
+                    .add(incident::Column::ResolvedAt.gte(since.fixed_offset())),
+            )
+            .order_by_asc(incident::Column::StartedAt)
+            .all(&state.db)
+            .await?
+    };
+    let mut spans: HashMap<i32, Vec<Span>> = HashMap::new();
+    for i in &incidents {
+        spans.entry(i.monitor_id).or_default().push(Span {
+            started_at: i.started_at.with_timezone(&Utc),
+            resolved_at: i.resolved_at.map(|t| t.with_timezone(&Utc)),
+        });
+    }
+    let mut shown_names: HashMap<i32, String> = HashMap::new();
     let mut out = Vec::new();
     for l in links {
         let Some(m) = monitors.get(&l.monitor_id) else {
@@ -219,10 +302,14 @@ pub async fn status_page(
         };
         let (days, uptime90d) = bars(
             by_monitor.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
-            today,
+            spans.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
+            offset,
+            now,
         );
+        let name = l.display_name.unwrap_or_else(|| m.name.clone());
+        shown_names.insert(m.id, name.clone());
         out.push(PublicMonitor {
-            name: l.display_name.unwrap_or_else(|| m.name.clone()),
+            name,
             group_name: l.group_name,
             state: public_state(&m.status),
             uptime90d,
@@ -231,7 +318,28 @@ pub async fn status_page(
     }
     let states: Vec<PublicState> = out.iter().map(|m| m.state.clone()).collect();
     let all = notices_for(&state.db, page.id, None).await?;
-    let cutoff = now - Duration::days(14);
+    // 영향: the outage's service under its name on this page; none when it is not shown here.
+    let incident_ids: Vec<i32> = all.iter().filter_map(|n| n.incident_id).collect();
+    let incident_monitor: HashMap<i32, i32> = if incident_ids.is_empty() {
+        HashMap::new()
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::Id.is_in(incident_ids))
+            .all(&state.db)
+            .await?
+            .into_iter()
+            .map(|i| (i.id, i.monitor_id))
+            .collect()
+    };
+    let affected = |n: &NoticeItem| -> Vec<String> {
+        n.incident_id
+            .and_then(|i| incident_monitor.get(&i))
+            .and_then(|m| shown_names.get(m))
+            .cloned()
+            .into_iter()
+            .collect()
+    };
+    let cutoff = now - Duration::days(DAYS);
     let (active, past): (Vec<_>, Vec<_>) = all.into_iter().partition(|n| n.resolved_at.is_none());
     let general: settings::General = settings::get(&state.db, settings::GENERAL_KEY)
         .await?
@@ -244,13 +352,24 @@ pub async fn status_page(
         footer: page.footer,
         language: page.language.unwrap_or_else(|| "ko".to_string()),
         timezone: page.timezone.unwrap_or(general.timezone),
+        offset_minutes,
         overall: overall(&states),
         updated_at: now,
         monitors: out,
-        active_notices: active,
+        active_notices: active
+            .into_iter()
+            .map(|n| {
+                let a = affected(&n);
+                public_notice(n, a)
+            })
+            .collect(),
         past_notices: past
             .into_iter()
             .filter(|n| n.resolved_at.is_some_and(|r| r >= cutoff))
+            .map(|n| {
+                let a = affected(&n);
+                public_notice(n, a)
+            })
             .collect(),
     }))
 }
@@ -314,16 +433,32 @@ mod tests {
     #[test]
     fn bars_fill_90_days_and_compute_uptime() {
         let today = NaiveDate::from_ymd_opt(2026, 12, 21).unwrap();
+        let kst = FixedOffset::east_opt(9 * 3600).unwrap();
+        let at = |h: u32, m: u32| {
+            today
+                .and_hms_opt(h, m, 0)
+                .unwrap()
+                .and_local_timezone(kst)
+                .unwrap()
+                .with_timezone(&Utc)
+        };
         let rows = vec![
             ("2026-12-21".to_string(), true, 99),
             ("2026-12-21".to_string(), false, 1),
             ("2026-12-20".to_string(), true, 100),
         ];
-        let (days, total) = bars(&rows, today);
+        let outage = Span {
+            started_at: at(14, 10),
+            resolved_at: Some(at(14, 12)),
+        };
+        let (days, total) = bars(&rows, std::slice::from_ref(&outage), kst, at(15, 0));
         assert_eq!(days.len(), 90);
         assert_eq!(days.last().unwrap().date, today);
         assert_eq!(days.last().unwrap().uptime, Some(99.0));
+        assert_eq!(days.last().unwrap().incident_seconds, 120);
+        assert_eq!(days.last().unwrap().incidents, vec![outage]);
         assert_eq!(days[88].uptime, Some(100.0));
+        assert_eq!(days[88].incident_seconds, 0);
         assert_eq!(days[0].uptime, None);
         assert_eq!(total, Some(99.5));
     }

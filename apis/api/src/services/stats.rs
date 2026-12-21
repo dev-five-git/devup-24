@@ -85,19 +85,7 @@ pub fn daily(
                     latency_n += 1;
                 }
             }
-            let touching: Vec<Span> = incidents
-                .iter()
-                .filter(|s| s.started_at < end && s.resolved_at.unwrap_or(now) > start)
-                .cloned()
-                .collect();
-            let incident_seconds = touching
-                .iter()
-                .map(|s| {
-                    let from = s.started_at.max(start);
-                    let to = s.resolved_at.unwrap_or(now).min(end);
-                    (to - from).num_seconds().max(0)
-                })
-                .sum();
+            let (incident_seconds, touching) = outages_on(incidents, date, offset, now);
             Day {
                 date: date.format("%Y-%m-%d").to_string(),
                 uptime: percent(ok, total),
@@ -108,6 +96,31 @@ pub fn daily(
             }
         })
         .collect()
+}
+
+/// Seconds of outage within a local day and the outages touching it: the same numbers for
+/// 04 감시 상세 and the public page (09), so a day never reads differently on the two.
+pub fn outages_on(
+    incidents: &[Span],
+    date: NaiveDate,
+    offset: FixedOffset,
+    now: DateTime<Utc>,
+) -> (i64, Vec<Span>) {
+    let (start, end) = day_bounds(date, offset);
+    let touching: Vec<Span> = incidents
+        .iter()
+        .filter(|s| s.started_at < end && s.resolved_at.unwrap_or(now) > start)
+        .cloned()
+        .collect();
+    let seconds = touching
+        .iter()
+        .map(|s| {
+            let from = s.started_at.max(start);
+            let to = s.resolved_at.unwrap_or(now).min(end);
+            (to - from).num_seconds().max(0)
+        })
+        .sum();
+    (seconds, touching)
 }
 
 /// Share of successful checks over the whole range (90일 가용률).

@@ -682,6 +682,34 @@ check(
   !r.text.includes('127.0.0.1') && !r.text.includes('devfive.kr/'),
   null,
 )
+{
+  const notice = r.json?.activeNotices?.[0]
+  const hit = r.json?.monitors?.find((m) => m.name === notice?.affected?.[0])
+  check(
+    '공지 names the affected service and its day shows the outage',
+    notice?.affected?.length === 1 &&
+      hit &&
+      hit.days.at(-1).incidents.length >= 1 &&
+      hit.days.at(-1).incidents[0].resolvedAt === null &&
+      r.json.offsetMinutes === 540,
+    { affected: notice?.affected, today: hit?.days.at(-1) },
+  )
+}
+r = await call(
+  'GET',
+  '/api/public/status/devfive?offsetMinutes=-300',
+  undefined,
+  {
+    noCookie: true,
+  },
+)
+check(
+  'public page cuts days in the asked offset',
+  r.status === 200 &&
+    r.json.offsetMinutes === -300 &&
+    r.json.monitors[0].days.length === 90,
+  r.json?.offsetMinutes,
+)
 r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
 check('unknown public page 404', r.status === 404, r.json)
 
