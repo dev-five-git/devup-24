@@ -258,6 +258,63 @@
           "letterSpacing": "-0.01em"
         }
       ],
+      "devup24DetailTitle": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "20px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.01em"
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "24px",
+          "lineHeight": "32px",
+          "letterSpacing": "-0.01em"
+        }
+      ],
+      "devup24StatLabel": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 500,
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "letterSpacing": "0em"
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 500,
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "letterSpacing": "0em"
+        }
+      ],
+      "devup24StatValue": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "20px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.01em"
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 700,
+          "fontSize": "28px",
+          "lineHeight": "36px",
+          "letterSpacing": "-0.01em"
+        }
+      ],
       "devup24Heading24Bold": {
         "fontFamily": "Pretendard",
         "fontWeight": 700,

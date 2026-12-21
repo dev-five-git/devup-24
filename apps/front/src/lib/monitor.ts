@@ -8,6 +8,8 @@ export interface MonitorQuery {
   failed?: string
   /** Set by 감시 등록 after saving: SCR-04-4's toast. */
   created?: string
+  /** Mobile 360 확인 기록 더 보기: the whole page of checks. */
+  more?: string
 }
 
 /** Everything SCR-04 감시 상세 needs; null when the monitor does not exist. */
@@ -39,6 +41,7 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
   return {
     ...response,
     created: query.created === '1',
+    more: query.more === '1',
     detail: detail.data,
     failedOnly,
     history: history.data ?? { items: [], page, pageSize: 10, total: 0 },

@@ -33,10 +33,15 @@ export interface LineChartProps {
   label: string
   /** Failed checks: a light red column with a dark bar along the bottom (04-2 11:9205). */
   bands?: ChartBand[]
+  /** Mobile 360: 164 tall, three lines with only the top value named (04-M 11:11364). */
+  compact?: boolean
 }
 
-const HEIGHT = 280
-const GUTTER = 56
+/** PC 280 tall with a 56px value gutter; compact (Mobile 360, 04-M 11:11364) 164 and none. */
+const SIZE = {
+  compact: { height: 164, gutter: 0 },
+  wide: { height: 280, gutter: 56 },
+} as const
 const AXIS = 24
 
 function path(points: LinePoint[], top: number): string {
@@ -94,10 +99,16 @@ export function LineChart({
   ticks,
   label,
   bands = [],
+  compact = false,
 }: LineChartProps) {
   const [active, setActive] = useState<number | null>(null)
-  const top = axisTop(points.flatMap((p) => (p.y === null ? [] : [p.y])))
-  const steps = [0, 1, 2, 3, 4].map((i) => (top / 4) * i)
+  const { height, gutter } = SIZE[compact ? 'compact' : 'wide']
+  const parts = compact ? 2 : 4
+  const top = axisTop(
+    points.flatMap((p) => (p.y === null ? [] : [p.y])),
+    parts,
+  )
+  const steps = Array.from({ length: parts + 1 }, (_, i) => (top / parts) * i)
   const shown = active === null ? undefined : points[active]
 
   function nearest(x: number): number {
@@ -134,7 +145,7 @@ export function LineChart({
   }
 
   return (
-    <Box h={`${HEIGHT}px`} pos="relative">
+    <Box h={`${height}px`} pos="relative">
       {steps.map((value) => (
         <Box
           key={value}
@@ -142,20 +153,28 @@ export function LineChart({
           left="0"
           pos="absolute"
           right="0"
-          top={`${(1 - value / top) * (HEIGHT - AXIS)}px`}
+          top={`${(1 - value / top) * (height - AXIS)}px`}
         >
-          <Text
-            color="$sub"
-            pos="absolute"
-            top="-8px"
-            typography="devup24Caption12Regular"
-            whiteSpace="pre"
-          >
-            {`${value}ms`}
-          </Text>
+          {(!compact || value === top) && (
+            <Text
+              color="$sub"
+              pos="absolute"
+              top={compact ? '2px' : '-8px'}
+              typography="devup24Caption12Regular"
+              whiteSpace="pre"
+            >
+              {`${value}ms`}
+            </Text>
+          )}
           <Box
-            borderTop={value === 0 ? 'none' : 'dashed 1px $borderDefault'}
-            left={`${GUTTER}px`}
+            borderTop={
+              value > 0
+                ? 'dashed 1px $borderDefault'
+                : compact
+                  ? 'solid 1px $borderDefault'
+                  : 'none'
+            }
+            left={`${gutter}px`}
             pos="absolute"
             right="0"
           />
@@ -167,7 +186,7 @@ export function LineChart({
         aria-roledescription="그래프"
         borderRadius="4px"
         bottom={`${AXIS}px`}
-        left={`${GUTTER}px`}
+        left={`${gutter}px`}
         onBlur={leave}
         onKeyDown={key}
         onPointerLeave={leave}
@@ -302,7 +321,7 @@ export function LineChart({
           aria-hidden
           bottom="0"
           color="$sub"
-          left={`calc(${GUTTER}px + (100% - ${GUTTER}px) * ${t.x})`}
+          left={`calc(${gutter}px + (100% - ${gutter}px) * ${t.x})`}
           pos="absolute"
           transform={
             t.x >= 1

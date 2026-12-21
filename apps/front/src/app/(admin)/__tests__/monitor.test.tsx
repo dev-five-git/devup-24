@@ -252,7 +252,7 @@ describe('MonitorPage for a batch job (04-3)', () => {
     expect(container.querySelector('code')?.textContent).toBe(
       'https://monitor.devfive.kr/api/push/' + 'ab'.repeat(32),
     )
-    expect(container.textContent).toContain('받은 신호')
+    expect(container.textContent).toContain('신호 기록')
     expect(container.textContent).not.toContain('응답 시간')
     expect(get).not.toHaveBeenCalledWith(
       '/api/monitors/{id}/checks',

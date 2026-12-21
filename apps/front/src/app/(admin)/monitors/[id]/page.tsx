@@ -1,4 +1,4 @@
-import { VStack } from '@devup-ui/react'
+import { Box, VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
 import { FlashToast } from '@/components/common/FlashToast'
@@ -6,7 +6,10 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { CheckHistory } from '@/components/monitor/CheckHistory'
 import { HeartbeatStats } from '@/components/monitor/HeartbeatStats'
+import { MobileMonitorStats } from '@/components/monitor/MobileMonitorStats'
+import { MobileRecentChecks } from '@/components/monitor/MobileRecentChecks'
 import { MonitorHeading } from '@/components/monitor/MonitorHeading'
+import { MonitorSheet } from '@/components/monitor/MonitorSheet'
 import { MonitorStats } from '@/components/monitor/MonitorStats'
 import { OutageBanner } from '@/components/monitor/OutageBanner'
 import { RecentIncidents } from '@/components/monitor/RecentIncidents'
@@ -44,8 +47,26 @@ export default async function MonitorPage({
     job && m.heartbeatPath ? (await requestOrigin()) + m.heartbeatPath : null
   return (
     <>
-      <AdminHeader live={false} title="감시 상세" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <AdminHeader
+        back={{ href: '/', label: '대시보드' }}
+        live={false}
+        mobileAction={
+          <MonitorSheet
+            id={m.id}
+            name={m.name}
+            paused={m.status === 'paused'}
+          />
+        }
+        title="감시 상세"
+        username={data.username}
+      />
+      <VStack
+        as="main"
+        gap={['16px', null, null, null, '24px']}
+        pb={['24px', null, null, null, '40px']}
+        pt={['16px', null, null, null, '24px']}
+        px={['16px', null, null, null, '32px']}
+      >
         <MonitorHeading
           impact={data.impact}
           monitor={{ ...m, lastSignalAt: m.lastSignal?.at ?? null }}
@@ -86,24 +107,37 @@ export default async function MonitorPage({
           </>
         ) : (
           <>
-            <MonitorStats
-              avgLatency24h={m.uptime.avgLatency24h ?? null}
-              cert={
-                https
-                  ? {
-                      alertDays: m.certExpiryAlertDays,
-                      expiresAt: m.certExpiresAt ?? null,
-                      issuer: m.certIssuer ?? null,
-                    }
-                  : null
-              }
-              down={m.status === 'down'}
-              lastLatencyMs={m.lastLatencyMs ?? null}
-              now={data.now}
-              timezone={data.timezone}
-              uptime24h={m.uptime.h24 ?? null}
-              uptime30d={m.uptime.d30 ?? null}
-            />
+            <Box display={['block', null, null, null, 'none']}>
+              <MobileMonitorStats
+                avgLatency24h={m.uptime.avgLatency24h ?? null}
+                certExpiresAt={https ? (m.certExpiresAt ?? null) : undefined}
+                down={m.status === 'down'}
+                lastLatencyMs={m.lastLatencyMs ?? null}
+                now={data.now}
+                uptime24h={m.uptime.h24 ?? null}
+                uptime30d={m.uptime.d30 ?? null}
+              />
+            </Box>
+            <Box display={['none', null, null, null, 'block']}>
+              <MonitorStats
+                avgLatency24h={m.uptime.avgLatency24h ?? null}
+                cert={
+                  https
+                    ? {
+                        alertDays: m.certExpiryAlertDays,
+                        expiresAt: m.certExpiresAt ?? null,
+                        issuer: m.certIssuer ?? null,
+                      }
+                    : null
+                }
+                down={m.status === 'down'}
+                lastLatencyMs={m.lastLatencyMs ?? null}
+                now={data.now}
+                timezone={data.timezone}
+                uptime24h={m.uptime.h24 ?? null}
+                uptime30d={m.uptime.d30 ?? null}
+              />
+            </Box>
             <ResponseCard
               daily={data.daily}
               monitorId={m.id}
@@ -115,21 +149,36 @@ export default async function MonitorPage({
             />
           </>
         )}
-        <CheckHistory
-          failedOnly={data.failedOnly}
-          history={data.history}
-          job={job}
-          monitorId={m.id}
-          now={data.now}
-          period={data.period === '24h' ? undefined : data.period}
-          timezone={data.timezone}
-        />
-        <RecentIncidents
-          incidents={data.incidents}
-          now={data.now}
-          timezone={data.timezone}
-          waiting={waiting}
-        />
+        <Box display={['block', null, null, null, 'none']}>
+          <MobileRecentChecks
+            items={data.history.items}
+            job={job}
+            monitorId={m.id}
+            more={data.more}
+            now={data.now}
+            timezone={data.timezone}
+          />
+        </Box>
+        <Box display={['none', null, null, null, 'block']}>
+          <CheckHistory
+            failedOnly={data.failedOnly}
+            history={data.history}
+            job={job}
+            monitorId={m.id}
+            now={data.now}
+            period={data.period === '24h' ? undefined : data.period}
+            timezone={data.timezone}
+          />
+        </Box>
+        {/* 04-M draws no 최근 장애 on Mobile 360. */}
+        <Box display={['none', null, null, null, 'block']}>
+          <RecentIncidents
+            incidents={data.incidents}
+            now={data.now}
+            timezone={data.timezone}
+            waiting={waiting}
+          />
+        </Box>
       </VStack>
       {data.created && (
         <FlashToast

@@ -51,8 +51,8 @@ export function SignalAddress({ monitorId, url }: SignalAddressProps) {
           없을 때 장애로 기록합니다.
         </Text>
       </VStack>
-      <Flex alignItems="flex-start" gap="8px">
-        <Box flex="1" minW="0">
+      <Flex alignItems="flex-start" flexWrap="wrap" gap="8px">
+        <Box flex="1" minW={['100%', null, null, null, '0']}>
           <CopyField command={url} />
         </Box>
         <RotateToken id={monitorId} />

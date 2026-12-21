@@ -1,4 +1,4 @@
-import { Flex } from '@devup-ui/react'
+import { Grid } from '@devup-ui/react'
 
 import { uptimeLabel } from '@/components/dashboard/labels'
 
@@ -52,7 +52,11 @@ export function HeartbeatStats({
     from + (intervalSeconds + graceSeconds) * 1000,
   ).toISOString()
   return (
-    <Flex alignItems="stretch" gap="16px">
+    // Four across on PC, two by two on Mobile 360; one height per row.
+    <Grid
+      gap={['8px', null, null, null, '16px']}
+      gridTemplateColumns={['1fr 1fr', null, null, null, 'repeat(4, 1fr)']}
+    >
       <StatCard
         label="마지막 신호"
         sub={lastSignal ? lastLine(lastSignal) : '아직 신호 없음'}
@@ -62,9 +66,10 @@ export function HeartbeatStats({
       <StatCard
         label="유예 끝"
         sub="이때까지 신호가 없으면 실패"
+        subWraps
         value={dayClock(graceEnd, timezone, now)}
       />
       <StatCard label="30일 가용률" value={uptimeLabel(uptime30d)} />
-    </Flex>
+    </Grid>
   )
 }

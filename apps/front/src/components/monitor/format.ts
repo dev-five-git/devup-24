@@ -106,10 +106,14 @@ const STEPS = [
   25, 50, 100, 150, 200, 250, 500, 1000, 1500, 2000, 2500, 5000, 10_000,
 ]
 
-/** Top of the response-time axis: four round steps (100ms, 200ms…) above the highest value. */
-export function axisTop(values: number[]): number {
+/**
+ * Top of the response-time axis: `parts` round steps (100ms, 200ms…) above the highest
+ * value — four on PC, two on Mobile 360 (300ms over 150ms, 04-M).
+ */
+export function axisTop(values: number[], parts = 4): number {
   const max = Math.max(0, ...values)
   const step =
-    STEPS.find((s) => s * 4 > max) ?? Math.ceil(max / 40_000) * 10_000
-  return step * 4
+    STEPS.find((s) => s * parts > max) ??
+    Math.ceil(max / (parts * 10_000)) * 10_000
+  return step * parts
 }

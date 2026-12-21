@@ -20,6 +20,16 @@ const count = new Intl.NumberFormat('ko-KR')
  * 감시 대상 삭제 확인 (SCR-04-6, Figma 11:10009): [삭제] stays disabled until the name is typed
  * exactly (명세 11:11610); deleting goes to the dashboard with "삭제했습니다".
  */
+const DIALOG_ID = 'delete-monitor'
+
+/** Opens 04-6 from elsewhere, e.g. [삭제] in the Mobile 360 sheet (04-M2). */
+export function openDeleteMonitor() {
+  const dialog = document.getElementById(DIALOG_ID) as HTMLDialogElement | null
+  dialog?.showModal()
+  // The name is what has to be done next (04-6 draws the field focused).
+  dialog?.querySelector<HTMLInputElement>('input[name=confirmName]')?.focus()
+}
+
 export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   // What goes with it; 0건 items are left out (명세 11:11604).
@@ -31,13 +41,6 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   ].filter((item) => item !== false)
   const [typed, setTyped] = useState('')
 
-  function open() {
-    dialog.current?.showModal()
-    // The name is what has to be done next (04-6 draws the field focused).
-    dialog.current
-      ?.querySelector<HTMLInputElement>('input[name=confirmName]')
-      ?.focus()
-  }
   function close() {
     dialog.current?.close()
   }
@@ -50,9 +53,17 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
 
   return (
     <>
-      <Button icon="trash" onClick={open} tone="danger" variant="secondary">
-        삭제
-      </Button>
+      {/* On Mobile 360 [삭제] lives in the ⋯ sheet; the window stays here for both. */}
+      <Box display={['none', null, null, null, 'block']}>
+        <Button
+          icon="trash"
+          onClick={openDeleteMonitor}
+          tone="danger"
+          variant="secondary"
+        >
+          삭제
+        </Button>
+      </Box>
       <Box
         ref={dialog}
         aria-labelledby="delete-monitor-title"
@@ -61,6 +72,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         border="none"
         borderRadius="16px"
         boxShadow="0 16px 48px 0 #12121A33"
+        id={DIALOG_ID}
         maxW="calc(100% - 32px)"
         onClose={reset}
         p="24px"

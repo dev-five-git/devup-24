@@ -37,6 +37,10 @@ const { dayTicks, failureBands, rawPoints, rawTicks, ResponseChart } =
   await import('../ResponseChart')
 const { FlashToast } = await import('@/components/common/FlashToast')
 const { HeartbeatStats } = await import('../HeartbeatStats')
+const { MobileMonitorStats } = await import('../MobileMonitorStats')
+const { MOBILE_ROWS, MobileRecentChecks } =
+  await import('../MobileRecentChecks')
+const { MonitorSheet } = await import('../MonitorSheet')
 const { RotateToken } = await import('../RotateToken')
 const { shortToken, SignalAddress } = await import('../SignalAddress')
 
@@ -921,7 +925,7 @@ describe('배치 작업 (04-3)', () => {
     )
   })
 
-  it('asks before making a new address', () => {
+  it('asks before making a new address, then says it is made', async () => {
     const opened = spyOn(
       HTMLDialogElement.prototype,
       'showModal',
@@ -946,14 +950,22 @@ describe('배치 작업 (04-3)', () => {
       dialog.querySelector('button[aria-label="닫기"]') as HTMLElement,
     )
     expect(dialog.hasAttribute('open')).toBe(false)
+    expect(dialog.textContent).toContain(
+      '바꾸기 전에는 신호가 들어오지 않아 유예 시간이 지나면 장애로 기록됩니다.',
+    )
     fireEvent.click(container.querySelector('button') as HTMLElement)
-    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    await act(async () => {
+      fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    })
     expect(dialog.hasAttribute('open')).toBe(false)
+    expect(
+      [...container.querySelectorAll('output')].map((o) => o.textContent),
+    ).toContain('새 신호 주소를 만들었습니다')
     opened.mockRestore()
     closed.mockRestore()
   })
 
-  it('lists 받은 신호 with 소요 시간 and the job message', () => {
+  it('lists 신호 기록 with 소요 시간 and the job message', () => {
     const { container } = render(
       <CheckHistory
         failedOnly={false}
@@ -983,10 +995,10 @@ describe('배치 작업 (04-3)', () => {
         timezone={TZ}
       />,
     )
-    expect(container.querySelector('h3')?.textContent).toBe('받은 신호')
+    expect(container.querySelector('h3')?.textContent).toBe('신호 기록')
     expect(
       [...container.querySelectorAll('th')].map((th) => th.textContent),
-    ).toEqual(['받은 시각', '상태', '소요 시간', '메시지'])
+    ).toEqual(['시각', '결과', '소요 시간', '내용'])
     expect(container.textContent).toContain('12/21 03:12성공12분백업 완료')
     expect(container.textContent).toContain(
       '12/20 03:12실패-유예 시간이 지나도 신호 없음',
@@ -1003,7 +1015,7 @@ describe('배치 작업 (04-3)', () => {
           timezone={TZ}
         />,
       ).container.textContent,
-    ).toContain('아직 받은 신호가 없습니다.')
+    ).toContain('아직 신호 기록이 없습니다.')
     expect(
       render(
         <CheckHistory
@@ -1016,6 +1028,222 @@ describe('배치 작업 (04-3)', () => {
         />,
       ).container.textContent,
     ).toContain('실패한 기록이 없습니다.')
+  })
+})
+
+describe('Mobile 360 (04-M, 04-M2)', () => {
+  let opened: { mockRestore: () => void }
+  let closed: { mockRestore: () => void }
+  beforeEach(() => {
+    opened = spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(
+      function (this: HTMLDialogElement) {
+        this.setAttribute('open', '')
+      },
+    )
+    closed = spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(
+      function (this: HTMLDialogElement) {
+        this.removeAttribute('open')
+      },
+    )
+  })
+  afterEach(() => {
+    opened.mockRestore()
+    closed.mockRestore()
+  })
+
+  const stats = (extra: Record<string, unknown> = {}) =>
+    [
+      ...render(
+        <MobileMonitorStats
+          avgLatency24h={188}
+          down
+          lastLatencyMs={236}
+          now={NOW}
+          uptime24h={98.61}
+          uptime30d={99.82}
+          {...extra}
+        />,
+      ).container.querySelectorAll('span'),
+    ].map((s) => s.textContent)
+
+  it('puts 가용률 first, two by two, with 인증서 for HTTPS', () => {
+    expect(stats({ certExpiresAt: '2027-02-20T05:14:00Z' })).toEqual([
+      '24시간 가용률',
+      '98.61%',
+      '30일 가용률',
+      '99.82%',
+      '24시간 평균',
+      '188ms',
+      '인증서',
+      '61일 남음',
+    ])
+    expect(stats({ certExpiresAt: null }).at(-1)).toBe('-')
+    expect(stats({ certExpiresAt: '2026-12-19T05:14:00Z' }).at(-1)).toBe(
+      '2일 지남',
+    )
+    expect(stats().slice(-2)).toEqual(['지금 응답 시간', '236ms'])
+  })
+
+  it('lists the latest four checks and offers the rest', () => {
+    const items = Array.from({ length: 6 }, (_, i) => ({
+      checkedAt: new Date(NOW.getTime() - i * 60_000).toISOString(),
+      latencyMs: i === 0 ? null : 182,
+      ok: i !== 0,
+      text: i === 0 ? '응답 코드 503' : '응답 코드 200',
+    }))
+    const few = render(
+      <MobileRecentChecks
+        items={items}
+        monitorId={1}
+        more={false}
+        now={NOW}
+        timezone={TZ}
+      />,
+    ).container
+    expect(few.querySelector('h3')?.textContent).toBe('최근 확인')
+    expect(few.textContent).toContain('14:14실패응답 코드 503')
+    expect(few.textContent).toContain('14:13성공182ms')
+    expect(few.textContent).not.toContain('14:10')
+    expect(MOBILE_ROWS).toBe(4)
+    const link = few.querySelector('a') as HTMLAnchorElement
+    expect(link.textContent).toBe('확인 기록 더 보기')
+    expect(link.getAttribute('href')).toBe('/monitors/1?more=1')
+    const all = render(
+      <MobileRecentChecks
+        items={items}
+        job
+        monitorId={8}
+        more
+        now={NOW}
+        timezone={TZ}
+      />,
+    ).container
+    expect(all.querySelector('h3')?.textContent).toBe('신호 기록')
+    expect(all.textContent).toContain('14:09')
+    // A batch job's success shows its message, not a response time.
+    expect(all.textContent).toContain('14:13성공응답 코드 200')
+    expect(all.querySelector('a')).toBeNull()
+    const jobLink = render(
+      <MobileRecentChecks
+        items={items}
+        job
+        monitorId={8}
+        more={false}
+        now={NOW}
+        timezone={TZ}
+      />,
+    ).container.querySelector('a')
+    expect(jobLink?.textContent).toBe('신호 기록 더 보기')
+  })
+
+  it('says why the list is empty', () => {
+    const empty = (job: boolean) =>
+      render(
+        <MobileRecentChecks
+          items={[]}
+          job={job}
+          monitorId={1}
+          more={false}
+          now={NOW}
+          timezone={TZ}
+        />,
+      ).container.textContent
+    expect(empty(false)).toContain('아직 확인 기록이 없습니다.')
+    expect(empty(true)).toContain('아직 신호 기록이 없습니다.')
+  })
+
+  it('gathers the actions in the ⋯ sheet', () => {
+    const { container } = render(
+      <>
+        <MonitorSheet id={1} name="Golden5 API" paused={false} />
+        <DeleteMonitor
+          id={1}
+          impact={{ checks: 3, incidents: 1, statusPages: 0 }}
+          name="Golden5 API"
+        />
+      </>,
+    )
+    const more = container.querySelector(
+      'button[aria-label="더 보기"]',
+    ) as HTMLElement
+    fireEvent.click(more)
+    const sheet = container.querySelector('dialog') as HTMLDialogElement
+    expect(sheet.hasAttribute('open')).toBe(true)
+    expect(sheet.textContent).toBe('Golden5 API일시 정지수정복제삭제')
+    expect(
+      [...sheet.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+    ).toEqual(['/monitors/1/edit', '/monitors/new?copy=1'])
+    // A press inside the panel keeps it; one on the dimmed area closes it.
+    fireEvent.click(sheet.querySelector('span') as HTMLElement)
+    expect(sheet.hasAttribute('open')).toBe(true)
+    fireEvent.click(sheet)
+    expect(sheet.hasAttribute('open')).toBe(false)
+    fireEvent.click(more)
+    fireEvent.submit(sheet.querySelector('form') as HTMLFormElement)
+    expect(sheet.hasAttribute('open')).toBe(false)
+    // 삭제 closes the sheet and opens 04-6 with the name field focused.
+    fireEvent.click(more)
+    const remove = [...sheet.querySelectorAll('button')].find(
+      (b) => b.textContent === '삭제',
+    ) as HTMLElement
+    fireEvent.click(remove)
+    expect(sheet.hasAttribute('open')).toBe(false)
+    const confirm = document.getElementById(
+      'delete-monitor',
+    ) as HTMLDialogElement
+    expect(confirm.hasAttribute('open')).toBe(true)
+    expect(document.activeElement).toBe(
+      confirm.querySelector('input[name=confirmName]'),
+    )
+  })
+
+  it('offers 다시 켜기 for a paused monitor', () => {
+    const { container } = render(
+      <MonitorSheet id={7} name="사내 NAS Ping" paused />,
+    )
+    expect(container.querySelector('dialog')?.textContent).toContain(
+      '다시 켜기',
+    )
+    expect(
+      (container.querySelector('input[name=paused]') as HTMLInputElement).value,
+    ).toBe('true')
+  })
+
+  it('draws the compact graph with only the top value named', () => {
+    const { container } = render(
+      <LineChart
+        compact
+        label="응답 시간"
+        points={[
+          { detail: '성공 · 260ms', ok: true, title: '12:00', x: 0.5, y: 260 },
+          { detail: '성공 · 250ms', ok: true, title: '12:01', x: 0.6, y: 250 },
+        ]}
+        ticks={[{ label: '지금', x: 1 }]}
+      />,
+    )
+    const values = [...container.querySelectorAll('span')]
+      .map((s) => s.textContent)
+      .filter((t) => t?.endsWith('ms'))
+    expect(values).toEqual(['300ms'])
+    const chart = render(
+      <ResponseChart
+        daily={null}
+        now={NOW}
+        period="24h"
+        raw={[]}
+        timezone={TZ}
+      />,
+    ).container
+    // PC and Mobile 360 graphs: the compact one names only 00:00, 12:00 and 지금.
+    const [, compact] = [...chart.querySelectorAll('[role=application]')]
+    const ticks = [
+      ...(compact.parentElement as HTMLElement).querySelectorAll(
+        ':scope > span',
+      ),
+    ]
+      .map((s) => s.textContent)
+      .filter((t) => t && !t.endsWith('ms'))
+    expect(ticks).toEqual(['00:00', '12:00', '지금'])
   })
 })
 

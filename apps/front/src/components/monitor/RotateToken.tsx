@@ -1,11 +1,13 @@
 'use client'
 
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
 import { rotateToken } from '@/app/(admin)/monitors/[id]/actions'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { Toast } from '@/components/common/Toast'
+import { ToastRegion } from '@/components/common/ToastRegion'
 
 /**
  * [신호 주소 다시 만들기] (04-3, 와이어 1:8876): asks first in the 04-6 window, because jobs
@@ -13,6 +15,13 @@ import { Icon } from '@/components/common/Icon'
  */
 export function RotateToken({ id }: { id: number }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  // Each new address shows the toast again (명세 11:11613).
+  const [made, setMade] = useState(0)
+
+  async function rotate(formData: FormData) {
+    await rotateToken(formData)
+    setMade((n) => n + 1)
+  }
 
   function open() {
     dialog.current?.showModal()
@@ -85,10 +94,11 @@ export function RotateToken({ id }: { id: number }) {
             wordBreak="keep-all"
           >
             다시 만들면 지금 주소는 바로 쓸 수 없습니다. 작업에 넣어 둔 주소를
-            새 주소로 바꿔 주세요.
+            새 주소로 바꿔 주세요. 바꾸기 전에는 신호가 들어오지 않아 유예
+            시간이 지나면 장애로 기록됩니다.
           </Text>
           <Flex
-            action={rotateToken}
+            action={rotate}
             alignItems="center"
             as="form"
             gap="12px"
@@ -105,6 +115,11 @@ export function RotateToken({ id }: { id: number }) {
           </Flex>
         </VStack>
       </Box>
+      <ToastRegion>
+        {made > 0 && (
+          <Toast key={made} text="새 신호 주소를 만들었습니다" tone="success" />
+        )}
+      </ToastRegion>
     </>
   )
 }

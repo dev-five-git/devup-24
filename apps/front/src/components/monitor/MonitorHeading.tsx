@@ -73,53 +73,83 @@ export function MonitorHeading({
       ? [{ icon: 'tag' as const, text: `태그 ${m.tags.join(', ')}` }]
       : []),
   ]
+  // 04-M: "JSON 값 · api.golden5.kr/health · 60초마다".
+  const mobileLine = [
+    KIND_LABEL[m.kind],
+    subtitle(m, timezone, now).replace(/^https?:\/\//, ''),
+    job ? `${span(m.intervalSeconds)}마다` : `${m.intervalSeconds}초마다`,
+  ].join(' · ')
   return (
-    <VStack gap="8px">
-      <Flex alignItems="center" h="32px">
+    <VStack gap={['6px', null, null, null, '8px']}>
+      {/* Mobile 360 goes back from the header's ‹ (04-M 11:11364). */}
+      <Flex
+        alignItems="center"
+        display={['none', null, null, null, 'flex']}
+        h="32px"
+      >
         <TextLink href="/" icon="caret-left" iconPosition="start" size="md">
           대시보드
         </TextLink>
       </Flex>
-      <Flex alignItems="center" flexWrap="wrap" gap="12px">
+      <Flex
+        alignItems="center"
+        flexWrap="wrap"
+        gap={['8px', null, null, null, '12px']}
+      >
         <Text
           as="h2"
           color="$title"
           m="0"
-          typography="devup24Heading24Bold"
+          typography="devup24DetailTitle"
           wordBreak="keep-all"
         >
           {m.name}
         </Text>
         <StatusBadge status={m.status} />
         <Flex flex="1" />
-        <form action={togglePause}>
-          <input name="id" type="hidden" value={m.id} />
-          <input name="paused" type="hidden" value={String(paused)} />
+        {/* On Mobile 360 these sit in the ⋯ sheet (04-M2 11:11470). */}
+        <Flex display={['none', null, null, null, 'flex']} gap="12px">
+          <form action={togglePause}>
+            <input name="id" type="hidden" value={m.id} />
+            <input name="paused" type="hidden" value={String(paused)} />
+            <Button
+              icon={paused ? 'play' : 'pause'}
+              type="submit"
+              variant="secondary"
+            >
+              {paused ? '다시 켜기' : '일시 정지'}
+            </Button>
+          </form>
           <Button
-            icon={paused ? 'play' : 'pause'}
-            type="submit"
+            href={`/monitors/${m.id}/edit`}
+            icon="pencil-simple"
             variant="secondary"
           >
-            {paused ? '다시 켜기' : '일시 정지'}
+            수정
           </Button>
-        </form>
-        <Button
-          href={`/monitors/${m.id}/edit`}
-          icon="pencil-simple"
-          variant="secondary"
-        >
-          수정
-        </Button>
-        <Button
-          href={`/monitors/new?copy=${m.id}`}
-          icon="copy"
-          variant="secondary"
-        >
-          복제
-        </Button>
+          <Button
+            href={`/monitors/new?copy=${m.id}`}
+            icon="copy"
+            variant="secondary"
+          >
+            복제
+          </Button>
+        </Flex>
         <DeleteMonitor id={m.id} impact={impact} name={m.name} />
       </Flex>
-      <Flex alignItems="center" flexWrap="wrap" gap="16px">
+      <Text
+        color="$sub"
+        display={['block', null, null, null, 'none']}
+        typography="devup24Caption12Regular"
+      >
+        {mobileLine}
+      </Text>
+      <Flex
+        alignItems="center"
+        display={['none', null, null, null, 'flex']}
+        flexWrap="wrap"
+        gap="16px"
+      >
         {meta.map((item) => (
           <Flex key={item.icon} alignItems="center" gap="6px">
             <Icon bg="$sub" name={item.icon} size="16px" />

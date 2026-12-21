@@ -151,6 +151,9 @@ export function dayTicks(dates: string[]) {
   return [...ticks, { label: '오늘', x: 1 }]
 }
 
+const NOW_TICK = { label: '지금', x: 1 }
+const HALF_DAY = new Set(['00:00', '12:00'])
+
 export interface ResponseChartProps {
   period: Period
   /** 24시간: the checks themselves. */
@@ -176,15 +179,33 @@ export function ResponseChart({
   const label = PERIODS.find((p) => p.value === period)?.label ?? '24시간'
   if (period === '24h' || !daily) {
     const points = rawPoints(raw, timezone, now)
+    const ticks = rawTicks(timezone, now)
+    const props = {
+      bands: failureBands(points),
+      label: `최근 ${label} 응답 시간 그래프. 화살표로 확인 회차를 고릅니다.`,
+      points,
+    }
     return (
-      <LineChart
-        bands={failureBands(points)}
-        label={`최근 ${label} 응답 시간 그래프. 화살표로 확인 회차를 고릅니다.`}
-        points={points}
-        ticks={[...rawTicks(timezone, now), { label: '지금', x: 1 }]}
-      />
+      <>
+        <Box display={['none', null, null, null, 'block']}>
+          <LineChart {...props} ticks={[...ticks, NOW_TICK]} />
+        </Box>
+        {/* Mobile 360: 00:00 · 12:00 · 지금 (04-M 11:11364). */}
+        <Box display={['block', null, null, null, 'none']}>
+          <LineChart
+            {...props}
+            compact
+            ticks={[...ticks.filter((t) => HALF_DAY.has(t.label)), NOW_TICK]}
+          />
+        </Box>
+      </>
     )
   }
+  const daySeries = {
+    label: '하루 평균 응답 시간 그래프. 화살표로 날짜를 고릅니다.',
+    points: dayPoints(daily),
+  }
+  const days = dayTicks(daily.days.map((d) => d.date))
   return (
     <VStack gap="16px">
       <Flex alignItems="baseline" gap="8px">
@@ -209,11 +230,16 @@ export function ResponseChart({
       <Text color="$sub" typography="devup24Caption12Regular">
         하루 평균 응답 시간
       </Text>
-      <LineChart
-        label="하루 평균 응답 시간 그래프. 화살표로 날짜를 고릅니다."
-        points={dayPoints(daily)}
-        ticks={dayTicks(daily.days.map((d) => d.date))}
-      />
+      <Box display={['none', null, null, null, 'block']}>
+        <LineChart {...daySeries} ticks={days} />
+      </Box>
+      <Box display={['block', null, null, null, 'none']}>
+        <LineChart
+          {...daySeries}
+          compact
+          ticks={days.length ? [days[0], days[days.length - 1]] : []}
+        />
+      </Box>
       {daily.firstCheckedAt && (
         <Box textAlign="right">
           <Text color="$sub" typography="devup24Caption12Regular">

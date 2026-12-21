@@ -1,3 +1,5 @@
+import { Box } from '@devup-ui/react'
+
 import { Banner } from '@/components/common/Banner'
 import { Button } from '@/components/common/Button'
 import { eventTime } from '@/lib/timezone'
@@ -33,14 +35,22 @@ export function OutageBanner({
     <Banner
       action={
         <>
-          <Button href={`/incidents/${incident.id}`} size="sm" variant="ghost">
-            이 장애 보기
-          </Button>
+          {/* Mobile 360 keeps only the notice, across the banner (04-M 11:11364). */}
+          <Box display={['none', null, null, null, 'block']}>
+            <Button
+              href={`/incidents/${incident.id}`}
+              size="sm"
+              variant="ghost"
+            >
+              이 장애 보기
+            </Button>
+          </Box>
           {statusPages > 0 && (
             <Button
               href={noticeHref(monitorId)}
               icon="broadcast"
               size="sm"
+              touch
               variant="secondary"
             >
               상태 페이지에 공지 올리기
@@ -52,7 +62,10 @@ export function OutageBanner({
       title={`장애 ${ongoingFor(incident.startedAt, now)} · ${eventTime(incident.startedAt, timezone, now)}부터`}
       tone="danger"
     >
-      {`첫 실패 이유: ${incident.cause ?? '접속 실패'}`}
+      <Box as="span" display={['none', null, null, null, 'inline']}>
+        첫 실패 이유:{' '}
+      </Box>
+      {incident.cause ?? '접속 실패'}
     </Banner>
   )
 }

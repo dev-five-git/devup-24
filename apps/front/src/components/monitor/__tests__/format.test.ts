@@ -55,6 +55,9 @@ describe('monitor format', () => {
     expect(axisTop([248, 296])).toBe(400)
     expect(axisTop([410])).toBe(600)
     expect(axisTop([90_000])).toBe(120_000)
+    // Two steps on Mobile 360: 300ms over 150ms for a 260ms line.
+    expect(axisTop([260], 2)).toBe(300)
+    expect(axisTop([30_000], 2)).toBe(40_000)
   })
 
   it('names the day of batch-job times and their spans', () => {

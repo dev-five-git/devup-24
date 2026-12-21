@@ -31,7 +31,7 @@ export interface CheckHistoryProps {
   period?: string
   timezone: string
   now: Date
-  /** A batch job: 받은 신호 (04-3 11:10435) instead of 최근 확인 기록. */
+  /** A batch job: 신호 기록 (04-3 11:10435, 명세 11:11611) instead of 최근 확인 기록. */
   job?: boolean
 }
 
@@ -43,10 +43,10 @@ const COLUMNS: { label: string; w?: string }[] = [
 ]
 
 const JOB_COLUMNS: { label: string; w?: string }[] = [
-  { label: '받은 시각', w: '200px' },
-  { label: '상태', w: '180px' },
+  { label: '시각', w: '200px' },
+  { label: '결과', w: '180px' },
   { label: '소요 시간', w: '180px' },
-  { label: '메시지' },
+  { label: '내용' },
 ]
 
 function pageHref(
@@ -91,7 +91,7 @@ export function CheckHistory({
   now,
   job = false,
 }: CheckHistoryProps) {
-  const title = job ? '받은 신호' : '최근 확인 기록'
+  const title = job ? '신호 기록' : '최근 확인 기록'
   const columns = job ? JOB_COLUMNS : COLUMNS
   const pages = Math.max(1, Math.ceil(history.total / history.pageSize))
   const page = Math.min(history.page, pages)
@@ -181,7 +181,7 @@ export function CheckHistory({
                         : '아직 확인 기록이 없습니다.',
                       job: failedOnly
                         ? '실패한 기록이 없습니다.'
-                        : '아직 받은 신호가 없습니다.',
+                        : '아직 신호 기록이 없습니다.',
                     }[job ? 'job' : 'check']
                   }
                 </Text>

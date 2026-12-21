@@ -7,31 +7,42 @@ export interface StatCardProps {
   sub?: string
   /** 24시간 가용률 during an outage. */
   danger?: boolean
+  /** A fixed sentence (유예 끝) wraps on Mobile 360; a job's own message stays one line. */
+  subWraps?: boolean
 }
 
 /** One number of 감시 상세 (SCR-04 4:3905, 04-3 11:10435); a row stretches its cards to one height. */
-export function StatCard({ label, value, sub, danger = false }: StatCardProps) {
+export function StatCard({
+  label,
+  value,
+  sub,
+  danger = false,
+  subWraps = false,
+}: StatCardProps) {
   return (
     <VStack
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
       flex="1"
-      gap="6px"
+      gap={['4px', null, null, null, '6px']}
       minW="0"
-      px="20px"
-      py="16px"
+      px={['14px', null, null, null, '20px']}
+      py={['12px', null, null, null, '16px']}
     >
+      {/* Mobile 360 draws the smaller card of 04-M (11:11364). */}
       <Text
         color="$textDefault"
-        typography="devup24Body14Medium"
+        // Caption12Medium on Mobile 360, Body14Medium on PC.
+        typography="devup24StatLabel"
         whiteSpace="pre"
       >
         {label}
       </Text>
       <Text
         color={danger ? '$statusDownFg' : '$title'}
-        typography="devup24Number28Bold"
+        // Number20Bold on Mobile 360, Number28Bold on PC.
+        typography="devup24StatValue"
         whiteSpace="pre"
       >
         {value}
@@ -42,7 +53,8 @@ export function StatCard({ label, value, sub, danger = false }: StatCardProps) {
           overflow="hidden"
           textOverflow="ellipsis"
           typography="devup24Caption12Medium"
-          whiteSpace="nowrap"
+          whiteSpace={subWraps ? 'normal' : 'nowrap'}
+          wordBreak="keep-all"
         >
           {sub}
         </Text>

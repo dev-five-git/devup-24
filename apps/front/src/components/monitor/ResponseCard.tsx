@@ -35,10 +35,10 @@ export function ResponseCard({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
-      gap="16px"
-      pb="24px"
-      pt="20px"
-      px="24px"
+      gap={['12px', null, null, null, '16px']}
+      pb={['16px', null, null, null, '24px']}
+      pt={['16px', null, null, null, '20px']}
+      px={['16px', null, null, null, '24px']}
     >
       <ResponseSwitch monitorId={monitorId} period={period}>
         {waiting ? (

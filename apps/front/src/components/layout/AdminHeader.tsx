@@ -1,4 +1,6 @@
 import { Box, Center, Flex, Text } from '@devup-ui/react'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/common/Icon'
 
@@ -13,6 +15,10 @@ export interface AdminHeaderProps {
   username: string
   /** 실시간 badge beside the title (dashboard); detail screens are drawn without it (04 4:3905). */
   live?: boolean
+  /** Mobile 360 detail screens: ‹ back in place of the menu button (04-M 11:11364). */
+  back?: { href: string; label: string }
+  /** Mobile 360 detail screens: e.g. ⋯ in place of the account icon (04-M2). */
+  mobileAction?: ReactNode
 }
 
 /** Admin / Header (Figma 4:1119): page title, live badge, language, help, account. */
@@ -20,6 +26,8 @@ export function AdminHeader({
   title,
   username,
   live = true,
+  back,
+  mobileAction,
 }: AdminHeaderProps) {
   return (
     <Flex
@@ -33,7 +41,25 @@ export function AdminHeader({
       pr={['4px', null, null, null, '24px']}
     >
       <Box display={['block', null, null, null, 'none']}>
-        <MenuButton />
+        {back ? (
+          <Center
+            _active={{ bg: '$pressed' }}
+            _focusVisible={{
+              outline: '2px solid $ring',
+              outlineOffset: '-2px',
+            }}
+            _hover={{ bg: '$muted' }}
+            aria-label={back.label}
+            as={Link}
+            borderRadius="8px"
+            boxSize="44px"
+            props={{ href: back.href }}
+          >
+            <Icon bg="$title" name="caret-left" size="24px" />
+          </Center>
+        ) : (
+          <MenuButton />
+        )}
       </Box>
       <Flex
         alignItems="center"
@@ -58,7 +84,7 @@ export function AdminHeader({
         {live && <LiveBadge />}
       </Flex>
       <Box display={['block', null, null, null, 'none']}>
-        <AccountMenu username={username} variant="icon" />
+        {mobileAction ?? <AccountMenu username={username} variant="icon" />}
       </Box>
       <Flex
         alignItems="center"
