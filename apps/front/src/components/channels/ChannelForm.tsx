@@ -14,9 +14,10 @@ import { saveChannel, tryChannel } from '@/app/(admin)/channels/actions'
 import type { ChannelSaveState, TryResult } from '@/app/(admin)/channels/state'
 import { Button } from '@/components/common/Button'
 import { Checkbox } from '@/components/common/Checkbox'
-import { DISCARD, Modal } from '@/components/common/Modal'
+import { Modal } from '@/components/common/Modal'
 import { TextField } from '@/components/common/TextField'
 import { TextLink } from '@/components/common/TextLink'
+import { DISCARD, useConfirm } from '@/components/common/useConfirm'
 import {
   type Channel,
   CHANNEL_LABEL,
@@ -110,9 +111,10 @@ export function ChannelForm({
       setResult(null)
   }
 
+  const { confirm, dialog: asking } = useConfirm()
   // 취소 asks like ✕ when something was typed (명세 11:17348).
-  function cancel() {
-    if (!dirty || window.confirm(DISCARD)) onClose()
+  async function cancel() {
+    if (!dirty || (await confirm(DISCARD))) onClose()
   }
   const email = kind === 'email'
   const noServer = email && !smtp
@@ -125,7 +127,7 @@ export function ChannelForm({
       open
       title={title}
       titleId="channel-form-title"
-      width="640px"
+      width={email ? '640px' : '800px'}
     >
       <VStack
         ref={form}
@@ -137,71 +139,80 @@ export function ChannelForm({
         <input name="kind" type="hidden" value={kind} />
         <input name="customerId" type="hidden" value={customerId} />
         {channel && <input name="id" type="hidden" value={channel.id} />}
-        {state.message && (
-          <Text
-            color="$statusDownFg"
-            role="alert"
-            typography="devup24Body14SemiBold"
-          >
-            {state.message}
-          </Text>
-        )}
-        <TextField
-          defaultValue={channel?.name}
-          error={state.errors.name}
-          label="채널 이름"
-          maxLength={100}
-          name="name"
-          w="100%"
-        />
-        {email ? (
-          <TextField
-            defaultValue={channel?.destination}
-            error={state.errors.emailTo}
-            helper="여러 개면 쉼표로 구분합니다"
-            inputMode="email"
-            label="받는 주소"
-            name="emailTo"
-            placeholder="ops@devfive.kr, cto@devfive.kr"
-            w="100%"
-          />
-        ) : (
-          <VStack gap="8px">
+        {/* 잔디·Slack: two columns, the input left and 미리보기 right (11:15461, 폭 800). */}
+        <Flex
+          alignItems={['stretch', null, null, null, 'flex-start']}
+          flexDirection={['column', null, null, null, 'row']}
+          gap="24px"
+        >
+          <VStack flex="1" gap="16px" minW="0">
+            {state.message && (
+              <Text
+                color="$statusDownFg"
+                role="alert"
+                typography="devup24Body14SemiBold"
+              >
+                {state.message}
+              </Text>
+            )}
             <TextField
-              autoComplete="off"
-              error={
-                state.errors.webhookUrl ??
-                (failedHere ? '이 주소로 보내지 못했습니다' : undefined)
-              }
-              helper={
-                channel
-                  ? '비워 두면 저장된 주소를 그대로 씁니다'
-                  : '저장하면 앞 4자리만 보입니다'
-              }
-              inputMode="url"
-              label="웹훅 주소"
-              name="webhookUrl"
-              placeholder={channel ? channel.destination : 'https://'}
+              defaultValue={channel?.name}
+              error={state.errors.name}
+              label="채널 이름"
+              maxLength={100}
+              name="name"
               w="100%"
             />
-            <TextLink
-              external
-              href={GUIDE[kind].href}
-              icon="arrow-up-right"
-              size="md"
-            >
-              {GUIDE[kind].label}
-            </TextLink>
+            {email ? (
+              <TextField
+                defaultValue={channel?.destination}
+                error={state.errors.emailTo}
+                helper="여러 개면 쉼표로 구분합니다"
+                inputMode="email"
+                label="받는 주소"
+                name="emailTo"
+                placeholder="ops@devfive.kr, cto@devfive.kr"
+                w="100%"
+              />
+            ) : (
+              <VStack gap="8px">
+                <TextField
+                  autoComplete="off"
+                  error={
+                    state.errors.webhookUrl ??
+                    (failedHere ? '이 주소로 보내지 못했습니다' : undefined)
+                  }
+                  helper={
+                    channel
+                      ? '비워 두면 저장된 주소를 그대로 씁니다'
+                      : '저장하면 앞 4자리만 보입니다'
+                  }
+                  inputMode="url"
+                  label="웹훅 주소"
+                  name="webhookUrl"
+                  placeholder={channel ? channel.destination : 'https://'}
+                  w="100%"
+                />
+                <TextLink
+                  external
+                  href={GUIDE[kind].href}
+                  icon="arrow-up-right"
+                  size="md"
+                >
+                  {GUIDE[kind].label}
+                </TextLink>
+              </VStack>
+            )}
+            {email && <SmtpNote onSetUp={onSetUpSmtp} smtp={smtp} />}
+            <Checkbox
+              defaultChecked={channel?.isDefault ?? false}
+              label="기본 채널로 두기 (새 감시 대상에 미리 골라 둠)"
+              name="isDefault"
+            />
+            {result && <TryResultBox result={result} />}
           </VStack>
-        )}
-        {email && <SmtpNote onSetUp={onSetUpSmtp} smtp={smtp} />}
-        <Checkbox
-          defaultChecked={channel?.isDefault ?? false}
-          label="기본 채널로 두기 (새 감시 대상에 미리 골라 둠)"
-          name="isDefault"
-        />
-        {!email && <MessagePreview when={preview.when} zone={preview.zone} />}
-        {result && <TryResultBox result={result} />}
+          {!email && <MessagePreview when={preview.when} zone={preview.zone} />}
+        </Flex>
         <Flex alignItems="center" gap="12px">
           <Button
             disabled={trying || wait > 0 || noServer}
@@ -225,6 +236,7 @@ export function ChannelForm({
           </Button>
         </Flex>
       </VStack>
+      {asking}
     </Modal>
   )
 }

@@ -18,8 +18,14 @@ export function MessagePreview({ when, zone }: { when: string; zone: string }) {
     },
   ]
   return (
-    <VStack aria-label="메시지 미리보기" as="section" gap="8px">
-      <Text color="$title" typography="devup24Body14SemiBold">
+    <VStack
+      aria-label="메시지 미리보기"
+      as="section"
+      flexShrink="0"
+      gap="8px"
+      w={['100%', null, null, null, '300px']}
+    >
+      <Text color="$sub" typography="devup24Caption12SemiBold">
         미리보기
       </Text>
       {samples.map((s) => (

@@ -6,9 +6,10 @@ import { useActionState, useEffect, useRef, useState } from 'react'
 import { saveSmtp } from '@/app/(admin)/channels/actions'
 import type { SmtpSaveState } from '@/app/(admin)/channels/state'
 import { Button } from '@/components/common/Button'
-import { DISCARD, Modal } from '@/components/common/Modal'
+import { Modal } from '@/components/common/Modal'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
+import { DISCARD, useConfirm } from '@/components/common/useConfirm'
 import { submitKeeping } from '@/lib/submit-keeping'
 
 const SECURITY = [
@@ -42,9 +43,10 @@ export function SmtpForm({
   function touched() {
     setDirty(true)
   }
+  const { confirm, dialog: asking } = useConfirm()
   // 취소 asks like ✕ when something was typed (명세 11:17348).
-  function cancel() {
-    if (!dirty || window.confirm(DISCARD)) onClose()
+  async function cancel() {
+    if (!dirty || (await confirm(DISCARD))) onClose()
   }
   return (
     <Modal
@@ -136,6 +138,7 @@ export function SmtpForm({
           </Button>
         </Flex>
       </VStack>
+      {asking}
     </Modal>
   )
 }

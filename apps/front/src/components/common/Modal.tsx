@@ -10,8 +10,7 @@ import {
 } from 'react'
 
 import { Icon } from './Icon'
-
-export const DISCARD = '입력한 내용이 사라집니다. 닫을까요?'
+import { DISCARD, useConfirm } from './useConfirm'
 
 /**
  * 창 (SCR-07-2 11:15111 and the 04-6 frame): a modal dialog with its title and ✕. Esc, ✕ and a
@@ -42,8 +41,9 @@ export function Modal({
     if (open && !d.open) d.showModal()
     if (!open && d.open) d.close()
   }, [open])
-  function requestClose() {
-    if (dirty && !window.confirm(DISCARD)) return
+  const { confirm, dialog: asking } = useConfirm()
+  async function requestClose() {
+    if (dirty && !(await confirm(DISCARD))) return
     onClose()
   }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
@@ -116,6 +116,7 @@ export function Modal({
           {children}
         </VStack>
       )}
+      {asking}
     </Box>
   )
 }

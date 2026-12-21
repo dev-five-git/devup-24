@@ -1,0 +1,97 @@
+'use client'
+
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { type SyntheticEvent, useEffect, useRef } from 'react'
+
+import { Button } from './Button'
+
+export interface ConfirmOptions {
+  title: string
+  body: string
+  /** The answer that goes on (닫기, 삭제…). */
+  confirmLabel: string
+  /** The answer that stays (계속 입력, 취소…). */
+  cancelLabel: string
+  danger?: boolean
+}
+
+/**
+ * A short yes/no in the 04-6 frame at 400 wide (검수 19:48), instead of the browser's own
+ * confirm, which shows the address on top and cannot name its buttons. Esc is the stay answer.
+ */
+export function ConfirmDialog({
+  title,
+  body,
+  confirmLabel,
+  cancelLabel,
+  danger = false,
+  onAnswer,
+}: ConfirmOptions & { onAnswer: (yes: boolean) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = dialog.current
+    if (d && !d.open) d.showModal()
+  }, [])
+  function cancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault()
+    onAnswer(false)
+  }
+  return (
+    <Box
+      ref={dialog}
+      aria-describedby="confirm-body"
+      aria-labelledby="confirm-title"
+      as="dialog"
+      bg="$surface"
+      border="none"
+      borderRadius="16px"
+      boxShadow="0 16px 48px 0 #12121A33"
+      maxW="calc(100% - 32px)"
+      onCancel={cancel}
+      p="24px"
+      role="alertdialog"
+      selectors={{
+        '&::backdrop': {
+          bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
+        },
+      }}
+      w="400px"
+    >
+      <VStack gap="24px">
+        <VStack gap="8px">
+          <Text
+            as="h2"
+            color="$title"
+            id="confirm-title"
+            m="0"
+            typography="devup24Heading20SemiBold"
+            wordBreak="keep-all"
+          >
+            {title}
+          </Text>
+          <Text
+            color="$textDefault"
+            id="confirm-body"
+            typography="devup24Body14Regular"
+            wordBreak="keep-all"
+          >
+            {body}
+          </Text>
+        </VStack>
+        <Flex gap="12px" justifyContent="flex-end">
+          {/* showModal puts focus here first: the answer that keeps what was typed. */}
+          <Button onClick={() => onAnswer(false)} touch variant="secondary">
+            {cancelLabel}
+          </Button>
+          <Button
+            onClick={() => onAnswer(true)}
+            touch
+            variant={danger ? 'danger' : 'primary'}
+          >
+            {confirmLabel}
+          </Button>
+        </Flex>
+      </VStack>
+    </Box>
+  )
+}

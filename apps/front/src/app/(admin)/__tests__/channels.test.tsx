@@ -88,6 +88,8 @@ const button = (root: ParentNode, text: string) =>
       b.textContent?.trim() === text || b.getAttribute('aria-label') === text,
   ) as HTMLButtonElement
 const dialog = () => document.querySelector('dialog[open]') as HTMLDialogElement
+const ask = () =>
+  document.querySelector('dialog[role=alertdialog]') as HTMLElement
 const confirm = spyOn(window, 'confirm')
 
 let opened: { mockRestore: () => void }
@@ -305,12 +307,26 @@ describe('/channels (SCR-07)', () => {
     fireEvent.input(dialog().querySelector('[name=name]') as HTMLElement, {
       target: { value: 'x' },
     })
-    confirm.mockReturnValueOnce(false)
+    // The 04-6 frame asks (검수 19:48), not the browser's confirm.
     fireEvent.click(button(dialog(), '닫기'))
-    expect(confirm).toHaveBeenCalledWith('입력한 내용이 사라집니다. 닫을까요?')
+    expect(ask()?.textContent).toBe(
+      '입력한 내용이 사라집니다닫으면 지금까지 입력한 값은 저장되지 않습니다.계속 입력닫기',
+    )
+    await act(async () => {
+      fireEvent.click(button(ask(), '계속 입력'))
+    })
+    expect(ask()).toBeNull()
     expect(dialog()).not.toBeNull()
-    confirm.mockReturnValueOnce(true)
+    // Esc on the question is 계속 입력 too.
     fireEvent(dialog(), new Event('cancel', { cancelable: true }))
+    await act(async () => {
+      fireEvent(ask(), new Event('cancel', { cancelable: true }))
+    })
+    expect(dialog()).not.toBeNull()
+    fireEvent(dialog(), new Event('cancel', { cancelable: true }))
+    await act(async () => {
+      fireEvent.click(button(ask(), '닫기'))
+    })
     expect(dialog()).toBeNull()
     // Nothing typed: 취소 and a press outside close at once.
     fireEvent.click(button(container, '알림 채널 추가'))
@@ -324,7 +340,7 @@ describe('/channels (SCR-07)', () => {
     fireEvent.click(button(container, '알림 채널 추가'))
     fireEvent.click(dialog())
     expect(dialog()).toBeNull()
-    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(confirm).not.toHaveBeenCalled()
   })
 
   it('needs a mail server for e-mail, sets one up and comes back', async () => {
@@ -403,9 +419,10 @@ describe('/channels (SCR-07)', () => {
       '메일 서버를 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     )
     fireEvent.input(field('host'), { target: { value: 'smtp2' } })
-    confirm.mockReturnValueOnce(true)
     fireEvent.click(button(smtp, '취소'))
-    expect(confirm).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      fireEvent.click(button(ask(), '닫기'))
+    })
     expect(document.querySelectorAll('dialog[open]')).toHaveLength(1)
   })
 

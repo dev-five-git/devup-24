@@ -186,17 +186,24 @@ describe('/status-pages (SCR-08)', () => {
     expect(dialog().querySelector('[role=alert]')?.textContent).toBe(
       '고객을 찾을 수 없습니다',
     )
-    // 취소 after typing asks first.
-    const ask = spyOn(window, 'confirm').mockReturnValue(true)
+    // 취소 after typing asks first, in the 04-6 frame.
     fireEvent.input(slug)
     fireEvent.click(
       [...dialog().querySelectorAll('button')].find(
         (b) => b.textContent === '취소',
       ) as HTMLElement,
     )
-    expect(ask).toHaveBeenCalled()
+    const ask = document.querySelector(
+      'dialog[role=alertdialog]',
+    ) as HTMLElement
+    await act(async () => {
+      fireEvent.click(
+        [...ask.querySelectorAll('button')].find(
+          (b) => b.textContent === '닫기',
+        ) as HTMLElement,
+      )
+    })
     expect(dialog()).toBeNull()
-    ask.mockRestore()
     // Nothing typed: 취소 closes at once.
     fireEvent.click(
       [...container.querySelectorAll('button')].find(

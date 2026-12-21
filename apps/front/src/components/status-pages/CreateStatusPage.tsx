@@ -6,8 +6,9 @@ import { type ChangeEvent, useActionState, useState } from 'react'
 import { createPage } from '@/app/(admin)/status-pages/actions'
 import type { CreatePageState } from '@/app/(admin)/status-pages/state'
 import { Button } from '@/components/common/Button'
-import { DISCARD, Modal } from '@/components/common/Modal'
+import { Modal } from '@/components/common/Modal'
 import { TextField } from '@/components/common/TextField'
+import { DISCARD, useConfirm } from '@/components/common/useConfirm'
 import { publicAddress } from '@/lib/status-pages'
 import { submitKeeping } from '@/lib/submit-keeping'
 
@@ -36,8 +37,9 @@ export function CreateStatusPage({
     setDirty(false)
     setSlug('')
   }
-  function cancel() {
-    if (!dirty || window.confirm(DISCARD)) close()
+  const { confirm, dialog: asking } = useConfirm()
+  async function cancel() {
+    if (!dirty || (await confirm(DISCARD))) close()
   }
   function typed(event: ChangeEvent<HTMLInputElement>) {
     setSlug(event.currentTarget.value)
@@ -107,6 +109,7 @@ export function CreateStatusPage({
             </Button>
           </Flex>
         </VStack>
+        {asking}
       </Modal>
     </>
   )
