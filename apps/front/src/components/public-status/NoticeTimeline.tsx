@@ -71,7 +71,14 @@ export function NoticeTimeline({
             >
               <Flex alignItems="center" gap="8px">
                 <Text
-                  color={newest ? '$primary' : '$title'}
+                  // Same rule as the dot: 해결 in status/up/fg, purple only while going on.
+                  color={
+                    newest
+                      ? u.state === 'resolved'
+                        ? '$statusUpFg'
+                        : '$primary'
+                      : '$title'
+                  }
                   typography="devup24Body14SemiBold"
                   whiteSpace="pre"
                 >

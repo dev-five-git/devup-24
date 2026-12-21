@@ -21,6 +21,10 @@ globalCss({
   body: {
     fontFamily:
       'Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif',
+    // Korean breaks between words, not inside them ('[시험 보내기]로', 검수 23:37); a long
+    // address with no spaces still wraps instead of overflowing.
+    overflowWrap: 'break-word',
+    wordBreak: 'keep-all',
   },
 })
 

@@ -369,18 +369,25 @@ describe('NoticeTimeline dots', () => {
       id: 1,
       state,
     })
-    const dot = (state: 'monitoring' | 'resolved') =>
-      render(
+    const line = (state: 'monitoring' | 'resolved') => {
+      const li = render(
         <NoticeTimeline
           now={new Date('2026-12-21T05:30:00Z')}
           timeZone="Asia/Seoul"
           updates={[update(state)]}
         />,
-      ).container.querySelector('li > div > div')?.className
-    const going = dot('monitoring')
-    const resolved = dot('resolved')
-    expect(going).toBeTruthy()
-    expect(resolved).toBeTruthy()
-    expect(resolved).not.toBe(going)
+      ).container.querySelector('li') as HTMLElement
+      return {
+        dot: li.querySelector('div > div')?.className,
+        word: li.querySelector('p, span')?.className,
+      }
+    }
+    const going = line('monitoring')
+    const resolved = line('resolved')
+    expect(going.dot).toBeTruthy()
+    expect(resolved.dot).not.toBe(going.dot)
+    // The 단계 word follows the dot (검수 23:33).
+    expect(going.word).toBeTruthy()
+    expect(resolved.word).not.toBe(going.word)
   })
 })

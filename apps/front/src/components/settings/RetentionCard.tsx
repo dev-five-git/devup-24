@@ -95,7 +95,7 @@ export function RetentionCard({ days }: { days: number }) {
         />
       </Flex>
       <Flex justifyContent="flex-end">
-        <Button disabled={saving} onClick={save}>
+        <Button disabled={saving} onClick={save} touch>
           {saving ? '저장하는 중…' : '저장'}
         </Button>
       </Flex>

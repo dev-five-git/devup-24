@@ -120,7 +120,13 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
           placeholder="Devup24 <alerts@devfive.kr>"
           w="100%"
         />
-        <Flex alignItems="center" gap="16px" justifyContent="flex-end">
+        {/* On a phone the note takes its own line above [저장] (검수 23:37). */}
+        <Flex
+          alignItems={['stretch', null, 'center']}
+          flexDirection={['column', null, 'row']}
+          gap={['12px', null, '16px']}
+          justifyContent="flex-end"
+        >
           {/* No test button here: point to where it is. */}
           <Text
             color="$sub"
@@ -130,9 +136,11 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
           >
             보내기 시험은 이메일 알림 채널의 [시험 보내기]로 합니다.
           </Text>
-          <Button disabled={saving} type="submit">
-            {saving ? '저장하는 중…' : '저장'}
-          </Button>
+          <Flex justifyContent="flex-end">
+            <Button disabled={saving} touch type="submit">
+              {saving ? '저장하는 중…' : '저장'}
+            </Button>
+          </Flex>
         </Flex>
       </Flex>
       <ToastRegion>
