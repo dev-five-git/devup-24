@@ -9,6 +9,7 @@ pub mod monitors;
 pub mod notices;
 pub mod public;
 pub mod push;
+pub mod settings;
 pub mod setup;
 pub mod status_pages;
 pub mod stream;

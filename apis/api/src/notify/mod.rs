@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{monitor, monitor_channel};
+use crate::services::settings::{self, SMTP_KEY, SmtpSecurity, SmtpSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlertKind {
@@ -156,20 +157,99 @@ fn webhook_url(config: &Value) -> Result<&str, String> {
 
 pub struct Notifier {
     http: reqwest::Client,
+    db: DatabaseConnection,
 }
 
-impl Default for Notifier {
-    fn default() -> Self {
+pub fn email_body(t: &Text) -> String {
+    let mut body = t.lines.join(
+        "
+",
+    );
+    body.push_str(
+        "
+
+-- 
+Devup24 서비스 감시 알림",
+    );
+    body
+}
+
+fn recipients(config: &Value) -> Vec<String> {
+    config
+        .get("to")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Sends one plain-text message with the stored SMTP settings.
+pub async fn send_mail(
+    smtp: &SmtpSettings,
+    to: &[String],
+    subject: &str,
+    body: String,
+) -> Result<(), String> {
+    use lettre::message::Mailbox;
+    use lettre::message::header::ContentType;
+    use lettre::transport::smtp::authentication::Credentials;
+    use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+
+    let from: Mailbox = smtp
+        .from
+        .parse()
+        .map_err(|_| format!("보내는 주소가 틀렸습니다: {}", smtp.from))?;
+    let mut builder = Message::builder()
+        .from(from)
+        .subject(subject)
+        .header(ContentType::TEXT_PLAIN);
+    for addr in to {
+        let mb: Mailbox = addr
+            .parse()
+            .map_err(|_| format!("받는 주소가 틀렸습니다: {addr}"))?;
+        builder = builder.to(mb);
+    }
+    let message = builder
+        .body(body)
+        .map_err(|e| format!("메일을 만들지 못했습니다: {e}"))?;
+    let transport = match smtp.security {
+        SmtpSecurity::Tls => AsyncSmtpTransport::<Tokio1Executor>::relay(&smtp.host),
+        SmtpSecurity::Starttls => AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&smtp.host),
+        SmtpSecurity::None => Ok(AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(
+            smtp.host.clone(),
+        )),
+    }
+    .map_err(|e| format!("메일 서버 설정이 틀렸습니다: {e}"))?
+    .port(smtp.port)
+    .timeout(Some(std::time::Duration::from_secs(20)));
+    let transport = match (&smtp.username, &smtp.password) {
+        (Some(u), Some(p)) if !u.is_empty() => {
+            transport.credentials(Credentials::new(u.clone(), p.clone()))
+        }
+        _ => transport,
+    }
+    .build();
+    transport
+        .send(message)
+        .await
+        .map(|_| ())
+        .map_err(|e| format!("메일 발송 실패: {e}"))
+}
+
+impl Notifier {
+    pub fn new(db: DatabaseConnection) -> Self {
         let http = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(15))
             .user_agent(concat!("Devup24/", env!("CARGO_PKG_VERSION")))
             .build()
             .unwrap_or_else(|_| reqwest::Client::new());
-        Self { http }
+        Self { http, db }
     }
-}
 
-impl Notifier {
     pub async fn send(
         &self,
         channel: &notification_channel::Model,
@@ -189,7 +269,17 @@ impl Notifier {
                 )
                 .await
             }
-            NotificationKind::Email => Err("메일 발송은 다음 단계에서 연결됩니다".to_string()),
+            NotificationKind::Email => {
+                let smtp: SmtpSettings = settings::get(&self.db, SMTP_KEY)
+                    .await
+                    .map_err(|e| format!("메일 서버 설정을 읽지 못했습니다: {e}"))?
+                    .ok_or_else(|| "메일 서버(SMTP)가 설정되지 않았습니다".to_string())?;
+                let to = recipients(&channel.config);
+                if to.is_empty() {
+                    return Err("받는 메일 주소가 없습니다".to_string());
+                }
+                send_mail(&smtp, &to, &text.title, email_body(&text)).await
+            }
         }
     }
 
@@ -326,6 +416,18 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains("원인")
+        );
+    }
+
+    #[test]
+    fn email_body_lists_lines_and_signature() {
+        let t = render(&alert(AlertKind::Down));
+        let b = email_body(&t);
+        assert!(b.contains("원인: 응답 코드 503"));
+        assert!(b.ends_with("Devup24 서비스 감시 알림"));
+        assert_eq!(
+            recipients(&json!({"to": ["a@b.kr", "c@d.kr"]})),
+            vec!["a@b.kr", "c@d.kr"]
         );
     }
 

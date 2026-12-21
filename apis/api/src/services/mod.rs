@@ -1,5 +1,7 @@
 //! Query helpers shared by routes (kept out of src/routes so vespera does not mount them).
 
+pub mod settings;
+
 use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, Utc};

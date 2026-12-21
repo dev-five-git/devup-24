@@ -17,8 +17,9 @@ use super::check::{CheckSpec, Checker, HEARTBEAT_RECEIVED, Outcome};
 use super::state::{CertAlert, Transition, cert_alert, next_state, renotify_due};
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
-use crate::models::{check_result, incident};
+use crate::models::{admin_session, check_result, incident, notification_log};
 use crate::notify::{Alert, AlertKind, Notifier};
+use crate::services::settings::{self, RETENTION_KEY, Retention};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 const DEFAULT_CERT_ALERT_DAYS: [i32; 3] = [30, 14, 7];
@@ -93,12 +94,13 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     let (tx, rx) = mpsc::unbounded_channel();
     let (events, _) = broadcast::channel(256);
     let shared = Arc::new(Shared {
-        db,
+        db: db.clone(),
         checker: Checker::default(),
-        notifier: Notifier::default(),
+        notifier: Notifier::new(db.clone()),
         events: events.clone(),
     });
     tokio::spawn(supervise(shared.clone(), rx));
+    tokio::spawn(housekeeping(db));
     EngineHandle { tx, events, shared }
 }
 
@@ -146,6 +148,42 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
         }
         tasks.retain(|_, t| !t.is_finished());
     }
+}
+
+/// Hourly: prune old checks (setting, default 90 days), old events/logs (1 year), expired sessions.
+async fn housekeeping(db: DatabaseConnection) {
+    let mut tick = tokio::time::interval(Duration::from_secs(3600));
+    loop {
+        tick.tick().await;
+        if let Err(e) = prune(&db).await {
+            eprintln!("[engine] housekeeping failed: {e}");
+        }
+    }
+}
+
+pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
+    let now = Utc::now();
+    let retention: Retention = settings::get(db, RETENTION_KEY).await?.unwrap_or_default();
+    let check_cutoff =
+        (now - chrono::Duration::days(retention.check_days.clamp(7, 730))).fixed_offset();
+    let year = (now - chrono::Duration::days(365)).fixed_offset();
+    check_result::Entity::delete_many()
+        .filter(check_result::Column::CheckedAt.lt(check_cutoff))
+        .exec(db)
+        .await?;
+    monitor_event::Entity::delete_many()
+        .filter(monitor_event::Column::OccurredAt.lt(year))
+        .exec(db)
+        .await?;
+    notification_log::Entity::delete_many()
+        .filter(notification_log::Column::SentAt.lt(year))
+        .exec(db)
+        .await?;
+    admin_session::Entity::delete_many()
+        .filter(admin_session::Column::ExpiresAt.lt(now.fixed_offset()))
+        .exec(db)
+        .await?;
+    Ok(())
 }
 
 async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
