@@ -2780,10 +2780,19 @@
           "changed": {
             "type": "integer",
             "format": "int32"
+          },
+          "failed": {
+            "type": "array",
+            "description": "Monitors that could not be changed (e.g. deleted meanwhile); the rest still apply.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
           }
         },
         "required": [
-          "changed"
+          "changed",
+          "failed"
         ]
       },
       "ChannelInput": {

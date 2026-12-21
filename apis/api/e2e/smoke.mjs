@@ -445,8 +445,24 @@ check(
 r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
 check('unknown public page 404', r.status === 404, r.json)
 
-r = await call('POST', '/api/monitors/bulk', { ids: [m1, m2], action: 'pause' })
-check('bulk pause', r.status === 200 && r.json.changed === 2, r.json)
+r = await call('POST', '/api/monitors/bulk', {
+  ids: [m1, m2, 999999],
+  action: 'pause',
+})
+check(
+  'bulk pause applies the rest and names the missing one',
+  r.status === 200 &&
+    r.json.changed === 2 &&
+    r.json.failed.length === 1 &&
+    r.json.failed[0] === 999999,
+  r.json,
+)
+r = await call('GET', '/api/events?customerId=' + customerId)
+check(
+  'pause event names who did it',
+  r.json?.find((e) => e.kind === 'paused')?.message === '바꾼 사람: admin',
+  r.json?.find((e) => e.kind === 'paused'),
+)
 r = await call('POST', '/api/monitors/' + m1 + '/resume')
 check(
   'resume',

@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, keyframes, Text, VStack } from '@devup-ui/react'
+import { Box, Center, Flex, keyframes, Text, VStack } from '@devup-ui/react'
 import {
   type ReactNode,
   useActionState,
@@ -10,7 +10,7 @@ import {
 } from 'react'
 
 import type { BulkState } from '@/app/(admin)/bulk-state'
-import { bulkMessage, initialBulkState } from '@/app/(admin)/bulk-state'
+import { bulkToast, initialBulkState } from '@/app/(admin)/bulk-state'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 
@@ -49,6 +49,18 @@ function uncheckAll(form: HTMLFormElement | null) {
   readSelection(form)
 }
 
+/** Checks exactly these rows (the ones a request could not change) and reads the result. */
+function checkOnly(form: HTMLFormElement | null, ids: number[]): Selection {
+  for (const box of rowBoxes(form))
+    box.checked = ids.includes(Number(box.value))
+  return readSelection(form)
+}
+
+const toastIn = keyframes({
+  '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
+  '100%': { opacity: 1, transform: 'translate(-50%, 0)' },
+})
+
 const toastLife = keyframes({
   '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
   '6%': { opacity: 1, transform: 'translate(-50%, 0)' },
@@ -71,17 +83,21 @@ export function SelectionScope({
   const [state, formAction, pending] = useActionState(action, initialBulkState)
   const [selection, setSelection] = useState<Selection>(NONE)
   const [finished, setFinished] = useState(state.id)
+  const [dismissed, setDismissed] = useState(0)
   const form = useRef<HTMLFormElement>(null)
 
-  // React resets the form after every action, so a finished request (done or failed)
-  // leaves nothing checked; the effect below also clears the select-all mark.
+  // React resets the form after every action, so a finished request starts from nothing
+  // checked; the effect then re-checks the rows it could not change.
   if (finished !== state.id) {
     setFinished(state.id)
     setSelection(NONE)
   }
 
   useEffect(() => {
-    if (state.id > 0) uncheckAll(form.current)
+    if (state.id === 0) return
+    const failed = state.failedIds ?? []
+    const left = checkOnly(form.current, failed)
+    if (failed.length > 0) setSelection(left)
   }, [state])
 
   function change(event: React.ChangeEvent<HTMLElement>) {
@@ -99,7 +115,12 @@ export function SelectionScope({
     setSelection(NONE)
   }
 
-  const message = bulkMessage(state)
+  function dismiss() {
+    setDismissed(state.id)
+  }
+
+  const toast = dismissed === state.id ? null : bulkToast(state)
+  const danger = toast?.tone === 'danger'
   return (
     <>
       <VStack
@@ -168,22 +189,28 @@ export function SelectionScope({
         pos="fixed"
         zIndex="10"
       >
-        {message && (
+        {toast && (
           <Flex
             key={state.id}
             alignItems="center"
-            animation={`${toastLife} 4s ease-out forwards`}
+            animation={
+              danger
+                ? `${toastIn} 240ms ease-out forwards`
+                : `${toastLife} 4s ease-out forwards`
+            }
             bg="$surface"
             border="solid 1px $borderDefault"
             borderRadius="8px"
             boxShadow="0 8px 24px 0 #12121A29"
             gap="8px"
-            px="16px"
-            py="12px"
+            pl="16px"
+            pointerEvents={danger ? 'auto' : 'none'}
+            pr={danger ? '8px' : '16px'}
+            py={danger ? '8px' : '12px'}
           >
             <Icon
-              bg={state.failed ? '$danger' : '$statusUpFg'}
-              name={state.failed ? 'warning-circle-fill' : 'check-circle-fill'}
+              bg={danger ? '$danger' : '$statusUpFg'}
+              name={danger ? 'x-circle-fill' : 'check-circle-fill'}
               size="20px"
             />
             <Text
@@ -191,8 +218,31 @@ export function SelectionScope({
               typography="devup24Body14SemiBold"
               whiteSpace="pre"
             >
-              {message}
+              {toast.text}
             </Text>
+            {danger && (
+              <Center
+                _active={{ bg: '$pressed' }}
+                _focusVisible={{
+                  outline: '2px solid $ring',
+                  outlineOffset: '2px',
+                }}
+                _hover={{ bg: '$muted' }}
+                appearance="none"
+                aria-label="닫기"
+                as="button"
+                bg="transparent"
+                border="none"
+                borderRadius="6px"
+                boxSize="28px"
+                cursor="pointer"
+                onClick={dismiss}
+                p="0"
+                type="button"
+              >
+                <Icon bg="$sub" name="x" size="16px" />
+              </Center>
+            )}
           </Flex>
         )}
       </Box>

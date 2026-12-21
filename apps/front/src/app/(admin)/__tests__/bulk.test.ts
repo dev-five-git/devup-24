@@ -5,7 +5,7 @@ mock.module('@/lib/api', () => ({ serverApi: async () => ({ post }) }))
 
 const { refresh } = await import('next/cache')
 const { bulkAction } = await import('../bulk')
-const { bulkMessage, initialBulkState } = await import('../bulk-state')
+const { bulkToast, initialBulkState } = await import('../bulk-state')
 
 function form(action: string, ids: string[]): FormData {
   const data = new FormData()
@@ -21,7 +21,7 @@ beforeEach(() => {
 
 describe('bulkAction', () => {
   it('pauses the checked monitors and refreshes the dashboard', async () => {
-    post.mockResolvedValue({ data: { changed: 2 }, isError: false })
+    post.mockResolvedValue({ data: { changed: 2, failed: [] }, isError: false })
     const state = await bulkAction(
       initialBulkState,
       form('pause', ['4', '6', 'x', '-1']),
@@ -30,18 +30,51 @@ describe('bulkAction', () => {
       body: { action: 'pause', ids: [4, 6] },
     })
     expect(refresh).toHaveBeenCalledTimes(1)
-    expect(state).toEqual({ done: { changed: 2, kind: 'pause' }, id: 1 })
-    expect(bulkMessage(state)).toBe('2개를 일시 정지했습니다')
+    expect(state).toEqual({
+      changed: 2,
+      failedIds: [],
+      id: 1,
+      kind: 'pause',
+      total: 2,
+    })
+    expect(bulkToast(state)).toEqual({
+      text: '2개를 일시 정지했습니다',
+      tone: 'success',
+    })
   })
 
   it('resumes, and counts what the API changed', async () => {
-    post.mockResolvedValue({ data: { changed: 1 }, isError: false })
+    post.mockResolvedValue({ data: { changed: 1, failed: [] }, isError: false })
     const state = await bulkAction({ id: 4 }, form('resume', ['3']))
     expect(post.mock.calls[0][1]).toEqual({
       body: { action: 'resume', ids: [3] },
     })
-    expect(state).toEqual({ done: { changed: 1, kind: 'resume' }, id: 5 })
-    expect(bulkMessage(state)).toBe('1개를 다시 켰습니다')
+    expect(state).toEqual({
+      changed: 1,
+      failedIds: [],
+      id: 5,
+      kind: 'resume',
+      total: 1,
+    })
+    expect(bulkToast(state)?.text).toBe('1개를 다시 켰습니다')
+  })
+
+  it('names the rows it could not change (2개 중 1개)', async () => {
+    post.mockResolvedValue({
+      data: { changed: 1, failed: [6] },
+      isError: false,
+    })
+    const state = await bulkAction(initialBulkState, form('pause', ['4', '6']))
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(state.failedIds).toEqual([6])
+    expect(bulkToast(state)).toEqual({
+      text: '2개 중 1개를 일시 정지하지 못했습니다.',
+      tone: 'danger',
+    })
+    expect(
+      bulkToast({ changed: 0, failedIds: [3], id: 1, kind: 'resume', total: 2 })
+        ?.text,
+    ).toBe('2개 중 1개를 다시 켜지 못했습니다.')
   })
 
   it('does nothing without checked rows', async () => {
@@ -50,17 +83,27 @@ describe('bulkAction', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('reports a failed request without refreshing', async () => {
-    post.mockResolvedValue({ error: { code: 'not_found' }, isError: true })
-    const state = await bulkAction(initialBulkState, form('pause', ['9']))
-    expect(state).toEqual({ failed: true, id: 1 })
+  it('keeps every row when the request fails, without refreshing', async () => {
+    post.mockResolvedValue({ error: { code: 'internal' }, isError: true })
+    const state = await bulkAction(initialBulkState, form('pause', ['9', '10']))
+    expect(state).toEqual({
+      failedIds: [9, 10],
+      id: 1,
+      kind: 'pause',
+      total: 2,
+    })
     expect(refresh).not.toHaveBeenCalled()
-    expect(bulkMessage(state)).toBe(
-      '바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    expect(bulkToast(state)).toEqual({
+      text: '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      tone: 'danger',
+    })
+    expect(bulkToast({ ...state, kind: 'resume' })?.text).toBe(
+      '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     )
   })
 
   it('has nothing to say before a request', () => {
-    expect(bulkMessage(initialBulkState)).toBeNull()
+    expect(bulkToast(initialBulkState)).toBeNull()
+    expect(bulkToast({ id: 3, kind: 'pause' })).toBeNull()
   })
 })

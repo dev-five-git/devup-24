@@ -13,10 +13,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use vespera::Schema;
 use vespera::Validated;
-use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
+use vespera::axum::{Extension, Json};
 
-use crate::auth;
+use crate::auth::{self, CurrentAdmin};
 use crate::engine::check::{CheckSpec, KeywordRule, parse_accepted};
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
@@ -676,7 +676,8 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
     Ok(Json(Deleted { id }))
 }
 
-async fn set_paused(state: &AppState, id: i32, paused: bool) -> Result<bool, ApiError> {
+/// Pauses or resumes one monitor; the event records who did it ("바꾼 사람: admin").
+async fn set_paused(state: &AppState, id: i32, paused: bool, by: &str) -> Result<bool, ApiError> {
     let m = monitor::Entity::find_by_id(id)
         .one(&state.db)
         .await?
@@ -705,6 +706,7 @@ async fn set_paused(state: &AppState, id: i32, paused: bool) -> Result<bool, Api
         } else {
             MonitorEventKind::Resumed
         }),
+        message: Set(Some(format!("바꾼 사람: {by}"))),
         occurred_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
@@ -716,17 +718,22 @@ async fn set_paused(state: &AppState, id: i32, paused: bool) -> Result<bool, Api
 }
 
 #[vespera::route(post, path = "/{id}/pause", tags = ["monitors"], error_status = [404])]
-pub async fn pause(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<MonitorDetail> {
-    set_paused(&state, id, true).await?;
+pub async fn pause(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+    Path(id): Path<i32>,
+) -> ApiResult<MonitorDetail> {
+    set_paused(&state, id, true, &admin.username).await?;
     Ok(Json(detail(&state, id).await?))
 }
 
 #[vespera::route(post, path = "/{id}/resume", tags = ["monitors"], error_status = [404])]
 pub async fn resume(
     State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
 ) -> ApiResult<MonitorDetail> {
-    set_paused(&state, id, false).await?;
+    set_paused(&state, id, false, &admin.username).await?;
     Ok(Json(detail(&state, id).await?))
 }
 
@@ -750,21 +757,30 @@ pub struct BulkRequest {
 #[serde(rename_all = "camelCase")]
 pub struct BulkResult {
     pub changed: i32,
+    /// Monitors that could not be changed (e.g. deleted meanwhile); the rest still apply.
+    pub failed: Vec<i32>,
 }
 
 /// SCR-03-9: pause or resume several monitors at once.
 #[vespera::route(post, path = "/bulk", tags = ["monitors"], error_status = [404, 422])]
 pub async fn bulk(
     State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
     Validated(Json(req)): Validated<Json<BulkRequest>>,
 ) -> ApiResult<BulkResult> {
-    let mut changed = 0;
+    let pause = req.action == BulkAction::Pause;
+    let mut out = BulkResult {
+        changed: 0,
+        failed: Vec::new(),
+    };
     for id in req.ids {
-        if set_paused(&state, id, req.action == BulkAction::Pause).await? {
-            changed += 1;
+        match set_paused(&state, id, pause, &admin.username).await {
+            Ok(true) => out.changed += 1,
+            Ok(false) => {}
+            Err(_) => out.failed.push(id),
         }
     }
-    Ok(Json(BulkResult { changed }))
+    Ok(Json(out))
 }
 
 #[derive(Debug, Serialize, Schema)]

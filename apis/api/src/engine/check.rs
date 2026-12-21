@@ -60,21 +60,39 @@ impl Outcome {
         }
     }
 
-    /// Text for events, incidents and alerts: the summary when there is one, else the detail.
+    /// Text for events, incidents and alerts (실패 이유 문구): the summary when there is one,
+    /// '접속 실패' for any other failure, the message for a success.
     pub fn headline(&self) -> Option<String> {
-        self.summary.clone().or_else(|| self.message.clone())
+        if self.summary.is_some() {
+            return self.summary.clone();
+        }
+        if self.ok {
+            self.message.clone()
+        } else {
+            Some(FAILED.to_string())
+        }
     }
 }
 
-/// Short wording for frequent failures (screens and alerts; the detail stays on the check record).
+/// 실패 이유 문구 (the /incidents spec card): short wording for screens and alerts; the detail
+/// stays on the check record. Anything not listed reads FAILED.
 pub const REFUSED: &str = "연결 거부";
 pub const NOT_FOUND: &str = "주소를 찾을 수 없음";
+pub const CERT_EXPIRED: &str = "인증서 만료";
+pub const CERT_NAME: &str = "인증서 주소 불일치";
+pub const CERT_UNTRUSTED: &str = "믿을 수 없는 인증서";
+pub const NO_ANSWER: &str = "응답 없음";
+pub const NO_RECORDS: &str = "레코드 없음";
+pub const DIFFERENT: &str = "값이 다름";
+pub const NO_SIGNAL: &str = "유예 시간이 지나도 신호 없음";
+pub const FAILED: &str = "접속 실패";
 
 pub fn timed_out(seconds: i32) -> String {
     format!("시간 초과 {seconds}초")
 }
 
-/// Names a failure from its error chain: refused connection or failed name lookup.
+/// Names a failure from its error chain: refused connection, failed name lookup or a
+/// certificate problem (rustls wording, which the io::Error wrapper carries in its text).
 fn classify(err: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
     let mut cur: Option<&(dyn std::error::Error + 'static)> = Some(err);
     while let Some(e) = cur {
@@ -83,13 +101,31 @@ fn classify(err: &(dyn std::error::Error + 'static)) -> Option<&'static str> {
         {
             return Some(REFUSED);
         }
-        let text = e.to_string();
-        if text.contains("dns error") || text.contains("failed to lookup address") {
-            return Some(NOT_FOUND);
+        if let Some(found) = classify_text(&e.to_string()) {
+            return Some(found);
         }
         cur = e.source();
     }
     None
+}
+
+fn classify_text(text: &str) -> Option<&'static str> {
+    if text.contains("dns error") || text.contains("failed to lookup address") {
+        return Some(NOT_FOUND);
+    }
+    if !text.contains("invalid peer certificate") {
+        return None;
+    }
+    // webpki says "certificate expired: …"; the macOS platform verifier says
+    // "Other(OtherError(\"… certificate is expired: -67818\"))".
+    let lower = text.to_lowercase();
+    Some(if lower.contains("expired") {
+        CERT_EXPIRED
+    } else if lower.contains("not valid for name") || text.contains("NotValidForName") {
+        CERT_NAME
+    } else {
+        CERT_UNTRUSTED
+    })
 }
 
 /// Message stored on check_result rows created by a batch-job push.
@@ -258,8 +294,10 @@ impl Checker {
             cert_expires_at,
         };
         if !accepted.iter().any(|r| r.contains(&status)) {
+            let text = format!("응답 코드 {status}");
             return Outcome {
-                message: Some(format!("응답 코드 {status}")),
+                summary: Some(text.clone()),
+                message: Some(text),
                 ..base
             };
         }
@@ -292,10 +330,19 @@ impl Checker {
             ),
             None => json_verdict(&body, m.json_path.as_deref(), m.json_expected.as_deref()),
         };
-        Outcome {
-            ok: verdict.is_ok(),
-            message: Some(verdict.unwrap_or_else(|e| e)),
-            ..base
+        // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
+        // 실제 값 degraded (기대 none)), so the failure text doubles as the summary.
+        match verdict {
+            Ok(text) => Outcome {
+                ok: true,
+                message: Some(text),
+                ..base
+            },
+            Err(text) => Outcome {
+                summary: Some(text.clone()),
+                message: Some(text),
+                ..base
+            },
         }
     }
 }
@@ -399,7 +446,7 @@ pub fn json_verdict(
     };
     match expected.map(str::trim) {
         Some(exp) if !exp.is_empty() && actual != exp => {
-            Err(format!("{path} 값이 {actual}입니다 (기대값 {exp})"))
+            Err(format!("실제 값 {actual} (기대 {exp})"))
         }
         _ => Ok(format!("{path} = {actual}")),
     }
@@ -507,10 +554,7 @@ async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
             ..Outcome::default()
         },
         Ok(Err(e)) => Outcome::fail(format!("Ping 실패: {e}")),
-        Err(_) => Outcome::fail_as(
-            timed_out(m.timeout_seconds),
-            "시간 제한 안에 Ping 응답이 없습니다",
-        ),
+        Err(_) => Outcome::fail_as(NO_ANSWER, "시간 제한 안에 Ping 응답이 없습니다"),
     }
 }
 
@@ -540,7 +584,14 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
                 .iter()
                 .map(|r| r.data.to_string())
                 .collect(),
-            Ok(Err(e)) => return Outcome::fail_as(NOT_FOUND, format!("DNS 조회 실패: {e}")),
+            Ok(Err(e)) => {
+                let detail = format!("DNS 조회 실패: {e}");
+                return if e.is_no_records_found() || e.is_nx_domain() {
+                    Outcome::fail_as(NO_RECORDS, detail)
+                } else {
+                    Outcome::fail(detail)
+                };
+            }
             Err(_) => {
                 return Outcome::fail_as(
                     timed_out(m.timeout_seconds),
@@ -556,10 +607,11 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
             message: Some(msg),
             ..Outcome::default()
         },
-        Err(msg) => Outcome {
+        Err((summary, detail)) => Outcome {
             ok: false,
             latency_ms: latency,
-            message: Some(msg),
+            message: Some(detail),
+            summary: Some(summary.to_string()),
             ..Outcome::default()
         },
     }
@@ -592,9 +644,13 @@ fn build_resolver(
         .map_err(|e| format!("DNS 조회기를 만들지 못했습니다: {e}"))
 }
 
-pub fn dns_verdict(answers: &[String], expected: Option<&str>) -> Result<String, String> {
+/// Ok(answers) or Err((실패 이유 문구, detail)).
+pub fn dns_verdict(
+    answers: &[String],
+    expected: Option<&str>,
+) -> Result<String, (&'static str, String)> {
     if answers.is_empty() {
-        return Err("DNS 응답에 레코드가 없습니다".to_string());
+        return Err((NO_RECORDS, "DNS 응답에 레코드가 없습니다".to_string()));
     }
     let joined = answers.join(", ");
     match expected.map(str::trim).filter(|e| !e.is_empty()) {
@@ -607,7 +663,7 @@ pub fn dns_verdict(answers: &[String], expected: Option<&str>) -> Result<String,
             }) {
                 Ok(joined)
             } else {
-                Err(format!("기대값 {exp}이 없습니다: {joined}"))
+                Err((DIFFERENT, format!("기대 {exp}, 실제 {joined}")))
             }
         }
         None => Ok(joined),
@@ -625,10 +681,13 @@ pub fn heartbeat(m: &CheckSpec, last: Option<DateTime<Utc>>, now: DateTime<Utc>)
             message: Some("최근 신호가 정상입니다".to_string()),
             ..Outcome::default()
         },
-        Some(at) => Outcome::fail(format!(
-            "마지막 신호 뒤 {}분 동안 신호가 없습니다",
-            (now - at).num_minutes()
-        )),
+        Some(at) => Outcome::fail_as(
+            NO_SIGNAL,
+            format!(
+                "마지막 신호 뒤 {}분 동안 신호가 없습니다",
+                (now - at).num_minutes()
+            ),
+        ),
         None => {
             let since_created = now - m.created_at;
             if since_created <= window {
@@ -638,7 +697,7 @@ pub fn heartbeat(m: &CheckSpec, last: Option<DateTime<Utc>>, now: DateTime<Utc>)
                     ..Outcome::default()
                 }
             } else {
-                Outcome::fail("신호를 한 번도 받지 못했습니다")
+                Outcome::fail_as(NO_SIGNAL, "신호를 한 번도 받지 못했습니다")
             }
         }
     }
@@ -742,6 +801,84 @@ mod tests {
         }
     }
 
+    #[test]
+    fn certificate_and_lookup_errors_have_names() {
+        let expired = "invalid peer certificate: certificate expired: verification time 1797800000 (UNIX), but certificate is not valid after 1797000000 (800000 seconds ago)";
+        assert_eq!(classify_text(expired), Some(CERT_EXPIRED));
+        assert_eq!(
+            classify_text("invalid peer certificate: Expired"),
+            Some(CERT_EXPIRED)
+        );
+        assert_eq!(
+            classify_text(
+                "invalid peer certificate: certificate not valid for name \"wrong.host.badssl.com\"; certificate is only valid for *.badssl.com"
+            ),
+            Some(CERT_NAME)
+        );
+        assert_eq!(
+            classify_text("invalid peer certificate: NotValidForName"),
+            Some(CERT_NAME)
+        );
+        assert_eq!(
+            classify_text("invalid peer certificate: UnknownIssuer"),
+            Some(CERT_UNTRUSTED)
+        );
+        assert_eq!(
+            classify_text("invalid peer certificate: BadSignature"),
+            Some(CERT_UNTRUSTED)
+        );
+        assert_eq!(
+            classify_text("dns error: failed to lookup address information"),
+            Some(NOT_FOUND)
+        );
+        assert_eq!(classify_text("connection reset by peer"), None);
+        let mac = "invalid peer certificate: Other(OtherError(\"“*.badssl.com” certificate is expired: -67818\"))";
+        assert_eq!(classify_text(mac), Some(CERT_EXPIRED));
+        // The rustls text arrives wrapped in an io::Error inside the reqwest chain.
+        let wrapped = std::io::Error::new(std::io::ErrorKind::InvalidData, expired);
+        assert_eq!(classify(&wrapped), Some(CERT_EXPIRED));
+        let refused = std::io::Error::from(std::io::ErrorKind::ConnectionRefused);
+        assert_eq!(classify(&refused), Some(REFUSED));
+    }
+
+    #[test]
+    fn json_and_dns_failures_use_the_listed_wording() {
+        let body = r#"{"status":"degraded"}"#;
+        assert_eq!(
+            json_verdict(body, Some("$.status"), Some("none")),
+            Err("실제 값 degraded (기대 none)".to_string())
+        );
+        assert_eq!(
+            dns_verdict(&[], None),
+            Err((NO_RECORDS, "DNS 응답에 레코드가 없습니다".to_string()))
+        );
+        assert_eq!(
+            dns_verdict(&["10.0.0.1".to_string()], Some("10.0.0.2")),
+            Err((DIFFERENT, "기대 10.0.0.2, 실제 10.0.0.1".to_string()))
+        );
+    }
+
+    #[test]
+    fn missing_batch_signals_share_one_wording() {
+        let mut s = spec(MonitorKind::Heartbeat, "", None, 60);
+        s.interval_seconds = 300;
+        let now = Utc::now();
+        s.created_at = now - chrono::Duration::hours(1);
+        let never = heartbeat(&s, None, now);
+        assert_eq!(never.headline(), Some(NO_SIGNAL.to_string()));
+        assert_eq!(
+            never.message.as_deref(),
+            Some("신호를 한 번도 받지 못했습니다")
+        );
+        let late = heartbeat(&s, Some(now - chrono::Duration::minutes(10)), now);
+        assert_eq!(late.headline(), Some(NO_SIGNAL.to_string()));
+        assert_eq!(
+            late.message.as_deref(),
+            Some("마지막 신호 뒤 10분 동안 신호가 없습니다")
+        );
+        assert!(heartbeat(&s, Some(now - chrono::Duration::minutes(2)), now).ok);
+    }
+
     /// A local port with nothing listening on it.
     fn closed_port() -> u16 {
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -755,10 +892,23 @@ mod tests {
             Some(REFUSED.to_string())
         );
         assert_eq!(
-            Outcome::fail("응답 코드 503").headline(),
-            Some("응답 코드 503".to_string())
+            Outcome::fail("요청 실패: unexpected EOF").headline(),
+            Some(FAILED.to_string())
         );
-        assert_eq!(Outcome::default().headline(), None);
+        let ok = Outcome {
+            ok: true,
+            message: Some("응답 코드 200".to_string()),
+            ..Outcome::default()
+        };
+        assert_eq!(ok.headline(), Some("응답 코드 200".to_string()));
+        assert_eq!(
+            Outcome {
+                ok: true,
+                ..Outcome::default()
+            }
+            .headline(),
+            None
+        );
         assert_eq!(timed_out(30), "시간 초과 30초");
     }
 

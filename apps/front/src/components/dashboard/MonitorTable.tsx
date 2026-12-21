@@ -94,7 +94,10 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
               as="tr"
               borderBottom="solid 1px $borderDefault"
               h="60px"
-              selectors={{ '&:last-child': { borderBottom: 'none' } }}
+              selectors={{
+                '&:has(input[name="ids"]:checked)': { bg: '$primarySubtle' },
+                '&:last-child': { borderBottom: 'none' },
+              }}
             >
               <Box as="td" p="0" pl="16px">
                 <Checkbox

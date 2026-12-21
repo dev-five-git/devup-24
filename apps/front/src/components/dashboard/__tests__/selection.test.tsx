@@ -98,8 +98,11 @@ describe('SelectionScope', () => {
 
   it('sends the checked ids, then clears them and shows the toast (SCR-03-9-2)', async () => {
     const action = mock<Action>(async (state, form) => ({
-      done: { changed: form.getAll('ids').length, kind: 'pause' },
+      changed: form.getAll('ids').length,
+      failedIds: [],
       id: state.id + 1,
+      kind: 'pause',
+      total: form.getAll('ids').length,
     }))
     const { boxes, button, c } = setup(action)
     fireEvent.click(boxes[0])
@@ -117,12 +120,15 @@ describe('SelectionScope', () => {
     expect(form?.get('action')).toBe('pause')
     expect(boxes.some((b) => b.checked)).toBe(false)
     expect(c.textContent).not.toContain('선택됨')
+    expect(c.querySelector('output button')).toBeNull()
   })
 
-  it('says the request failed and starts over with nothing checked', async () => {
+  it('keeps the failed rows checked and the toast open until closed', async () => {
     const action = mock<Action>(async (state) => ({
-      failed: true,
+      failedIds: [3],
       id: state.id + 1,
+      kind: 'resume',
+      total: 1,
     }))
     const { all, boxes, button, c } = setup(action)
     fireEvent.click(boxes[2])
@@ -131,12 +137,40 @@ describe('SelectionScope', () => {
     })
     await waitFor(() =>
       expect(c.querySelector('output')?.textContent).toBe(
-        '바꾸지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+        '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
       ),
     )
     expect(action.mock.calls[0]?.[1].get('action')).toBe('resume')
-    expect(boxes.some((box) => box.checked)).toBe(false)
-    expect(all.indeterminate).toBe(false)
-    expect(c.textContent).not.toContain('선택됨')
+    expect(boxes.map((b) => b.checked)).toEqual([false, false, true])
+    expect(all.indeterminate).toBe(true)
+    expect(c.textContent).toContain('1개 선택됨')
+    expect(c.querySelector('output')).toMatchSnapshot()
+    fireEvent.click(
+      c.querySelector('output button[aria-label="닫기"]') as HTMLButtonElement,
+    )
+    expect(c.querySelector('output')?.textContent).toBe('')
+  })
+
+  it('says how many of the rows failed (2개 중 1개)', async () => {
+    const action = mock<Action>(async (state) => ({
+      changed: 1,
+      failedIds: [2],
+      id: state.id + 1,
+      kind: 'pause',
+      total: 2,
+    }))
+    const { boxes, button, c } = setup(action)
+    fireEvent.click(boxes[0])
+    fireEvent.click(boxes[1])
+    await act(async () => {
+      fireEvent.click(button('일시 정지'))
+    })
+    await waitFor(() =>
+      expect(c.querySelector('output')?.textContent).toBe(
+        '2개 중 1개를 일시 정지하지 못했습니다.',
+      ),
+    )
+    expect(boxes.map((b) => b.checked)).toEqual([false, true, false])
+    expect(c.textContent).toContain('1개 선택됨')
   })
 })

@@ -4,14 +4,15 @@ import { refresh } from 'next/cache'
 
 import { serverApi } from '@/lib/api'
 
-import type { BulkState } from './bulk-state'
+import type { BulkKind, BulkState } from './bulk-state'
 
 /** SCR-03-9: pause or resume the checked monitors, then re-render the dashboard. */
 export async function bulkAction(
   previous: BulkState,
   formData: FormData,
 ): Promise<BulkState> {
-  const kind = formData.get('action') === 'resume' ? 'resume' : 'pause'
+  const kind: BulkKind =
+    formData.get('action') === 'resume' ? 'resume' : 'pause'
   const ids = formData
     .getAll('ids')
     .map(Number)
@@ -21,8 +22,12 @@ export async function bulkAction(
   const result = await api.post('/api/monitors/bulk', {
     body: { action: kind, ids },
   })
-  const id = previous.id + 1
-  if (result.isError || !result.data) return { failed: true, id }
+  const sent = { id: previous.id + 1, kind, total: ids.length }
+  if (result.isError || !result.data) return { ...sent, failedIds: ids }
   refresh()
-  return { done: { changed: result.data.changed, kind }, id }
+  return {
+    ...sent,
+    changed: result.data.changed,
+    failedIds: result.data.failed,
+  }
 }

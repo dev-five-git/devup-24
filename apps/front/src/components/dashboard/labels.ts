@@ -33,7 +33,7 @@ export const EVENT: Record<
     icon: 'pause-circle-fill',
     label: '일시 정지',
   },
-  resumed: { color: '$statusUpFg', icon: 'play', label: '다시 시작' },
+  resumed: { color: '$statusUpFg', icon: 'play', label: '다시 켬' },
   up: { color: '$statusUpFg', icon: 'check-circle-fill', label: '회복' },
 }
 
