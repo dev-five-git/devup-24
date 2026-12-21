@@ -38,7 +38,13 @@ export function NoticeTimeline({
               w="12px"
             >
               {newest ? (
-                <Box bg="$primary" borderRadius="50%" boxSize="12px" mt="4px" />
+                // Purple only while it is still going on; 해결 is status/up green.
+                <Box
+                  bg={u.state === 'resolved' ? '$statusUpBar' : '$primary'}
+                  borderRadius="50%"
+                  boxSize="12px"
+                  mt="4px"
+                />
               ) : (
                 <Box
                   bg="$surface"

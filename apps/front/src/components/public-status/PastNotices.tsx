@@ -71,7 +71,8 @@ export function PastNotices({
           <Text typography="devup24Body14SemiBold" whiteSpace="pre">
             지난 90일 장애 모두 보기
           </Text>
-          <Icon bg="$link" name="caret-right" size="16px" />
+          {/* Opens below on the same screen: ⌄, like [확인 기록 더 보기] (04-M). */}
+          <Icon bg="$link" name="caret-down" size="16px" />
         </Flex>
       )}
     </VStack>

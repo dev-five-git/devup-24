@@ -25,6 +25,13 @@ const { default: PublicStatusPage, generateMetadata } =
 const { default: NotFound, metadata } =
   await import('../../../app/status/[slug]/not-found')
 const { PublicStatus, REFRESH_MS } = await import('../PublicStatus')
+const { NoticeTimeline } = await import('../NoticeTimeline')
+
+// Icon draws an SVG mask; its file name sits in the inline style.
+const iconIn = (el: Element) =>
+  /icons\/([a-z-]+)\.svg/.exec(
+    el.querySelector('[aria-hidden="true"]')?.getAttribute('style') ?? '',
+  )?.[1]
 
 const realFetch = globalThis.fetch
 let tick: (() => Promise<void>) | null = null
@@ -227,9 +234,12 @@ describe('/status/:slug (SCR-09)', () => {
       (b) => b.textContent === '날짜별 표로 보기',
     )[1]
     expect(open.getAttribute('aria-expanded')).toBe('false')
+    // Opens on the same screen: ⌄ while closed, ⌃ while open (검수 20:31).
+    expect(iconIn(open)).toBe('caret-down')
     fireEvent.click(open)
     expect(open.textContent).toBe('날짜별 표 접기')
     expect(open.getAttribute('aria-expanded')).toBe('true')
+    expect(iconIn(open)).toBe('caret-up')
     const table = container.querySelector('table') as HTMLElement
     expect(text(table.querySelector('caption'))).toBe(
       'Braillify Studio 날짜별 가용률과 장애 시간',
@@ -285,6 +295,7 @@ describe('/status/:slug (SCR-09)', () => {
     )
     fireEvent.click(first)
     expect(rows()[0].querySelector('ol')).toBeNull()
+    expect(iconIn(button('지난 90일 장애 모두 보기'))).toBe('caret-down')
     fireEvent.click(button('지난 90일 장애 모두 보기'))
     expect(rows()).toHaveLength(4)
     expect(button('지난 90일 장애 모두 보기')).toBeUndefined()
@@ -347,5 +358,29 @@ describe('refresh (09-4, 09-6)', () => {
     expect(
       text(container.querySelector('h1')?.nextElementSibling ?? null),
     ).toBe('마지막 갱신 14:26 (GMT+9)')
+  })
+})
+
+describe('NoticeTimeline dots', () => {
+  it('fills the newest dot purple while going on and green once 해결 (검수 20:31)', () => {
+    const update = (state: 'monitoring' | 'resolved') => ({
+      body: '',
+      createdAt: '2026-12-21T05:20:00Z',
+      id: 1,
+      state,
+    })
+    const dot = (state: 'monitoring' | 'resolved') =>
+      render(
+        <NoticeTimeline
+          now={new Date('2026-12-21T05:30:00Z')}
+          timeZone="Asia/Seoul"
+          updates={[update(state)]}
+        />,
+      ).container.querySelector('li > div > div')?.className
+    const going = dot('monitoring')
+    const resolved = dot('resolved')
+    expect(going).toBeTruthy()
+    expect(resolved).toBeTruthy()
+    expect(resolved).not.toBe(going)
   })
 })

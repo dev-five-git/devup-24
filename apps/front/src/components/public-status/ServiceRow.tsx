@@ -146,7 +146,11 @@ export function ServiceRow({
           w={table ? 'auto' : '1px'}
           whiteSpace="nowrap"
         >
-          <Icon bg="$sub" name="list" size="16px" />
+          <Icon
+            bg="$sub"
+            name={table ? 'caret-up' : 'caret-down'}
+            size="16px"
+          />
           <Text typography="devup24Caption12SemiBold">
             {table ? '날짜별 표 접기' : '날짜별 표로 보기'}
           </Text>
