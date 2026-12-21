@@ -11,8 +11,6 @@ export interface TryResult {
   ok: boolean
   message: string
   hint?: string | null
-  /** The fix is the mail server on /settings: the box adds [설정에서 바꾸기]. */
-  fixInSettings?: boolean
   /** Seconds before the same channel can be tried again. */
   wait: number
   /** Nothing was sent: the channel was tried less than 10 seconds ago. */

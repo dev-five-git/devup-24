@@ -288,8 +288,6 @@ pub struct SendResult {
     pub reason: Option<String>,
     /// Seconds until this channel can be tried again (10초에 한 번).
     pub retry_after_seconds: i64,
-    /// Failed for the mail server's settings: the box adds [설정에서 바꾸기].
-    pub fix_in_settings: bool,
 }
 
 /// One test per channel every 10 seconds (명세 11:17348).
@@ -357,7 +355,6 @@ async fn send_test(
             hint: Some("받은 곳에서 [시험]이 붙은 메시지를 확인해 주세요.".to_string()),
             reason: None,
             retry_after_seconds: wait,
-            fix_in_settings: false,
         },
         Err(e) => {
             let f = describe(&e);
@@ -367,7 +364,6 @@ async fn send_test(
                 hint: Some(f.hint),
                 reason: Some(f.reason),
                 retry_after_seconds: wait,
-                fix_in_settings: f.in_settings,
             }
         }
     })

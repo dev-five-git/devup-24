@@ -446,10 +446,10 @@ describe('/channels (SCR-07)', () => {
       (dialog().querySelector('[name=emailTo]') as HTMLInputElement).value,
     ).toBe('ops@devfive.kr, cto@devfive.kr')
     expect(button(dialog(), '시험 보내기').disabled).toBe(false)
-    // A mail-server failure: its fix and [설정에서 바꾸기] under it, in the box only (07 명세).
+    // A mail-server failure: a sentence and its fix in the box; the only link to /settings
+    // stays the '보내는 메일 서버' line above (명세 32:8907).
     post.mockResolvedValueOnce({
       data: {
-        fixInSettings: true,
         hint: '설정의 아이디와 비밀번호를 확인해 주세요.',
         message: '메일 서버가 로그인을 받아 주지 않았습니다',
         ok: false,
@@ -462,9 +462,10 @@ describe('/channels (SCR-07)', () => {
     })
     const box = dialog().querySelector('output') as HTMLElement
     expect(box.textContent).toBe(
-      '시험 실패: 메일 서버가 로그인을 받아 주지 않았습니다설정의 아이디와 비밀번호를 확인해 주세요.설정에서 바꾸기',
+      '시험 실패: 메일 서버가 로그인을 받아 주지 않았습니다설정의 아이디와 비밀번호를 확인해 주세요.',
     )
-    expect(box.querySelector('a')?.getAttribute('href')).toBe('/settings')
+    expect(box.querySelector('a')).toBeNull()
+    expect(dialog().querySelectorAll('a[href="/settings"]')).toHaveLength(1)
   })
 
   it('tests a row and says how it went', async () => {
