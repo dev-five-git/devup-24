@@ -1,0 +1,395 @@
+// Devup24 API end-to-end smoke test against a running server (fresh data directory).
+// Usage: node apis/api/e2e/smoke.mjs http://127.0.0.1:8000 <setup code from the server log>
+// Needs outbound HTTPS (checks https://devfive.kr).
+const base = process.argv[2]
+const code = process.argv[3]
+let cookie = ''
+const results = []
+function check(name, cond, extra) {
+  results.push({ name, ok: !!cond, extra })
+}
+async function call(method, path, body, opts = {}) {
+  const headers = { 'content-type': 'application/json' }
+  if (cookie && !opts.noCookie) headers.cookie = cookie
+  const init = { method, headers }
+  if (body !== undefined) init.body = JSON.stringify(body)
+  const r = await fetch(base + path, init)
+  const sc = r.headers.get('set-cookie')
+  if (sc) cookie = sc.split(';')[0]
+  let json = null
+  const text = await r.text()
+  try {
+    json = JSON.parse(text)
+  } catch {
+    json = null
+  }
+  return { status: r.status, json, text }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+let r = await call('GET', '/api/setup')
+check(
+  'setup status needsSetup',
+  r.status === 200 && r.json.needsSetup === true,
+  r.json,
+)
+r = await call('GET', '/api/monitors')
+check('protected route needs session', r.status === 401, r.json)
+r = await call('POST', '/api/setup', {
+  setupCode: '00000000',
+  username: 'admin',
+  password: 'devup24-pass!',
+  customerName: '데브파이브(사내)',
+})
+check(
+  'wrong setup code rejected',
+  r.status === 400 && r.json.code === 'wrong_setup_code',
+  r.json,
+)
+r = await call('POST', '/api/setup', {
+  setupCode: code,
+  username: 'admin',
+  password: 'short',
+  customerName: 'x',
+})
+check('setup validation 422', r.status === 422, r.text.slice(0, 200))
+r = await call('POST', '/api/setup', {
+  setupCode: code,
+  username: 'admin',
+  password: 'devup24-pass!',
+  customerName: '데브파이브(사내)',
+})
+check(
+  'setup completes with cookie',
+  r.status === 200 && cookie.startsWith('devup24_session='),
+  r.json,
+)
+r = await call('POST', '/api/setup', {
+  setupCode: code,
+  username: 'admin2',
+  password: 'devup24-pass!',
+  customerName: 'x',
+})
+check('setup cannot run twice', r.status === 409, r.json)
+r = await call('GET', '/api/auth/me')
+check('me', r.status === 200 && r.json.username === 'admin', r.json)
+r = await call('GET', '/api/customers')
+const customerId = r.json?.[0]?.id
+check(
+  'default customer',
+  r.status === 200 && r.json.length === 1 && r.json[0].isDefault,
+  r.json,
+)
+
+r = await call('POST', '/api/channels', {
+  customerId,
+  name: 'Slack #장애알림',
+  kind: 'slack',
+  webhookUrl: 'https://example.com/hooks/abcd1234',
+  isDefault: true,
+})
+const channelId = r.json?.id
+check(
+  'channel created masked',
+  r.status === 200 &&
+    r.json.destination === 'https://example.com/…1234' &&
+    !JSON.stringify(r.json).includes('hooks/abcd'),
+  r.json,
+)
+r = await call('POST', '/api/channels', {
+  customerId,
+  name: 'bad',
+  kind: 'slack',
+  webhookUrl: 'http://insecure',
+})
+check('channel needs https', r.status === 422, r.json)
+r = await call('POST', '/api/channels/' + channelId + '/test')
+check(
+  'channel test returns result',
+  r.status === 200 && r.json.ok === false,
+  r.json,
+)
+
+const baseInput = {
+  customerId,
+  kind: 'http',
+  intervalSeconds: 20,
+  timeoutSeconds: 10,
+  failureThreshold: 3,
+  recoveryThreshold: 2,
+  tagNames: ['운영'],
+  channelIds: [],
+}
+r = await call('POST', '/api/monitors/test', {
+  ...baseInput,
+  name: 'devfive',
+  target: 'https://devfive.kr',
+})
+check(
+  'test run devfive.kr ok',
+  r.status === 200 &&
+    r.json.ok === true &&
+    r.json.statusCode === 200 &&
+    r.json.certExpiresAt,
+  r.json,
+)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'devfive.kr',
+  target: 'https://devfive.kr',
+  tagNames: ['운영', '웹'],
+})
+const m1 = r.json?.id
+check(
+  'create http monitor',
+  r.status === 200 && r.json.status === 'pending' && r.json.tags.length === 2,
+  r.json && { id: r.json.id, tags: r.json.tags },
+)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'closed port',
+  target: 'http://127.0.0.1:9/',
+  failureThreshold: 1,
+  channelIds: [channelId],
+})
+const m2 = r.json?.id
+check(
+  'create failing monitor with channel',
+  r.status === 200 && r.json.channelIds[0] === channelId,
+  r.json && r.json.channelIds,
+)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'batch',
+  kind: 'heartbeat',
+  intervalSeconds: 300,
+  timeoutSeconds: 60,
+})
+const m3 = r.json?.id
+const hb = r.json?.heartbeatPath
+check(
+  'create heartbeat monitor',
+  r.status === 200 && /^\/api\/push\/[0-9a-f]{64}$/.test(hb || ''),
+  hb,
+)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'bad',
+  target: 'devfive.kr',
+})
+check('reject url without scheme', r.status === 422, r.json)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'bad',
+  target: 'https://a.b',
+  timeoutSeconds: 30,
+})
+check('reject timeout >= interval', r.status === 422, r.json)
+r = await call('GET', hb, undefined, { noCookie: true })
+check(
+  'heartbeat push accepted without session',
+  r.status === 200 && r.json.ok,
+  r.json,
+)
+r = await call('GET', '/api/push/' + 'f'.repeat(64), undefined, {
+  noCookie: true,
+})
+check('unknown push token 404', r.status === 404, r.json)
+
+await sleep(24000)
+r = await call('GET', '/api/monitors?customerId=' + customerId)
+const byName = Object.fromEntries((r.json || []).map((m) => [m.name, m]))
+check(
+  'list sorted problems first',
+  r.status === 200 && r.json[0].name === 'closed port',
+  (r.json || []).map((m) => [m.name, m.status]),
+)
+check(
+  'devfive up with uptime and recent',
+  byName['devfive.kr']?.status === 'up' &&
+    byName['devfive.kr'].uptime24h === 100 &&
+    byName['devfive.kr'].recent.length >= 1,
+  byName['devfive.kr'] && {
+    s: byName['devfive.kr'].status,
+    u: byName['devfive.kr'].uptime24h,
+  },
+)
+check(
+  'closed port down',
+  byName['closed port']?.status === 'down',
+  byName['closed port']?.status,
+)
+check(
+  'heartbeat up after push',
+  byName['batch']?.status === 'up',
+  byName['batch']?.status,
+)
+r = await call('GET', '/api/monitors/counts?customerId=' + customerId)
+check(
+  'counts',
+  r.status === 200 && r.json.total === 3 && r.json.down === 1,
+  r.json,
+)
+r = await call('GET', '/api/monitors/' + m1)
+check(
+  'detail with uptime windows',
+  r.status === 200 && r.json.uptime.h24 === 100 && r.json.certExpiresAt,
+  r.json && r.json.uptime,
+)
+r = await call('GET', '/api/monitors/' + m1 + '/checks?hours=48')
+check(
+  'checks bucketed beyond 24h',
+  r.status === 200 &&
+    r.json.bucketSeconds === 3600 &&
+    r.json.points.length >= 1,
+  r.json && r.json.bucketSeconds,
+)
+r = await call('GET', '/api/events?customerId=' + customerId)
+check(
+  'events feed has down',
+  r.status === 200 &&
+    r.json.some((e) => e.kind === 'down' && e.monitorName === 'closed port'),
+  r.json && r.json.map((e) => e.kind),
+)
+r = await call('GET', '/api/incidents?state=open')
+const inc = r.json?.[0]
+check(
+  'open incident listed',
+  r.status === 200 && inc?.monitorName === 'closed port',
+  r.json,
+)
+r = await call('GET', '/api/incidents/' + inc?.id)
+check(
+  'incident has delivery log',
+  r.status === 200 &&
+    r.json.deliveries.length >= 1 &&
+    r.json.deliveries[0].channelName === 'Slack #장애알림',
+  r.json && r.json.deliveries,
+)
+r = await call('PUT', '/api/incidents/' + inc?.id + '/note', {
+  note: '포트 9는 일부러 닫아 둔 시험 대상',
+})
+check(
+  'incident note saved',
+  r.status === 200 && r.json.incident.note.startsWith('포트 9'),
+  r.json && r.json.incident.note,
+)
+
+r = await call('POST', '/api/status-pages', {
+  customerId,
+  slug: 'devfive',
+  title: '데브파이브 서비스 상태',
+  monitors: [
+    { monitorId: m1, displayName: '홈페이지', groupName: '웹' },
+    { monitorId: m2 },
+  ],
+})
+const pageId = r.json?.id
+check(
+  'status page created',
+  r.status === 200 && r.json.monitors.length === 2,
+  r.json,
+)
+r = await call('POST', '/api/status-pages', {
+  customerId,
+  slug: 'Bad Slug',
+  title: 'x',
+})
+check('slug validated', r.status === 422, r.json)
+r = await call('POST', '/api/status-pages/' + pageId + '/notices', {
+  title: '시험 포트 장애',
+  state: 'investigating',
+  body: '확인하고 있습니다.',
+})
+const noticeId = r.json?.id
+check(
+  'notice created',
+  r.status === 200 && r.json.updates.length === 1,
+  r.json && r.json.state,
+)
+r = await call('POST', '/api/notices/' + noticeId + '/updates', {
+  state: 'identified',
+  body: '원인을 찾았습니다.',
+})
+check(
+  'notice update added',
+  r.status === 200 &&
+    r.json.state === 'identified' &&
+    r.json.updates.length === 2 &&
+    r.json.updates[0].body === '원인을 찾았습니다.',
+  r.json && r.json.updates.map((u) => u.state),
+)
+r = await call('GET', '/api/public/status/devfive', undefined, {
+  noCookie: true,
+})
+check(
+  'public page without session',
+  r.status === 200 &&
+    r.json.overall === 'degraded' &&
+    r.json.monitors[0].name === '홈페이지' &&
+    r.json.monitors[0].days.length === 90 &&
+    r.json.activeNotices.length === 1,
+  r.json && {
+    overall: r.json.overall,
+    m: r.json.monitors.map((m) => [
+      m.name,
+      m.state,
+      m.uptime90d,
+      m.days.at(-1),
+    ]),
+  },
+)
+check(
+  'public page hides targets',
+  !r.text.includes('127.0.0.1') && !r.text.includes('devfive.kr/'),
+  null,
+)
+r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
+check('unknown public page 404', r.status === 404, r.json)
+
+r = await call('POST', '/api/monitors/bulk', { ids: [m1, m2], action: 'pause' })
+check('bulk pause', r.status === 200 && r.json.changed === 2, r.json)
+r = await call('POST', '/api/monitors/' + m1 + '/resume')
+check(
+  'resume',
+  r.status === 200 && r.json.status === 'pending',
+  r.json && r.json.status,
+)
+r = await call('DELETE', '/api/monitors/' + m3)
+check('delete', r.status === 200 && r.json.id === m3, r.json)
+
+const saved = cookie
+r = await call('POST', '/api/auth/logout')
+check('logout clears session', r.status === 200, r.json)
+r = await call('GET', '/api/auth/me', undefined, { noCookie: false })
+cookie = saved
+r = await call('GET', '/api/auth/me')
+check('old session revoked', r.status === 401, r.json)
+cookie = ''
+for (let i = 1; i <= 4; i++) {
+  r = await call('POST', '/api/auth/login', {
+    username: 'admin',
+    password: 'wrong',
+  })
+}
+check('4th failure still 401', r.status === 401, r.json)
+r = await call('POST', '/api/auth/login', {
+  username: 'admin',
+  password: 'wrong',
+})
+check('5th failure locks', r.status === 423, r.json)
+r = await call('POST', '/api/auth/login', {
+  username: 'admin',
+  password: 'devup24-pass!',
+})
+check('locked even with right password', r.status === 423, r.json)
+
+const failed = results.filter((x) => !x.ok)
+process.stdout.write(
+  `${JSON.stringify(
+    { passed: results.length - failed.length, total: results.length, failed },
+    null,
+    1,
+  )}\n`,
+)
+if (failed.length > 0) process.exitCode = 1

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "Smallest expiry threshold (days) already alerted for the current certificate; reset when renewed.",
+        "name": "cert_alerted_days",
+        "nullable": true,
+        "type": "integer"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    }
+  ],
+  "comment": "monitor cert alert state",
+  "created_at": "2026-12-21T00:07:04Z",
+  "id": "1ac18225-1b32-4715-b304-62abd720d817",
+  "version": 2
+}

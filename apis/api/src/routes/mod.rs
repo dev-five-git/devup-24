@@ -1,3 +1,5 @@
+pub mod api;
+
 use std::collections::HashMap;
 
 use vespera::axum::Json;

@@ -1,0 +1,14 @@
+//! JSON API for the admin app and the public status page.
+
+pub mod auth;
+pub mod channels;
+pub mod customers;
+pub mod events;
+pub mod incidents;
+pub mod monitors;
+pub mod notices;
+pub mod public;
+pub mod push;
+pub mod setup;
+pub mod status_pages;
+pub mod stream;

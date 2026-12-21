@@ -1,0 +1,139 @@
+//! Login, logout and the current admin (SCR-02).
+
+use chrono::{Duration, Utc};
+use garde::Validate;
+use sea_orm::{ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, Set};
+use serde::{Deserialize, Serialize};
+use vespera::Schema;
+use vespera::Validated;
+use vespera::axum::extract::State;
+use vespera::axum::http::{HeaderMap, StatusCode, header};
+use vespera::axum::{Extension, Json};
+
+use crate::auth::{self, CurrentAdmin, LOCK_MINUTES, MAX_FAILED_ATTEMPTS};
+use crate::error::{ApiError, ApiResult};
+use crate::models::{admin_session, admin_user};
+use crate::utils::AppState;
+
+#[derive(Debug, Clone, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct MeResponse {
+    pub id: i32,
+    pub username: String,
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct LoginRequest {
+    #[garde(length(chars, min = 1, max = 50))]
+    pub username: String,
+    #[garde(length(chars, min = 1, max = 128))]
+    pub password: String,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct Ack {
+    pub ok: bool,
+}
+
+fn wrong_credentials(left: i32) -> ApiError {
+    ApiError::new(
+        StatusCode::UNAUTHORIZED,
+        "wrong_credentials",
+        format!(
+            "아이디나 비밀번호가 맞지 않습니다. {left}번 더 틀리면 {LOCK_MINUTES}분 동안 잠깁니다"
+        ),
+    )
+}
+
+fn locked(minutes: i64) -> ApiError {
+    ApiError::new(
+        StatusCode::LOCKED,
+        "login_locked",
+        format!(
+            "5번 틀려 잠겼습니다. {}분 뒤에 다시 시도해 주세요",
+            minutes.max(1)
+        ),
+    )
+}
+
+#[vespera::route(post, path = "/login", tags = ["auth"], error_status = [401, 422, 423])]
+pub async fn login(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Validated(Json(req)): Validated<Json<LoginRequest>>,
+) -> Result<(HeaderMap, Json<MeResponse>), ApiError> {
+    let now = Utc::now();
+    let Some(user) = admin_user::Entity::find()
+        .filter(admin_user::Column::Username.eq(req.username.trim()))
+        .one(&state.db)
+        .await?
+    else {
+        // Same answer as a wrong password: do not reveal which usernames exist.
+        return Err(wrong_credentials(MAX_FAILED_ATTEMPTS - 1));
+    };
+    if let Some(until) = user.locked_until.map(|t| t.with_timezone(&Utc))
+        && until > now
+    {
+        return Err(locked((until - now).num_minutes() + 1));
+    }
+    if !auth::verify_password(&req.password, &user.password_hash) {
+        let failed = user.failed_login_count + 1;
+        let mut am = user.into_active_model();
+        if failed >= MAX_FAILED_ATTEMPTS {
+            am.failed_login_count = Set(0);
+            am.locked_until = Set(Some((now + Duration::minutes(LOCK_MINUTES)).fixed_offset()));
+            am.update(&state.db).await?;
+            return Err(locked(LOCK_MINUTES));
+        }
+        am.failed_login_count = Set(failed);
+        am.update(&state.db).await?;
+        return Err(wrong_credentials(MAX_FAILED_ATTEMPTS - failed));
+    }
+    let (id, username) = (user.id, user.username.clone());
+    let mut am = user.into_active_model();
+    am.failed_login_count = Set(0);
+    am.locked_until = Set(None);
+    am.last_login_at = Set(Some(now.fixed_offset()));
+    am.update(&state.db).await?;
+
+    let ua = headers
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let token = auth::create_session(&state.db, id, ua).await?;
+    let mut out = HeaderMap::new();
+    out.insert(
+        header::SET_COOKIE,
+        auth::session_cookie(&token, state.config.secure_cookies),
+    );
+    Ok((out, Json(MeResponse { id, username })))
+}
+
+#[vespera::route(post, path = "/logout", tags = ["auth"])]
+pub async fn logout(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<(HeaderMap, Json<Ack>), ApiError> {
+    if let Some(token) = auth::session_token(&headers) {
+        admin_session::Entity::delete_many()
+            .filter(admin_session::Column::TokenHash.eq(auth::sha256_hex(&token)))
+            .exec(&state.db)
+            .await?;
+    }
+    let mut out = HeaderMap::new();
+    out.insert(
+        header::SET_COOKIE,
+        auth::clear_cookie(state.config.secure_cookies),
+    );
+    Ok((out, Json(Ack { ok: true })))
+}
+
+#[vespera::route(get, path = "/me", tags = ["auth"], error_status = [401])]
+pub async fn me(Extension(admin): Extension<CurrentAdmin>) -> ApiResult<MeResponse> {
+    Ok(Json(MeResponse {
+        id: admin.id,
+        username: admin.username,
+    }))
+}

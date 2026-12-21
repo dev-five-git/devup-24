@@ -240,6 +240,12 @@
       "nullable": true
     },
     {
+      "name": "cert_alerted_days",
+      "type": "integer",
+      "nullable": true,
+      "comment": "Smallest expiry threshold (days) already alerted for the current certificate; reset when renewed."
+    },
+    {
       "name": "created_at",
       "type": "timestamptz",
       "nullable": false,

@@ -1,0 +1,945 @@
+//! Monitor CRUD, pause/resume, test run and history (SCR-03, SCR-04, SCR-05).
+
+use std::collections::BTreeMap;
+use std::net::IpAddr;
+
+use chrono::{DateTime, Duration, Utc};
+use garde::Validate;
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, IntoActiveModel, PaginatorTrait,
+    QueryFilter, QueryOrder, Set, TransactionTrait,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use vespera::Schema;
+use vespera::Validated;
+use vespera::axum::Json;
+use vespera::axum::extract::{Path, Query, State};
+
+use crate::auth;
+use crate::engine::check::{CheckSpec, parse_accepted};
+use crate::error::{ApiError, ApiResult};
+use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
+use crate::models::monitor_event::{self, MonitorEventKind};
+use crate::models::{
+    check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
+};
+use crate::services::{self, RecentCheck};
+use crate::utils::AppState;
+
+const RENOTIFY_CHOICES: [i32; 5] = [10, 30, 60, 360, 1440];
+
+#[derive(Debug, Clone, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct MonitorInput {
+    #[garde(range(min = 1))]
+    pub customer_id: i32,
+    #[garde(length(chars, min = 1, max = 100))]
+    pub name: String,
+    #[garde(skip)]
+    pub kind: MonitorKind,
+    /// URL for web/JSON, host for ping/port/DNS. Ignored for batch jobs.
+    #[garde(length(max = 2048))]
+    pub target: Option<String>,
+    #[garde(range(min = 1, max = 65535))]
+    pub port: Option<i32>,
+    #[garde(range(min = 20, max = 86400))]
+    pub interval_seconds: i32,
+    #[garde(range(min = 1, max = 300))]
+    pub timeout_seconds: i32,
+    #[garde(range(min = 1, max = 10))]
+    pub failure_threshold: i32,
+    #[garde(range(min = 1, max = 10))]
+    pub recovery_threshold: i32,
+    /// null (off) or 10, 30, 60, 360, 1440 minutes.
+    #[garde(skip)]
+    pub renotify_minutes: Option<i32>,
+    #[garde(skip)]
+    pub http_method: Option<HttpMethod>,
+    #[garde(length(max = 100))]
+    pub accepted_status_codes: Option<String>,
+    #[garde(range(min = 0, max = 20))]
+    pub max_redirects: Option<i32>,
+    #[garde(skip)]
+    pub request_headers: Option<BTreeMap<String, String>>,
+    #[garde(length(max = 65536))]
+    pub request_body: Option<String>,
+    #[serde(default)]
+    #[garde(skip)]
+    pub ignore_tls_errors: bool,
+    #[garde(skip)]
+    pub cert_expiry_alert_days: Option<Vec<i32>>,
+    #[garde(length(max = 500))]
+    pub json_path: Option<String>,
+    #[garde(length(max = 1000))]
+    pub json_expected: Option<String>,
+    #[garde(skip)]
+    pub dns_record_type: Option<DnsRecordType>,
+    #[garde(length(max = 255))]
+    pub dns_resolver: Option<String>,
+    #[garde(length(max = 1000))]
+    pub dns_expected: Option<String>,
+    #[garde(length(max = 2000))]
+    pub description: Option<String>,
+    #[serde(default)]
+    #[garde(skip)]
+    pub tag_names: Vec<String>,
+    #[serde(default)]
+    #[garde(skip)]
+    pub channel_ids: Vec<i32>,
+}
+
+fn non_empty(s: &Option<String>) -> Option<String> {
+    s.as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+}
+
+/// Rules garde cannot express (cross-field and per-kind), with Korean messages.
+pub fn validate_input(i: &MonitorInput) -> Result<(), ApiError> {
+    if i.timeout_seconds >= i.interval_seconds {
+        return Err(ApiError::invalid("시간 제한은 확인 주기보다 짧아야 합니다"));
+    }
+    if let Some(m) = i.renotify_minutes
+        && !RENOTIFY_CHOICES.contains(&m)
+    {
+        return Err(ApiError::invalid(
+            "다시 알림 간격은 10분, 30분, 1시간, 6시간, 24시간 중에서 고릅니다",
+        ));
+    }
+    if let Some(days) = &i.cert_expiry_alert_days
+        && (days.len() > 10 || days.iter().any(|d| !(1..=365).contains(d)))
+    {
+        return Err(ApiError::invalid(
+            "인증서 만료 알림은 1~365일 사이로 고릅니다",
+        ));
+    }
+    if let Some(h) = &i.request_headers
+        && h.len() > 50
+    {
+        return Err(ApiError::invalid("요청 머리글은 50개까지 넣을 수 있습니다"));
+    }
+    let target = non_empty(&i.target);
+    match i.kind {
+        MonitorKind::Http | MonitorKind::Json => {
+            let t = target.ok_or_else(|| ApiError::invalid("주소를 입력해 주세요"))?;
+            if !(t.starts_with("http://") || t.starts_with("https://")) {
+                return Err(ApiError::invalid(
+                    "주소는 http:// 또는 https://로 시작합니다",
+                ));
+            }
+            if let Some(spec) = non_empty(&i.accepted_status_codes) {
+                parse_accepted(&spec).map_err(ApiError::invalid)?;
+            }
+        }
+        MonitorKind::Port => {
+            target.ok_or_else(|| ApiError::invalid("호스트를 입력해 주세요"))?;
+            i.port
+                .ok_or_else(|| ApiError::invalid("포트를 입력해 주세요"))?;
+        }
+        MonitorKind::Ping => {
+            target.ok_or_else(|| ApiError::invalid("호스트를 입력해 주세요"))?;
+        }
+        MonitorKind::Dns => {
+            target.ok_or_else(|| ApiError::invalid("도메인을 입력해 주세요"))?;
+            if let Some(r) = non_empty(&i.dns_resolver)
+                && r.parse::<IpAddr>().is_err()
+            {
+                return Err(ApiError::invalid("DNS 서버는 IP 주소로 입력합니다"));
+            }
+        }
+        MonitorKind::Heartbeat => {}
+    }
+    Ok(())
+}
+
+impl From<&MonitorInput> for CheckSpec {
+    fn from(i: &MonitorInput) -> Self {
+        Self {
+            kind: i.kind.clone(),
+            target: non_empty(&i.target),
+            port: i.port,
+            interval_seconds: i.interval_seconds,
+            timeout_seconds: i.timeout_seconds,
+            http_method: i.http_method.clone(),
+            accepted_status_codes: non_empty(&i.accepted_status_codes),
+            max_redirects: i.max_redirects,
+            request_headers: headers_json(&i.request_headers),
+            request_body: i.request_body.clone(),
+            ignore_tls_errors: i.ignore_tls_errors,
+            json_path: non_empty(&i.json_path),
+            json_expected: non_empty(&i.json_expected),
+            dns_record_type: i.dns_record_type.clone(),
+            dns_resolver: non_empty(&i.dns_resolver),
+            dns_expected: non_empty(&i.dns_expected),
+            created_at: Utc::now(),
+        }
+    }
+}
+
+fn headers_json(h: &Option<BTreeMap<String, String>>) -> Option<Value> {
+    h.as_ref()
+        .filter(|m| !m.is_empty())
+        .map(|m| serde_json::to_value(m).unwrap_or(Value::Null))
+}
+
+fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput) {
+    am.customer_id = Set(i.customer_id);
+    am.name = Set(i.name.trim().to_string());
+    am.kind = Set(i.kind.clone());
+    am.target = Set(if i.kind == MonitorKind::Heartbeat {
+        None
+    } else {
+        non_empty(&i.target)
+    });
+    am.port = Set(if i.kind == MonitorKind::Port {
+        i.port
+    } else {
+        None
+    });
+    am.interval_seconds = Set(i.interval_seconds);
+    am.timeout_seconds = Set(i.timeout_seconds);
+    am.failure_threshold = Set(i.failure_threshold);
+    am.recovery_threshold = Set(i.recovery_threshold);
+    am.renotify_minutes = Set(i.renotify_minutes);
+    am.http_method = Set(i.http_method.clone());
+    am.accepted_status_codes = Set(non_empty(&i.accepted_status_codes));
+    am.max_redirects = Set(i.max_redirects);
+    am.request_headers = Set(headers_json(&i.request_headers));
+    am.request_body = Set(i.request_body.clone().filter(|b| !b.is_empty()));
+    am.ignore_tls_errors = Set(i.ignore_tls_errors);
+    am.cert_expiry_alert_days = Set(i
+        .cert_expiry_alert_days
+        .as_ref()
+        .map(|d| serde_json::json!(d)));
+    am.json_path = Set(non_empty(&i.json_path));
+    am.json_expected = Set(non_empty(&i.json_expected));
+    am.dns_record_type = Set(i.dns_record_type.clone());
+    am.dns_resolver = Set(non_empty(&i.dns_resolver));
+    am.dns_expected = Set(non_empty(&i.dns_expected));
+    am.description = Set(non_empty(&i.description));
+}
+
+async fn ensure_customer<C: ConnectionTrait>(db: &C, id: i32) -> Result<(), ApiError> {
+    customer::Entity::find_by_id(id)
+        .one(db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("고객"))?;
+    Ok(())
+}
+
+/// Replaces tag and channel links. Tags are created per customer on demand.
+async fn link<C: ConnectionTrait>(
+    db: &C,
+    monitor_id: i32,
+    i: &MonitorInput,
+) -> Result<(), ApiError> {
+    monitor_tag::Entity::delete_many()
+        .filter(monitor_tag::Column::MonitorId.eq(monitor_id))
+        .exec(db)
+        .await?;
+    let mut names: Vec<String> = i
+        .tag_names
+        .iter()
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty())
+        .collect();
+    names.sort();
+    names.dedup();
+    if names.len() > 20 || names.iter().any(|n| n.chars().count() > 50) {
+        return Err(ApiError::invalid(
+            "태그는 20개까지, 각각 50자 이내로 넣습니다",
+        ));
+    }
+    for name in names {
+        let existing = tag::Entity::find()
+            .filter(tag::Column::CustomerId.eq(i.customer_id))
+            .filter(tag::Column::Name.eq(name.clone()))
+            .one(db)
+            .await?;
+        let tag_id = match existing {
+            Some(t) => t.id,
+            None => {
+                tag::ActiveModel {
+                    customer_id: Set(i.customer_id),
+                    name: Set(name),
+                    created_at: Set(Utc::now().fixed_offset()),
+                    ..Default::default()
+                }
+                .insert(db)
+                .await?
+                .id
+            }
+        };
+        monitor_tag::ActiveModel {
+            monitor_id: Set(monitor_id),
+            tag_id: Set(tag_id),
+        }
+        .insert(db)
+        .await?;
+    }
+
+    monitor_channel::Entity::delete_many()
+        .filter(monitor_channel::Column::MonitorId.eq(monitor_id))
+        .exec(db)
+        .await?;
+    let mut ids = i.channel_ids.clone();
+    ids.sort_unstable();
+    ids.dedup();
+    if !ids.is_empty() {
+        let valid = notification_channel::Entity::find()
+            .filter(notification_channel::Column::Id.is_in(ids.clone()))
+            .filter(notification_channel::Column::CustomerId.eq(i.customer_id))
+            .count(db)
+            .await?;
+        if valid != ids.len() as u64 {
+            return Err(ApiError::invalid("이 고객의 알림 채널만 고를 수 있습니다"));
+        }
+        for channel_id in ids {
+            monitor_channel::ActiveModel {
+                monitor_id: Set(monitor_id),
+                channel_id: Set(channel_id),
+            }
+            .insert(db)
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct ListQuery {
+    pub customer_id: Option<i32>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct MonitorListItem {
+    pub id: i32,
+    pub customer_id: i32,
+    pub name: String,
+    pub kind: MonitorKind,
+    pub target: Option<String>,
+    pub status: MonitorStatus,
+    pub last_checked_at: Option<DateTime<Utc>>,
+    pub last_latency_ms: Option<i32>,
+    pub cert_expires_at: Option<DateTime<Utc>>,
+    /// Percent with two decimals; null before the first check.
+    pub uptime24h: Option<f64>,
+    /// Last 30 checks, oldest first.
+    pub recent: Vec<RecentCheck>,
+    pub tags: Vec<String>,
+}
+
+#[vespera::route(get, tags = ["monitors"])]
+pub async fn list(
+    State(state): State<AppState>,
+    Query(q): Query<ListQuery>,
+) -> ApiResult<Vec<MonitorListItem>> {
+    let mut query = monitor::Entity::find();
+    if let Some(c) = q.customer_id {
+        query = query.filter(monitor::Column::CustomerId.eq(c));
+    }
+    let mut rows = query.all(&state.db).await?;
+    rows.sort_by(|a, b| {
+        services::status_rank(&a.status)
+            .cmp(&services::status_rank(&b.status))
+            .then_with(|| a.name.cmp(&b.name))
+    });
+    let ids: Vec<i32> = rows.iter().map(|m| m.id).collect();
+    let mut tags = services::tags_by_monitor(&state.db, &ids).await?;
+    let mut out = Vec::with_capacity(rows.len());
+    for m in rows {
+        out.push(MonitorListItem {
+            uptime24h: services::uptime_24h(&state.db, m.id).await?,
+            recent: services::recent_checks(&state.db, m.id, 30).await?,
+            tags: tags.remove(&m.id).unwrap_or_default(),
+            id: m.id,
+            customer_id: m.customer_id,
+            name: m.name,
+            kind: m.kind,
+            target: m.target,
+            status: m.status,
+            last_checked_at: m.last_checked_at.map(|t| t.with_timezone(&Utc)),
+            last_latency_ms: m.last_latency_ms,
+            cert_expires_at: m.cert_expires_at.map(|t| t.with_timezone(&Utc)),
+        });
+    }
+    Ok(Json(out))
+}
+
+#[derive(Debug, Default, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct StatusCounts {
+    pub total: i64,
+    pub up: i64,
+    pub down: i64,
+    pub pending: i64,
+    pub maintenance: i64,
+    pub paused: i64,
+}
+
+#[vespera::route(get, path = "/counts", tags = ["monitors"])]
+pub async fn counts(
+    State(state): State<AppState>,
+    Query(q): Query<ListQuery>,
+) -> ApiResult<StatusCounts> {
+    let mut query = monitor::Entity::find();
+    if let Some(c) = q.customer_id {
+        query = query.filter(monitor::Column::CustomerId.eq(c));
+    }
+    let mut c = StatusCounts::default();
+    for m in query.all(&state.db).await? {
+        c.total += 1;
+        match m.status {
+            MonitorStatus::Up => c.up += 1,
+            MonitorStatus::Down => c.down += 1,
+            MonitorStatus::Pending => c.pending += 1,
+            MonitorStatus::Maintenance => c.maintenance += 1,
+            MonitorStatus::Paused => c.paused += 1,
+        }
+    }
+    Ok(Json(c))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct Uptime {
+    pub h24: Option<f64>,
+    pub d7: Option<f64>,
+    pub d30: Option<f64>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct OpenIncident {
+    pub id: i32,
+    pub started_at: DateTime<Utc>,
+    pub cause: Option<String>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct MonitorDetail {
+    pub id: i32,
+    pub customer_id: i32,
+    pub name: String,
+    pub kind: MonitorKind,
+    pub target: Option<String>,
+    pub port: Option<i32>,
+    pub interval_seconds: i32,
+    pub timeout_seconds: i32,
+    pub failure_threshold: i32,
+    pub recovery_threshold: i32,
+    pub renotify_minutes: Option<i32>,
+    pub http_method: Option<HttpMethod>,
+    pub accepted_status_codes: Option<String>,
+    pub max_redirects: Option<i32>,
+    pub request_headers: BTreeMap<String, String>,
+    pub request_body: Option<String>,
+    pub ignore_tls_errors: bool,
+    pub cert_expiry_alert_days: Vec<i32>,
+    pub json_path: Option<String>,
+    pub json_expected: Option<String>,
+    pub dns_record_type: Option<DnsRecordType>,
+    pub dns_resolver: Option<String>,
+    pub dns_expected: Option<String>,
+    pub description: Option<String>,
+    pub status: MonitorStatus,
+    pub last_checked_at: Option<DateTime<Utc>>,
+    pub last_latency_ms: Option<i32>,
+    pub cert_expires_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub tags: Vec<String>,
+    pub channel_ids: Vec<i32>,
+    /// Batch jobs call GET or POST on this path (relative to the install URL).
+    pub heartbeat_path: Option<String>,
+    pub uptime: Uptime,
+    pub open_incident: Option<OpenIncident>,
+}
+
+async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
+    let m = monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let now = Utc::now();
+    let tags = services::tags_by_monitor(&state.db, &[id])
+        .await?
+        .remove(&id)
+        .unwrap_or_default();
+    let mut channel_ids: Vec<i32> = monitor_channel::Entity::find()
+        .filter(monitor_channel::Column::MonitorId.eq(id))
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .map(|l| l.channel_id)
+        .collect();
+    channel_ids.sort_unstable();
+    let open = incident::Entity::find()
+        .filter(incident::Column::MonitorId.eq(id))
+        .filter(incident::Column::ResolvedAt.is_null())
+        .order_by_desc(incident::Column::StartedAt)
+        .one(&state.db)
+        .await?
+        .map(|i| OpenIncident {
+            id: i.id,
+            started_at: i.started_at.with_timezone(&Utc),
+            cause: i.cause,
+        });
+    let uptime = Uptime {
+        h24: services::uptime(&state.db, id, now - Duration::hours(24)).await?,
+        d7: services::uptime(&state.db, id, now - Duration::days(7)).await?,
+        d30: services::uptime(&state.db, id, now - Duration::days(30)).await?,
+    };
+    Ok(MonitorDetail {
+        heartbeat_path: m.heartbeat_token.as_ref().map(|t| format!("/api/push/{t}")),
+        request_headers: m
+            .request_headers
+            .as_ref()
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .unwrap_or_default(),
+        cert_expiry_alert_days: m
+            .cert_expiry_alert_days
+            .as_ref()
+            .and_then(|v| serde_json::from_value(v.clone()).ok())
+            .unwrap_or_else(|| vec![30, 14, 7]),
+        id: m.id,
+        customer_id: m.customer_id,
+        name: m.name,
+        kind: m.kind,
+        target: m.target,
+        port: m.port,
+        interval_seconds: m.interval_seconds,
+        timeout_seconds: m.timeout_seconds,
+        failure_threshold: m.failure_threshold,
+        recovery_threshold: m.recovery_threshold,
+        renotify_minutes: m.renotify_minutes,
+        http_method: m.http_method,
+        accepted_status_codes: m.accepted_status_codes,
+        max_redirects: m.max_redirects,
+        request_body: m.request_body,
+        ignore_tls_errors: m.ignore_tls_errors,
+        json_path: m.json_path,
+        json_expected: m.json_expected,
+        dns_record_type: m.dns_record_type,
+        dns_resolver: m.dns_resolver,
+        dns_expected: m.dns_expected,
+        description: m.description,
+        status: m.status,
+        last_checked_at: m.last_checked_at.map(|t| t.with_timezone(&Utc)),
+        last_latency_ms: m.last_latency_ms,
+        cert_expires_at: m.cert_expires_at.map(|t| t.with_timezone(&Utc)),
+        created_at: m.created_at.with_timezone(&Utc),
+        tags,
+        channel_ids,
+        uptime,
+        open_incident: open,
+    })
+}
+
+#[vespera::route(get, path = "/{id}", tags = ["monitors"], error_status = [404])]
+pub async fn get_one(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<MonitorDetail> {
+    Ok(Json(detail(&state, id).await?))
+}
+
+#[vespera::route(post, tags = ["monitors"], error_status = [404, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    validate_input(&input)?;
+    let txn = state.db.begin().await?;
+    ensure_customer(&txn, input.customer_id).await?;
+    let mut am = monitor::ActiveModel {
+        status: Set(MonitorStatus::Pending),
+        consecutive_failures: Set(0),
+        consecutive_successes: Set(0),
+        created_at: Set(Utc::now().fixed_offset()),
+        heartbeat_token: Set((input.kind == MonitorKind::Heartbeat).then(auth::random_token)),
+        ..Default::default()
+    };
+    fill(&mut am, &input);
+    let m = am.insert(&txn).await?;
+    link(&txn, m.id, &input).await?;
+    txn.commit().await?;
+    state.engine.reload(m.id);
+    Ok(Json(detail(&state, m.id).await?))
+}
+
+#[vespera::route(put, path = "/{id}", tags = ["monitors"], error_status = [404, 422])]
+pub async fn update(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    validate_input(&input)?;
+    let txn = state.db.begin().await?;
+    let m = monitor::Entity::find_by_id(id)
+        .one(&txn)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    ensure_customer(&txn, input.customer_id).await?;
+    let kind_changed = m.kind != input.kind;
+    let had_token = m.heartbeat_token.is_some();
+    let mut am = m.into_active_model();
+    fill(&mut am, &input);
+    if input.kind == MonitorKind::Heartbeat && !had_token {
+        am.heartbeat_token = Set(Some(auth::random_token()));
+    } else if input.kind != MonitorKind::Heartbeat {
+        am.heartbeat_token = Set(None);
+    }
+    if kind_changed {
+        am.consecutive_failures = Set(0);
+        am.consecutive_successes = Set(0);
+        am.cert_expires_at = Set(None);
+        am.cert_alerted_days = Set(None);
+    }
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    am.update(&txn).await?;
+    link(&txn, id, &input).await?;
+    txn.commit().await?;
+    state.engine.reload(id);
+    Ok(Json(detail(&state, id).await?))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct Deleted {
+    pub id: i32,
+}
+
+#[vespera::route(delete, path = "/{id}", tags = ["monitors"], error_status = [404])]
+pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<Deleted> {
+    let res = monitor::Entity::delete_by_id(id).exec(&state.db).await?;
+    if res.rows_affected == 0 {
+        return Err(ApiError::not_found("감시 대상"));
+    }
+    state.engine.remove(id);
+    Ok(Json(Deleted { id }))
+}
+
+async fn set_paused(state: &AppState, id: i32, paused: bool) -> Result<bool, ApiError> {
+    let m = monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let is_paused = m.status == MonitorStatus::Paused;
+    if is_paused == paused {
+        return Ok(false);
+    }
+    let customer_id = m.customer_id;
+    let txn = state.db.begin().await?;
+    let mut am = m.into_active_model();
+    am.status = Set(if paused {
+        MonitorStatus::Paused
+    } else {
+        MonitorStatus::Pending
+    });
+    am.consecutive_failures = Set(0);
+    am.consecutive_successes = Set(0);
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    am.update(&txn).await?;
+    monitor_event::ActiveModel {
+        customer_id: Set(customer_id),
+        monitor_id: Set(id),
+        kind: Set(if paused {
+            MonitorEventKind::Paused
+        } else {
+            MonitorEventKind::Resumed
+        }),
+        occurred_at: Set(Utc::now().fixed_offset()),
+        ..Default::default()
+    }
+    .insert(&txn)
+    .await?;
+    txn.commit().await?;
+    state.engine.reload(id);
+    Ok(true)
+}
+
+#[vespera::route(post, path = "/{id}/pause", tags = ["monitors"], error_status = [404])]
+pub async fn pause(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<MonitorDetail> {
+    set_paused(&state, id, true).await?;
+    Ok(Json(detail(&state, id).await?))
+}
+
+#[vespera::route(post, path = "/{id}/resume", tags = ["monitors"], error_status = [404])]
+pub async fn resume(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<MonitorDetail> {
+    set_paused(&state, id, false).await?;
+    Ok(Json(detail(&state, id).await?))
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, Schema, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum BulkAction {
+    Pause,
+    Resume,
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct BulkRequest {
+    #[garde(length(min = 1, max = 500))]
+    pub ids: Vec<i32>,
+    #[garde(skip)]
+    pub action: BulkAction,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct BulkResult {
+    pub changed: i32,
+}
+
+/// SCR-03-9: pause or resume several monitors at once.
+#[vespera::route(post, path = "/bulk", tags = ["monitors"], error_status = [404, 422])]
+pub async fn bulk(
+    State(state): State<AppState>,
+    Validated(Json(req)): Validated<Json<BulkRequest>>,
+) -> ApiResult<BulkResult> {
+    let mut changed = 0;
+    for id in req.ids {
+        if set_paused(&state, id, req.action == BulkAction::Pause).await? {
+            changed += 1;
+        }
+    }
+    Ok(Json(BulkResult { changed }))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct TestResult {
+    pub ok: bool,
+    pub status_code: Option<i32>,
+    pub latency_ms: Option<i32>,
+    pub message: Option<String>,
+    pub cert_expires_at: Option<DateTime<Utc>>,
+    pub tested_at: DateTime<Utc>,
+}
+
+/// SCR-05 "지금 시험": runs one check with unsaved input.
+#[vespera::route(post, path = "/test", tags = ["monitors"], error_status = [422])]
+pub async fn test(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<TestResult> {
+    validate_input(&input)?;
+    if input.kind == MonitorKind::Heartbeat {
+        return Err(ApiError::invalid(
+            "배치 작업 감시는 작업이 신호를 보내야 확인할 수 있습니다",
+        ));
+    }
+    let o = state.engine.check_once(&CheckSpec::from(&input)).await;
+    Ok(Json(TestResult {
+        ok: o.ok,
+        status_code: o.status_code,
+        latency_ms: o.latency_ms,
+        message: o.message,
+        cert_expires_at: o.cert_expires_at,
+        tested_at: Utc::now(),
+    }))
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct ChecksQuery {
+    /// 1 to 2160 (90 days). Default 24.
+    pub hours: Option<i64>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckPoint {
+    pub at: DateTime<Utc>,
+    /// 1.0 or 0.0 for a single check; the success ratio for a bucket.
+    pub ok_ratio: f64,
+    pub latency_ms: Option<i32>,
+    pub count: i32,
+    pub message: Option<String>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct ChecksResponse {
+    /// 0 for raw checks, 3600 for hourly buckets.
+    pub bucket_seconds: i64,
+    pub points: Vec<CheckPoint>,
+}
+
+pub fn bucket_hourly(rows: &[(DateTime<Utc>, bool, Option<i32>)]) -> Vec<CheckPoint> {
+    let mut buckets: BTreeMap<i64, (i32, i32, i64, i32)> = BTreeMap::new();
+    for (at, ok, latency) in rows {
+        let key = at.timestamp() - at.timestamp().rem_euclid(3600);
+        let e = buckets.entry(key).or_insert((0, 0, 0, 0));
+        e.0 += 1;
+        if *ok {
+            e.1 += 1;
+        }
+        if let Some(l) = latency {
+            e.2 += i64::from(*l);
+            e.3 += 1;
+        }
+    }
+    buckets
+        .into_iter()
+        .filter_map(|(k, (n, ok, lat_sum, lat_n))| {
+            Some(CheckPoint {
+                at: DateTime::<Utc>::from_timestamp(k, 0)?,
+                ok_ratio: f64::from(ok) / f64::from(n),
+                latency_ms: (lat_n > 0)
+                    .then(|| i32::try_from(lat_sum / i64::from(lat_n)).unwrap_or(i32::MAX)),
+                count: n,
+                message: None,
+            })
+        })
+        .collect()
+}
+
+/// SCR-04 응답 시간 그래프: raw points up to 24 h, hourly buckets beyond.
+#[vespera::route(get, path = "/{id}/checks", tags = ["monitors"], error_status = [404])]
+pub async fn checks(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Query(q): Query<ChecksQuery>,
+) -> ApiResult<ChecksResponse> {
+    monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let hours = q.hours.unwrap_or(24).clamp(1, 2160);
+    let rows = check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(id))
+        .filter(
+            check_result::Column::CheckedAt
+                .gte((Utc::now() - Duration::hours(hours)).fixed_offset()),
+        )
+        .order_by_asc(check_result::Column::CheckedAt)
+        .all(&state.db)
+        .await?;
+    if hours <= 24 {
+        return Ok(Json(ChecksResponse {
+            bucket_seconds: 0,
+            points: rows
+                .into_iter()
+                .map(|r| CheckPoint {
+                    at: r.checked_at.with_timezone(&Utc),
+                    ok_ratio: if r.ok { 1.0 } else { 0.0 },
+                    latency_ms: r.latency_ms,
+                    count: 1,
+                    message: r.message,
+                })
+                .collect(),
+        }));
+    }
+    let tuples: Vec<(DateTime<Utc>, bool, Option<i32>)> = rows
+        .into_iter()
+        .map(|r| (r.checked_at.with_timezone(&Utc), r.ok, r.latency_ms))
+        .collect();
+    Ok(Json(ChecksResponse {
+        bucket_seconds: 3600,
+        points: bucket_hourly(&tuples),
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    fn input(kind: MonitorKind, target: Option<&str>) -> MonitorInput {
+        MonitorInput {
+            customer_id: 1,
+            name: "x".into(),
+            kind,
+            target: target.map(str::to_string),
+            port: None,
+            interval_seconds: 60,
+            timeout_seconds: 30,
+            failure_threshold: 3,
+            recovery_threshold: 2,
+            renotify_minutes: None,
+            http_method: None,
+            accepted_status_codes: None,
+            max_redirects: None,
+            request_headers: None,
+            request_body: None,
+            ignore_tls_errors: false,
+            cert_expiry_alert_days: None,
+            json_path: None,
+            json_expected: None,
+            dns_record_type: None,
+            dns_resolver: None,
+            dns_expected: None,
+            description: None,
+            tag_names: vec![],
+            channel_ids: vec![],
+        }
+    }
+
+    #[test]
+    fn web_monitor_needs_http_url() {
+        assert!(validate_input(&input(MonitorKind::Http, Some("https://devfive.kr"))).is_ok());
+        assert!(validate_input(&input(MonitorKind::Http, Some("devfive.kr"))).is_err());
+        assert!(validate_input(&input(MonitorKind::Json, None)).is_err());
+    }
+
+    #[test]
+    fn timeout_must_be_shorter_than_interval() {
+        let mut i = input(MonitorKind::Http, Some("https://a.b"));
+        i.timeout_seconds = 60;
+        assert!(validate_input(&i).is_err());
+    }
+
+    #[test]
+    fn renotify_and_cert_days_use_fixed_choices() {
+        let mut i = input(MonitorKind::Http, Some("https://a.b"));
+        i.renotify_minutes = Some(15);
+        assert!(validate_input(&i).is_err());
+        i.renotify_minutes = Some(30);
+        i.cert_expiry_alert_days = Some(vec![30, 0]);
+        assert!(validate_input(&i).is_err());
+        i.cert_expiry_alert_days = Some(vec![30, 7]);
+        assert!(validate_input(&i).is_ok());
+    }
+
+    #[test]
+    fn port_dns_and_heartbeat_rules() {
+        let mut p = input(MonitorKind::Port, Some("db.local"));
+        assert!(validate_input(&p).is_err());
+        p.port = Some(5432);
+        assert!(validate_input(&p).is_ok());
+        let mut d = input(MonitorKind::Dns, Some("devfive.kr"));
+        d.dns_resolver = Some("not-an-ip".into());
+        assert!(validate_input(&d).is_err());
+        d.dns_resolver = Some("1.1.1.1".into());
+        assert!(validate_input(&d).is_ok());
+        assert!(validate_input(&input(MonitorKind::Heartbeat, None)).is_ok());
+    }
+
+    #[test]
+    fn hourly_buckets_average_latency_and_ratio() {
+        let t = |m: u32| Utc.with_ymd_and_hms(2026, 12, 21, 10, m, 0).unwrap();
+        let next = Utc.with_ymd_and_hms(2026, 12, 21, 11, 5, 0).unwrap();
+        let rows = vec![
+            (t(0), true, Some(100)),
+            (t(30), false, None),
+            (t(59), true, Some(300)),
+            (next, true, Some(50)),
+        ];
+        let b = bucket_hourly(&rows);
+        assert_eq!(b.len(), 2);
+        assert_eq!(b[0].count, 3);
+        assert!((b[0].ok_ratio - 2.0 / 3.0).abs() < 1e-9);
+        assert_eq!(b[0].latency_ms, Some(200));
+        assert_eq!(b[1].latency_ms, Some(50));
+    }
+}

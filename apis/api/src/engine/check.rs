@@ -1,0 +1,557 @@
+//! One check run per monitor kind. Every function returns an Outcome and never panics;
+//! network and parse failures become ok=false with a readable message.
+
+use std::collections::HashMap;
+use std::net::{IpAddr, SocketAddr};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use chrono::{DateTime, Utc};
+use serde_json::Value;
+
+use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind};
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Outcome {
+    pub ok: bool,
+    pub latency_ms: Option<i32>,
+    pub status_code: Option<i32>,
+    pub message: Option<String>,
+    pub cert_expires_at: Option<DateTime<Utc>>,
+}
+
+impl Outcome {
+    fn fail(message: impl Into<String>) -> Self {
+        Self {
+            ok: false,
+            message: Some(message.into()),
+            ..Self::default()
+        }
+    }
+}
+
+/// Message stored on check_result rows created by a batch-job push.
+pub const HEARTBEAT_RECEIVED: &str = "신호를 받았습니다";
+
+/// Everything a check needs, independent of the DB row (also built from unsaved input for "지금 시험").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckSpec {
+    pub kind: MonitorKind,
+    pub target: Option<String>,
+    pub port: Option<i32>,
+    pub interval_seconds: i32,
+    pub timeout_seconds: i32,
+    pub http_method: Option<HttpMethod>,
+    pub accepted_status_codes: Option<String>,
+    pub max_redirects: Option<i32>,
+    pub request_headers: Option<Value>,
+    pub request_body: Option<String>,
+    pub ignore_tls_errors: bool,
+    pub json_path: Option<String>,
+    pub json_expected: Option<String>,
+    pub dns_record_type: Option<DnsRecordType>,
+    pub dns_resolver: Option<String>,
+    pub dns_expected: Option<String>,
+    pub created_at: DateTime<Utc>,
+}
+
+impl From<&monitor::Model> for CheckSpec {
+    fn from(m: &monitor::Model) -> Self {
+        Self {
+            kind: m.kind.clone(),
+            target: m.target.clone(),
+            port: m.port,
+            interval_seconds: m.interval_seconds,
+            timeout_seconds: m.timeout_seconds,
+            http_method: m.http_method.clone(),
+            accepted_status_codes: m.accepted_status_codes.clone(),
+            max_redirects: m.max_redirects,
+            request_headers: m.request_headers.clone(),
+            request_body: m.request_body.clone(),
+            ignore_tls_errors: m.ignore_tls_errors,
+            json_path: m.json_path.clone(),
+            json_expected: m.json_expected.clone(),
+            dns_record_type: m.dns_record_type.clone(),
+            dns_resolver: m.dns_resolver.clone(),
+            dns_expected: m.dns_expected.clone(),
+            created_at: m.created_at.with_timezone(&Utc),
+        }
+    }
+}
+
+const USER_AGENT: &str = concat!("Devup24/", env!("CARGO_PKG_VERSION"));
+const DEFAULT_ACCEPTED: &str = "200-299";
+const DEFAULT_MAX_REDIRECTS: u32 = 10;
+
+/// Reuses HTTP clients per (ignore_tls_errors, max_redirects) pair.
+#[derive(Default)]
+pub struct Checker {
+    clients: Mutex<HashMap<(bool, u32), reqwest::Client>>,
+}
+
+impl Checker {
+    pub async fn run(&self, m: &CheckSpec, last_heartbeat: Option<DateTime<Utc>>) -> Outcome {
+        let timeout = Duration::from_secs(u64::try_from(m.timeout_seconds.max(1)).unwrap_or(30));
+        match m.kind {
+            MonitorKind::Http | MonitorKind::Json => self.http(m, timeout).await,
+            MonitorKind::Port => port(m, timeout).await,
+            MonitorKind::Dns => dns(m, timeout).await,
+            MonitorKind::Ping => ping(m, timeout).await,
+            MonitorKind::Heartbeat => heartbeat(m, last_heartbeat, Utc::now()),
+        }
+    }
+
+    fn client(&self, ignore_tls: bool, max_redirects: u32) -> Result<reqwest::Client, String> {
+        let mut cache = self
+            .clients
+            .lock()
+            .map_err(|_| "HTTP client cache is poisoned".to_string())?;
+        if let Some(c) = cache.get(&(ignore_tls, max_redirects)) {
+            return Ok(c.clone());
+        }
+        let policy = if max_redirects == 0 {
+            reqwest::redirect::Policy::none()
+        } else {
+            reqwest::redirect::Policy::limited(max_redirects as usize)
+        };
+        let client = reqwest::Client::builder()
+            .user_agent(USER_AGENT)
+            .danger_accept_invalid_certs(ignore_tls)
+            .redirect(policy)
+            .tls_info(true)
+            .build()
+            .map_err(|e| format!("HTTP client error: {e}"))?;
+        cache.insert((ignore_tls, max_redirects), client.clone());
+        Ok(client)
+    }
+
+    async fn http(&self, m: &CheckSpec, timeout: Duration) -> Outcome {
+        let Some(url) = m.target.as_deref().filter(|u| !u.is_empty()) else {
+            return Outcome::fail("주소가 없습니다");
+        };
+        let accepted = match parse_accepted(
+            m.accepted_status_codes
+                .as_deref()
+                .unwrap_or(DEFAULT_ACCEPTED),
+        ) {
+            Ok(a) => a,
+            Err(e) => return Outcome::fail(e),
+        };
+        let max_redirects = m
+            .max_redirects
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(DEFAULT_MAX_REDIRECTS);
+        let client = match self.client(m.ignore_tls_errors, max_redirects) {
+            Ok(c) => c,
+            Err(e) => return Outcome::fail(e),
+        };
+        let method = match m.http_method.as_ref().unwrap_or(&HttpMethod::Get) {
+            HttpMethod::Get => reqwest::Method::GET,
+            HttpMethod::Post => reqwest::Method::POST,
+            HttpMethod::Put => reqwest::Method::PUT,
+            HttpMethod::Patch => reqwest::Method::PATCH,
+            HttpMethod::Delete => reqwest::Method::DELETE,
+            HttpMethod::Head => reqwest::Method::HEAD,
+        };
+        let mut req = client.request(method, url).timeout(timeout);
+        if let Some(Value::Object(headers)) = &m.request_headers {
+            for (k, v) in headers {
+                if let Some(v) = v.as_str() {
+                    req = req.header(k.as_str(), v);
+                }
+            }
+        }
+        if let Some(body) = &m.request_body {
+            req = req.body(body.clone());
+        }
+
+        let started = Instant::now();
+        let resp = match req.send().await {
+            Ok(r) => r,
+            Err(e) => return Outcome::fail(describe_reqwest_error(&e)),
+        };
+        let latency = elapsed_ms(started);
+        let status = resp.status().as_u16();
+        let cert_expires_at = resp
+            .extensions()
+            .get::<reqwest::tls::TlsInfo>()
+            .and_then(|info| info.peer_certificate())
+            .and_then(cert_not_after);
+
+        let base = Outcome {
+            ok: false,
+            latency_ms: Some(latency),
+            status_code: Some(i32::from(status)),
+            message: None,
+            cert_expires_at,
+        };
+        if !accepted.iter().any(|r| r.contains(&status)) {
+            return Outcome {
+                message: Some(format!("응답 코드 {status}")),
+                ..base
+            };
+        }
+        if m.kind != MonitorKind::Json {
+            return Outcome {
+                ok: true,
+                message: Some(format!("응답 코드 {status}")),
+                ..base
+            };
+        }
+        let body = match resp.text().await {
+            Ok(b) => b,
+            Err(e) => {
+                return Outcome {
+                    message: Some(format!("응답 본문을 읽지 못했습니다: {e}")),
+                    ..base
+                };
+            }
+        };
+        let verdict = json_verdict(&body, m.json_path.as_deref(), m.json_expected.as_deref());
+        Outcome {
+            ok: verdict.is_ok(),
+            message: Some(verdict.unwrap_or_else(|e| e)),
+            ..base
+        }
+    }
+}
+
+fn elapsed_ms(started: Instant) -> i32 {
+    i32::try_from(started.elapsed().as_millis()).unwrap_or(i32::MAX)
+}
+
+fn describe_reqwest_error(e: &reqwest::Error) -> String {
+    if e.is_timeout() {
+        return "시간 제한 안에 응답이 없습니다".to_string();
+    }
+    if e.is_redirect() {
+        return "리디렉션 횟수를 넘었습니다".to_string();
+    }
+    // The innermost source names the real cause (refused, DNS, certificate, ...).
+    let mut cause: &dyn std::error::Error = e;
+    while let Some(next) = cause.source() {
+        cause = next;
+    }
+    if e.is_connect() {
+        format!("접속하지 못했습니다: {cause}")
+    } else {
+        format!("요청 실패: {cause}")
+    }
+}
+
+fn cert_not_after(der: &[u8]) -> Option<DateTime<Utc>> {
+    let (_, cert) = x509_parser::parse_x509_certificate(der).ok()?;
+    DateTime::<Utc>::from_timestamp(cert.validity().not_after.timestamp(), 0)
+}
+
+/// Parses "200-299,301" into inclusive ranges.
+pub fn parse_accepted(spec: &str) -> Result<Vec<std::ops::RangeInclusive<u16>>, String> {
+    let mut out = Vec::new();
+    for part in spec.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+        let (lo, hi) = match part.split_once('-') {
+            Some((a, b)) => (a.trim(), b.trim()),
+            None => (part, part),
+        };
+        let lo: u16 = lo
+            .parse()
+            .map_err(|_| format!("허용 응답 코드 형식이 틀렸습니다: {part}"))?;
+        let hi: u16 = hi
+            .parse()
+            .map_err(|_| format!("허용 응답 코드 형식이 틀렸습니다: {part}"))?;
+        if !(100..=599).contains(&lo) || !(100..=599).contains(&hi) || lo > hi {
+            return Err(format!("허용 응답 코드 범위가 틀렸습니다: {part}"));
+        }
+        out.push(lo..=hi);
+    }
+    if out.is_empty() {
+        return Err("허용 응답 코드가 비어 있습니다".to_string());
+    }
+    Ok(out)
+}
+
+/// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text.
+/// Returns Ok(message) when the check passes and Err(message) otherwise.
+pub fn json_verdict(
+    body: &str,
+    path: Option<&str>,
+    expected: Option<&str>,
+) -> Result<String, String> {
+    let root: Value =
+        serde_json::from_str(body).map_err(|_| "응답이 JSON이 아닙니다".to_string())?;
+    let Some(path) = path.map(str::trim).filter(|p| !p.is_empty()) else {
+        return Ok("JSON 응답 확인".to_string());
+    };
+    let value = json_path(&root, path).ok_or_else(|| format!("{path} 값이 없습니다"))?;
+    let actual = match value {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    };
+    match expected.map(str::trim) {
+        Some(exp) if !exp.is_empty() && actual != exp => {
+            Err(format!("{path} 값이 {actual}입니다 (기대값 {exp})"))
+        }
+        _ => Ok(format!("{path} = {actual}")),
+    }
+}
+
+pub fn json_path<'a>(root: &'a Value, path: &str) -> Option<&'a Value> {
+    let path = path.strip_prefix('$').unwrap_or(path);
+    let mut cur = root;
+    for segment in path.split('.').filter(|s| !s.is_empty()) {
+        let (key, mut rest) = match segment.find('[') {
+            Some(i) => (&segment[..i], &segment[i..]),
+            None => (segment, ""),
+        };
+        if !key.is_empty() {
+            cur = cur.get(key)?;
+        }
+        while let Some(stripped) = rest.strip_prefix('[') {
+            let end = stripped.find(']')?;
+            let idx: usize = stripped[..end].trim().parse().ok()?;
+            cur = cur.get(idx)?;
+            rest = &stripped[end + 1..];
+        }
+        if !rest.is_empty() {
+            return None;
+        }
+    }
+    Some(cur)
+}
+
+async fn resolve(host: &str, port: u16) -> Result<SocketAddr, String> {
+    let mut addrs = tokio::net::lookup_host((host, port))
+        .await
+        .map_err(|e| format!("주소를 찾지 못했습니다: {e}"))?;
+    addrs
+        .next()
+        .ok_or_else(|| "주소를 찾지 못했습니다".to_string())
+}
+
+async fn port(m: &CheckSpec, timeout: Duration) -> Outcome {
+    let Some(host) = m.target.as_deref().filter(|h| !h.is_empty()) else {
+        return Outcome::fail("호스트가 없습니다");
+    };
+    let Some(port) = m.port.and_then(|p| u16::try_from(p).ok()) else {
+        return Outcome::fail("포트가 없습니다");
+    };
+    let started = Instant::now();
+    let addr = match tokio::time::timeout(timeout, resolve(host, port)).await {
+        Ok(Ok(a)) => a,
+        Ok(Err(e)) => return Outcome::fail(e),
+        Err(_) => return Outcome::fail("시간 제한 안에 주소를 찾지 못했습니다"),
+    };
+    match tokio::time::timeout(timeout, tokio::net::TcpStream::connect(addr)).await {
+        Ok(Ok(_)) => Outcome {
+            ok: true,
+            latency_ms: Some(elapsed_ms(started)),
+            message: Some(format!("{port} 포트 열림")),
+            ..Outcome::default()
+        },
+        Ok(Err(e)) => Outcome::fail(format!("{port} 포트에 접속하지 못했습니다: {e}")),
+        Err(_) => Outcome::fail("시간 제한 안에 접속하지 못했습니다"),
+    }
+}
+
+async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
+    let Some(host) = m.target.as_deref().filter(|h| !h.is_empty()) else {
+        return Outcome::fail("호스트가 없습니다");
+    };
+    let ip: IpAddr = match host.parse() {
+        Ok(ip) => ip,
+        Err(_) => match tokio::time::timeout(timeout, resolve(host, 0)).await {
+            Ok(Ok(a)) => a.ip(),
+            Ok(Err(e)) => return Outcome::fail(e),
+            Err(_) => return Outcome::fail("시간 제한 안에 주소를 찾지 못했습니다"),
+        },
+    };
+    let payload = [0u8; 56];
+    match tokio::time::timeout(timeout, surge_ping::ping(ip, &payload)).await {
+        Ok(Ok((_, rtt))) => Outcome {
+            ok: true,
+            latency_ms: Some(i32::try_from(rtt.as_millis()).unwrap_or(i32::MAX)),
+            message: Some("Ping 응답".to_string()),
+            ..Outcome::default()
+        },
+        Ok(Err(e)) => Outcome::fail(format!("Ping 실패: {e}")),
+        Err(_) => Outcome::fail("시간 제한 안에 Ping 응답이 없습니다"),
+    }
+}
+
+async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
+    use hickory_resolver::proto::rr::RecordType;
+
+    let Some(name) = m.target.as_deref().filter(|h| !h.is_empty()) else {
+        return Outcome::fail("도메인이 없습니다");
+    };
+    let record_type = match m.dns_record_type.as_ref().unwrap_or(&DnsRecordType::A) {
+        DnsRecordType::A => RecordType::A,
+        DnsRecordType::Aaaa => RecordType::AAAA,
+        DnsRecordType::Cname => RecordType::CNAME,
+        DnsRecordType::Mx => RecordType::MX,
+        DnsRecordType::Ns => RecordType::NS,
+        DnsRecordType::Txt => RecordType::TXT,
+    };
+    let resolver = match build_resolver(m.dns_resolver.as_deref(), timeout) {
+        Ok(r) => r,
+        Err(e) => return Outcome::fail(e),
+    };
+    let started = Instant::now();
+    let answers: Vec<String> =
+        match tokio::time::timeout(timeout, resolver.lookup(name, record_type)).await {
+            Ok(Ok(lookup)) => lookup
+                .answers()
+                .iter()
+                .map(|r| r.data.to_string())
+                .collect(),
+            Ok(Err(e)) => return Outcome::fail(format!("DNS 조회 실패: {e}")),
+            Err(_) => return Outcome::fail("시간 제한 안에 DNS 응답이 없습니다"),
+        };
+    let latency = Some(elapsed_ms(started));
+    match dns_verdict(&answers, m.dns_expected.as_deref()) {
+        Ok(msg) => Outcome {
+            ok: true,
+            latency_ms: latency,
+            message: Some(msg),
+            ..Outcome::default()
+        },
+        Err(msg) => Outcome {
+            ok: false,
+            latency_ms: latency,
+            message: Some(msg),
+            ..Outcome::default()
+        },
+    }
+}
+
+fn build_resolver(
+    custom: Option<&str>,
+    timeout: Duration,
+) -> Result<hickory_resolver::TokioResolver, String> {
+    use hickory_resolver::config::{NameServerConfig, ResolverConfig};
+    use hickory_resolver::net::runtime::TokioRuntimeProvider;
+
+    let mut builder = match custom.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(server) => {
+            let ip: IpAddr = server
+                .parse()
+                .map_err(|_| format!("DNS 서버 주소가 틀렸습니다: {server}"))?;
+            hickory_resolver::Resolver::builder_with_config(
+                ResolverConfig::from_name_servers(vec![NameServerConfig::udp_and_tcp(ip)]),
+                TokioRuntimeProvider::default(),
+            )
+        }
+        None => hickory_resolver::Resolver::builder_tokio()
+            .map_err(|e| format!("시스템 DNS 설정을 읽지 못했습니다: {e}"))?,
+    };
+    builder.options_mut().timeout = timeout;
+    builder.options_mut().attempts = 1;
+    builder
+        .build()
+        .map_err(|e| format!("DNS 조회기를 만들지 못했습니다: {e}"))
+}
+
+pub fn dns_verdict(answers: &[String], expected: Option<&str>) -> Result<String, String> {
+    if answers.is_empty() {
+        return Err("DNS 응답에 레코드가 없습니다".to_string());
+    }
+    let joined = answers.join(", ");
+    match expected.map(str::trim).filter(|e| !e.is_empty()) {
+        Some(exp) => {
+            let exp_l = exp.to_ascii_lowercase();
+            if answers.iter().any(|a| {
+                a.to_ascii_lowercase()
+                    .trim_end_matches('.')
+                    .contains(exp_l.trim_end_matches('.'))
+            }) {
+                Ok(joined)
+            } else {
+                Err(format!("기대값 {exp}이 없습니다: {joined}"))
+            }
+        }
+        None => Ok(joined),
+    }
+}
+
+/// A batch job must call its push URL at least once per interval (+ timeout as grace).
+pub fn heartbeat(m: &CheckSpec, last: Option<DateTime<Utc>>, now: DateTime<Utc>) -> Outcome {
+    let window = chrono::Duration::seconds(
+        i64::from(m.interval_seconds.max(1)) + i64::from(m.timeout_seconds.max(0)),
+    );
+    match last {
+        Some(at) if now - at <= window => Outcome {
+            ok: true,
+            message: Some("최근 신호가 정상입니다".to_string()),
+            ..Outcome::default()
+        },
+        Some(at) => Outcome::fail(format!(
+            "마지막 신호 뒤 {}분 동안 신호가 없습니다",
+            (now - at).num_minutes()
+        )),
+        None => {
+            let since_created = now - m.created_at;
+            if since_created <= window {
+                Outcome {
+                    ok: true,
+                    message: Some("첫 신호를 기다립니다".to_string()),
+                    ..Outcome::default()
+                }
+            } else {
+                Outcome::fail("신호를 한 번도 받지 못했습니다")
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn accepted_codes_parse_ranges_and_singles() {
+        let a = parse_accepted("200-299, 301").unwrap();
+        assert!(a.iter().any(|r| r.contains(&204)));
+        assert!(a.iter().any(|r| r.contains(&301)));
+        assert!(!a.iter().any(|r| r.contains(&302)));
+    }
+
+    #[test]
+    fn accepted_codes_reject_garbage() {
+        assert!(parse_accepted("").is_err());
+        assert!(parse_accepted("abc").is_err());
+        assert!(parse_accepted("300-200").is_err());
+        assert!(parse_accepted("99").is_err());
+        assert!(parse_accepted("200-700").is_err());
+    }
+
+    #[test]
+    fn json_path_walks_objects_and_arrays() {
+        let v = json!({"data": {"items": [{"ok": true}, {"ok": false}]}, "status": "up"});
+        assert_eq!(json_path(&v, "$.status"), Some(&json!("up")));
+        assert_eq!(json_path(&v, "data.items[1].ok"), Some(&json!(false)));
+        assert_eq!(json_path(&v, "$.data.items[5]"), None);
+        assert_eq!(json_path(&v, "$.missing"), None);
+        assert_eq!(json_path(&v, "$"), Some(&v));
+    }
+
+    #[test]
+    fn json_verdict_compares_text_forms() {
+        let body = r#"{"status":"up","count":3,"ok":true}"#;
+        assert!(json_verdict(body, Some("$.status"), Some("up")).is_ok());
+        assert!(json_verdict(body, Some("$.count"), Some("3")).is_ok());
+        assert!(json_verdict(body, Some("$.ok"), Some("true")).is_ok());
+        assert!(json_verdict(body, Some("$.status"), Some("down")).is_err());
+        assert!(json_verdict(body, Some("$.nope"), None).is_err());
+        assert!(json_verdict("<html>", Some("$.status"), None).is_err());
+        assert!(json_verdict(body, None, None).is_ok());
+    }
+
+    #[test]
+    fn dns_verdict_matches_case_insensitively_and_ignores_trailing_dot() {
+        let answers = vec!["Mail.Example.com.".to_string()];
+        assert!(dns_verdict(&answers, Some("mail.example.com")).is_ok());
+        assert!(dns_verdict(&answers, Some("other.example.com")).is_err());
+        assert!(dns_verdict(&[], None).is_err());
+        assert!(dns_verdict(&answers, None).is_ok());
+    }
+}

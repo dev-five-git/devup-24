@@ -147,6 +147,8 @@ pub struct Model {
     pub last_checked_at: Option<DateTimeWithTimeZone>,
     pub last_latency_ms: Option<i32>,
     pub cert_expires_at: Option<DateTimeWithTimeZone>,
+    /// Smallest expiry threshold (days) already alerted for the current certificate; reset when renewed.
+    pub cert_alerted_days: Option<i32>,
     #[sea_orm(default_value = "NOW()")]
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: Option<DateTimeWithTimeZone>,
