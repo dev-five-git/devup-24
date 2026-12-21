@@ -27,18 +27,23 @@ wait_for() {
 target_port=$(node -e 'const u=new URL(process.argv[1]); console.log(u.port||80)' "$targets")
 node "$root/demo/targets.mjs" "$target_port" > "$data/targets.log" 2>&1 &
 pids+=($!)
-(cd "$root/apis/api" && PORT=$api_port DEVUP24_DATA_DIR="$data" exec ../../target/debug/api > "$data/api.log" 2>&1) &
+# DEVUP24_CONTAINER: the screens give the Docker commands, the install the 체험판 points to.
+(cd "$root/apis/api" && PORT=$api_port DEVUP24_DATA_DIR="$data" DEVUP24_CONTAINER=1 exec ../../target/debug/api > "$data/api.log" 2>&1) &
 pids+=($!)
 wait_for "http://127.0.0.1:$api_port/api/setup"
 code=$(grep -oE '설정 코드: [0-9]+' "$data/api.log" | tail -1 | grep -oE '[0-9]+$')
-node "$root/demo/seed.mjs" "http://127.0.0.1:$api_port" "$code" "$data/devup24.db" "$targets"
-
 (cd "$root/apps/front" && DEVUP24_API_URL="http://127.0.0.1:$api_port" exec node_modules/.bin/vinext start --port $web_port > "$data/front.log" 2>&1) &
 pids+=($!)
 wait_for "http://127.0.0.1:$web_port/login"
+# 처음 설정 as it looks before anyone has set up: saved now, shown in the 체험판 as it is.
+curl -sf "http://127.0.0.1:$web_port/setup" > "$data/setup.html"
+seeded=$(node "$root/demo/seed.mjs" "http://127.0.0.1:$api_port" "$code" "$data/devup24.db" "$targets")
+echo "$seeded"
+now=$(node -e 'console.log(JSON.parse(process.argv[1]).now)' "$seeded")
 cookie=$(curl -s -D - -o /dev/null -H 'content-type: application/json' \
   -d '{"username":"admin","password":"devup24-demo!","remember":true}' \
   "http://127.0.0.1:$api_port/api/auth/login" | grep -i '^set-cookie' | head -1 | sed 's/^[^:]*: //; s/;.*//' | tr -d '\r')
 rm -rf "$out"
 mkdir -p "$out"
-node "$root/demo/crawl.mjs" "http://127.0.0.1:$web_port" "$cookie" "$out"
+DEMO_NOW="$now" DEMO_SETUP_HTML="$data/setup.html" \
+  node "$root/demo/crawl.mjs" "http://127.0.0.1:$web_port" "$cookie" "$out"

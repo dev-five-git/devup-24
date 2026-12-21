@@ -1,10 +1,24 @@
 // Devup24 체험판 (static demo) in the browser; the first script of every saved page.
+// - Clock: it stays at the moment the example data stands (demo/seed.mjs), so 'N분 전' and
+//   'N시간째' agree with the numbers saved in the page whenever it is opened.
 // - A saved page with a query lives under /__demo/q/: open it, then put the address back.
-// - Nothing is sent: saving, test sends and deletes are stopped with a note.
+// - 체험판 안내 띠 (Figma 32:24071, 명세 32:25986): full width at the very top of every screen,
+//   scrolls away with the page, no ✕. Tab order: 본문으로 건너뛰기 (where the screen has one),
+//   then [설치 방법 ↗].
+// - Nothing is saved or sent. Buttons stay as they are; pressing one that would save, delete,
+//   pause, send or sign in shows '체험판에서는 저장하거나 보내지 않습니다.' (the app's toast with
+//   Icon/info-fill) and leaves the inputs and the screen alone. A confirm window still opens; its
+//   run button is the one stopped.
+// - Reads made through a server action (연결된 감시 대상) answer from what demo/crawl.mjs saved.
 // - No live stream: EventSource opens and stays quiet.
 ;(function () {
   // Filled in by demo/crawl.mjs: "/path?query" -> its page under /__demo/q/.
   var QUERIES = {} // QUERIES
+  // Filled in by demo/crawl.mjs: action name -> arguments sent -> the saved answer.
+  var READS = {} // READS
+  // Filled in by demo/crawl.mjs: when the example data stands (ms).
+  var NOW = 0 // NOW
+
   var self = window.__DEVUP24_DEMO_SELF__
   if (self) {
     history.replaceState(history.state, '', self + location.hash)
@@ -21,22 +35,220 @@
     }
   }
 
-  var NOTE = '체험판에서는 저장하거나 보내지 않습니다'
-  var NOTICE_KEY = 'devup24-demo-note'
-
-  function toast(text) {
-    var el = document.createElement('div')
-    el.setAttribute('role', 'status')
-    el.textContent = text
-    el.style.cssText =
-      'position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:2147483647;' +
-      'background:#242328;color:#fff;padding:12px 16px;border-radius:8px;font:600 14px/20px Pretendard,system-ui,sans-serif;' +
-      'box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100vw - 32px)'
-    document.documentElement.appendChild(el)
-    setTimeout(function () {
-      el.remove()
-    }, 3200)
+  if (NOW > 0) {
+    var RealDate = window.Date
+    var skew = NOW - RealDate.now()
+    class DemoDate extends RealDate {
+      constructor(...args) {
+        if (args.length === 0) super(RealDate.now() + skew)
+        else super(...args)
+      }
+      static now() {
+        return RealDate.now() + skew
+      }
+    }
+    window.Date = DemoDate
   }
+
+  var NOTE = '체험판에서는 저장하거나 보내지 않습니다.'
+  var INSTALL = 'https://github.com/dev-five-git/devup-24#설치-docker'
+  var STYLE =
+    'devup24-demo{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;' +
+    'width:100%;height:40px;padding:0 16px;background:var(--inverse,#242328);color:var(--textInverse,#fff);' +
+    'font:500 14px/20px Pretendard,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;overflow:hidden;' +
+    'align-self:stretch;flex-shrink:0}' +
+    'devup24-demo .d24-icon,devup24-demo .d24-out,.d24-toast .d24-info{display:block;flex-shrink:0;' +
+    'mask-position:center;mask-repeat:no-repeat;mask-size:contain;-webkit-mask-position:center;' +
+    '-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain}' +
+    'devup24-demo .d24-icon{width:16px;height:16px;background:currentColor;' +
+    'mask-image:url(/icons/flask.svg);-webkit-mask-image:url(/icons/flask.svg)}' +
+    'devup24-demo .d24-short{display:none}' +
+    'devup24-demo a{display:inline-flex;align-items:center;gap:2px;color:inherit;font-weight:600;' +
+    'text-decoration:underline;text-underline-offset:3px;border-radius:4px;outline:none}' +
+    'devup24-demo a:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
+    'devup24-demo .d24-out{width:14px;height:14px;background:currentColor;' +
+    'mask-image:url(/icons/arrow-up-right.svg);-webkit-mask-image:url(/icons/arrow-up-right.svg)}' +
+    '@media (max-width:767px){devup24-demo{height:34px;gap:6px;padding:0 12px;font-size:12px;line-height:16px}' +
+    'devup24-demo .d24-icon{width:14px;height:14px}devup24-demo .d24-long{display:none}' +
+    'devup24-demo .d24-short{display:inline}}' +
+    '.d24-toast{position:fixed;inset:auto auto 32px 50%;margin:0;transform:translateX(-50%);z-index:2147483647;' +
+    'display:flex;align-items:center;gap:8px;box-sizing:border-box;max-width:calc(100vw - 32px);' +
+    'padding:12px 16px;background:var(--surface,#fff);color:var(--title,#242328);' +
+    'border:1px solid var(--borderDefault,#e2e2e8);border-radius:8px;box-shadow:0 8px 24px 0 #12121A29;' +
+    'font:600 14px/20px Pretendard,system-ui,sans-serif;white-space:pre;overflow:visible;pointer-events:none;' +
+    'animation:d24-toast 4000ms ease-out forwards}' +
+    '.d24-toast .d24-info{width:20px;height:20px;background:var(--primary,#552aff);' +
+    'mask-image:url(/icons/info-fill.svg);-webkit-mask-image:url(/icons/info-fill.svg)}' +
+    '@keyframes d24-toast{0%{opacity:0;transform:translate(-50%,8px)}6%{opacity:1;transform:translate(-50%,0)}' +
+    '90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0);visibility:hidden}}'
+
+  // A custom element: React skips a tag it does not expect among <body>'s children, so the bar can
+  // be there before the page hydrates.
+  var bar = document.createElement('devup24-demo')
+  bar.setAttribute('role', 'region')
+  bar.setAttribute('aria-label', '체험판 안내')
+  bar.innerHTML =
+    '<style>' +
+    STYLE +
+    '</style><span class="d24-icon" aria-hidden="true"></span>' +
+    '<span class="d24-long">체험판입니다. 예시 데이터를 보여 주며, 바꾼 내용은 저장되지 않습니다.</span>' +
+    '<span class="d24-short">체험판 · 바꾼 내용은 저장되지 않습니다</span>' +
+    '<a href="' +
+    INSTALL +
+    '" target="_blank" rel="noopener noreferrer">설치 방법<span class="d24-out" aria-hidden="true"></span></a>'
+
+  function skipLink() {
+    var links = document.querySelectorAll('a[href^="#"]')
+    for (var i = 0; i < links.length; i++)
+      if (links[i].textContent.trim() === '본문으로 건너뛰기') return links[i]
+    return null
+  }
+  function mount() {
+    var body = document.body
+    if (!body) return
+    if (!bar.isConnected) body.insertBefore(bar, body.firstChild)
+  }
+  // After hydration the bar may move into React's tree: right after 본문으로 건너뛰기, so Tab
+  // reaches that first and [설치 방법 ↗] second. Same place on screen: the top of the page.
+  function settle() {
+    mount()
+    var skip = skipLink()
+    if (skip && skip.nextSibling !== bar)
+      skip.parentNode.insertBefore(bar, skip.nextSibling)
+  }
+  if (document.body) mount()
+  else {
+    var watch = new MutationObserver(function () {
+      if (document.body) {
+        watch.disconnect()
+        mount()
+      }
+    })
+    watch.observe(document.documentElement, { childList: true })
+  }
+  var waited = 0
+  var hydrated = setInterval(function () {
+    waited += 50
+    if (
+      window.__VINEXT_RSC_BOOTSTRAP_STATE__ === 'hydrated' ||
+      waited > 10000
+    ) {
+      clearInterval(hydrated)
+      settle()
+      // Screens change under client navigation; keep the bar in place.
+      setInterval(function () {
+        settle()
+        noteSavedDays()
+      }, 500)
+    }
+  }, 50)
+
+  var current = null
+  function toast(text) {
+    if (current) current.remove()
+    var el = document.createElement('div')
+    el.className = 'd24-toast'
+    el.setAttribute('role', 'status')
+    el.setAttribute('popover', 'manual')
+    el.innerHTML =
+      '<span class="d24-info" aria-hidden="true"></span><span></span>'
+    // Inside the open window when there is one: outside it the page is inert and not read out.
+    var dialogs = document.querySelectorAll('dialog[open]')
+    var host = dialogs.length ? dialogs[dialogs.length - 1] : document.body
+    host.appendChild(el)
+    if (el.showPopover) el.showPopover()
+    setTimeout(function () {
+      el.lastChild.textContent = text
+    }, 50)
+    current = el
+    setTimeout(function () {
+      if (current === el) current = null
+      el.remove()
+    }, 4000)
+  }
+  function stop(event) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    toast(NOTE)
+  }
+
+  // Forms that send something; GET forms (조건, 검색, 종류 고르기) and <form method="dialog"> go on.
+  function sends(form, submitter) {
+    if ((form.getAttribute('method') || '').toLowerCase() === 'dialog')
+      return false
+    var action =
+      (submitter && submitter.getAttribute('formaction')) ||
+      form.getAttribute('action')
+    if (!action || /^javascript:/i.test(action)) return true
+    return (form.getAttribute('method') || 'get').toLowerCase() !== 'get'
+  }
+  window.addEventListener(
+    'submit',
+    function (event) {
+      if (sends(event.target, event.submitter)) stop(event)
+    },
+    true,
+  )
+
+  // Buttons that save or send without a form (명세 32:25986): their label says what they do.
+  var SENDS = ['저장', '게시', '시험 보내기']
+  // Run buttons of a confirm window.
+  var CONFIRMS = ['삭제', '줄이기', '다시 만들기']
+  var savedDays = null
+  var savedField = null
+  function noteSavedDays() {
+    var field = document.getElementById('retention-days')
+    if (field && field !== savedField) {
+      savedField = field
+      // Nothing is ever saved here, so the page's value is the saved one.
+      if (savedDays === null) savedDays = Number(field.getAttribute('value'))
+    }
+  }
+  // 기록 보관 기간's [저장] (no form): goes on when the card handles it without the server.
+  function retentionGoesOn(button) {
+    var field = document.getElementById('retention-days')
+    if (!field || button.form) return false
+    noteSavedDays()
+    var raw = field.value.trim()
+    var days = /^\d+$/.test(raw) ? Number(raw) : NaN
+    // Not a number of days in range: the card says what is wrong, nothing is sent.
+    if (!(days >= 7 && days <= 730)) return true
+    // Shorter: the card asks first (확인 창); its [줄이기] is stopped.
+    return savedDays !== null && days < savedDays
+  }
+  function isWrite(button) {
+    var label = button.textContent.replace(/\s+/g, ' ').trim()
+    // Row buttons name their row: 'Slack #장애알림 시험 보내기'.
+    var named = (button.getAttribute('aria-label') || '').trim()
+    function says(words) {
+      for (var i = 0; i < words.length; i++)
+        if (
+          label === words[i] ||
+          named === words[i] ||
+          named.endsWith(' ' + words[i])
+        )
+          return true
+      return false
+    }
+    if (says(SENDS)) return !(label === '저장' && retentionGoesOn(button))
+    if (says(CONFIRMS) && button.closest('dialog')) {
+      // 상태 페이지 편집의 묶음 삭제 only changes the draft; [저장] is what is stopped there.
+      return !/^\/status-pages\/\d+\/?$/.test(location.pathname)
+    }
+    return false
+  }
+  window.addEventListener(
+    'click',
+    function (event) {
+      var button =
+        event.target.closest &&
+        event.target.closest('button, [role="menuitem"]')
+      if (!button || button.disabled) return
+      if (isWrite(button)) stop(event)
+    },
+    true,
+  )
+  document.addEventListener('DOMContentLoaded', noteSavedDays)
 
   var realFetch = window.fetch.bind(window)
   window.fetch = function (input, init) {
@@ -45,16 +257,38 @@
       (input && input.method) ||
       'GET'
     ).toUpperCase()
-    if (method !== 'GET' && method !== 'HEAD') {
-      // A server action or a write: there is no server. Say so and start the page over.
-      sessionStorage.setItem(NOTICE_KEY, '1')
-      toast(NOTE)
-      setTimeout(function () {
-        location.reload()
-      }, 1200)
-      return new Promise(function () {})
-    }
-    return realFetch(input, init)
+    if (method === 'GET' || method === 'HEAD') return realFetch(input, init)
+    var headers = new Headers(
+      (init && init.headers) || (input && input.headers) || {},
+    )
+    var action = headers.get('x-rsc-action') || headers.get('next-action') || ''
+    var name = action.split('#')[1] || ''
+    var body = init && typeof init.body === 'string' ? init.body : null
+    var saved = READS[name] && READS[name][body]
+    if (saved)
+      return Promise.resolve(
+        new Response(saved.body, { status: 200, headers: saved.headers }),
+      )
+    // A write that got past the buttons above: say so, and leave it unanswered.
+    console.warn('[devup24 체험판] 막지 못한 요청: ' + (name || method))
+    toast(NOTE)
+    return new Promise(function () {})
+  }
+
+  // 로고 올리기: the upload is stopped as if cancelled.
+  var open = XMLHttpRequest.prototype.open
+  var send = XMLHttpRequest.prototype.send
+  XMLHttpRequest.prototype.open = function (method) {
+    this.__devup24Write = !/^(GET|HEAD)$/i.test(method)
+    return open.apply(this, arguments)
+  }
+  XMLHttpRequest.prototype.send = function () {
+    if (!this.__devup24Write) return send.apply(this, arguments)
+    var xhr = this
+    toast(NOTE)
+    setTimeout(function () {
+      xhr.dispatchEvent(new ProgressEvent('abort'))
+    }, 0)
   }
 
   window.EventSource = function () {
@@ -69,22 +303,4 @@
     }, 0)
     return source
   }
-
-  window.addEventListener('load', function () {
-    // After hydration, outside React's tree.
-    var bar = document.createElement('div')
-    bar.id = 'devup24-demo-bar'
-    bar.innerHTML =
-      '체험판입니다. 예시 데이터이며 저장되지 않습니다. ' +
-      '<a href="https://github.com/dev-five-git/devup-24#설치-docker" target="_blank" rel="noreferrer" style="color:inherit;text-decoration:underline">설치 방법 ↗</a>'
-    bar.style.cssText =
-      'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483646;' +
-      'background:#5b3fd9;color:#fff;padding:8px 14px;border-radius:999px;' +
-      'font:500 13px/18px Pretendard,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.18)'
-    document.documentElement.appendChild(bar)
-    if (sessionStorage.getItem(NOTICE_KEY)) {
-      sessionStorage.removeItem(NOTICE_KEY)
-      toast(NOTE)
-    }
-  })
 })()

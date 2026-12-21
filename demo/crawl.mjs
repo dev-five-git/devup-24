@@ -1,10 +1,21 @@
 // Static 체험판 (demo) from a running Devup24 with example data:
-//   node demo/crawl.mjs <front base> <session cookie> <out dir>
+//   DEMO_NOW=<ms> DEMO_SETUP_HTML=<file> node demo/crawl.mjs <front base> <session cookie> <out dir>
 // Follows the links of every admin and public screen (queries too), saves each page as HTML,
 // copies the built front's static files, snapshots the public status JSON the page polls, and
 // puts demo/shim.js first in every page (see there for what it does in the browser).
+// DEMO_NOW is when the example data stands (demo/seed.mjs); DEMO_SETUP_HTML is 처음 설정 saved
+// before the setup. 로그인 is saved signed out; the reads the screens make through a server action
+// (연결된 감시 대상) are saved with their answers.
+// DEMO_ORIGIN is the 체험판's own address: the server's address on the screens (신호 주소, 공개
+// 주소) becomes it. Until it is decided, an example address stands in.
 import { createHash } from 'node:crypto'
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const [base, cookie, out] = process.argv.slice(2)
@@ -16,6 +27,10 @@ if (!base || !cookie || !out) {
 }
 const here = import.meta.dirname
 const front = join(here, '..', 'apps', 'front', 'dist', 'client')
+const ORIGIN = (
+  process.env.DEMO_ORIGIN || 'https://devup24.example.com'
+).replace(/\/$/, '')
+const local = (text) => text.replaceAll(base, ORIGIN)
 const MAX_PAGES = 1500
 // Long lists page on and on (확인 기록 of 90 days); the first pages are enough to try paging.
 const MAX_PAGE_NUMBER = 3
@@ -50,6 +65,8 @@ function normal(href) {
   url.hash = ''
   url.searchParams.delete('_rsc')
   if (Number(url.searchParams.get('page') ?? 1) > MAX_PAGE_NUMBER) return null
+  // 휴대폰 확인 기록 더 보기 (?more=N) goes on as long as the history does; a few presses will do.
+  if (Number(url.searchParams.get('more') ?? 0) > MAX_PAGE_NUMBER) return null
   url.searchParams.sort()
   return url.pathname + url.search
 }
@@ -165,13 +182,22 @@ for (const url of pages.keys()) {
   }
 }
 const shim = '<script src="/__demo/shim.js"></script>'
-for (const [url, html] of pages) {
+// Signed out: 로그인 as visitors would see it, 처음 설정 as it was before the setup.
+const signedOut = new Map()
+{
+  const res = await fetch(base + '/login', { redirect: 'manual' })
+  if (res.ok) signedOut.set('/login', await res.text())
+  else failed.push('/login ' + res.status)
+  if (process.env.DEMO_SETUP_HTML)
+    signedOut.set('/setup', readFileSync(process.env.DEMO_SETUP_HTML, 'utf8'))
+}
+for (const [url, html] of [...pages, ...signedOut]) {
   const self = url.includes('?')
     ? '<script>window.__DEVUP24_DEMO_SELF__=' +
       JSON.stringify(url) +
       '</script>'
     : ''
-  const doc = html.replace(/<head>/, '<head>' + self + shim)
+  const doc = local(html).replace(/<head>/, '<head>' + self + shim)
   const file = url.includes('?')
     ? join(out, queries[url])
     : join(out, url === '/' ? 'index.html' : url.slice(1) + '/index.html')
@@ -189,24 +215,69 @@ for (const [url, html] of pages) {
   if (res.ok)
     write(
       join(out, 'api/public/status', decodeURIComponent(slug)),
-      await res.text(),
+      local(await res.text()),
     )
   void html
 }
 const missing = await fetch(base + '/status/__not-a-page__')
 write(
   join(out, '404.html'),
-  (await missing.text()).replace(/<head>/, '<head>' + shim),
+  local(await missing.text()).replace(/<head>/, '<head>' + shim),
 )
 const icon = await fetch(base + '/favicon.ico')
 if (icon.ok)
   write(join(out, 'favicon.ico'), Buffer.from(await icon.arrayBuffer()))
+
+// Server actions that only read: their answers, by action name and the arguments sent.
+const READ_ACTIONS = ['linkedMonitors']
+const reads = {}
+{
+  const chunks = join(front, '_next', 'static', 'chunks')
+  const ids = {}
+  for (const name of readdirSync(chunks)) {
+    if (!name.endsWith('.js')) continue
+    const js = readFileSync(join(chunks, name), 'utf8')
+    for (const m of js.matchAll(/[`'"]([0-9a-f]{6,}#(\w+))[`'"]/g))
+      if (READ_ACTIONS.includes(m[2])) ids[m[2]] = m[1]
+  }
+  const channels = await (
+    await fetch(base + '/api/channels', { headers: { cookie } })
+  ).json()
+  const calls = { linkedMonitors: channels.map((c) => [c.id]) }
+  for (const name of READ_ACTIONS) {
+    if (!ids[name]) {
+      failed.push('action ' + name + ' not found in the build')
+      continue
+    }
+    reads[name] = {}
+    for (const args of calls[name]) {
+      const body = JSON.stringify(args)
+      const res = await fetch(base + '/channels', {
+        method: 'POST',
+        headers: {
+          cookie,
+          accept: 'text/x-component',
+          rsc: '1',
+          'content-type': 'text/plain;charset=UTF-8',
+          'x-rsc-action': ids[name],
+          'next-action': ids[name],
+        },
+        body,
+      })
+      const headers = {}
+      for (const [k, v] of res.headers)
+        if (k === 'content-type' || k.startsWith('x-vinext-')) headers[k] = v
+      if (res.ok) reads[name][body] = { headers, body: await res.text() }
+      else failed.push('action ' + name + ' ' + body + ' ' + res.status)
+    }
+  }
+}
 write(
   join(out, '__demo/shim.js'),
-  readFileSync(join(here, 'shim.js'), 'utf8').replace(
-    '{} // QUERIES',
-    JSON.stringify(queries),
-  ),
+  readFileSync(join(here, 'shim.js'), 'utf8')
+    .replace('{} // QUERIES', JSON.stringify(queries))
+    .replace('{} // READS', JSON.stringify(reads))
+    .replace('0 // NOW', String(Number(process.env.DEMO_NOW) || 0)),
 )
 write(join(out, '.nojekyll'), '')
 process.stdout.write(

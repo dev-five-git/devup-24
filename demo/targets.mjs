@@ -1,5 +1,6 @@
 // Stand-in services for the 체험판's example monitors: node demo/targets.mjs [port]
-// The shop and login pages answer; the payment API is down (503), so the demo has an outage.
+// Only the engine's first check of each new monitor reaches here (demo/seed.mjs pauses them right
+// after), so everything answers as healthy; the outages are written into the history instead.
 import http from 'node:http'
 
 const port = Number(process.argv[2] ?? 18080)
@@ -11,12 +12,7 @@ const pages = {
   ],
   '/login': [200, 'text/html; charset=utf-8', '<form><h1>로그인</h1></form>'],
   '/booking': [200, 'text/html; charset=utf-8', '<h1>예약하기</h1>'],
-  '/api/health': [
-    503,
-    'application/json',
-    '{"status":"degraded","db":"timeout"}',
-  ],
-  '/api/orders/health': [200, 'application/json', '{"status":"ok"}'],
+  '/api/health': [200, 'application/json', '{"status":"ok"}'],
 }
 http
   .createServer((req, res) => {

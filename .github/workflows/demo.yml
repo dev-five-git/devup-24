@@ -33,14 +33,14 @@ jobs:
         run: |
           cargo build --locked
           cd apps/front && bun run build
-      - name: Example services under a name people can read
-        run: |
-          # devfive.example (RFC 2606) is the shop, payment API and NAS the example monitors watch.
-          echo '127.0.0.1 devfive.example' | sudo tee -a /etc/hosts
-          sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(command -v node)")"
-          sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - name: Ping without root
+        # The server finds Ping usable, so 감시 종류 shows it as on an ordinary install.
+        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
       - name: Build the 체험판
-        run: bash demo/build.sh "$PWD/demo-site" http://devfive.example
+        env:
+          # The 체험판's address once decided (with DEMO_PAGES=on); an example address until then.
+          DEMO_ORIGIN: ${{ vars.DEMO_ORIGIN }}
+        run: bash demo/build.sh "$PWD/demo-site"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demo-site
