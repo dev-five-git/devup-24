@@ -135,7 +135,7 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         let host = std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
         say!("Devup24 관리 화면: http://localhost:{}", ports.web);
         bundle
-            .spawn(&ports, &host)
+            .spawn(&ports, &host, crate::out::log_path())
             .expect("web/node must start the screens")
     });
     // Either half stopping stops both, so a service manager restarts them together.

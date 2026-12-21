@@ -44,16 +44,26 @@ impl Bundle {
         self.root.join("data")
     }
 
-    pub fn spawn(&self, ports: &Ports, host: &str) -> std::io::Result<Child> {
-        Command::new(&self.node)
+    /// `log`: where the screens' output goes when devup24 has no console (the Windows service);
+    /// None shares devup24's own stdout and stderr.
+    pub fn spawn(&self, ports: &Ports, host: &str, log: Option<&Path>) -> std::io::Result<Child> {
+        let mut command = Command::new(&self.node);
+        command
             .arg(&self.server)
             .env("NODE_ENV", "production")
             .env("PORT", ports.web.to_string())
             .env("HOST", host)
             .env("DEVUP24_API_URL", format!("http://127.0.0.1:{}", ports.api))
             .stdin(Stdio::null())
-            .kill_on_drop(true)
-            .spawn()
+            .kill_on_drop(true);
+        if let Some(path) = log {
+            let file = std::fs::File::options()
+                .create(true)
+                .append(true)
+                .open(path)?;
+            command.stdout(file.try_clone()?).stderr(file);
+        }
+        command.spawn()
     }
 }
 
@@ -202,6 +212,7 @@ mod tests {
                     api: 8100,
                 },
                 "0.0.0.0",
+                None,
             )
             .unwrap();
         assert!(child.wait().await.unwrap().success());
@@ -240,6 +251,7 @@ exit 3
                         api: 8100,
                     },
                     "0.0.0.0",
+                    None,
                 )
                 .unwrap(),
         );
@@ -248,6 +260,51 @@ exit 3
         let none =
             tokio::time::timeout(std::time::Duration::from_millis(50), exited(&mut None)).await;
         assert!(none.is_err());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn without_a_console_the_screens_write_to_the_log() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = folder("log");
+        let node = dir.join("web/node");
+        fs::write(
+            &node,
+            "#!/bin/sh
+echo started
+echo broken >&2
+",
+        )
+        .unwrap();
+        fs::set_permissions(&node, fs::Permissions::from_mode(0o755)).unwrap();
+        fs::write(dir.join("web/server.js"), "").unwrap();
+        let log = dir.join("devup24.log");
+        fs::write(
+            &log, "before
+",
+        )
+        .unwrap();
+        let bundle = Bundle::beside(&dir.join("devup24")).unwrap();
+        let mut child = bundle
+            .spawn(
+                &Ports {
+                    web: 3100,
+                    api: 8100,
+                },
+                "0.0.0.0",
+                Some(&log),
+            )
+            .unwrap();
+        assert!(child.wait().await.unwrap().success());
+        // Appended after what was there, stdout and stderr both.
+        assert_eq!(
+            fs::read_to_string(&log).unwrap(),
+            "before
+started
+broken
+"
+        );
         fs::remove_dir_all(&dir).unwrap();
     }
 }

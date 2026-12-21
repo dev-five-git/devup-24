@@ -10,6 +10,10 @@ $base = 'http://127.0.0.1:3000'
 function Fail([string] $why) {
   Write-Host "FAIL: $why"
   Get-Service devup24 -ErrorAction SilentlyContinue | Format-List | Out-String | Write-Host
+  # The service has no console: its lines and the screens' output are in data\devup24.log.
+  $log = Join-Path $app 'data\devup24.log'
+  if (Test-Path $log) { Write-Host '--- data\devup24.log'; Get-Content $log -Tail 60 | Write-Host }
+  Get-NetTCPConnection -LocalPort 3000, 8000 -ErrorAction SilentlyContinue | Format-Table | Out-String | Write-Host
   exit 1
 }
 function WaitUp {

@@ -7,10 +7,11 @@
 
 use std::fs::File;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 static LOG_FILE: OnceLock<Mutex<File>> = OnceLock::new();
+static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 
 /// Sends say!/say_err! to `path` (appending) from now on; false when it cannot be opened.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -18,7 +19,14 @@ pub(crate) fn log_to(path: &Path) -> bool {
     let Ok(file) = File::options().create(true).append(true).open(path) else {
         return false;
     };
+    let _ = LOG_PATH.set(path.to_path_buf());
     LOG_FILE.set(Mutex::new(file)).is_ok()
+}
+
+/// The log file, when there is one: the screens' process writes its output there too, since
+/// without a console its writes to stdout fail.
+pub(crate) fn log_path() -> Option<&'static Path> {
+    LOG_PATH.get().map(PathBuf::as_path)
 }
 
 pub(crate) fn write_line(error: bool, line: std::fmt::Arguments) {
