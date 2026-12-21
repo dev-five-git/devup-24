@@ -1,0 +1,95 @@
+import { afterEach, describe, expect, it, mock } from 'bun:test'
+
+let cookieHeader = ''
+mock.module('next/headers', () => ({
+  cookies: async () => ({ toString: () => cookieHeader }),
+}))
+
+const { API_ORIGIN, serverApi } = await import('../api')
+const { proxyToApi } = await import('../proxy')
+
+const realFetch = globalThis.fetch
+
+afterEach(() => {
+  globalThis.fetch = realFetch
+  cookieHeader = ''
+})
+
+describe('serverApi', () => {
+  it('targets the API process and forwards the session cookie', async () => {
+    cookieHeader = 'devup24_session=abc'
+    const api = await serverApi()
+    expect(api.getBaseUrl()).toBe(API_ORIGIN)
+    expect(api.getDefaultOptions().headers).toEqual({
+      cookie: 'devup24_session=abc',
+    })
+  })
+
+  it('sends no cookie header for anonymous visitors', async () => {
+    const api = await serverApi()
+    expect(api.getDefaultOptions().headers).toEqual({})
+  })
+})
+
+describe('proxyToApi', () => {
+  it('forwards method, path, query, cookie and body', async () => {
+    const seen: { url: string; init: RequestInit }[] = []
+    globalThis.fetch = mock(
+      async (url: URL | RequestInfo, init?: RequestInit) => {
+        seen.push({ url: String(url), init: init ?? {} })
+        return new Response('{"ok":true}', {
+          headers: {
+            'content-encoding': 'gzip',
+            'content-type': 'application/json',
+            'x-request-id': 'r1',
+          },
+          status: 201,
+        })
+      },
+    ) as unknown as typeof fetch
+
+    // A plain request object: the DOM test environment's Request drops the
+    // forbidden Cookie header, which the server runtime keeps.
+    const request = {
+      body: '{"name":"x"}',
+      headers: new Headers({
+        cookie: 'devup24_session=abc',
+        host: 'localhost:3000',
+      }),
+      method: 'POST',
+      url: 'http://localhost:3000/api/monitors?page=2',
+    } as unknown as Request
+    const res = await proxyToApi(request)
+
+    expect(seen[0].url).toBe(`${API_ORIGIN}/api/monitors?page=2`)
+    const headers = new Headers(seen[0].init.headers)
+    expect(seen[0].init.method).toBe('POST')
+    expect(headers.get('cookie')).toBe('devup24_session=abc')
+    expect(headers.get('host')).toBeNull()
+    expect(headers.get('x-forwarded-host')).toBe('localhost:3000')
+    expect(headers.get('x-forwarded-proto')).toBe('http')
+    expect(await new Response(seen[0].init.body).text()).toBe('{"name":"x"}')
+    expect(res.status).toBe(201)
+    // Set-Cookie pass-through is checked against the live API (the DOM test
+    // environment's Response drops it).
+    expect(res.headers.get('x-request-id')).toBe('r1')
+    expect(res.headers.get('content-encoding')).toBeNull()
+    expect(await res.json()).toEqual({ ok: true })
+  })
+
+  it('sends no body for GET', async () => {
+    let body: unknown = 'unset'
+    globalThis.fetch = mock(
+      async (_url: URL | RequestInfo, init?: RequestInit) => {
+        body = init?.body
+        return new Response(null, { status: 401 })
+      },
+    ) as unknown as typeof fetch
+
+    const res = await proxyToApi(
+      new Request('http://localhost:3000/api/auth/me'),
+    )
+    expect(body).toBeUndefined()
+    expect(res.status).toBe(401)
+  })
+})
