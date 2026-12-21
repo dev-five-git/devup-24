@@ -116,6 +116,8 @@ tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
 - `PORT`는 화면 포트(기본 3000)입니다. API는 127.0.0.1의 `DEVUP24_API_PORT`(기본 8000)에서만 받습니다.
 - 데이터는 폴더 안 `data/devup24.db`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - 로컬에서 만들기: `cargo build --release && node scripts/package.mjs darwin-arm64`, 확인: `bash scripts/bundle-smoke.sh release/devup24-0.1.0-darwin-arm64`
+- Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
+- Windows: `devup24-0.1.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
 ## 업데이트
 

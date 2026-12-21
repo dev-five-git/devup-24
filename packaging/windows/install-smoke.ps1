@@ -1,0 +1,69 @@
+# Windows installer smoke (administrator PowerShell): packaging/windows/install-smoke.ps1 <setup.exe>
+# Installs silently and checks the service, the screens, the command they show, first setup with
+# "devup24 setup-code" from PATH, an update over it keeping the data, and uninstall keeping data\.
+param([Parameter(Mandatory)] [string] $Setup)
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$app = Join-Path $env:ProgramFiles 'Devup24'
+$base = 'http://127.0.0.1:3000'
+
+function Fail([string] $why) {
+  Write-Host "FAIL: $why"
+  Get-Service devup24 -ErrorAction SilentlyContinue | Format-List | Out-String | Write-Host
+  exit 1
+}
+function WaitUp {
+  for ($i = 0; $i -lt 60; $i++) {
+    try {
+      $r = Invoke-WebRequest "$base/login" -UseBasicParsing -MaximumRedirection 0 -SkipHttpErrorCheck
+      if ($r.StatusCode -in 200, 307) { return }
+    } catch {}
+    Start-Sleep 1
+  }
+  Fail 'screens not up on 3000'
+}
+function Install {
+  $p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+  if ($p.ExitCode -ne 0) { Fail "installer exited $($p.ExitCode)" }
+}
+
+Install
+if ((Get-Service devup24).Status -ne 'Running') { Fail 'service not running' }
+if ((Get-Service devup24).StartType -ne 'Automatic') { Fail 'service not automatic' }
+WaitUp
+Write-Host 'ok installed, service running, screens up'
+
+$status = Invoke-RestMethod "$base/api/setup"
+if ($status.setupCodeCommand -ne 'devup24 setup-code') { Fail "command: $($status.setupCodeCommand)" }
+$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+if (-not ($machinePath -split ';' -contains $app)) { Fail 'install folder not on PATH' }
+Write-Host 'ok screens show devup24 setup-code, folder on PATH'
+
+$out = & (Join-Path $app 'devup24.exe') setup-code | Out-String
+$code = [regex]::Match($out, '(\d{8})').Groups[1].Value
+if (-not $code) { Fail "setup-code printed: $out" }
+$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+$body = @{ setupCode = $code; username = 'admin'; password = 'devup24-pass!' } | ConvertTo-Json
+$me = Invoke-RestMethod "$base/api/setup" -Method Post -Body $body -ContentType 'application/json' -WebSession $session
+if ($me.username -ne 'admin') { Fail "setup: $me" }
+if (-not (Test-Path (Join-Path $app 'data\devup24.db'))) { Fail 'no data\devup24.db' }
+Write-Host 'ok first setup with devup24 setup-code'
+
+Install
+WaitUp
+if ((Invoke-RestMethod "$base/api/setup").needsSetup) { Fail 'update lost the admin' }
+Write-Host 'ok update keeps the data'
+
+& (Join-Path $app 'devup24.exe') service install | Out-Null
+if ($LASTEXITCODE -ne 0) { Fail 'service install again' }
+Write-Host 'ok service install twice'
+
+$p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+Start-Sleep 3
+if (Get-Service devup24 -ErrorAction SilentlyContinue) { Fail 'service left after uninstall' }
+if (Test-Path (Join-Path $app 'devup24.exe')) { Fail 'program left after uninstall' }
+if (-not (Test-Path (Join-Path $app 'data\devup24.db'))) { Fail 'uninstall removed the data' }
+$machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+if ($machinePath -split ';' -contains $app) { Fail 'folder still on PATH' }
+Write-Host 'ok uninstall keeps the data, removes service and PATH'
+Write-Host 'installer smoke passed'

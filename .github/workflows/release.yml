@@ -35,6 +35,8 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Build devup24
@@ -51,12 +53,31 @@ jobs:
           version=$(node -p "require('./package.json').version")
           rm -rf "release/devup24-$version-${{ matrix.target }}/data"
           bash packaging/linux/install-smoke.sh "release/devup24-$version-${{ matrix.target }}"
+      - name: Clippy (Windows-only code)
+        if: matrix.target == 'win-x64'
+        run: cargo clippy --locked -- -D warnings
+      - name: Installer
+        if: matrix.target == 'win-x64'
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc "/DVersion=$version" "/DSource=release\devup24-$version-win-x64" "/DOutput=release" packaging\windows\devup24.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install as a Windows service
+        if: matrix.target == 'win-x64'
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          ./packaging/windows/install-smoke.ps1 "release/devup24-$version-win-x64-setup.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: devup24-${{ matrix.target }}
           path: |
             release/*.tar.gz
             release/*.zip
+            release/*-setup.exe
           if-no-files-found: error
 
   publish:

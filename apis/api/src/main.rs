@@ -15,6 +15,7 @@ mod migration_tests;
 mod models;
 mod notify;
 mod routes;
+mod service;
 mod services;
 mod utils;
 mod web;
@@ -27,8 +28,7 @@ use std::net::SocketAddr;
 use tower_http::cors::CorsLayer;
 use vespera::axum::http::{HeaderValue, Method};
 
-#[tokio::main]
-async fn main() {
+fn main() {
     let args: Vec<String> = std::env::args().collect();
     let command = match cli::parse(&args) {
         Ok(c) => c,
@@ -37,10 +37,24 @@ async fn main() {
             std::process::exit(2);
         }
     };
-    if matches!(command, cli::Command::Help) {
-        say!("{}", cli::HELP);
-        return;
+    match command {
+        cli::Command::Help => say!("{}", cli::HELP),
+        // The service control manager runs its own thread and runtime (service.rs).
+        cli::Command::Service(c) => std::process::exit(service::run(c)),
+        command => runtime().block_on(app(command, web::stop_requested())),
     }
+}
+
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime")
+}
+
+/// The server (or an admin command), until `stop`: Ctrl+C/SIGTERM, or the Windows service
+/// being stopped.
+async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>) {
     // An installed copy runs its screens too (web.rs); PORT is then theirs.
     let bundle = std::env::current_exe()
         .ok()
@@ -76,7 +90,7 @@ async fn main() {
                 std::process::exit(1);
             }
         },
-        cli::Command::Serve | cli::Command::Help => {}
+        cli::Command::Serve | cli::Command::Help | cli::Command::Service(_) => {}
     }
     auth::ensure_setup_code(&db)
         .await
@@ -131,6 +145,6 @@ async fn main() {
             say_err!("화면 서버가 멈췄습니다 ({status}). devup24를 끝냅니다.");
             std::process::exit(1);
         }
-        () = web::stop_requested() => {}
+        () = stop => {}
     }
 }

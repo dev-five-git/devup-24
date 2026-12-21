@@ -14,6 +14,15 @@ pub enum Command {
     SetupCode,
     ResetPassword(String),
     Help,
+    /// Windows only (service.rs): "devup24 service install|uninstall"; the SCM runs "service run".
+    Service(ServiceCommand),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ServiceCommand {
+    Install,
+    Uninstall,
+    Run,
 }
 
 pub fn parse(args: &[String]) -> Result<Command, String> {
@@ -26,13 +35,21 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
             .map(|u| Command::ResetPassword(u.clone()))
             .ok_or_else(|| "사용법: devup24 reset-password <아이디>".to_string()),
         Some("help" | "-h" | "--help") => Ok(Command::Help),
+        Some("service") => match args.get(2).map(String::as_str) {
+            Some("install") => Ok(Command::Service(ServiceCommand::Install)),
+            Some("uninstall") => Ok(Command::Service(ServiceCommand::Uninstall)),
+            Some("run") => Ok(Command::Service(ServiceCommand::Run)),
+            _ => Err("사용법: devup24 service install | uninstall".to_string()),
+        },
         Some(other) => Err(format!("알 수 없는 명령입니다: {other}\n{HELP}")),
     }
 }
 
 pub const HELP: &str = "devup24            서버 실행\n\
 devup24 setup-code            첫 설정 코드를 새로 만듭니다 (관리자가 없을 때만)\n\
-devup24 reset-password <아이디>  임시 비밀번호를 만들고 그 계정의 로그인을 모두 끊습니다";
+devup24 reset-password <아이디>  임시 비밀번호를 만들고 그 계정의 로그인을 모두 끊습니다\n\
+devup24 service install       Windows 서비스로 등록하고 시작합니다 (관리자 권한)\n\
+devup24 service uninstall     Windows 서비스를 멈추고 지웁니다 (데이터는 남깁니다)";
 
 /// 16 characters without look-alikes (0/O, 1/l/I).
 pub fn temp_password() -> String {
@@ -96,6 +113,20 @@ mod tests {
         );
         assert!(parse(&args(&["devup24", "reset-password"])).is_err());
         assert!(parse(&args(&["devup24", "oops"])).is_err());
+        for (word, want) in [
+            ("install", ServiceCommand::Install),
+            ("uninstall", ServiceCommand::Uninstall),
+            ("run", ServiceCommand::Run),
+        ] {
+            assert!(
+                matches!(parse(&args(&["devup24", "service", word])), Ok(Command::Service(c)) if c == want)
+            );
+        }
+        assert_eq!(
+            parse(&args(&["devup24", "service"])).err().as_deref(),
+            Some("사용법: devup24 service install | uninstall")
+        );
+        assert!(parse(&args(&["devup24", "service", "start"])).is_err());
     }
 
     #[test]
