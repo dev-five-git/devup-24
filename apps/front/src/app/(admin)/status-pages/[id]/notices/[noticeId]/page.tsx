@@ -1,0 +1,63 @@
+import { Flex, Text, VStack } from '@devup-ui/react'
+import { notFound } from 'next/navigation'
+
+import { TextLink } from '@/components/common/TextLink'
+import { AdminHeader } from '@/components/layout/AdminHeader'
+import { NoticeEditor } from '@/components/notices/NoticeEditor'
+import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
+import { loadNotices } from '@/lib/notices'
+
+interface NoticePageProps {
+  params: Promise<{ id: string; noticeId: string }>
+}
+
+/** /status-pages/:id/notices/:noticeId 공지 (08-5 11:20377): 기록, 새 기록, 공지 삭제. */
+export default async function NoticePage({ params }: NoticePageProps) {
+  const { id: raw, noticeId: rawNotice } = await params
+  const id = Number(raw)
+  const noticeId = Number(rawNotice)
+  const data = Number.isInteger(id) ? await loadNotices(id) : null
+  const notice = data?.notices?.find((n) => n.id === noticeId)
+  if (!data || !notice) notFound()
+  return (
+    <>
+      <AdminHeader
+        live={false}
+        title="상태 페이지 편집"
+        username={data.username}
+      />
+      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+        <VStack gap="8px">
+          <Flex alignItems="center" h="32px">
+            <TextLink
+              href={`/status-pages/${id}/notices`}
+              icon="caret-left"
+              iconPosition="start"
+              size="md"
+            >
+              장애 공지
+            </TextLink>
+          </Flex>
+          <Flex alignItems="center" gap="12px">
+            <Text
+              as="h2"
+              color="$title"
+              m="0"
+              typography="devup24Heading24Bold"
+            >
+              {notice.title}
+            </Text>
+            <NoticeStateBadge state={notice.state} tone="current" />
+          </Flex>
+        </VStack>
+        <NoticeEditor
+          key={`${notice.updates.length}-${notice.state}`}
+          notice={notice}
+          pageId={id}
+          services={data.services}
+          timezone={data.timezone}
+        />
+      </VStack>
+    </>
+  )
+}
