@@ -140,6 +140,16 @@ describe('timezoneOptions', () => {
       'Asia/Seoul (GMT+9)',
     )
     expect(options.length).toBeGreaterThan(100)
+    expect(options.find((o) => o.value === 'UTC')?.label).toBe('UTC (GMT)')
+  })
+
+  it('uses the offset in force on the given date', () => {
+    const winter = timezoneOptions(new Date('2026-01-15T12:00:00Z'))
+    const summer = timezoneOptions(new Date('2026-07-15T12:00:00Z'))
+    const ny = (list: { value: string; label: string }[]) =>
+      list.find((o) => o.value === 'America/New_York')?.label
+    expect(ny(winter)).toBe('America/New_York (GMT-5)')
+    expect(ny(summer)).toBe('America/New_York (GMT-4)')
   })
 })
 

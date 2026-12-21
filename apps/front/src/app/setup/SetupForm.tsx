@@ -90,7 +90,7 @@ export function SetupForm({
           w="100%"
         />
         <Flex gap="16px">
-          <VStack flex="1" gap="8px" minW="0">
+          <VStack flexShrink="0" gap="8px" w="128px">
             <Text
               as="label"
               color="$title"

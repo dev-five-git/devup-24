@@ -40,9 +40,12 @@ export function Select({ w = '200px', children, ...props }: SelectProps) {
         h="100%"
         minW="0"
         outline="none"
+        overflow="hidden"
         pl="12px"
         pr="34px"
+        textOverflow="ellipsis"
         typography="devup24Body14Regular"
+        whiteSpace="nowrap"
         {...props}
       >
         {children}

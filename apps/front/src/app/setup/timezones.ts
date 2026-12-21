@@ -1,14 +1,14 @@
+import { gmtLabel, offsetMinutes } from '@/lib/timezone'
+
 import type { TimezoneOption } from './SetupForm'
 
-/** Every IANA zone the runtime knows, labelled like "Asia/Seoul (GMT+9)". */
+/**
+ * Every IANA zone the runtime knows, labelled like "Asia/Seoul (GMT+9)".
+ * The offset is the one in force at `now`, so daylight saving time is reflected.
+ */
 export function timezoneOptions(now = new Date()): TimezoneOption[] {
-  return Intl.supportedValuesOf('timeZone').map((value) => {
-    const short = new Intl.DateTimeFormat('en-US', {
-      timeZone: value,
-      timeZoneName: 'short',
-    })
-      .formatToParts(now)
-      .find((part) => part.type === 'timeZoneName')?.value
-    return { label: short ? `${value} (${short})` : value, value }
-  })
+  return Intl.supportedValuesOf('timeZone').map((value) => ({
+    label: `${value} (${gmtLabel(offsetMinutes(value, now))})`,
+    value,
+  }))
 }

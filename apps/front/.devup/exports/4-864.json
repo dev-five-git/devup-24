@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "fileKey": "cK9QRYSdAGpgumJd9j22u8",
   "rootNodeId": "4:864",
-  "output": "componentTsx",
+  "output": "tsx",
   "nodes": {
     "4:852": {
       "elementIndex": 0,
@@ -379,7 +379,7 @@
     "candidateCount": 6,
     "implemented": false,
     "detailsResource": {
-      "uri": "devup://artifact/wx_hWIyZv_C23pZfN2Iv43i2moSxtv6KJ3_4E2eknI4/outputs/Be4RgWOdAPLFyVIudK84Pg/manifest",
+      "uri": "devup://artifact/wx_hWIyZKsj9upREVIsKWkT1KbNlUIQ23VcYyQvr-rc/outputs/_uoMd1Yg5kdom7oLNhm9ig/manifest",
       "name": "behavior-plan.json",
       "requiresFullDetailRead": true
     }
@@ -434,7 +434,7 @@
   "sourceEvidence": {
     "sourceMap": null,
     "outputs": {
-      "componentTsx": {
+      "tsx": {
         "sourceMap": null,
         "sectionCoverage": {
           "nodeIds": [
@@ -480,7 +480,7 @@
   "frameIds": [
     "4:864"
   ],
-  "artifactId": "wx_hWIyZv_C23pZfN2Iv43i2moSxtv6KJ3_4E2eknI4",
+  "artifactId": "wx_hWIyZKsj9upREVIsKWkT1KbNlUIQ23VcYyQvr-rc",
   "generatedStyles": [
     {
       "tag": "Flex",
@@ -503,7 +503,9 @@
       "props": {
         "color": "color=\"$title\"",
         "flex": "flex=\"1\"",
+        "overflow": "overflow=\"hidden\"",
         "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"nowrap\"",
         "wordBreak": "wordBreak=\"keep-all\""
       }
     },
@@ -517,5 +519,5 @@
       }
     }
   ],
-  "generatedSource": "import { Box, Flex, Text } from \"@devup-ui/react\";\n\nexport interface SelectProps {\n  Value?: string\n}\n\nexport function Select({ Value = \"60초\" }: SelectProps) {\n  return (\n    <Flex\n      _disabled={{\n        \"bg\": \"$muted\"\n      }}\n      _focusWithin={{\n        \"border\": \"solid 2px $ring\"\n      }}\n      alignItems=\"center\"\n      bg=\"$surface\"\n      border=\"solid 1px $strong\"\n      borderRadius=\"8px\"\n      flexShrink=\"0\"\n      gap=\"8px\"\n      h=\"40px\"\n      maxW=\"100%\"\n      pl=\"12px\"\n      pr=\"10px\"\n      w=\"200px\"\n      transition=\"160ms ease-out\"\n      transitionProperty=\"background,border\"\n    >\n      <Text\n        color=\"$title\"\n        flex=\"1\"\n        overflowWrap=\"break-word\"\n        textWrap=\"pretty\"\n        typography=\"devup24Body14Regular\"\n        wordBreak=\"keep-all\"\n      >\n        {Value}\n      </Text>\n      <Box\n        bg=\"$sub\"\n        boxSize=\"16px\"\n        flexShrink=\"0\"\n        maskImage=\"url(/icons/state-default-image.svg)\"\n        maskPos=\"center\"\n        maskRepeat=\"no-repeat\"\n        maskSize=\"contain\"\n      />\n    </Flex>\n  )\n}"
+  "generatedSource": "import { Box, Flex, Text } from \"@devup-ui/react\";\n\nexport interface SelectProps {\n  Value?: string\n}\n\nexport function Select({ Value = \"60초\" }: SelectProps) {\n  return (\n    <Flex\n      _disabled={{\n        \"bg\": \"$muted\"\n      }}\n      _focusWithin={{\n        \"border\": \"solid 2px $ring\"\n      }}\n      alignItems=\"center\"\n      bg=\"$surface\"\n      border=\"solid 1px $strong\"\n      borderRadius=\"8px\"\n      flexShrink=\"0\"\n      gap=\"8px\"\n      h=\"40px\"\n      maxW=\"100%\"\n      pl=\"12px\"\n      pr=\"10px\"\n      w=\"200px\"\n      transition=\"160ms ease-out\"\n      transitionProperty=\"background,border\"\n    >\n      <Text\n        color=\"$title\"\n        flex=\"1\"\n        overflow=\"hidden\"\n        overflowWrap=\"break-word\"\n        textOverflow=\"ellipsis\"\n        typography=\"devup24Body14Regular\"\n        whiteSpace=\"nowrap\"\n        wordBreak=\"keep-all\"\n      >\n        {Value}\n      </Text>\n      <Box\n        bg=\"$sub\"\n        boxSize=\"16px\"\n        flexShrink=\"0\"\n        maskImage=\"url(/icons/state-default-image.svg)\"\n        maskPos=\"center\"\n        maskRepeat=\"no-repeat\"\n        maskSize=\"contain\"\n      />\n    </Flex>\n  )\n}"
 }

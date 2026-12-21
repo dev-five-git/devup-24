@@ -50,12 +50,12 @@ exports[`SetupForm renders the SCR-01 fields 1`] = `
         </div>
       </div>
       <div class="display-0-flex--0 gap-0-16px--255">
-        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-8px--255 min-width-0-0--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 width-0-128px--255">
           <label for="language" class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
             화면 언어
           </label>
           <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 100%;">
-            <select id="language" name="language" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-left-0-12px--255 padding-right-0-34px--255 typo-devup24Body14Regular ">
+            <select id="language" name="language" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 padding-left-0-12px--255 padding-right-0-34px--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255 ">
               <option value="ko">
                 한국어
               </option>
@@ -71,7 +71,7 @@ exports[`SetupForm renders the SCR-01 fields 1`] = `
             시간대
           </label>
           <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 100%;">
-            <select id="timezone" name="timezone" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-left-0-12px--255 padding-right-0-34px--255 typo-devup24Body14Regular ">
+            <select id="timezone" name="timezone" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 padding-left-0-12px--255 padding-right-0-34px--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255 ">
               <option value="Asia/Seoul">
                 Asia/Seoul (GMT+9)
               </option>
