@@ -4503,12 +4503,26 @@
       "SetupStatus": {
         "type": "object",
         "properties": {
+          "lockedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Set while the code form is locked after five wrong codes (SCR-01-3)."
+          },
           "needsSetup": {
             "type": "boolean"
+          },
+          "setupCodeCommand": {
+            "type": "string",
+            "description": "Server command that prints a new setup code."
           }
         },
         "required": [
-          "needsSetup"
+          "needsSetup",
+          "lockedUntil",
+          "setupCodeCommand"
         ]
       },
       "SmtpInput": {

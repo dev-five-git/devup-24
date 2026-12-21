@@ -12,7 +12,6 @@ const USERNAME = /^[A-Za-z0-9]{4,20}$/
 /** Field that shows an API error, by error code. */
 const FIELD_BY_CODE: Record<string, keyof SetupState['errors']> = {
   setup_code_reissued: 'setupCode',
-  setup_locked: 'setupCode',
   wrong_setup_code: 'setupCode',
 }
 
@@ -49,6 +48,8 @@ export async function setupAction(
   if (result.isError) {
     const error = result.error as
       { code?: string; message?: string } | undefined
+    // The page shows the SCR-01-3 lock screen with the remaining time.
+    if (error?.code === 'setup_locked') redirect('/setup')
     const field = FIELD_BY_CODE[error?.code ?? ''] ?? 'form'
     return {
       errors: { [field]: error?.message ?? '설정을 마치지 못했습니다' },

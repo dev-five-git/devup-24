@@ -1,7 +1,7 @@
 //! First-run setup (SCR-01): one-time code from the server log, first admin, language,
 //! time zone and the default customer.
 
-use chrono::Utc;
+use chrono::{DateTime, Duration, FixedOffset, Utc};
 use garde::Validate;
 use sea_orm::{ActiveModelTrait, EntityTrait, PaginatorTrait, Set, TransactionTrait};
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,41 @@ use crate::utils::AppState;
 #[serde(rename_all = "camelCase")]
 pub struct SetupStatus {
     pub needs_setup: bool,
+    /// Set while the code form is locked after five wrong codes (SCR-01-3).
+    pub locked_until: Option<DateTime<FixedOffset>>,
+    /// Server command that prints a new setup code.
+    pub setup_code_command: String,
+}
+
+/// Minutes the code form stays locked after MAX_FAILED_ATTEMPTS wrong codes.
+pub const SETUP_LOCK_MINUTES: i64 = 10;
+
+fn locked_until(
+    value: &serde_json::Value,
+    now: DateTime<FixedOffset>,
+) -> Option<DateTime<FixedOffset>> {
+    value
+        .get("lockedUntil")
+        .and_then(|v| v.as_str())
+        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+        .filter(|until| *until > now)
+}
+
+/// "docker exec" inside the container image, the plain binary otherwise.
+pub fn setup_code_command(in_container: bool) -> String {
+    if in_container {
+        "docker exec devup24 devup24 setup-code".to_string()
+    } else {
+        "devup24 setup-code".to_string()
+    }
+}
+
+fn locked_error() -> ApiError {
+    ApiError::new(
+        StatusCode::LOCKED,
+        "setup_locked",
+        format!("설치 확인 코드를 5번 틀려 {SETUP_LOCK_MINUTES}분 동안 입력을 막았습니다."),
+    )
 }
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -52,8 +87,19 @@ pub const DEFAULT_CUSTOMER_NAME: &str = "기본";
 
 #[vespera::route(get, tags = ["setup"])]
 pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
+    let needs_setup = !auth::admin_exists(&state.db).await?;
+    let locked = if needs_setup {
+        app_setting::Entity::find_by_id(SETUP_KEY.to_string())
+            .one(&state.db)
+            .await?
+            .and_then(|s| locked_until(&s.value, Utc::now().fixed_offset()))
+    } else {
+        None
+    };
     Ok(Json(SetupStatus {
-        needs_setup: !auth::admin_exists(&state.db).await?,
+        needs_setup,
+        locked_until: locked,
+        setup_code_command: setup_code_command(std::path::Path::new("/.dockerenv").exists()),
     }))
 }
 
@@ -100,18 +146,20 @@ pub async fn complete(
             "설정 코드를 새로 만들었습니다. 서버 기록에서 새 코드를 확인해 주세요",
         ));
     };
-    let failed = setting
-        .value
-        .get("failedAttempts")
-        .and_then(|v| v.as_i64())
-        .unwrap_or(0) as i32;
-    if failed >= MAX_FAILED_ATTEMPTS {
-        return Err(ApiError::new(
-            StatusCode::LOCKED,
-            "setup_locked",
-            "코드를 5번 틀려 잠겼습니다. 앱을 다시 시작하면 새 코드가 나옵니다",
-        ));
+    let now = Utc::now().fixed_offset();
+    if locked_until(&setting.value, now).is_some() {
+        return Err(locked_error());
     }
+    // A lock that has run out starts a fresh round of attempts.
+    let failed = if setting.value.get("lockedUntil").is_some() {
+        0
+    } else {
+        setting
+            .value
+            .get("failedAttempts")
+            .and_then(|v| v.as_i64())
+            .unwrap_or(0) as i32
+    };
     let expected = setting
         .value
         .get("codeHash")
@@ -120,30 +168,35 @@ pub async fn complete(
         .to_string();
     if auth::sha256_hex(req.setup_code.trim()) != expected {
         let failed = failed + 1;
+        let locked = failed >= MAX_FAILED_ATTEMPTS;
         let mut value = setting.value.clone();
-        value["failedAttempts"] = serde_json::json!(failed);
+        if let Some(map) = value.as_object_mut() {
+            map.remove("lockedUntil");
+        }
+        value["failedAttempts"] = serde_json::json!(if locked { 0 } else { failed });
+        if locked {
+            value["lockedUntil"] =
+                serde_json::json!((now + Duration::minutes(SETUP_LOCK_MINUTES)).to_rfc3339());
+        }
         let mut am: app_setting::ActiveModel = setting.into();
         am.value = Set(value);
-        am.updated_at = Set(Utc::now().fixed_offset());
+        am.updated_at = Set(now);
         am.update(&state.db).await?;
-        let left = MAX_FAILED_ATTEMPTS - failed;
-        return Err(if left <= 0 {
-            ApiError::new(
-                StatusCode::LOCKED,
-                "setup_locked",
-                "코드를 5번 틀려 잠겼습니다. 앱을 다시 시작하면 새 코드가 나옵니다",
-            )
+        return Err(if locked {
+            locked_error()
         } else {
             ApiError::new(
                 StatusCode::BAD_REQUEST,
                 "wrong_setup_code",
-                format!("설정 코드가 맞지 않습니다. {left}번 더 시도할 수 있습니다"),
+                format!(
+                    "코드가 맞지 않습니다. 남은 시도 {}번",
+                    MAX_FAILED_ATTEMPTS - failed
+                ),
             )
         });
     }
 
     let password_hash = auth::hash_password(&req.password)?;
-    let now = Utc::now().fixed_offset();
     let txn = state.db.begin().await?;
     let admin = admin_user::ActiveModel {
         username: Set(req.username.clone()),
@@ -196,7 +249,28 @@ pub async fn complete(
 
 #[cfg(test)]
 mod tests {
-    use super::valid_username;
+    use super::{locked_until, setup_code_command, valid_username};
+    use chrono::{Duration, Utc};
+
+    #[test]
+    fn lock_lasts_until_its_time() {
+        let now = Utc::now().fixed_offset();
+        let future =
+            serde_json::json!({ "lockedUntil": (now + Duration::minutes(10)).to_rfc3339() });
+        let past = serde_json::json!({ "lockedUntil": (now - Duration::minutes(1)).to_rfc3339() });
+        assert!(locked_until(&future, now).is_some());
+        assert!(locked_until(&past, now).is_none());
+        assert!(locked_until(&serde_json::json!({}), now).is_none());
+    }
+
+    #[test]
+    fn command_matches_the_install() {
+        assert_eq!(
+            setup_code_command(true),
+            "docker exec devup24 devup24 setup-code"
+        );
+        assert_eq!(setup_code_command(false), "devup24 setup-code");
+    }
 
     #[test]
     fn usernames_are_letters_and_digits() {

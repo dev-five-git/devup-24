@@ -17,6 +17,8 @@ const { initialSetupState } = await import('../state')
 const { timezoneOptions } = await import('../timezones')
 const { SetupForm } = await import('../SetupForm')
 const { default: SetupPage } = await import('../page')
+const { remainingMinutes } = await import('../SetupLocked')
+const { CopyButton } = await import('../CopyButton')
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData()
@@ -97,6 +99,13 @@ describe('setupAction', () => {
     expect(state.errors).toEqual({ setupCode: '설정 코드가 맞지 않습니다' })
   })
 
+  it('sends a locked install to the lock screen', async () => {
+    post.mockResolvedValue({ error: { code: 'setup_locked' }, isError: true })
+    await expect(setupAction(initialSetupState, form(valid))).rejects.toThrow(
+      'redirect:/setup',
+    )
+  })
+
   it('shows other API errors on the form', async () => {
     post.mockResolvedValue({ error: { code: 'already_set_up' }, isError: true })
     const state = await setupAction(initialSetupState, form(valid))
@@ -113,6 +122,26 @@ describe('setupAction', () => {
       'redirect:/',
     )
     expect(forwardSessionCookie).toHaveBeenCalledWith(response)
+  })
+})
+
+describe('lock screen helpers', () => {
+  it('rounds the remaining time up to whole minutes', () => {
+    const now = Date.parse('2026-12-21T03:00:00Z')
+    expect(remainingMinutes('2026-12-21T03:09:01Z', now)).toBe(10)
+    expect(remainingMinutes('2026-12-21T03:09:00Z', now)).toBe(9)
+    expect(remainingMinutes('2026-12-21T02:59:00Z', now)).toBe(1)
+  })
+
+  it('copies the command', () => {
+    const writeText = mock(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    const { container } = render(<CopyButton text="devup24 setup-code" />)
+    container.querySelector('button')?.click()
+    expect(writeText).toHaveBeenCalledWith('devup24 setup-code')
   })
 })
 
@@ -173,6 +202,25 @@ describe('SetupPage', () => {
   it('sends finished installs to the login page', async () => {
     get.mockResolvedValue({ data: { needsSetup: false } })
     await expect(SetupPage()).rejects.toThrow('redirect:/login')
+  })
+
+  it('shows the SCR-01-3 lock screen while locked', async () => {
+    get.mockResolvedValue({
+      data: {
+        lockedUntil: new Date(Date.now() + 9 * 60_000 - 1000).toISOString(),
+        needsSetup: true,
+        setupCodeCommand: 'devup24 setup-code',
+      },
+    })
+    const { container } = render(await SetupPage())
+    expect(container.querySelector('h1')?.textContent).toBe(
+      '잠시 후 다시 시도해 주세요',
+    )
+    expect(container.textContent).toContain('9분')
+    expect(container.querySelector('code')?.textContent).toBe(
+      'devup24 setup-code',
+    )
+    expect(container.querySelector('form')).toBeNull()
   })
 
   it('renders the setup card', async () => {
