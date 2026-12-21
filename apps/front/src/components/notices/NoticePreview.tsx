@@ -16,7 +16,7 @@ export function NoticePreview({
   return (
     <VStack
       alignSelf="flex-start"
-      display={['none', null, null, null, 'flex']}
+      display={['none', null, null, 'flex']}
       flexShrink="0"
       gap="8px"
       pos="sticky"

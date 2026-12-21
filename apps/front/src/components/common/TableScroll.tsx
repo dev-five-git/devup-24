@@ -11,13 +11,17 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
  *
  * `second` keeps the second column too, `second` px from the left: where the first column is
  * a checkbox (감시 목록, 56) or the state (장애 이력, 96) and the name comes after it.
+ * `end` keeps the last column on the right — the row's ⋯ (검수 02:51: [삭제] must not slide
+ * out of sight) — and the fade moves to its left edge.
  */
 export function TableScroll({
   children,
   second,
+  end = false,
 }: {
   children: ReactNode
   second?: '56' | '96'
+  end?: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
@@ -42,23 +46,25 @@ export function TableScroll({
     <Box pos="relative">
       <Box
         ref={box}
+        data-more={more ? '' : undefined}
+        data-sticky-end={end ? '' : undefined}
         data-sticky-second={second}
         data-table-scroll=""
         overflowX="auto"
       >
         {children}
       </Box>
+      {/* 32px, bg/surface clear to solid (검수 02:51); solid over its last third to read as an edge. */}
       <Box
         aria-hidden
-        bg="linear-gradient(to right, transparent, $surface)"
+        bg="linear-gradient(to right, transparent, $surface 66%)"
         bottom="0"
-        data-more={more ? '' : undefined}
-        display={more ? 'block' : 'none'}
+        display={more && !end ? 'block' : 'none'}
         pointerEvents="none"
         pos="absolute"
         right="0"
         top="0"
-        w="40px"
+        w="32px"
         zIndex="2"
       />
     </Box>

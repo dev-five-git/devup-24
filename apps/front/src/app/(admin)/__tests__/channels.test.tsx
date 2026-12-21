@@ -518,6 +518,38 @@ describe('/channels (SCR-07)', () => {
     expect(document.body.textContent).toContain('시험 메시지를 보냈습니다')
   })
 
+  it('folds 시험 · 수정 · 삭제 into ⋯ under 1280 (검수 02:51)', async () => {
+    serve({ ...api, '/api/channels/{id}/monitors': [] })
+    const container = await page()
+    const pick = async (label: string) => {
+      fireEvent.click(button(container, '‘Slack #장애알림’ 더 보기'))
+      const item = [
+        ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+      ].find((m) => m.textContent === label) as HTMLElement
+      await act(async () => {
+        fireEvent.click(item)
+      })
+    }
+    post.mockResolvedValueOnce({
+      data: {
+        message: '시험 메시지를 보냈습니다',
+        ok: true,
+        retryAfterSeconds: 10,
+      },
+    })
+    await pick('시험')
+    expect(post).toHaveBeenCalledWith('/api/channels/{id}/test', {
+      params: { id: 1 },
+    })
+    await pick('수정')
+    expect(dialog().querySelector('h2')?.textContent).toContain('Slack')
+    fireEvent.click(button(dialog(), '닫기'))
+    await pick('삭제')
+    expect(dialog().querySelector('h2')?.textContent).toBe(
+      '‘Slack #장애알림’ 채널을 삭제할까요?',
+    )
+  })
+
   it('lists the monitors of a channel', async () => {
     serve({
       ...api,

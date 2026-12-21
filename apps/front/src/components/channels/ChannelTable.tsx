@@ -4,6 +4,7 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { type Channel, CHANNEL_LABEL, lastSent } from '@/lib/channels'
@@ -14,7 +15,6 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '기본', w: '72px' },
   { label: '연결된 감시', w: '96px' },
   { label: '최근 발송', w: '260px' },
-  { label: '', w: '260px' },
 ]
 
 /**
@@ -50,11 +50,11 @@ export function ChannelTable({
       borderRadius="12px"
       overflow="hidden"
     >
-      <TableScroll>
+      <TableScroll end>
         <Box
           as="table"
           borderCollapse="collapse"
-          minW="980px"
+          minW={['788px', null, null, null, '944px']}
           tableLayout="fixed"
           w="100%"
         >
@@ -63,34 +63,40 @@ export function ChannelTable({
             <Box as="tr" h="36px">
               {COLUMNS.map((c, i) => (
                 <Box
-                  key={c.label || 'actions'}
+                  key={c.label}
                   as="th"
                   p="0"
                   pl={i === 0 ? '24px' : '12px'}
-                  pr={i === COLUMNS.length - 1 ? '24px' : '0'}
                   scope="col"
                   textAlign="left"
                   w={c.w}
                 >
-                  {c.label ? (
-                    <Text
-                      color="$sub"
-                      typography="devup24Caption12SemiBold"
-                      whiteSpace="pre"
-                    >
-                      {c.label}
-                    </Text>
-                  ) : (
-                    <VisuallyHidden>할 일</VisuallyHidden>
-                  )}
+                  <Text
+                    color="$sub"
+                    typography="devup24Caption12SemiBold"
+                    whiteSpace="pre"
+                  >
+                    {c.label}
+                  </Text>
                 </Box>
               ))}
+              {/* 할 일: three buttons from 1280, one ⋯ (44) under it, kept on the right. */}
+              <Box
+                as="th"
+                p="0"
+                pl="12px"
+                pr={['12px', null, null, null, '24px']}
+                scope="col"
+                w={['68px', null, null, null, '260px']}
+              >
+                <VisuallyHidden>할 일</VisuallyHidden>
+              </Box>
             </Box>
           </Box>
           <Box as="tbody">
             {channels.length === 0 && (
               <Box as="tr" borderTop="solid 1px $borderDefault">
-                <Box as="td" colSpan={COLUMNS.length} p="0">
+                <Box as="td" colSpan={COLUMNS.length + 1} p="0">
                   <VStack alignItems="center" gap="16px" px="24px" py="56px">
                     <Center bg="$subtle" borderRadius="28px" boxSize="56px">
                       <Icon bg="$sub" name="bell" size="28px" />
@@ -242,8 +248,44 @@ export function ChannelTable({
                       </Text>
                     )}
                   </Box>
-                  <Box as="td" p="0" pl="12px" pr="24px">
-                    <Flex gap="6px" justifyContent="flex-end">
+                  <Box
+                    as="td"
+                    p="0"
+                    pl="12px"
+                    pr={['12px', null, null, null, '24px']}
+                  >
+                    <Flex
+                      display={['flex', null, null, null, 'none']}
+                      justifyContent="flex-end"
+                    >
+                      <RowMenu
+                        actions={[
+                          {
+                            disabled: testing === c.id,
+                            icon: 'play',
+                            label: '시험',
+                            onSelect: () => onTest(c),
+                          },
+                          {
+                            icon: 'pencil-simple',
+                            label: '수정',
+                            onSelect: () => onEdit(c),
+                          },
+                          {
+                            danger: true,
+                            icon: 'trash',
+                            label: '삭제',
+                            onSelect: () => onDelete(c),
+                          },
+                        ]}
+                        label={c.name}
+                      />
+                    </Flex>
+                    <Flex
+                      display={['none', null, null, null, 'flex']}
+                      gap="6px"
+                      justifyContent="flex-end"
+                    >
                       <Button
                         aria-label={`${c.name} 시험 보내기`}
                         disabled={testing === c.id}

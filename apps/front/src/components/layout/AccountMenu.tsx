@@ -259,7 +259,7 @@ export function AccountMenu({ username, variant }: AccountMenuProps) {
           borderRadius="6px"
           cursor="pointer"
           gap="10px"
-          h={['44px', null, null, null, '40px']}
+          h={['44px', null, null, '40px']}
           onClick={changePassword}
           px="10px"
           role="menuitem"
@@ -287,7 +287,7 @@ export function AccountMenu({ username, variant }: AccountMenuProps) {
             borderRadius="6px"
             cursor="pointer"
             gap="10px"
-            h={['44px', null, null, null, '40px']}
+            h={['44px', null, null, '40px']}
             px="10px"
             role="menuitem"
             tabIndex={-1}

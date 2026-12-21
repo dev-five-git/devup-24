@@ -36,7 +36,7 @@ export function IconButton({
       bg="transparent"
       border="none"
       borderRadius="8px"
-      boxSize={size === 'sm' ? ['44px', null, null, null, '32px'] : '44px'}
+      boxSize={size === 'sm' ? ['44px', null, null, '32px'] : '44px'}
       cursor="pointer"
       flexShrink="0"
       p="0"

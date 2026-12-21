@@ -21,7 +21,7 @@ export function AdminSidebar({
       as="aside"
       bg="$surface"
       borderRight="solid 1px $borderDefault"
-      display={['none', null, null, null, 'flex']}
+      display={['none', null, null, 'flex']}
       flexShrink="0"
       minH="100dvh"
       pos="sticky"

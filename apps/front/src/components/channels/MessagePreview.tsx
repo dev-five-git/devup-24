@@ -23,7 +23,7 @@ export function MessagePreview({ when, zone }: { when: string; zone: string }) {
       as="section"
       flexShrink="0"
       gap="8px"
-      w={['100%', null, null, null, '300px']}
+      w={['100%', null, null, '300px']}
     >
       <Text color="$sub" typography="devup24Caption12SemiBold">
         미리보기

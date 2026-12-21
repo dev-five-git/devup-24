@@ -141,8 +141,8 @@ export function ChannelForm({
         {channel && <input name="id" type="hidden" value={channel.id} />}
         {/* 잔디·Slack: two columns, the input left and 미리보기 right (11:15461, 폭 800). */}
         <Flex
-          alignItems={['stretch', null, null, null, 'flex-start']}
-          flexDirection={['column', null, null, null, 'row']}
+          alignItems={['stretch', null, null, 'flex-start']}
+          flexDirection={['column', null, null, 'row']}
           gap="24px"
         >
           <VStack flex="1" gap="16px" minW="0">

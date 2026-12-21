@@ -38,12 +38,12 @@ export function AdminHeader({
       as="header"
       bg="$surface"
       borderBottom="solid 1px $borderDefault"
-      gap={['4px', null, null, null, '12px']}
-      h={['56px', null, null, null, '64px']}
-      pl={['4px', null, null, null, '32px']}
-      pr={['4px', null, null, null, '24px']}
+      gap={['4px', null, null, '12px']}
+      h={['56px', null, null, '64px']}
+      pl={['4px', null, null, '32px']}
+      pr={['4px', null, null, '24px']}
     >
-      <Box display={['block', null, null, null, 'none']}>
+      <Box display={['block', null, null, 'none']}>
         {back ? (
           <BackToList>
             <Center
@@ -69,13 +69,13 @@ export function AdminHeader({
       <Flex
         alignItems="center"
         flex="1"
-        gap={['4px', null, null, null, '12px']}
+        gap={['4px', null, null, '12px']}
         minW="0"
       >
         <Text
           as="h1"
           color="$title"
-          flex={['1', null, null, null, 'initial']}
+          flex={['1', null, null, 'initial']}
           id={PAGE_TITLE_ID}
           m="0"
           minW="0"
@@ -91,14 +91,14 @@ export function AdminHeader({
         </Text>
         {live && <LiveBadge />}
       </Flex>
-      <Box display={['block', null, null, null, 'none']}>
+      <Box display={['block', null, null, 'none']}>
         {mobileAction ?? <AccountMenu username={username} variant="icon" />}
       </Box>
       <Flex
         alignItems="center"
         borderRadius="8px"
         color="$textDefault"
-        display={['none', null, null, null, 'flex']}
+        display={['none', null, null, 'flex']}
         gap="6px"
         h="36px"
         px="12px"
@@ -117,14 +117,14 @@ export function AdminHeader({
         as="a"
         borderRadius="8px"
         boxSize="36px"
-        display={['none', null, null, null, 'flex']}
+        display={['none', null, null, 'flex']}
         href={HELP_URL}
         rel="noreferrer"
         target="_blank"
       >
         <Icon bg="$sub" name="question" size="20px" />
       </Center>
-      <Box display={['none', null, null, null, 'block']}>
+      <Box display={['none', null, null, 'block']}>
         <AccountMenu username={username} variant="chip" />
       </Box>
     </Flex>

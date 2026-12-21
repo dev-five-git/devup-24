@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
+import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { dayTime } from '@/components/monitor/format'
 import type { AdminNotice } from '@/lib/notices'
@@ -32,9 +33,9 @@ export function NoticeTable({
       borderRadius="12px"
       overflow="hidden"
     >
-      {/* 폭별 전환 (명세 32:26393): 824 wide at least, scrolled inside the card with 제목 kept. */}
-      <TableScroll>
-        <VStack minW="824px">
+      {/* 폭별 전환 (명세 32:26393): scrolled inside the card with 제목 and the row's ⋯ kept. */}
+      <TableScroll end>
+        <VStack minW={['568px', null, null, null, '824px']}>
           <Flex
             alignItems="center"
             aria-hidden
@@ -58,7 +59,7 @@ export function NoticeTable({
             <Text color="$sub" typography="devup24Caption12SemiBold" w="120px">
               {past ? '해결 시각' : '마지막 기록'}
             </Text>
-            <Box w="300px" />
+            <Box flexShrink="0" w={['44px', null, null, null, '300px']} />
           </Flex>
           {notices.length === 0 && (
             <Text
@@ -111,35 +112,60 @@ export function NoticeTable({
                 >
                   {past ? dayTime(at, timezone) : eventTime(at, timezone, now)}
                 </Text>
-                <Flex gap="6px" w="300px">
-                  {past ? (
+                <Box flexShrink="0" w={['44px', null, null, null, '300px']}>
+                  <Box display={['block', null, null, null, 'none']}>
+                    <RowMenu
+                      actions={[
+                        past
+                          ? {
+                              href: `/status-pages/${pageId}/notices/${n.id}`,
+                              icon: 'eye',
+                              label: '보기',
+                            }
+                          : {
+                              href: `/status-pages/${pageId}/notices/${n.id}#record-body`,
+                              icon: 'plus',
+                              label: '진행 기록 더하기',
+                            },
+                        {
+                          href: `/status-pages/${pageId}/notices/${n.id}`,
+                          icon: 'pencil-simple',
+                          label: '수정',
+                        },
+                      ]}
+                      label={n.title}
+                    />
+                  </Box>
+                  <Flex display={['none', null, null, null, 'flex']} gap="6px">
+                    {past ? (
+                      <Button
+                        href={`/status-pages/${pageId}/notices/${n.id}`}
+                        icon="eye"
+                        size="sm"
+                        variant="secondary"
+                      >
+                        보기
+                      </Button>
+                    ) : (
+                      <Button
+                        href={`/status-pages/${pageId}/notices/${n.id}#record-body`}
+                        icon="plus"
+                        size="sm"
+                        variant="secondary"
+                      >
+                        진행 기록 더하기
+                      </Button>
+                    )}
                     <Button
                       href={`/status-pages/${pageId}/notices/${n.id}`}
-                      icon="eye"
+                      icon="pencil-simple"
                       size="sm"
-                      variant="secondary"
+                      variant="ghost"
                     >
-                      보기
+                      수정
                     </Button>
-                  ) : (
-                    <Button
-                      href={`/status-pages/${pageId}/notices/${n.id}#record-body`}
-                      icon="plus"
-                      size="sm"
-                      variant="secondary"
-                    >
-                      진행 기록 더하기
-                    </Button>
-                  )}
-                  <Button
-                    href={`/status-pages/${pageId}/notices/${n.id}`}
-                    icon="pencil-simple"
-                    size="sm"
-                    variant="ghost"
-                  >
-                    수정
-                  </Button>
-                </Flex>
+                  </Flex>
+                </Box>
               </Flex>
             )
           })}

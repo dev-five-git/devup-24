@@ -86,21 +86,19 @@ export function Button({
       }
       cursor="pointer"
       gap={
-        touchSm
-          ? ['8px', null, null, null, '6px']
-          : { md: '8px', sm: '6px' }[size]
+        touchSm ? ['8px', null, null, '6px'] : { md: '8px', sm: '6px' }[size]
       }
       h={
         touch
           ? size === 'md'
-            ? ['48px', null, null, null, '40px']
-            : ['44px', null, null, null, '32px']
+            ? ['48px', null, null, '40px']
+            : ['44px', null, null, '32px']
           : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={
         touchSm
-          ? ['20px', null, null, null, '16px']
+          ? ['20px', null, null, '16px']
           : { md: '20px', sm: '16px' }[size]
       }
       py="0"

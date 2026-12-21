@@ -70,7 +70,7 @@ export function TextLink({
         href={href.startsWith('/') ? withBase(href) : href}
         minH={
           size === 'touch'
-            ? ['44px', null, null, null, '32px']
+            ? ['44px', null, null, '32px']
             : size === 'md'
               ? '32px'
               : '24px'
@@ -106,7 +106,7 @@ export function TextLink({
       gap="4px"
       minH={
         size === 'touch'
-          ? ['44px', null, null, null, '32px']
+          ? ['44px', null, null, '32px']
           : size === 'md'
             ? '32px'
             : '24px'

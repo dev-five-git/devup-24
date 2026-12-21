@@ -166,7 +166,7 @@ export function PasswordDialog({
             bg="transparent"
             border="none"
             borderRadius="8px"
-            boxSize={['44px', null, null, null, '36px']}
+            boxSize={['44px', null, null, '36px']}
             cursor="pointer"
             flexShrink="0"
             onClick={cancel}

@@ -64,7 +64,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           borderRadius="8px"
           color="$textDefault"
           gap="6px"
-          h={['44px', null, null, null, '36px']}
+          h={['44px', null, null, '36px']}
           px="12px"
         >
           <Icon bg="$sub" name="translate" size="16px" />

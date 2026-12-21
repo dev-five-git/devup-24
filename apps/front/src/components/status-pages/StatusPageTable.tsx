@@ -2,6 +2,7 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { type PageState, publicAddress } from '@/lib/status-pages'
@@ -22,7 +23,6 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '주소', w: '320px' },
   { label: '지금 상태', w: '120px' },
   { label: '서비스', w: '72px' },
-  { label: '', w: '260px' },
 ]
 
 /**
@@ -45,11 +45,11 @@ export function StatusPageTable({
       borderRadius="12px"
       overflow="hidden"
     >
-      <TableScroll>
+      <TableScroll end>
         <Box
           as="table"
           borderCollapse="collapse"
-          minW="980px"
+          minW={['788px', null, null, null, '944px']}
           tableLayout="fixed"
           w="100%"
         >
@@ -58,34 +58,40 @@ export function StatusPageTable({
             <Box as="tr" h="36px">
               {COLUMNS.map((c, i) => (
                 <Box
-                  key={c.label || 'actions'}
+                  key={c.label}
                   as="th"
                   p="0"
                   pl={i === 0 ? '24px' : '12px'}
-                  pr={i === COLUMNS.length - 1 ? '24px' : '0'}
                   scope="col"
                   textAlign="left"
                   w={c.w}
                 >
-                  {c.label ? (
-                    <Text
-                      color="$sub"
-                      typography="devup24Caption12SemiBold"
-                      whiteSpace="pre"
-                    >
-                      {c.label}
-                    </Text>
-                  ) : (
-                    <VisuallyHidden>할 일</VisuallyHidden>
-                  )}
+                  <Text
+                    color="$sub"
+                    typography="devup24Caption12SemiBold"
+                    whiteSpace="pre"
+                  >
+                    {c.label}
+                  </Text>
                 </Box>
               ))}
+              {/* 할 일: two buttons from 1280, one ⋯ (44) under it, kept on the right. */}
+              <Box
+                as="th"
+                p="0"
+                pl="12px"
+                pr={['12px', null, null, null, '24px']}
+                scope="col"
+                w={['68px', null, null, null, '260px']}
+              >
+                <VisuallyHidden>할 일</VisuallyHidden>
+              </Box>
             </Box>
           </Box>
           <Box as="tbody">
             {pages.length === 0 && (
               <Box as="tr" borderTop="solid 1px $borderDefault">
-                <Box as="td" colSpan={COLUMNS.length} p="0">
+                <Box as="td" colSpan={COLUMNS.length + 1} p="0">
                   <VStack alignItems="center" gap="16px" px="24px" py="56px">
                     <Center bg="$subtle" borderRadius="28px" boxSize="56px">
                       <Icon bg="$sub" name="broadcast" size="28px" />
@@ -173,8 +179,37 @@ export function StatusPageTable({
                       {`${p.monitorCount}개`}
                     </Text>
                   </Box>
-                  <Box as="td" p="0" pl="12px" pr="24px">
-                    <Flex gap="6px" justifyContent="flex-end">
+                  <Box
+                    as="td"
+                    p="0"
+                    pl="12px"
+                    pr={['12px', null, null, null, '24px']}
+                  >
+                    <Flex
+                      display={['flex', null, null, null, 'none']}
+                      justifyContent="flex-end"
+                    >
+                      <RowMenu
+                        actions={[
+                          {
+                            href: `/status-pages/${p.id}`,
+                            icon: 'pencil-simple',
+                            label: '편집',
+                          },
+                          {
+                            href: `/status-pages/${p.id}/notices/new`,
+                            icon: 'broadcast',
+                            label: '공지 올리기',
+                          },
+                        ]}
+                        label={p.title}
+                      />
+                    </Flex>
+                    <Flex
+                      display={['none', null, null, null, 'flex']}
+                      gap="6px"
+                      justifyContent="flex-end"
+                    >
                       <Button
                         href={`/status-pages/${p.id}`}
                         icon="pencil-simple"

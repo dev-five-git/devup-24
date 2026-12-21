@@ -81,7 +81,7 @@ export function ResponseSwitch({
               borderRadius="6px"
               color="$sub"
               flex={['1', null, 'none']}
-              h={['40px', null, null, null, '32px']}
+              h={['40px', null, null, '32px']}
               props={{
                 'aria-current': p.value === period ? 'page' : undefined,
                 href: hrefFor(monitorId, p.value),

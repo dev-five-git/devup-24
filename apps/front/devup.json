@@ -1,6 +1,6 @@
 {
   "theme": {
-    "breakpoints": [0, 480, 768, 992, 1024],
+    "breakpoints": [0, 480, 768, 1024, 1280],
     "colors": {
       "light": {
         "amber400": "#ffb547",

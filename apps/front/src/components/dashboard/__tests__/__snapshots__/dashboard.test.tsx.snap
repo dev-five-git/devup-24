@@ -735,7 +735,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           </tbody>
         </table>
       </div>
-      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-40px--255 z-index-0-2--255 display-0-none--255">
+      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_s_66_pc__rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-32px--255 z-index-0-2--255 display-0-none--255">
       </div>
     </div>
   </div>
@@ -835,7 +835,7 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
           </tbody>
         </table>
       </div>
-      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-40px--255 z-index-0-2--255 display-0-none--255">
+      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_s_66_pc__rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-32px--255 z-index-0-2--255 display-0-none--255">
       </div>
     </div>
   </div>
@@ -1131,7 +1131,7 @@ exports[`RecentEvents shows today as a time and other days with the date 1`] = `
           </tbody>
         </table>
       </div>
-      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-40px--255 z-index-0-2--255 display-0-none--255">
+      <div aria-hidden="true" class="background-0-linear-gradient_lp_to_s_right_cm_transparent_cm__dl_surface_s_66_pc__rp_--255 bottom-0-0--255 pointer-events-0-none--255 position-0-absolute--255 right-0-0--255 top-0-0--255 width-0-32px--255 z-index-0-2--255 display-0-none--255">
       </div>
     </div>
   </section>
@@ -1304,7 +1304,7 @@ exports[`SCR-03-8 banners says when the shared failure began and how many failed
       </span>
     </div>
   </div>
-  <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-4-6px--255 height-0-44px--255 height-4-32px--255 padding-right-0-20px--255 padding-right-4-16px--255 padding-left-0-20px--255 padding-left-4-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+  <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
     <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
       자세히
     </span>
@@ -1315,7 +1315,7 @@ exports[`SCR-03-8 banners says when the shared failure began and how many failed
         <h2 id="probe-details-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
           함께 실패한 대상 1개
         </h2>
-        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-4-36px--255 width-0-44px--255 width-4-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-3-36px--255 width-0-44px--255 width-3-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
           </div>
         </button>
@@ -1394,7 +1394,7 @@ exports[`SCR-03-8 banners names the latest failed channel, the others and the ti
       </span>
     </div>
   </div>
-  <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-4-6px--255 height-0-44px--255 height-4-32px--255 padding-right-0-20px--255 padding-right-4-16px--255 padding-left-0-20px--255 padding-left-4-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/channels">
+  <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/channels">
     <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
       알림 채널 확인
     </span>
