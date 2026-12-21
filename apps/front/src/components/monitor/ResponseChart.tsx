@@ -144,6 +144,12 @@ export function dayTicks(dates: string[]) {
 
 const NOW_TICK = { label: '지금', x: 1 }
 const HALF_DAY = new Set(['00:00', '12:00'])
+/**
+ * Mobile 360's graph is 279px wide with 지금 (21px) at its right end and a centred label 32px
+ * wide: past 0.85 (3.6 hours before now) a tick runs into 지금. At 01:30 the 00:00 label sat on
+ * it (체험판 캡처 01:3x). The PC graph's 0.94 in rawTicks is the same sum on its 845px.
+ */
+const COMPACT_LAST_TICK = 0.85
 
 export interface ResponseChartProps {
   period: Period
@@ -186,7 +192,12 @@ export function ResponseChart({
           <LineChart
             {...props}
             compact
-            ticks={[...ticks.filter((t) => HALF_DAY.has(t.label)), NOW_TICK]}
+            ticks={[
+              ...ticks.filter(
+                (t) => HALF_DAY.has(t.label) && t.x <= COMPACT_LAST_TICK,
+              ),
+              NOW_TICK,
+            ]}
           />
         </Box>
       </>

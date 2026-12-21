@@ -1273,7 +1273,8 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
         timezone={TZ}
       />,
     ).container
-    // PC and Mobile 360 graphs: the compact one names only 00:00, 12:00 and 지금.
+    // PC and Mobile 360 graphs: the compact one names only 00:00, 12:00 and 지금, and drops one
+    // that would run into 지금: at 14:14, 12:00 is 2h14m back, inside the last 3.6 hours.
     const [, compact] = [...chart.querySelectorAll('[role=application]')]
     const ticks = [
       ...(compact.parentElement as HTMLElement).querySelectorAll(
@@ -1282,7 +1283,24 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     ]
       .map((s) => s.textContent)
       .filter((t) => t && !t.endsWith('ms'))
-    expect(ticks).toEqual(['00:00', '12:00', '지금'])
+    expect(ticks).toEqual(['00:00', '지금'])
+    // 01:30 in Seoul: 00:00 would sit on 지금 in the narrow graph; the PC one still has room.
+    const late = render(
+      <ResponseChart
+        daily={null}
+        now={new Date('2026-12-20T16:30:00Z')}
+        period="24h"
+        raw={[]}
+        timezone={TZ}
+      />,
+    ).container
+    const [wide, narrow] = [...late.querySelectorAll('[role=application]')]
+    const names = (el: Element) =>
+      [...(el.parentElement as HTMLElement).querySelectorAll(':scope > span')]
+        .map((s) => s.textContent)
+        .filter((t) => t && !t.endsWith('ms'))
+    expect(names(narrow)).toEqual(['12:00', '지금'])
+    expect(names(wide)).toEqual(['06:00', '12:00', '18:00', '00:00', '지금'])
   })
 })
 
