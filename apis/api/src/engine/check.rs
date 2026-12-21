@@ -409,7 +409,8 @@ fn cert_not_after(der: &[u8]) -> Option<DateTime<Utc>> {
 pub fn parse_accepted(spec: &str) -> Result<Vec<std::ops::RangeInclusive<u16>>, String> {
     let mut out = Vec::new();
     for part in spec.split(',').map(str::trim).filter(|p| !p.is_empty()) {
-        let (lo, hi) = match part.split_once('-') {
+        // "200~299" as the form shows it, or "200-299".
+        let (lo, hi) = match part.split_once(['-', '~']) {
             Some((a, b)) => (a.trim(), b.trim()),
             None => (part, part),
         };
@@ -740,6 +741,9 @@ mod tests {
         assert!(a.iter().any(|r| r.contains(&204)));
         assert!(a.iter().any(|r| r.contains(&301)));
         assert!(!a.iter().any(|r| r.contains(&302)));
+        // The form writes a range as 200~299 (SCR-05-2).
+        let b = parse_accepted("200~299").unwrap();
+        assert!(b.iter().any(|r| r.contains(&299)));
     }
 
     #[test]

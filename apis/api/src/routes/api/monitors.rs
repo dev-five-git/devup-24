@@ -859,7 +859,10 @@ pub struct TestResult {
     pub ok: bool,
     pub status_code: Option<i32>,
     pub latency_ms: Option<i32>,
+    /// Raw detail, kept for 상세 확인 기록 only.
     pub message: Option<String>,
+    /// What the screen shows (05 시험 결과): the result or 실패 이유 문구.
+    pub summary: Option<String>,
     pub cert_expires_at: Option<DateTime<Utc>>,
     pub tested_at: DateTime<Utc>,
 }
@@ -881,6 +884,7 @@ pub async fn test(
         ok: o.ok,
         status_code: o.status_code,
         latency_ms: o.latency_ms,
+        summary: o.headline(),
         message: o.message,
         cert_expires_at: o.cert_expires_at,
         tested_at: Utc::now(),

@@ -5916,7 +5916,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "Raw detail, kept for 상세 확인 기록 only."
           },
           "ok": {
             "type": "boolean"
@@ -5928,6 +5929,13 @@
             ],
             "format": "int32"
           },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the screen shows (05 시험 결과): the result or 실패 이유 문구."
+          },
           "testedAt": {
             "type": "string",
             "format": "date-time"
@@ -5938,6 +5946,7 @@
           "statusCode",
           "latencyMs",
           "message",
+          "summary",
           "certExpiresAt",
           "testedAt"
         ]
