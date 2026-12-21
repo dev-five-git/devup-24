@@ -37,3 +37,6 @@ tsconfig.tsbuildinfo
 /**/dist/
 .omo
 .omc
+
+# local Devup24 data directory (SQLite)
+/data

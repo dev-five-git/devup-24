@@ -1,4 +1,5 @@
 mod auth;
+mod cli;
 mod config;
 mod engine;
 mod error;
@@ -24,10 +25,43 @@ use vespera::axum::http::{HeaderValue, Method};
 
 #[tokio::main]
 async fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let command = match cli::parse(&args) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{e}");
+            std::process::exit(2);
+        }
+    };
+    if matches!(command, cli::Command::Help) {
+        println!("{}", cli::HELP);
+        return;
+    }
     let config = Config::from_env();
 
     let db = create_db_connection(&config.database_url).await;
     vespertide::vespertide_migration!(&db).await.unwrap();
+    match command {
+        cli::Command::SetupCode => {
+            if let Err(e) = cli::setup_code(&db).await {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+            return;
+        }
+        cli::Command::ResetPassword(username) => match cli::reset_password(&db, &username).await {
+            Ok(password) => {
+                println!("{username} 계정의 임시 비밀번호: {password}");
+                println!("로그인한 뒤 바로 바꿔 주세요. 이 계정의 기존 로그인은 모두 끊었습니다.");
+                return;
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        },
+        cli::Command::Serve | cli::Command::Help => {}
+    }
     auth::ensure_setup_code(&db)
         .await
         .expect("first-run setup code must be stored");
