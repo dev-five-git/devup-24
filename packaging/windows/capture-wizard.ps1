@@ -25,15 +25,17 @@ function Press([System.Diagnostics.Process] $process, [string] $keys) {
 }
 
 $app = Join-Path $env:ProgramFiles 'Devup24'
-$setup = Start-Process $Setup -PassThru
+# Not $setup: PowerShell names are case-blind, so that is the [string] $Setup parameter and the
+# process would be turned into its name (Press then failed after the first shot, e2f880a).
+$wizard = Start-Process $Setup -PassThru
 Start-Sleep 5
 Shot 'wizard-1-folder'
-Press $setup '{ENTER}'    # 설치
+Press $wizard '{ENTER}'    # 설치
 for ($i = 0; $i -lt 60 -and -not (Get-Service devup24 -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
 Start-Sleep 8
 Shot 'wizard-2-finish'
-Press $setup '{ENTER}'    # 마침
-[void]$setup.WaitForExit(30000)
+Press $wizard '{ENTER}'    # 마침
+[void]$wizard.WaitForExit(30000)
 
 $uninstall = Start-Process (Join-Path $app 'uninstall.exe') -PassThru
 Start-Sleep 4
