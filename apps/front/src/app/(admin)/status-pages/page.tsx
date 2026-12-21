@@ -1,0 +1,44 @@
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+
+import { LoadFailed } from '@/components/common/LoadFailed'
+import { AdminHeader } from '@/components/layout/AdminHeader'
+import { CreateStatusPage } from '@/components/status-pages/CreateStatusPage'
+import { StatusPageTable } from '@/components/status-pages/StatusPageTable'
+import { loadStatusPages } from '@/lib/status-pages'
+
+/** /status-pages 상태 페이지 목록 (SCR-08 11:17361, 08-1 11:17596, 명세 11:20647). */
+export default async function StatusPagesPage() {
+  const data = await loadStatusPages()
+  return (
+    <>
+      <AdminHeader live={false} title="상태 페이지" username={data.username} />
+      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+        <Flex alignItems="center" gap="8px">
+          <Text color="$textDefault" typography="devup24Body14Regular">
+            고객과 이용자에게 보여 줄 공개 화면입니다.
+          </Text>
+          <Box flex="1" />
+          <CreateStatusPage customerId={data.customerId} origin={data.origin} />
+        </Flex>
+        {data.pages ? (
+          <StatusPageTable
+            customerId={data.customerId}
+            origin={data.origin}
+            pages={data.pages}
+          />
+        ) : (
+          <Box
+            bg="$surface"
+            border="solid 1px $borderDefault"
+            borderRadius="12px"
+          >
+            <LoadFailed
+              description="잠시 뒤 다시 시도해 주세요."
+              title="상태 페이지를 불러오지 못했습니다"
+            />
+          </Box>
+        )}
+      </VStack>
+    </>
+  )
+}

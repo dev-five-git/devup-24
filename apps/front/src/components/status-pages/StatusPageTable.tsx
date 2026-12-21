@@ -1,0 +1,189 @@
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+
+import { Button } from '@/components/common/Button'
+import { Icon } from '@/components/common/Icon'
+import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { type PageState, publicAddress } from '@/lib/status-pages'
+
+import { CreateStatusPage } from './CreateStatusPage'
+import { PageStateBadge } from './PageStateBadge'
+
+export interface StatusPageRow {
+  id: number
+  title: string
+  slug: string
+  overall: PageState
+  monitorCount: number
+}
+
+const COLUMNS: { label: string; w?: string }[] = [
+  { label: '제목' },
+  { label: '주소', w: '320px' },
+  { label: '지금 상태', w: '120px' },
+  { label: '서비스', w: '72px' },
+  { label: '', w: '260px' },
+]
+
+/**
+ * 상태 페이지 목록 (SCR-08 11:17361): the address opens the public page in a new tab; [편집]
+ * goes to 08-2 and [공지 올리기] to 08-4. Empty: [상태 페이지 만들기] in the table's place.
+ */
+export function StatusPageTable({
+  pages,
+  origin,
+  customerId,
+}: {
+  pages: StatusPageRow[]
+  origin: string
+  customerId: number
+}) {
+  return (
+    <Box
+      bg="$surface"
+      border="solid 1px $borderDefault"
+      borderRadius="12px"
+      overflow="hidden"
+    >
+      <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
+        <VisuallyHidden as="caption">상태 페이지</VisuallyHidden>
+        <Box as="thead" bg="$subtle">
+          <Box as="tr" h="36px">
+            {COLUMNS.map((c, i) => (
+              <Box
+                key={c.label || 'actions'}
+                as="th"
+                p="0"
+                pl={i === 0 ? '24px' : '12px'}
+                pr={i === COLUMNS.length - 1 ? '24px' : '0'}
+                scope="col"
+                textAlign="left"
+                w={c.w}
+              >
+                {c.label ? (
+                  <Text
+                    color="$sub"
+                    typography="devup24Caption12SemiBold"
+                    whiteSpace="pre"
+                  >
+                    {c.label}
+                  </Text>
+                ) : (
+                  <VisuallyHidden>할 일</VisuallyHidden>
+                )}
+              </Box>
+            ))}
+          </Box>
+        </Box>
+        <Box as="tbody">
+          {pages.length === 0 && (
+            <Box as="tr" borderTop="solid 1px $borderDefault">
+              <Box as="td" colSpan={COLUMNS.length} p="0">
+                <VStack alignItems="center" gap="16px" px="24px" py="56px">
+                  <Center bg="$subtle" borderRadius="28px" boxSize="56px">
+                    <Icon bg="$sub" name="broadcast" size="28px" />
+                  </Center>
+                  <VStack alignItems="center" gap="6px">
+                    <Text color="$title" typography="devup24Heading16SemiBold">
+                      아직 상태 페이지가 없습니다
+                    </Text>
+                    <Text
+                      color="$sub"
+                      typography="devup24Body14Regular"
+                      wordBreak="keep-all"
+                    >
+                      고객과 이용자에게 서비스 상태를 알릴 공개 화면을 만들어
+                      보세요.
+                    </Text>
+                  </VStack>
+                  <CreateStatusPage customerId={customerId} origin={origin} />
+                </VStack>
+              </Box>
+            </Box>
+          )}
+          {pages.map((p) => {
+            const address = publicAddress(origin, p.slug)
+            return (
+              <Box
+                key={p.id}
+                as="tr"
+                borderTop="solid 1px $borderDefault"
+                h="60px"
+              >
+                <Box as="td" p="0" pl="24px">
+                  <Text
+                    color="$title"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                    typography="devup24Body14SemiBold"
+                    whiteSpace="nowrap"
+                  >
+                    {p.title}
+                  </Text>
+                </Box>
+                <Box as="td" p="0" pl="12px">
+                  <Flex
+                    _focusVisible={{
+                      outline: '2px solid $ring',
+                      outlineOffset: '2px',
+                    }}
+                    _hover={{ textDecoration: 'underline' }}
+                    alignItems="center"
+                    aria-label={`${address} 새 탭에서 열기`}
+                    as="a"
+                    borderRadius="4px"
+                    color="$link"
+                    gap="6px"
+                    href={`${origin}/status/${p.slug}`}
+                    minW="0"
+                    rel="noreferrer"
+                    target="_blank"
+                    textDecoration="none"
+                    textUnderlineOffset="4px"
+                  >
+                    <Text
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      typography="devup24Body14Medium"
+                      whiteSpace="nowrap"
+                    >
+                      {address}
+                    </Text>
+                    <Icon bg="$link" name="arrow-up-right" size="16px" />
+                  </Flex>
+                </Box>
+                <Box as="td" p="0" pl="12px">
+                  <PageStateBadge state={p.overall} />
+                </Box>
+                <Box as="td" p="0" pl="12px">
+                  <Text color="$textDefault" typography="devup24Body14Regular">
+                    {`${p.monitorCount}개`}
+                  </Text>
+                </Box>
+                <Box as="td" p="0" pl="12px" pr="24px">
+                  <Flex gap="6px" justifyContent="flex-end">
+                    <Button
+                      href={`/status-pages/${p.id}`}
+                      icon="pencil-simple"
+                      size="sm"
+                      variant="secondary"
+                    >
+                      편집
+                    </Button>
+                    <Button
+                      href={`/status-pages/${p.id}/notices/new`}
+                      icon="broadcast"
+                      size="sm"
+                      variant="secondary"
+                    >
+                      공지 올리기
+                    </Button>
+                  </Flex>
+                </Box>
+              </Box>
+            )
+          })}
+        </Box>
+      </Box>
+    </Box>
+  )
+}

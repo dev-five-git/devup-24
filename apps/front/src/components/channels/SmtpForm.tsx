@@ -9,6 +9,7 @@ import { Button } from '@/components/common/Button'
 import { DISCARD, Modal } from '@/components/common/Modal'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
+import { submitKeeping } from '@/lib/submit-keeping'
 
 const SECURITY = [
   { label: 'STARTTLS', value: 'starttls' },
@@ -53,7 +54,12 @@ export function SmtpForm({
       title="메일 서버 정하기"
       titleId="smtp-form-title"
     >
-      <VStack action={action} as="form" gap="20px" onInput={touched}>
+      <VStack
+        as="form"
+        gap="20px"
+        onInput={touched}
+        onSubmit={submitKeeping(action)}
+      >
         <Text
           color="$textDefault"
           mt="-12px"

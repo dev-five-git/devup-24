@@ -23,6 +23,7 @@ import {
   type ChannelKind,
   type SmtpSummary,
 } from '@/lib/channels'
+import { submitKeeping } from '@/lib/submit-keeping'
 
 import { MessagePreview } from './MessagePreview'
 import { SmtpNote } from './SmtpNote'
@@ -126,7 +127,13 @@ export function ChannelForm({
       titleId="channel-form-title"
       width="640px"
     >
-      <VStack ref={form} action={action} as="form" gap="20px" onInput={touched}>
+      <VStack
+        ref={form}
+        as="form"
+        gap="20px"
+        onInput={touched}
+        onSubmit={submitKeeping(action)}
+      >
         <input name="kind" type="hidden" value={kind} />
         <input name="customerId" type="hidden" value={customerId} />
         {channel && <input name="id" type="hidden" value={channel.id} />}
