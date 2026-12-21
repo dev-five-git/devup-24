@@ -1,0 +1,888 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:850",
+  "output": "componentTsx",
+  "nodes": {
+    "4:818": {
+      "elementIndex": 0,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "gap=\"8px\"",
+        "maxW=\"100%\"",
+        "w=\"320px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:826": {
+      "elementIndex": 21,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "gap=\"8px\"",
+        "maxW=\"100%\"",
+        "w=\"320px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:834": {
+      "elementIndex": 14,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "gap=\"8px\"",
+        "maxW=\"100%\"",
+        "w=\"320px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:839": {
+      "elementIndex": 19,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$fg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/state-error-image.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:842": {
+      "elementIndex": 7,
+      "tag": "VStack",
+      "attributes": [
+        "flexShrink=\"0\"",
+        "gap=\"8px\"",
+        "maxW=\"100%\"",
+        "w=\"320px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text",
+        "VStack",
+        "Text",
+        "Flex",
+        "Text",
+        "Flex",
+        "Box",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "4:847",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "4:847",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "오류 아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"1.5px\"",
+        "display=\"none\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:847",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:847;4:465",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:839",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "4:839",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "오류 아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"1.5px\"",
+        "bg=\"$fg\"",
+        "maskImage=\"url(/icons/state-error-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:839",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:839;4:465",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$fg\"",
+        "maskImage=\"url(/icons/state-error-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:831",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "4:831",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "오류 아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"1.5px\"",
+        "display=\"none\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:831",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:831;4:465",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:823",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "4:823",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "오류 아이콘",
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "p=\"1.5px\"",
+        "display=\"none\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:823",
+      "mainComponentId": "4:466",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:823;4:465",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "visibility=\"hidden\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "4:820",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:828",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:836",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:844",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 4,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZokvMAlH6NXLDMUPobvn1273_NHUZwQiUtcQ/outputs/YAM85JDsmqUOTevtQ46d4g/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "componentTsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:818",
+            "4:826",
+            "4:834",
+            "4:839",
+            "4:842"
+          ],
+          "assetUrls": [
+            "/icons/state-error-image.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "4:818",
+              "elementIndex": 0,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:842",
+              "elementIndex": 7,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:834",
+              "elementIndex": 14,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:839",
+              "elementIndex": 19,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:826",
+              "elementIndex": 21,
+              "tag": "VStack"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:850"
+  ],
+  "artifactId": "wx_hWIyZokvMAlH6NXLDMUPobvn1273_NHUZwQiUtcQ",
+  "generatedStyles": [
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"320px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Body14Regular\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display=\"none\"",
+        "flexShrink": "flexShrink=\"0\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$sub\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Caption12Regular\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"320px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$muted\"",
+        "border": "border=\"solid 1px $strong\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$disabled\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Body14Regular\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display=\"none\"",
+        "flexShrink": "flexShrink=\"0\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$sub\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Caption12Regular\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"320px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 2px $fg\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Body14Regular\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"4px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$fg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/state-error-image.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$fg\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Caption12Regular\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "flexShrink": "flexShrink=\"0\"",
+        "gap": "gap=\"8px\"",
+        "maxW": "maxW=\"100%\"",
+        "w": "w=\"320px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 2px $ring\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "h": "h=\"40px\"",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Body14Regular\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display=\"none\"",
+        "flexShrink": "flexShrink=\"0\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$sub\"",
+        "flex": "flex=\"1\"",
+        "typography": "typography=\"devup24Caption12Regular\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Flex, Text, VStack } from \"@devup-ui/react\";\n\nexport interface TextFieldProps {\n  ShowHelper?: boolean\n  State: 'Default' | 'Focus' | 'Error' | 'Disabled'\n  Helper?: string\n  Label?: string\n  Value?: string\n}\n\nexport function TextField({ ShowHelper = true, State, Helper = \"최대 100자\", Label = \"이름\", Value = \"Braillify Studio\" }: TextFieldProps) {\n  return (\n    <>\n      {State === \"Default\" && (\n        <VStack\n          flexShrink=\"0\"\n          gap=\"8px\"\n          maxW=\"100%\"\n          w=\"320px\"\n        >\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14SemiBold\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n          <Flex\n            alignItems=\"center\"\n            bg=\"$surface\"\n            border=\"solid 1px $strong\"\n            borderRadius=\"8px\"\n            h=\"40px\"\n            px=\"12px\"\n          >\n            <Text\n              color=\"$title\"\n              flex=\"1\"\n              typography=\"devup24Body14Regular\"\n            >\n              {Value}\n            </Text>\n          </Flex>\n          {ShowHelper && (\n            <Flex\n              alignItems=\"center\"\n            >\n              <Box\n                boxSize=\"16px\"\n                display=\"none\"\n                flexShrink=\"0\"\n                visibility=\"hidden\"\n              />\n              <Text\n                color=\"$sub\"\n                flex=\"1\"\n                overflowWrap=\"break-word\"\n                textWrap=\"pretty\"\n                typography=\"devup24Caption12Regular\"\n                wordBreak=\"keep-all\"\n              >\n                {Helper}\n              </Text>\n            </Flex>\n          )}\n        </VStack>\n      )}\n      {State === \"Disabled\" && (\n        <VStack\n          flexShrink=\"0\"\n          gap=\"8px\"\n          maxW=\"100%\"\n          w=\"320px\"\n        >\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14SemiBold\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n          <Flex\n            alignItems=\"center\"\n            bg=\"$muted\"\n            border=\"solid 1px $strong\"\n            borderRadius=\"8px\"\n            h=\"40px\"\n            px=\"12px\"\n          >\n            <Text\n              color=\"$disabled\"\n              flex=\"1\"\n              typography=\"devup24Body14Regular\"\n            >\n              {Value}\n            </Text>\n          </Flex>\n          {ShowHelper && (\n            <Flex\n              alignItems=\"center\"\n            >\n              <Box\n                boxSize=\"16px\"\n                display=\"none\"\n                flexShrink=\"0\"\n                visibility=\"hidden\"\n              />\n              <Text\n                color=\"$sub\"\n                flex=\"1\"\n                overflowWrap=\"break-word\"\n                textWrap=\"pretty\"\n                typography=\"devup24Caption12Regular\"\n                wordBreak=\"keep-all\"\n              >\n                {Helper}\n              </Text>\n            </Flex>\n          )}\n        </VStack>\n      )}\n      {State === \"Error\" && (\n        <VStack\n          flexShrink=\"0\"\n          gap=\"8px\"\n          maxW=\"100%\"\n          w=\"320px\"\n        >\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14SemiBold\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n          <Flex\n            alignItems=\"center\"\n            bg=\"$surface\"\n            border=\"solid 2px $fg\"\n            borderRadius=\"8px\"\n            h=\"40px\"\n            px=\"12px\"\n          >\n            <Text\n              color=\"$title\"\n              flex=\"1\"\n              typography=\"devup24Body14Regular\"\n            >\n              {Value}\n            </Text>\n          </Flex>\n          {ShowHelper && (\n            <Flex\n              alignItems=\"center\"\n              gap=\"4px\"\n            >\n              <Box\n                bg=\"$fg\"\n                boxSize=\"16px\"\n                flexShrink=\"0\"\n                maskImage=\"url(/icons/state-error-image.svg)\"\n                maskPos=\"center\"\n                maskRepeat=\"no-repeat\"\n                maskSize=\"contain\"\n              />\n              <Text\n                color=\"$fg\"\n                flex=\"1\"\n                overflowWrap=\"break-word\"\n                textWrap=\"pretty\"\n                typography=\"devup24Caption12Regular\"\n                wordBreak=\"keep-all\"\n              >\n                {Helper}\n              </Text>\n            </Flex>\n          )}\n        </VStack>\n      )}\n      {State === \"Focus\" && (\n        <VStack\n          flexShrink=\"0\"\n          gap=\"8px\"\n          maxW=\"100%\"\n          w=\"320px\"\n        >\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14SemiBold\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n          <Flex\n            alignItems=\"center\"\n            bg=\"$surface\"\n            border=\"solid 2px $ring\"\n            borderRadius=\"8px\"\n            h=\"40px\"\n            px=\"12px\"\n          >\n            <Text\n              color=\"$title\"\n              flex=\"1\"\n              typography=\"devup24Body14Regular\"\n            >\n              {Value}\n            </Text>\n          </Flex>\n          {ShowHelper && (\n            <Flex\n              alignItems=\"center\"\n            >\n              <Box\n                boxSize=\"16px\"\n                display=\"none\"\n                flexShrink=\"0\"\n                visibility=\"hidden\"\n              />\n              <Text\n                color=\"$sub\"\n                flex=\"1\"\n                overflowWrap=\"break-word\"\n                textWrap=\"pretty\"\n                typography=\"devup24Caption12Regular\"\n                wordBreak=\"keep-all\"\n              >\n                {Helper}\n              </Text>\n            </Flex>\n          )}\n        </VStack>\n      )}\n    </>\n  )\n}"
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "figmaFileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "devupMcp": "0.23.0+12c617880feaf210a9ac8e092074c627b6f2140c",
+  "exportedAt": "2026-12-21T03:05:00Z",
+  "tokenRenames": {
+    "$default": "$textDefault",
+    "$fg": "$danger"
+  },
+  "components": [
+    {
+      "mainComponent": "4:788",
+      "name": "Button",
+      "file": "src/components/common/Button.tsx",
+      "generated": ".devup/exports/4-788.component.tsx",
+      "artifactId": "wx_hWIyZDFm1lkNeE9wjHHr89EJim4UvjAFfU6wK1gY",
+      "states": [
+        "hover",
+        "focus-visible",
+        "disabled"
+      ],
+      "gaps": [
+        "active state not drawn",
+        "Danger hover equals default in Figma"
+      ]
+    },
+    {
+      "mainComponent": "4:850",
+      "name": "Text Field",
+      "file": "src/components/common/TextField.tsx",
+      "generated": ".devup/exports/4-850.component.tsx",
+      "artifactId": "wx_hWIyZokvMAlH6NXLDMUPobvn1273_NHUZwQiUtcQ",
+      "states": [
+        "focus-within",
+        "error",
+        "disabled"
+      ],
+      "gaps": [
+        "hover and placeholder colour not drawn"
+      ]
+    },
+    {
+      "mainComponent": "4:864",
+      "name": "Select",
+      "file": "src/components/common/Select.tsx",
+      "generated": ".devup/exports/4-864.component.tsx",
+      "artifactId": "wx_hWIyZv_C23pZfN2Iv43i2moSxtv6KJ3_4E2eknI4",
+      "states": [
+        "focus-within",
+        "disabled"
+      ],
+      "gaps": [
+        "hover not drawn"
+      ]
+    },
+    {
+      "mainComponent": "4:874",
+      "name": "Checkbox",
+      "file": "src/components/common/Checkbox.tsx",
+      "generated": ".devup/exports/4-874.component.tsx",
+      "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
+      "states": [
+        "checked",
+        "focus-visible"
+      ],
+      "gaps": [
+        "hover, disabled not drawn; focus ring reuses Button focus"
+      ]
+    },
+    {
+      "mainComponent": "4:879",
+      "name": "Toggle",
+      "file": "src/components/common/Toggle.tsx",
+      "generated": ".devup/exports/4-879.component.tsx",
+      "artifactId": "wx_hWIyZn455yhsqlmUAjj7RMYrEMVAgVcET9689Ov0",
+      "states": [
+        "checked",
+        "focus-visible"
+      ],
+      "gaps": [
+        "hover, disabled not drawn; focus ring reuses Button focus"
+      ]
+    },
+    {
+      "mainComponent": "4:658",
+      "name": "Status Badge",
+      "file": "src/components/common/StatusBadge.tsx",
+      "generated": ".devup/exports/4-658.component.tsx",
+      "artifactId": "wx_hWIyZEcPW4gY-ZUK-1ry3qmT3961e6RFPt9er524",
+      "states": [],
+      "gaps": []
+    },
+    {
+      "mainComponent": "4:816",
+      "name": "Nav Item",
+      "file": "src/components/common/NavItem.tsx",
+      "generated": ".devup/exports/4-816.component.tsx",
+      "artifactId": "wx_hWIyZuX9IZkFCiugoq1QppGZXHndRbgl0mXHuz6E",
+      "states": [
+        "hover",
+        "selected (aria-current)",
+        "focus-visible"
+      ],
+      "gaps": [
+        "focus ring reuses Button focus"
+      ]
+    },
+    {
+      "mainComponent": "Icon/* (4:271-4:484, 72)",
+      "name": "Icon",
+      "file": "src/components/common/Icon.tsx",
+      "generated": "public/icons/*.svg",
+      "artifactId": null,
+      "states": [],
+      "gaps": []
+    }
+  ],
+  "pending": [
+    {
+      "mainComponent": "4:1026",
+      "name": "Admin / Sidebar",
+      "reason": "devup-mcp componentTsx/tsx DEVUP_CODEGEN_FAILED (JSX syntax) on frames 4:1040, 4:1048; assemble from section exports"
+    },
+    {
+      "mainComponent": "4:1119",
+      "name": "Admin / Header",
+      "reason": "devup-mcp DEVUP_CODEGEN_FAILED on frame 4:1122; assemble from section exports"
+    }
+  ]
+}

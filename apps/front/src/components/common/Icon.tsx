@@ -1,0 +1,107 @@
+import { Box } from '@devup-ui/react'
+
+export const iconNames = [
+  'arrow-clockwise',
+  'arrow-left',
+  'arrow-up-right',
+  'bell',
+  'book-open-text',
+  'broadcast',
+  'buildings',
+  'calendar-blank',
+  'calendar-dots',
+  'caret-down-bold',
+  'caret-down',
+  'caret-left',
+  'caret-right',
+  'caret-up',
+  'certificate',
+  'chat-circle-text',
+  'check-bold',
+  'check-circle-fill',
+  'check-circle',
+  'check',
+  'clock-countdown-fill',
+  'clock-countdown',
+  'clock',
+  'code',
+  'copy',
+  'dots-three',
+  'envelope-simple',
+  'eye',
+  'flask',
+  'funnel-simple',
+  'gear-six',
+  'globe-simple',
+  'heartbeat',
+  'info-fill',
+  'info',
+  'key',
+  'lightning',
+  'link-simple',
+  'list',
+  'lock-simple',
+  'magnifying-glass',
+  'moon',
+  'pause-circle-fill',
+  'pause-circle',
+  'pause',
+  'pencil-simple',
+  'play',
+  'plugs-connected',
+  'plus',
+  'question',
+  'seal-check-fill',
+  'seal-check',
+  'shield-check',
+  'sign-out',
+  'siren',
+  'squares-four',
+  'sun',
+  'tag',
+  'translate',
+  'trash',
+  'user-circle',
+  'warning-circle-fill',
+  'warning-circle',
+  'warning-fill',
+  'warning',
+  'wifi-slash',
+  'wrench-fill',
+  'wrench',
+  'x-bold',
+  'x-circle-fill',
+  'x-circle',
+  'x',
+] as const
+
+export type IconName = (typeof iconNames)[number]
+
+export interface IconProps {
+  name: IconName
+  size?: string
+  bg?: string
+  className?: string
+}
+
+/** Icon/* components (Figma D2), exported as SVG masks under /icons. */
+export function Icon({
+  name,
+  size = '20px',
+  bg = 'currentColor',
+  className,
+}: IconProps) {
+  return (
+    <Box
+      aria-hidden
+      bg={bg}
+      boxSize={size}
+      className={className}
+      flexShrink="0"
+      maskImage={`url(/icons/${name}.svg)`}
+      maskPos="center"
+      maskRepeat="no-repeat"
+      maskSize="contain"
+    />
+  )
+}

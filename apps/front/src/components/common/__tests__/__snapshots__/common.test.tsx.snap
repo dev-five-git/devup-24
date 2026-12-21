@@ -1,0 +1,215 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`Button renders a native button with type=button by default 1`] = `
+"<div>
+  <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255 background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      저장
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`Button keeps submit type, disabled state and icon 1`] = `
+"<div>
+  <button type="submit" disabled="" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-6px--255 height-0-32px--255 padding-right-0-16px--255 padding-left-0-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $disabled; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/plus.svg);">
+    </div>
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Caption12SemiBold">
+      추가
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`Button renders primary variant 1`] = `
+"<div>
+  <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255 background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      버튼
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`Button renders secondary variant 1`] = `
+"<div>
+  <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      버튼
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`Button renders ghost variant 1`] = `
+"<div>
+  <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      버튼
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`Button renders danger variant 1`] = `
+"<div>
+  <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255 background-0-_dl_danger--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_danger-_a__c_hover_c_not_lp__c_disabled_rp_-255 ">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      버튼
+    </span>
+  </button>
+</div>"
+`;
+
+exports[`TextField links label, input and helper 1`] = `
+"<div>
+  <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 320px;">
+    <label for="name" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+      이름
+    </label>
+    <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+      <input aria-describedby="name-message" id="name" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " name="name">
+    </div>
+    <div class="display-0-flex--0 align-items-0-center--255 ">
+      <span id="name-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
+        최대 100자
+      </span>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`TextField marks errors 1`] = `
+"<div>
+  <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 320px;">
+    <label for="name" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+      이름
+    </label>
+    <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_2px_s__dl_danger--255">
+      <input aria-describedby="name-message" aria-invalid="true" id="name" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular ">
+    </div>
+    <div class="display-0-flex--0 align-items-0-center--255 gap-0-4px--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $danger; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/warning-circle-fill.svg);">
+      </div>
+      <span id="name-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_danger--255">
+        이름을 입력해 주세요
+      </span>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Select renders a native select with options 1`] = `
+"<div>
+  <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 200px;">
+    <select aria-label="주기" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-left-0-12px--255 padding-right-0-34px--255 typo-devup24Body14Regular ">
+      <option value="30">
+        30초
+      </option>
+      <option value="60">
+        60초
+      </option>
+    </select>
+    <div class="pointer-events-0-none--255 position-0-absolute--255 right-0-10px--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $sub; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Checkbox and Toggle renders a labelled native checkbox 1`] = `
+"<div>
+  <label class="display-0-flex--0 align-items-0-center--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255">
+    <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+      <input class="background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 " type="checkbox" checked="">
+      <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+        </div>
+      </div>
+    </div>
+    <span class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+      Slack #장애알림
+    </span>
+  </label>
+</div>"
+`;
+
+exports[`Checkbox and Toggle renders the toggle as a native checkbox 1`] = `
+"<div>
+  <input aria-label="응답 글자 확인" class="background-0-_h_FFF-_a__c__c_before-255 border-radius-0-50_pc_-_a__c__c_before-255 width-0-16px-_a__c__c_before-255 height-0-16px-_a__c__c_before-255 content-0--_a__c__c_before-255 left-0-2px-_a__c__c_before-255 position-0-absolute-_a__c__c_before-255 top-0-2px-_a__c__c_before-255 background-0-_dl_primary-_a__c_checked-255 left-0-18px-_a__c_checked_c__c_before-255 cursor-0-not-allowed-_a__c_disabled-255 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_strong--255 border-radius-0-999px--255 cursor-0-pointer--255 flex-shrink-0-0--255 height-0-20px--255 margin-0-0--255 position-0-relative--255 width-0-36px--255 " type="checkbox">
+</div>"
+`;
+
+exports[`NavItem marks the current page 1`] = `
+"<div>
+  <a class="display-0-flex--0 box-shadow-0-0_s_0_s_0_s_2px_s__h_FFF_cm_0_s_0_s_0_s_4px_s__h_552AFF-_a__c_focus-visible-255 outline-0-none-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 width-0-208px--255" href="/" aria-current="page">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $primary; --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/squares-four.svg);">
+    </div>
+    <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+      대시보드
+    </span>
+  </a>
+</div>"
+`;
+
+exports[`StatusBadge and Icon renders up 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusUpBg--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $statusUpFg; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+    </div>
+    <span class="color-0---255 overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255" style="--color-0-: $statusUpFg;">
+      정상
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`StatusBadge and Icon renders down 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusDownBg--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $statusDownFg; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+    </div>
+    <span class="color-0---255 overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255" style="--color-0-: $statusDownFg;">
+      장애
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`StatusBadge and Icon renders pending 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusPendingBg--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $statusPendingFg; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
+    </div>
+    <span class="color-0---255 overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255" style="--color-0-: $statusPendingFg;">
+      확인 중
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`StatusBadge and Icon renders maintenance 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusMaintenanceBg--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $statusMaintenanceFg; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/wrench-fill.svg);">
+    </div>
+    <span class="color-0---255 overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255" style="--color-0-: $statusMaintenanceFg;">
+      점검 중
+    </span>
+  </div>
+</div>"
+`;
+
+exports[`StatusBadge and Icon renders paused 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusPausedBg--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: $statusPausedFg; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
+    </div>
+    <span class="color-0---255 overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255" style="--color-0-: $statusPausedFg;">
+      일시 정지
+    </span>
+  </div>
+</div>"
+`;

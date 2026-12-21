@@ -1,0 +1,375 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:874",
+  "output": "componentTsx",
+  "nodes": {
+    "4:866": {
+      "elementIndex": 3,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "h=\"40px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Center",
+        "Text",
+        "Flex",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:868": {
+      "elementIndex": 5,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"#FFF\"",
+        "boxSize=\"14px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-check-bold.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Center",
+        "Text",
+        "Flex",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    },
+    "4:871": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "gap=\"8px\"",
+        "h=\"40px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Center",
+        "Text",
+        "Flex",
+        "Center",
+        "Box",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "4:868",
+      "mainComponentId": "4:481",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:868;4:480",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {},
+          "color": {
+            "b": 1,
+            "g": 1,
+            "r": 1
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"11.38px\"",
+        "h=\"8.31px\"",
+        "bg=\"#FFF\"",
+        "maskImage=\"url(/icons/icon-check-bold-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "4:874",
+      "role": "checkbox",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "version": 2,
+    "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
+    "snapshotFingerprint": "3a5d4613f52fa4f01f2f6870d779f852dc34a00cd13e4c6d9c840cbb077d8b9d",
+    "scopeNodeIds": [
+      "4:874"
+    ],
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "id": "palette-state-review:4:868",
+        "kind": "palette-state-review",
+        "nodeId": "4:868",
+        "name": "Icon/check-bold",
+        "confidence": "heuristic",
+        "classification": "implementation-recommendation",
+        "evidence": {
+          "overrideFields": [
+            "fills"
+          ],
+          "mainComponentId": "4:481"
+        },
+        "intentBasis": "visual-inference",
+        "capturedPrototypeActions": [],
+        "figmaAnimationVerified": false,
+        "implemented": false,
+        "runtimeVerified": false,
+        "implementation": {
+          "review": [
+            "default",
+            "hover",
+            "active",
+            "focus-visible",
+            "disabled",
+            "border",
+            "text",
+            "icon"
+          ],
+          "source": "captured variant states and actual project theme tokens",
+          "rule": "a colour override must not inherit the master's unrelated colour family",
+          "derivation": "do not invent a matching shade suffix; record any chosen fallback policy separately from Figma evidence",
+          "verify": [
+            "default/hover/press/keyboard focus computed colours",
+            "disabled/pending",
+            "instance colour overrides"
+          ]
+        },
+        "guide": "devup://guide/usage#behavior-and-data-contracts"
+      }
+    ],
+    "aggregateCandidates": [
+      {
+        "id": "palette-state-review:4:868",
+        "kind": "palette-state-review",
+        "nodeId": "4:868"
+      }
+    ],
+    "aggregateBindingKeys": [],
+    "coverageReceipt": {
+      "payload": {
+        "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
+        "snapshotFingerprint": "3a5d4613f52fa4f01f2f6870d779f852dc34a00cd13e4c6d9c840cbb077d8b9d",
+        "scopeNodeIds": [
+          "4:874"
+        ],
+        "complete": true,
+        "pageCount": 1,
+        "candidates": [
+          {
+            "id": "palette-state-review:4:868",
+            "kind": "palette-state-review",
+            "nodeId": "4:868"
+          }
+        ],
+        "bindingKeys": []
+      },
+      "signature": "a12fffe27592038daab8a5a782718267d91703c76a35dcb12b46c3012e62d1c0"
+    },
+    "dataBindings": [],
+    "pageContracts": [],
+    "implemented": false,
+    "runtimeVerified": false,
+    "requiresReview": true,
+    "pagination": {
+      "pageIndex": 0,
+      "complete": true,
+      "accumulatedNodes": 9,
+      "cursorBudgetExceeded": false,
+      "nextAction": null
+    },
+    "evidenceLimits": {
+      "nodesScanned": 9,
+      "maxNodes": 8192,
+      "maxCandidates": 128,
+      "truncated": false
+    },
+    "guide": "devup://guide/usage#behavior-and-data-contracts"
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "componentTsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:866",
+            "4:868",
+            "4:871"
+          ],
+          "assetUrls": [
+            "/icons/icon-check-bold.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "4:871",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "4:866",
+              "elementIndex": 3,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "4:868",
+              "elementIndex": 5,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:874"
+  ],
+  "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
+  "generatedStyles": [
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1.5px $strong\"",
+        "borderRadius": "borderRadius=\"4px\"",
+        "boxSize": "boxSize=\"20px\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"40px\""
+      }
+    },
+    {
+      "tag": "Center",
+      "props": {
+        "bg": "bg=\"$primary\"",
+        "borderRadius": "borderRadius=\"4px\"",
+        "boxSize": "boxSize=\"20px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"#FFF\"",
+        "boxSize": "boxSize=\"14px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-check-bold.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14Regular\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Center, Flex, Text } from \"@devup-ui/react\";\n\nexport interface CheckboxProps {\n  Checked: 'True' | 'False'\n  Label?: string\n}\n\nexport function Checkbox({ Checked, Label = \"Slack #장애알림\" }: CheckboxProps) {\n  return (\n    <>\n      {Checked === \"False\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$surface\"\n            border=\"solid 1.5px $strong\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          />\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n      {Checked === \"True\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$primary\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          >\n            <Box\n              bg=\"#FFF\"\n              boxSize=\"14px\"\n              flexShrink=\"0\"\n              maskImage=\"url(/icons/icon-check-bold.svg)\"\n              maskPos=\"center\"\n              maskRepeat=\"no-repeat\"\n              maskSize=\"contain\"\n            />\n          </Center>\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n    </>\n  )\n}"
+}

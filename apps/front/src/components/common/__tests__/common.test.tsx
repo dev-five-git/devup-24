@@ -1,0 +1,163 @@
+import { describe, expect, it, mock } from 'bun:test'
+import { render } from 'bun-test-env-dom'
+
+import { Button } from '../Button'
+import { Checkbox } from '../Checkbox'
+import { Icon } from '../Icon'
+import { Select } from '../Select'
+import { StatusBadge } from '../StatusBadge'
+import { TextField } from '../TextField'
+import { Toggle } from '../Toggle'
+
+mock.module('next/link', () => ({
+  default: ({ children, ...props }: React.ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+}))
+
+const { NavItem } = await import('../NavItem')
+
+describe('Button', () => {
+  it('renders a native button with type=button by default', () => {
+    const { container } = render(<Button>저장</Button>)
+    const button = container.querySelector('button')
+    expect(button?.getAttribute('type')).toBe('button')
+    expect(button?.textContent).toBe('저장')
+    expect(container).toMatchSnapshot()
+  })
+
+  it('keeps submit type, disabled state and icon', () => {
+    const { container } = render(
+      <Button disabled icon="plus" size="sm" type="submit" variant="secondary">
+        추가
+      </Button>,
+    )
+    const button = container.querySelector('button')
+    expect(button?.getAttribute('type')).toBe('submit')
+    expect(button?.disabled).toBe(true)
+    expect(button?.querySelector('[aria-hidden]')).not.toBeNull()
+    expect(container).toMatchSnapshot()
+  })
+
+  it.each(['primary', 'secondary', 'ghost', 'danger'] as const)(
+    'renders %s variant',
+    (variant) => {
+      const { container } = render(<Button variant={variant}>버튼</Button>)
+      expect(container).toMatchSnapshot()
+    },
+  )
+})
+
+describe('TextField', () => {
+  it('links label, input and helper', () => {
+    const { container } = render(
+      <TextField helper="최대 100자" id="name" label="이름" name="name" />,
+    )
+    const input = container.querySelector('input')
+    expect(container.querySelector('label')?.getAttribute('for')).toBe('name')
+    expect(input?.id).toBe('name')
+    expect(input?.getAttribute('aria-describedby')).toBe('name-message')
+    expect(input?.hasAttribute('aria-invalid')).toBe(false)
+    expect(container).toMatchSnapshot()
+  })
+
+  it('marks errors', () => {
+    const { container } = render(
+      <TextField error="이름을 입력해 주세요" id="name" label="이름" />,
+    )
+    const input = container.querySelector('input')
+    expect(input?.getAttribute('aria-invalid')).toBe('true')
+    expect(container.querySelector('#name-message')?.textContent).toBe(
+      '이름을 입력해 주세요',
+    )
+    expect(container).toMatchSnapshot()
+  })
+
+  it('generates an id when none is given', () => {
+    const { container } = render(<TextField label="이름" />)
+    const input = container.querySelector('input')
+    expect(input?.id).not.toBe('')
+    expect(container.querySelector('label')?.getAttribute('for')).toBe(
+      input?.id ?? null,
+    )
+  })
+})
+
+describe('Select', () => {
+  it('renders a native select with options', () => {
+    const { container } = render(
+      <Select aria-label="주기" defaultValue="60">
+        <option value="30">30초</option>
+        <option value="60">60초</option>
+      </Select>,
+    )
+    expect(container.querySelector('select')?.value).toBe('60')
+    expect(container).toMatchSnapshot()
+  })
+})
+
+describe('Checkbox and Toggle', () => {
+  it('renders a labelled native checkbox', () => {
+    const { container } = render(
+      <Checkbox defaultChecked label="Slack #장애알림" />,
+    )
+    const input = container.querySelector('input')
+    expect(input?.type).toBe('checkbox')
+    expect(input?.checked).toBe(true)
+    expect(container.querySelector('label')?.textContent).toBe(
+      'Slack #장애알림',
+    )
+    expect(container).toMatchSnapshot()
+  })
+
+  it('renders the toggle as a native checkbox', () => {
+    const { container } = render(<Toggle aria-label="응답 글자 확인" />)
+    const input = container.querySelector('input')
+    expect(input?.type).toBe('checkbox')
+    expect(input?.getAttribute('aria-label')).toBe('응답 글자 확인')
+    expect(container).toMatchSnapshot()
+  })
+})
+
+describe('NavItem', () => {
+  it('marks the current page', () => {
+    const { container } = render(
+      <NavItem current href="/" icon="squares-four" label="대시보드" />,
+    )
+    const link = container.querySelector('a')
+    expect(link?.getAttribute('href')).toBe('/')
+    expect(link?.getAttribute('aria-current')).toBe('page')
+    expect(container).toMatchSnapshot()
+  })
+
+  it('shows a count badge', () => {
+    const { container } = render(
+      <NavItem count={2} href="/incidents" icon="siren" label="장애 이력" />,
+    )
+    const link = container.querySelector('a')
+    expect(link?.hasAttribute('aria-current')).toBe(false)
+    expect(link?.textContent).toBe('장애 이력2')
+  })
+})
+
+describe('StatusBadge and Icon', () => {
+  it.each(['up', 'down', 'pending', 'maintenance', 'paused'] as const)(
+    'renders %s',
+    (status) => {
+      const { container } = render(<StatusBadge status={status} />)
+      expect(container).toMatchSnapshot()
+    },
+  )
+
+  it('uses a custom label', () => {
+    const { container } = render(<StatusBadge label="정상 운영" status="up" />)
+    expect(container.textContent).toBe('정상 운영')
+  })
+
+  it('hides icons from assistive technology', () => {
+    const { container } = render(<Icon className="x" name="bell" />)
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe(
+      'true',
+    )
+  })
+})
