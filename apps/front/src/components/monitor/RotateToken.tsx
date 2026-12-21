@@ -6,6 +6,7 @@ import { useRef, useState } from 'react'
 import { rotateToken } from '@/app/(admin)/monitors/[id]/actions'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 
@@ -27,7 +28,7 @@ export function RotateToken({ id }: { id: number }) {
     dialog.current?.showModal()
   }
   function close() {
-    dialog.current?.close()
+    closeDialog(dialog.current)
   }
 
   return (
@@ -44,6 +45,7 @@ export function RotateToken({ id }: { id: number }) {
         borderRadius="16px"
         boxShadow="0 16px 48px 0 #12121A33"
         maxW="calc(100% - 32px)"
+        onCancel={escapeDialog}
         p="24px"
         selectors={{
           '&::backdrop': {

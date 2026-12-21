@@ -63,10 +63,10 @@ export default async function MonitorPage({
       />
       <VStack
         as="main"
-        gap={['16px', null, null, null, '24px']}
-        pb={['24px', null, null, null, '40px']}
-        pt={['16px', null, null, null, '24px']}
-        px={['16px', null, null, null, '32px']}
+        gap={['16px', null, '24px']}
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
+        px={['16px', null, '32px']}
       >
         <MonitorHeading
           impact={data.impact}
@@ -107,7 +107,7 @@ export default async function MonitorPage({
           </>
         ) : (
           <>
-            <Box display={['block', null, null, null, 'none']}>
+            <Box display={['block', null, 'none']}>
               <MobileMonitorStats
                 avgLatency24h={m.uptime.avgLatency24h ?? null}
                 certExpiresAt={https ? (m.certExpiresAt ?? null) : undefined}
@@ -118,7 +118,7 @@ export default async function MonitorPage({
                 uptime30d={m.uptime.d30 ?? null}
               />
             </Box>
-            <Box display={['none', null, null, null, 'block']}>
+            <Box display={['none', null, 'block']}>
               <MonitorStats
                 avgLatency24h={m.uptime.avgLatency24h ?? null}
                 cert={
@@ -149,7 +149,7 @@ export default async function MonitorPage({
             />
           </>
         )}
-        <Box display={['block', null, null, null, 'none']}>
+        <Box display={['block', null, 'none']}>
           <MobileRecentChecks
             items={data.mobileHistory.items}
             job={job}
@@ -160,7 +160,7 @@ export default async function MonitorPage({
             total={data.mobileHistory.total}
           />
         </Box>
-        <Box display={['none', null, null, null, 'block']}>
+        <Box display={['none', null, 'block']}>
           <CheckHistory
             failedOnly={data.failedOnly}
             history={data.history}
@@ -172,7 +172,7 @@ export default async function MonitorPage({
           />
         </Box>
         {/* 04-M draws no 최근 장애 on Mobile 360. */}
-        <Box display={['none', null, null, null, 'block']}>
+        <Box display={['none', null, 'block']}>
           <RecentIncidents
             incidents={data.incidents}
             now={data.now}

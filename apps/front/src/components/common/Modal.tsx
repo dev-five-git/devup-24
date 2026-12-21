@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import { Icon } from './Icon'
+import { closeDialog } from './leave'
 import { DISCARD, useConfirm } from './useConfirm'
 
 /**
@@ -44,7 +45,7 @@ export function Modal({
   const { confirm, dialog: asking } = useConfirm()
   async function requestClose() {
     if (dirty && !(await confirm(DISCARD))) return
-    onClose()
+    closeDialog(dialog.current, onClose)
   }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
     // Esc: the dialog would close itself; it asks first instead.

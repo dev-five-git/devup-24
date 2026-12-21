@@ -5,6 +5,7 @@ import { useRef } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 
 export interface FailedRow {
@@ -27,7 +28,7 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
     dialog.current?.showModal()
   }
   function close() {
-    dialog.current?.close()
+    closeDialog(dialog.current)
   }
   return (
     <>
@@ -43,6 +44,7 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
         borderRadius="16px"
         boxShadow="0 16px 48px 0 #12121A33"
         maxW="calc(100% - 32px)"
+        onCancel={escapeDialog}
         p="24px"
         selectors={{
           '&::backdrop': {

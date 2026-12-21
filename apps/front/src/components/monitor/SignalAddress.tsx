@@ -52,7 +52,7 @@ export function SignalAddress({ monitorId, url }: SignalAddressProps) {
         </Text>
       </VStack>
       <Flex alignItems="flex-start" flexWrap="wrap" gap="8px">
-        <Box flex="1" minW={['100%', null, null, null, '0']}>
+        <Box flex="1" minW={['100%', null, '0']}>
           <CopyField command={url} />
         </Box>
         <RotateToken id={monitorId} />

@@ -2,6 +2,7 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { TableScroll } from '@/components/common/TableScroll'
 import { Toggle } from '@/components/common/Toggle'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
@@ -139,119 +140,127 @@ export function CheckHistory({
           </Flex>
         </AutoSubmit>
       </Flex>
-      <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
-        <VisuallyHidden as="caption">{title}</VisuallyHidden>
-        <Box as="thead" bg="$subtle">
-          <Box as="tr" borderBottom="solid 1px $borderDefault" h="40px">
-            {columns.map((c, i) => (
-              <Box
-                key={c.label}
-                as="th"
-                p="0"
-                pl={i === 0 ? '20px' : '0'}
-                scope="col"
-                textAlign="left"
-                w={c.w}
-              >
-                <Text
-                  color="$sub"
-                  typography="devup24Caption12SemiBold"
-                  whiteSpace="pre"
+      <TableScroll>
+        <Box
+          as="table"
+          borderCollapse="collapse"
+          minW={job ? '800px' : '688px'}
+          tableLayout="fixed"
+          w="100%"
+        >
+          <VisuallyHidden as="caption">{title}</VisuallyHidden>
+          <Box as="thead" bg="$subtle">
+            <Box as="tr" borderBottom="solid 1px $borderDefault" h="40px">
+              {columns.map((c, i) => (
+                <Box
+                  key={c.label}
+                  as="th"
+                  p="0"
+                  pl={i === 0 ? '20px' : '0'}
+                  scope="col"
+                  textAlign="left"
+                  w={c.w}
                 >
-                  {c.label}
-                </Text>
+                  <Text
+                    color="$sub"
+                    typography="devup24Caption12SemiBold"
+                    whiteSpace="pre"
+                  >
+                    {c.label}
+                  </Text>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+          <Box as="tbody">
+            {history.items.length === 0 && (
+              <Box as="tr">
+                <Box
+                  as="td"
+                  colSpan={columns.length}
+                  px="20px"
+                  py="20px"
+                  textAlign="center"
+                >
+                  <Text color="$sub" typography="devup24Body14Regular">
+                    {
+                      {
+                        check: failedOnly
+                          ? '실패한 확인이 없습니다.'
+                          : '아직 확인 기록이 없습니다.',
+                        job: failedOnly
+                          ? '실패한 기록이 없습니다.'
+                          : '아직 신호 기록이 없습니다.',
+                      }[job ? 'job' : 'check']
+                    }
+                  </Text>
+                </Box>
+              </Box>
+            )}
+            {history.items.map((item) => (
+              <Box
+                key={item.checkedAt}
+                as="tr"
+                borderBottom="solid 1px $borderDefault"
+                h="44px"
+              >
+                <Box as="td" p="0" pl="20px">
+                  <Text
+                    color="$title"
+                    typography="devup24Body14Medium"
+                    whiteSpace="pre"
+                  >
+                    {job
+                      ? dayTime(item.checkedAt, timezone)
+                      : checkTime(item.checkedAt, timezone, now)}
+                  </Text>
+                </Box>
+                <Box as="td" p="0">
+                  <Flex alignItems="center" gap="6px">
+                    <Icon
+                      bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
+                      name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
+                      size="16px"
+                    />
+                    <Text
+                      color={item.ok ? '$statusUpFg' : '$statusDownFg'}
+                      typography="devup24Body14SemiBold"
+                      whiteSpace="pre"
+                    >
+                      {item.ok ? '성공' : '실패'}
+                    </Text>
+                  </Flex>
+                </Box>
+                <Box as="td" p="0">
+                  <Text
+                    color="$textDefault"
+                    typography="devup24Body14Regular"
+                    whiteSpace="pre"
+                  >
+                    {job
+                      ? item.durationSeconds == null
+                        ? '-'
+                        : duration(item.durationSeconds)
+                      : latencyLabel(item.latencyMs)}
+                  </Text>
+                </Box>
+                <Box as="td" p="0" pr="20px">
+                  <Text
+                    color="$textDefault"
+                    display="block"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                    typography="devup24Body14Regular"
+                    whiteSpace="nowrap"
+                  >
+                    {item.text}
+                  </Text>
+                </Box>
               </Box>
             ))}
           </Box>
         </Box>
-        <Box as="tbody">
-          {history.items.length === 0 && (
-            <Box as="tr">
-              <Box
-                as="td"
-                colSpan={columns.length}
-                px="20px"
-                py="20px"
-                textAlign="center"
-              >
-                <Text color="$sub" typography="devup24Body14Regular">
-                  {
-                    {
-                      check: failedOnly
-                        ? '실패한 확인이 없습니다.'
-                        : '아직 확인 기록이 없습니다.',
-                      job: failedOnly
-                        ? '실패한 기록이 없습니다.'
-                        : '아직 신호 기록이 없습니다.',
-                    }[job ? 'job' : 'check']
-                  }
-                </Text>
-              </Box>
-            </Box>
-          )}
-          {history.items.map((item) => (
-            <Box
-              key={item.checkedAt}
-              as="tr"
-              borderBottom="solid 1px $borderDefault"
-              h="44px"
-            >
-              <Box as="td" p="0" pl="20px">
-                <Text
-                  color="$title"
-                  typography="devup24Body14Medium"
-                  whiteSpace="pre"
-                >
-                  {job
-                    ? dayTime(item.checkedAt, timezone)
-                    : checkTime(item.checkedAt, timezone, now)}
-                </Text>
-              </Box>
-              <Box as="td" p="0">
-                <Flex alignItems="center" gap="6px">
-                  <Icon
-                    bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
-                    name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
-                    size="16px"
-                  />
-                  <Text
-                    color={item.ok ? '$statusUpFg' : '$statusDownFg'}
-                    typography="devup24Body14SemiBold"
-                    whiteSpace="pre"
-                  >
-                    {item.ok ? '성공' : '실패'}
-                  </Text>
-                </Flex>
-              </Box>
-              <Box as="td" p="0">
-                <Text
-                  color="$textDefault"
-                  typography="devup24Body14Regular"
-                  whiteSpace="pre"
-                >
-                  {job
-                    ? item.durationSeconds == null
-                      ? '-'
-                      : duration(item.durationSeconds)
-                    : latencyLabel(item.latencyMs)}
-                </Text>
-              </Box>
-              <Box as="td" p="0" pr="20px">
-                <Text
-                  color="$textDefault"
-                  display="block"
-                  overflow="hidden"
-                  textOverflow="ellipsis"
-                  typography="devup24Body14Regular"
-                  whiteSpace="nowrap"
-                >
-                  {item.text}
-                </Text>
-              </Box>
-            </Box>
-          ))}
-        </Box>
-      </Box>
+      </TableScroll>
       {pages > 1 && (
         <Flex
           alignItems="center"

@@ -1,20 +1,26 @@
+'use client'
+
 import { Center, Flex, keyframes, Text } from '@devup-ui/react'
+import { useRef } from 'react'
 
 import { Icon } from './Icon'
+import { leave } from './leave'
 
+// 움직임 명세 32:26392: 8px up in 200ms. `translate` moves it on top of the centring transform.
 const toastIn = keyframes({
-  '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
-  '100%': { opacity: 1, transform: 'translate(-50%, 0)' },
+  '0%': { opacity: 0, translate: '0 8px' },
+  '100%': { opacity: 1, translate: '0 0' },
 })
 
 /** How long a success toast stays (fade included). */
 export const TOAST_MS = 4000
 
+// In over the first 200ms (5%) and out over the last 150ms (3.75%) of the 4 seconds.
 const toastLife = keyframes({
-  '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
-  '6%': { opacity: 1, transform: 'translate(-50%, 0)' },
-  '90%': { opacity: 1, transform: 'translate(-50%, 0)' },
-  '100%': { opacity: 0, transform: 'translate(-50%, 0)', visibility: 'hidden' },
+  '0%': { opacity: 0, translate: '0 8px' },
+  '5%': { opacity: 1, translate: '0 0' },
+  '96.25%': { opacity: 1 },
+  '100%': { opacity: 0, visibility: 'hidden' },
 })
 
 export interface ToastProps {
@@ -30,23 +36,32 @@ export interface ToastProps {
  */
 export function Toast({ tone, text, onClose }: ToastProps) {
   const danger = tone === 'danger'
+  const self = useRef<HTMLDivElement>(null)
+  // ✕ fades it over 150ms before it is taken away.
+  function close() {
+    if (self.current) leave(self.current, () => onClose?.())
+  }
   return (
     <Flex
+      ref={self}
       alignItems="center"
       animation={
         danger
-          ? `${toastIn} 240ms ease-out forwards`
+          ? `${toastIn} 200ms ease-out`
           : `${toastLife} ${TOAST_MS}ms ease-out forwards`
       }
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="8px"
       boxShadow="0 8px 24px 0 #12121A29"
+      data-motion="toast"
+      data-tone={tone}
       gap="8px"
       pl="16px"
       pointerEvents={danger ? 'auto' : 'none'}
       pr={danger ? '8px' : '16px'}
       py={danger ? '8px' : '12px'}
+      transform="translateX(-50%)"
     >
       <Icon
         bg={danger ? '$danger' : '$statusUpFg'}
@@ -72,7 +87,7 @@ export function Toast({ tone, text, onClose }: ToastProps) {
           borderRadius="6px"
           boxSize="28px"
           cursor="pointer"
-          onClick={onClose}
+          onClick={close}
           p="0"
           type="button"
         >

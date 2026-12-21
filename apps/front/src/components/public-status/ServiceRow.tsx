@@ -155,7 +155,12 @@ export function ServiceRow({
             {table ? '날짜별 표 접기' : '날짜별 표로 보기'}
           </Text>
         </Center>
-        <Box display={table ? 'block' : 'none'} id={tableId}>
+        <Box
+          data-motion="expand"
+          data-state={table ? 'open' : 'closed'}
+          display={table ? 'block' : 'none'}
+          id={tableId}
+        >
           {table && (
             <DayTable
               days={service.days}

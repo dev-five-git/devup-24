@@ -54,8 +54,8 @@ export function HeartbeatStats({
   return (
     // Four across on PC, two by two on Mobile 360; one height per row.
     <Grid
-      gap={['8px', null, null, null, '16px']}
-      gridTemplateColumns={['1fr 1fr', null, null, null, 'repeat(4, 1fr)']}
+      gap={['8px', null, '16px']}
+      gridTemplateColumns={['1fr 1fr', null, 'repeat(4, 1fr)']}
     >
       <StatCard
         label="마지막 신호"

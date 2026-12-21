@@ -80,7 +80,7 @@ export function SmtpForm({
             {state.message}
           </Text>
         )}
-        <Grid gap="16px" gridTemplateColumns="1fr 120px 160px">
+        <Grid gap="16px" gridTemplateColumns={['1fr', null, '1fr 120px 160px']}>
           <TextField
             error={state.errors.host}
             label="서버 주소"
@@ -103,7 +103,7 @@ export function SmtpForm({
             options={SECURITY}
           />
         </Grid>
-        <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+        <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
           <TextField
             autoComplete="off"
             label="아이디"

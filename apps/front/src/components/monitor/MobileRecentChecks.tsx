@@ -54,6 +54,53 @@ export function MobileRecentChecks({
   job = false,
 }: MobileRecentChecksProps) {
   const rows = items.slice(0, MOBILE_ROWS + MOBILE_MORE * more)
+  // Each 확인 기록 더 보기 adds its ten rows as one block that opens downward over 200ms
+  // (움직임 명세 32:26392); the blocks already there stay put.
+  const added = Array.from({ length: more }, (_, page) =>
+    rows.slice(
+      MOBILE_ROWS + MOBILE_MORE * page,
+      MOBILE_ROWS + MOBILE_MORE * (page + 1),
+    ),
+  ).filter((batch) => batch.length > 0)
+  function row(item: HistoryData['items'][number]) {
+    return (
+      <Flex
+        key={item.checkedAt}
+        alignItems="center"
+        borderTop="solid 1px $borderDefault"
+        gap="8px"
+        h="48px"
+        px="16px"
+      >
+        <Text color="$title" typography="devup24Body14Medium" whiteSpace="pre">
+          {eventTime(item.checkedAt, timezone, now)}
+        </Text>
+        <Icon
+          bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
+          name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
+          size="16px"
+        />
+        <Text
+          color={item.ok ? '$statusUpFg' : '$statusDownFg'}
+          typography="devup24Body14SemiBold"
+          whiteSpace="pre"
+        >
+          {item.ok ? '성공' : '실패'}
+        </Text>
+        <Text
+          color="$sub"
+          flex="1"
+          minW="0"
+          overflow="hidden"
+          textOverflow="ellipsis"
+          typography="devup24Body14Regular"
+          whiteSpace="nowrap"
+        >
+          {mobileDetail(item, job)}
+        </Text>
+      </Flex>
+    )
+  }
   return (
     <VStack
       bg="$surface"
@@ -83,46 +130,11 @@ export function MobileRecentChecks({
           {job ? '아직 신호 기록이 없습니다.' : '아직 확인 기록이 없습니다.'}
         </Text>
       )}
-      {rows.map((item) => (
-        <Flex
-          key={item.checkedAt}
-          alignItems="center"
-          borderTop="solid 1px $borderDefault"
-          gap="8px"
-          h="48px"
-          px="16px"
-        >
-          <Text
-            color="$title"
-            typography="devup24Body14Medium"
-            whiteSpace="pre"
-          >
-            {eventTime(item.checkedAt, timezone, now)}
-          </Text>
-          <Icon
-            bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
-            name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
-            size="16px"
-          />
-          <Text
-            color={item.ok ? '$statusUpFg' : '$statusDownFg'}
-            typography="devup24Body14SemiBold"
-            whiteSpace="pre"
-          >
-            {item.ok ? '성공' : '실패'}
-          </Text>
-          <Text
-            color="$sub"
-            flex="1"
-            minW="0"
-            overflow="hidden"
-            textOverflow="ellipsis"
-            typography="devup24Body14Regular"
-            whiteSpace="nowrap"
-          >
-            {mobileDetail(item, job)}
-          </Text>
-        </Flex>
+      {rows.slice(0, MOBILE_ROWS).map(row)}
+      {added.map((batch, page) => (
+        <VStack key={page} data-motion="grow">
+          {batch.map(row)}
+        </VStack>
       ))}
       {total > rows.length && (
         <Center

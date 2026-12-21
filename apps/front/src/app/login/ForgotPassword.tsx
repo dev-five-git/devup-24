@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 
 import type { IconName } from '@/components/common/Icon'
+import { closeDialog } from '@/components/common/leave'
 import { TextLink } from '@/components/common/TextLink'
 
 import { ForgotPasswordDialog } from './ForgotPasswordDialog'
@@ -41,7 +42,7 @@ export function ForgotPassword({
     dialog.current?.showModal()
   }
   function close() {
-    dialog.current?.close()
+    closeDialog(dialog.current)
   }
 
   return (

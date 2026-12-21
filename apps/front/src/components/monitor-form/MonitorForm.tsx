@@ -104,7 +104,7 @@ export function MonitorForm({
         </Flex>
       )}
       <FormCard title="기본 정보">
-        <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+        <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
           <TextField
             defaultValue={v.name}
             error={errors.name}

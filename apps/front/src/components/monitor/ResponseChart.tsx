@@ -184,11 +184,11 @@ export function ResponseChart({
     }
     return (
       <>
-        <Box display={['none', null, null, null, 'block']}>
+        <Box display={['none', null, 'block']}>
           <LineChart {...props} ticks={[...ticks, NOW_TICK]} />
         </Box>
         {/* Mobile 360: 00:00 · 12:00 · 지금 (04-M 11:11364). */}
-        <Box display={['block', null, null, null, 'none']}>
+        <Box display={['block', null, 'none']}>
           <LineChart
             {...props}
             compact
@@ -232,10 +232,10 @@ export function ResponseChart({
       <Text color="$sub" typography="devup24Caption12Regular">
         하루 평균 응답 시간
       </Text>
-      <Box display={['none', null, null, null, 'block']}>
+      <Box display={['none', null, 'block']}>
         <LineChart {...daySeries} ticks={days} />
       </Box>
-      <Box display={['block', null, null, null, 'none']}>
+      <Box display={['block', null, 'none']}>
         <LineChart
           {...daySeries}
           compact

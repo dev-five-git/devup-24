@@ -24,7 +24,9 @@ export function MonitorToolbar({
   tags: string[]
 }) {
   return (
-    <Flex alignItems="center" gap="8px" w="100%">
+    // 1024~1279 and 768~1023 (명세 32:26393): the search box gives way first (320 down to 200),
+    // then [감시 대상 추가] goes to its own line on the right rather than past the page edge.
+    <Flex alignItems="center" flexWrap="wrap" gap="8px" w="100%">
       <AutoSubmit
         key={[filter.q ?? '', filter.status ?? '', filter.tag ?? ''].join('\n')}
       >
@@ -33,6 +35,7 @@ export function MonitorToolbar({
           alignItems="center"
           aria-label="감시 대상 찾기"
           as="form"
+          flex="1"
           gap="8px"
         >
           <Flex
@@ -41,10 +44,11 @@ export function MonitorToolbar({
             bg="$surface"
             border="solid 1px $strong"
             borderRadius="8px"
+            flex="0 1 320px"
             gap="8px"
             h="40px"
+            minW="200px"
             px="12px"
-            w="320px"
           >
             <Icon bg="$sub" name="magnifying-glass" size="16px" />
             <Box
@@ -118,10 +122,11 @@ export function MonitorToolbar({
           필터 지우기
         </Button>
       )}
-      <Box flex="1" />
-      <Button href="/monitors/new" icon="plus">
-        감시 대상 추가
-      </Button>
+      <Box ml="auto">
+        <Button href="/monitors/new" icon="plus">
+          감시 대상 추가
+        </Button>
+      </Box>
     </Flex>
   )
 }

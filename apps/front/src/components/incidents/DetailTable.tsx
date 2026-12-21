@@ -1,6 +1,7 @@
 import { Box, Flex, Text } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
+import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 
 export interface DetailColumn {
@@ -29,9 +30,7 @@ export function DetailTable({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
-      // Narrower than the columns: the table scrolls inside the card (대표 02:01).
-      overflowX="auto"
-      pos="relative"
+      overflow="hidden"
     >
       <Flex alignItems="center" px="24px" py="16px">
         <Text
@@ -43,50 +42,52 @@ export function DetailTable({
           {title}
         </Text>
       </Flex>
-      <Box
-        as="table"
-        borderCollapse="collapse"
-        minW="640px"
-        tableLayout="fixed"
-        w="100%"
-      >
-        <VisuallyHidden as="caption">{title}</VisuallyHidden>
-        <Box as="thead" bg="$subtle">
-          <Box as="tr" h="36px">
-            {columns.map((c, i) => (
-              <Box
-                key={c.label}
-                as="th"
-                p="0"
-                pl={i === 0 ? '24px' : '12px'}
-                pr={i === columns.length - 1 ? '24px' : '0'}
-                scope="col"
-                textAlign="left"
-                w={c.w}
-              >
-                <Text
-                  color="$sub"
-                  typography="devup24Caption12SemiBold"
-                  whiteSpace="pre"
+      <TableScroll>
+        <Box
+          as="table"
+          borderCollapse="collapse"
+          minW="640px"
+          tableLayout="fixed"
+          w="100%"
+        >
+          <VisuallyHidden as="caption">{title}</VisuallyHidden>
+          <Box as="thead" bg="$subtle">
+            <Box as="tr" h="36px">
+              {columns.map((c, i) => (
+                <Box
+                  key={c.label}
+                  as="th"
+                  p="0"
+                  pl={i === 0 ? '24px' : '12px'}
+                  pr={i === columns.length - 1 ? '24px' : '0'}
+                  scope="col"
+                  textAlign="left"
+                  w={c.w}
                 >
-                  {c.label}
-                </Text>
+                  <Text
+                    color="$sub"
+                    typography="devup24Caption12SemiBold"
+                    whiteSpace="pre"
+                  >
+                    {c.label}
+                  </Text>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+          <Box as="tbody">
+            {empty ? (
+              <Box as="tr" borderTop="solid 1px $borderDefault">
+                <Box as="td" colSpan={columns.length} p="0">
+                  {empty}
+                </Box>
               </Box>
-            ))}
+            ) : (
+              children
+            )}
           </Box>
         </Box>
-        <Box as="tbody">
-          {empty ? (
-            <Box as="tr" borderTop="solid 1px $borderDefault">
-              <Box as="td" colSpan={columns.length} p="0">
-                {empty}
-              </Box>
-            </Box>
-          ) : (
-            children
-          )}
-        </Box>
-      </Box>
+      </TableScroll>
     </Box>
   )
 }

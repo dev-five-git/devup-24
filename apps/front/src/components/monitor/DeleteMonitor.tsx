@@ -6,6 +6,7 @@ import { type ChangeEvent, useRef, useState } from 'react'
 import { deleteMonitor } from '@/app/(admin)/monitors/[id]/actions'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { TextField } from '@/components/common/TextField'
 
 export interface DeleteMonitorProps {
@@ -42,7 +43,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   const [typed, setTyped] = useState('')
 
   function close() {
-    dialog.current?.close()
+    closeDialog(dialog.current)
   }
   function reset() {
     setTyped('')
@@ -54,7 +55,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   return (
     <>
       {/* On Mobile 360 [삭제] lives in the ⋯ sheet; the window stays here for both. */}
-      <Box display={['none', null, null, null, 'block']}>
+      <Box display={['none', null, 'block']}>
         <Button
           icon="trash"
           onClick={openDeleteMonitor}
@@ -74,6 +75,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         boxShadow="0 16px 48px 0 #12121A33"
         id={DIALOG_ID}
         maxW="calc(100% - 32px)"
+        onCancel={escapeDialog}
         onClose={reset}
         p="24px"
         selectors={{

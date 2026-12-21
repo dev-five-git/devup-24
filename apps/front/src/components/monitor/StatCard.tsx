@@ -25,10 +25,10 @@ export function StatCard({
       border="solid 1px $borderDefault"
       borderRadius="12px"
       flex="1"
-      gap={['4px', null, null, null, '6px']}
+      gap={['4px', null, '6px']}
       minW="0"
-      px={['14px', null, null, null, '20px']}
-      py={['12px', null, null, null, '16px']}
+      px={['14px', null, '20px']}
+      py={['12px', null, '16px']}
     >
       {/* Mobile 360 draws the smaller card of 04-M (11:11364). */}
       <Text

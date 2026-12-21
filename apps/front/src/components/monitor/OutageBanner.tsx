@@ -37,7 +37,7 @@ export function OutageBanner({
       action={
         <>
           {/* Mobile 360 keeps only the notice, across the banner (04-M 11:11364). */}
-          <Box display={['none', null, null, null, 'block']}>
+          <Box display={['none', null, 'block']}>
             <Button
               href={`/incidents/${incident.id}`}
               size="sm"
@@ -63,7 +63,7 @@ export function OutageBanner({
       title={`장애 ${ongoingFor(incident.startedAt, now)} · ${eventTime(incident.startedAt, timezone, now)}부터`}
       tone="danger"
     >
-      <Box as="span" display={['none', null, null, null, 'inline']}>
+      <Box as="span" display={['none', null, 'inline']}>
         첫 실패 이유:{' '}
       </Box>
       {incident.cause ?? '접속 실패'}

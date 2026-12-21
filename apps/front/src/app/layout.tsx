@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { GlobalStyles } from '@/components/common/GlobalStyles'
 import { MOTION_CSS } from '@/components/common/motion'
+import { TABLE_SCROLL_CSS } from '@/components/common/table-scroll'
 import { withBase } from '@/lib/base-path'
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default function RootLayout({
           rel="preload"
           type="font/woff2"
         />
-        <style>{MOTION_CSS}</style>
+        <style>{MOTION_CSS + TABLE_SCROLL_CSS}</style>
       </head>
       <body>
         <GlobalStyles />

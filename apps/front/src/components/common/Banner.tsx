@@ -31,7 +31,7 @@ export function Banner({
 }: BannerProps) {
   return (
     <Flex
-      alignItems={['stretch', null, null, null, 'center']}
+      alignItems={['stretch', null, 'center']}
       bg={
         {
           danger: '$statusDownBg',
@@ -47,16 +47,16 @@ export function Banner({
         }[tone]
       }
       borderRadius="8px"
-      flexDirection={['column', null, null, null, 'row']}
+      flexDirection={['column', null, 'row']}
       gap="12px"
       px="16px"
-      py={['16px', null, null, null, '12px']}
+      py={['16px', null, '12px']}
       w="100%"
     >
       <Flex
-        alignItems={['flex-start', null, null, null, 'center']}
+        alignItems={['flex-start', null, 'center']}
         flex="1"
-        gap={['10px', null, null, null, '12px']}
+        gap={['10px', null, '12px']}
       >
         <Icon
           bg={
@@ -92,18 +92,13 @@ export function Banner({
           </Text>
         </VStack>
         {close && (
-          <Box
-            display={['block', null, null, null, 'none']}
-            m="-12px -12px 0 0"
-          >
+          <Box display={['block', null, 'none']} m="-12px -12px 0 0">
             {close}
           </Box>
         )}
       </Flex>
       {action}
-      {close && (
-        <Box display={['none', null, null, null, 'block']}>{close}</Box>
-      )}
+      {close && <Box display={['none', null, 'block']}>{close}</Box>}
     </Flex>
   )
 }

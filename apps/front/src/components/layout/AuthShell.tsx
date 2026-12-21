@@ -16,18 +16,18 @@ export function AuthShell({ children }: { children: ReactNode }) {
       alignItems="center"
       bg="$canvas"
       minH="100dvh"
-      pt={['32px', null, null, null, 'initial']}
-      px={['16px', null, null, null, 'initial']}
+      pt={['32px', null, 'initial']}
+      px={['16px', null, 'initial']}
     >
-      <Box display={['none', null, null, null, 'block']} flex="1" w="1px" />
+      <Box display={['none', null, 'block']} flex="1" w="1px" />
       <VStack
         as="main"
         bg="$surface"
         border="solid 1px $borderDefault"
         borderRadius="16px"
         gap="24px"
-        p={['24px', null, null, null, '40px']}
-        w={['100%', null, null, null, '440px']}
+        p={['24px', null, '40px']}
+        w={['100%', null, '440px']}
       >
         <Image
           alignSelf="flex-start"
@@ -38,13 +38,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
         />
         {children}
       </VStack>
-      <Box display={[null, null, null, null, 'none']} flex="1" w="1px" />
-      <Box display={['none', null, null, null, 'block']} flex="1" w="1px" />
+      <Box display={[null, null, 'none']} flex="1" w="1px" />
+      <Box display={['none', null, 'block']} flex="1" w="1px" />
       <Flex
         alignItems="center"
         as="footer"
         h="64px"
-        px={[null, null, null, null, '32px']}
+        px={[null, null, '32px']}
         w="100%"
       >
         <Text

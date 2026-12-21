@@ -25,7 +25,7 @@ export function UpdateBanner({ update }: { update: UpdateInfo }) {
     <Banner
       action={
         <Flex gap="8px">
-          <VStack flex={['1', null, null, null, 'initial']}>
+          <VStack flex={['1', null, 'initial']}>
             <Button
               external
               href={latest.notesUrl}
@@ -37,7 +37,7 @@ export function UpdateBanner({ update }: { update: UpdateInfo }) {
               바뀐 점 보기
             </Button>
           </VStack>
-          <VStack flex={['1', null, null, null, 'initial']}>
+          <VStack flex={['1', null, 'initial']}>
             <Button
               external
               href={UPDATE_DOC}

@@ -48,9 +48,9 @@ export function ResponseSwitch({
     <>
       {/* Mobile 360: the tabs go under the title, across the card (04-M 11:11364). */}
       <Flex
-        alignItems={['stretch', null, null, null, 'center']}
-        flexDir={['column', null, null, null, 'row']}
-        gap={['12px', null, null, null, '0']}
+        alignItems={['stretch', null, 'center']}
+        flexDir={['column', null, 'row']}
+        gap={['12px', null, '0']}
       >
         <Text
           as="h3"
@@ -68,7 +68,7 @@ export function ResponseSwitch({
           borderRadius="8px"
           gap="2px"
           p="2px"
-          w={['100%', null, null, null, 'auto']}
+          w={['100%', null, 'auto']}
         >
           {PERIODS.map((p) => (
             <Center
@@ -80,7 +80,7 @@ export function ResponseSwitch({
               as={Link}
               borderRadius="6px"
               color="$sub"
-              flex={['1', null, null, null, 'none']}
+              flex={['1', null, 'none']}
               h={['40px', null, null, null, '32px']}
               props={{
                 'aria-current': p.value === period ? 'page' : undefined,
@@ -88,7 +88,7 @@ export function ResponseSwitch({
                 onClick: pick,
                 scroll: false,
               }}
-              px={['8px', null, null, null, '14px']}
+              px={['8px', null, '14px']}
               selectors={{
                 '&:hover:not([aria-current=page])': { color: '$title' },
                 '&[aria-current=page]': {

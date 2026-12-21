@@ -4,6 +4,7 @@ import type { Ref } from 'react'
 import { Button } from '@/components/common/Button'
 import { CopyField } from '@/components/common/CopyField'
 import { Icon } from '@/components/common/Icon'
+import { escapeDialog } from '@/components/common/leave'
 import { TextLink } from '@/components/common/TextLink'
 
 export const RESET_PASSWORD_DOC =
@@ -34,6 +35,7 @@ export function ForgotPasswordDialog({
       borderRadius="16px"
       boxShadow="0 16px 48px 0 #12121A33"
       maxW="calc(100% - 32px)"
+      onCancel={escapeDialog}
       p="24px"
       selectors={{
         '&::backdrop': {

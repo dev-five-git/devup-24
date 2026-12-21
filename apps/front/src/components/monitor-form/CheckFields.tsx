@@ -25,7 +25,10 @@ export function CheckFields({
       description="한 번 실패로 바로 알림이 가지 않도록 연속 실패 횟수를 정합니다."
       title="확인 방법"
     >
-      <Grid gap="16px" gridTemplateColumns="repeat(4, 1fr)">
+      <Grid
+        gap="16px"
+        gridTemplateColumns={['1fr', '1fr 1fr', 'repeat(4, 1fr)']}
+      >
         <SelectField
           defaultValue={values.intervalSeconds}
           helper="최소 20초 · 최대 24시간"
@@ -56,7 +59,7 @@ export function CheckFields({
           options={COUNTS}
         />
       </Grid>
-      <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+      <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
         <SelectField
           defaultValue={values.renotifyMinutes}
           helper="끔 · 10분 · 30분 · 1시간 · 6시간 · 24시간"

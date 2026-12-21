@@ -1,5 +1,6 @@
 'use client'
 
+import { Box } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
 /** Submits the surrounding GET form when one of its selects or checkboxes changes. */
@@ -12,5 +13,10 @@ export function AutoSubmit({ children }: { children: ReactNode }) {
     )
       target.form?.requestSubmit()
   }
-  return <div onChange={submit}>{children}</div>
+  // display: contents: only listens, so the form inside lays out as if this were not here.
+  return (
+    <Box display="contents" onChange={submit}>
+      {children}
+    </Box>
+  )
 }

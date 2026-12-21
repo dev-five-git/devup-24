@@ -36,7 +36,8 @@ export function MobileMenu({ children }: { children: ReactNode }) {
       p="0"
       selectors={{
         '&::backdrop': {
-          bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
+          // 움직임 명세 32:26392: bg/inverse at 40% behind the menu.
+          bg: 'color-mix(in srgb, var(--inverse) 40%, transparent)',
         },
       }}
       w="296px"

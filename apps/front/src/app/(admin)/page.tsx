@@ -33,10 +33,10 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       <AdminHeader title="대시보드" username={data.username} />
       <VStack
         as="main"
-        gap={['16px', null, null, null, '24px']}
-        pb={['24px', null, null, null, '40px']}
-        pt={['16px', null, null, null, '32px']}
-        px={['16px', null, null, null, '32px']}
+        gap={['16px', null, '24px']}
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '32px']}
+        px={['16px', null, '32px']}
       >
         {data.warnings.probe && (
           <ProbeBanner
@@ -55,14 +55,14 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         <ConnectionBanner />
         <UpdateBanner update={data.update} />
         <StatusCounts counts={data.counts} filter={active} />
-        <Box display={['block', null, null, null, 'none']}>
+        <Box display={['block', null, 'none']}>
           <MobileStatusCounts counts={data.counts} />
         </Box>
         {data.monitors.length === 0 ? (
           <GettingStarted />
         ) : (
           <>
-            <VStack display={['none', null, null, null, 'flex']} gap="24px">
+            <VStack display={['none', null, 'flex']} gap="24px">
               <DashboardList
                 key={JSON.stringify(active)}
                 filter={active}
@@ -76,7 +76,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
                 timezone={data.timezone}
               />
             </VStack>
-            <Box display={['block', null, null, null, 'none']}>
+            <Box display={['block', null, 'none']}>
               <MonitorCards
                 now={data.servedAt}
                 rows={data.monitors}

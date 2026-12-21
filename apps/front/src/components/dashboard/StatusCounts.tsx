@@ -51,7 +51,7 @@ export function StatusCounts({ counts, filter }: StatusCountsProps) {
     <Flex
       aria-label="상태별 개수"
       as="section"
-      display={['none', null, null, null, 'flex']}
+      display={['none', null, 'flex']}
       gap="16px"
       w="100%"
     >

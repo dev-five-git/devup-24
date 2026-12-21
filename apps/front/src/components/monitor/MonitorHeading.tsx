@@ -81,24 +81,16 @@ export function MonitorHeading({
     `${span(m.intervalSeconds)}마다`,
   ].join(' · ')
   return (
-    <VStack gap={['6px', null, null, null, '8px']}>
+    <VStack gap={['6px', null, '8px']}>
       {/* Mobile 360 goes back from the header's ‹ (04-M 11:11364). */}
-      <Flex
-        alignItems="center"
-        display={['none', null, null, null, 'flex']}
-        h="32px"
-      >
+      <Flex alignItems="center" display={['none', null, 'flex']} h="32px">
         <BackToList>
           <TextLink href="/" icon="caret-left" iconPosition="start" size="md">
             대시보드
           </TextLink>
         </BackToList>
       </Flex>
-      <Flex
-        alignItems="center"
-        flexWrap="wrap"
-        gap={['8px', null, null, null, '12px']}
-      >
+      <Flex alignItems="center" flexWrap="wrap" gap={['8px', null, '12px']}>
         <Text
           as="h2"
           color="$title"
@@ -111,7 +103,7 @@ export function MonitorHeading({
         <StatusBadge status={m.status} />
         <Flex flex="1" />
         {/* On Mobile 360 these sit in the ⋯ sheet (04-M2 11:11470). */}
-        <Flex display={['none', null, null, null, 'flex']} gap="12px">
+        <Flex display={['none', null, 'flex']} gap="12px">
           <form action={togglePause}>
             <input name="id" type="hidden" value={m.id} />
             <input name="paused" type="hidden" value={String(paused)} />
@@ -142,14 +134,14 @@ export function MonitorHeading({
       </Flex>
       <Text
         color="$sub"
-        display={['block', null, null, null, 'none']}
+        display={['block', null, 'none']}
         typography="devup24Caption12Regular"
       >
         {mobileLine}
       </Text>
       <Flex
         alignItems="center"
-        display={['none', null, null, null, 'flex']}
+        display={['none', null, 'flex']}
         flexWrap="wrap"
         gap="16px"
       >

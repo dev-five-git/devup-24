@@ -1,4 +1,4 @@
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Flex, Grid, Text, VStack } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
 import { uptimeLabel } from '@/components/dashboard/labels'
@@ -49,8 +49,9 @@ export function MonitorStats({
           ? 'soon'
           : 'fine'
   return (
-    // One row, one height: cards stretch to the tallest (명세 11:11604).
-    <Flex alignItems="stretch" gap="16px">
+    // One height a row: cards stretch to the tallest (명세 11:11604). Under 180 a card the
+    // numbers no longer fit (768~1279, 명세 32:26393), so the row goes on to a second one.
+    <Grid gap="16px" gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))">
       <Card label="지금 응답 시간" value={latencyLabel(lastLatencyMs)} />
       <Card label="24시간 평균" value={latencyLabel(avgLatency24h)} />
       <Card
@@ -129,6 +130,6 @@ export function MonitorStats({
           </Text>
         </VStack>
       )}
-    </Flex>
+    </Grid>
   )
 }

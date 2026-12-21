@@ -4,6 +4,7 @@ import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { type SyntheticEvent, useEffect, useRef } from 'react'
 
 import { Button } from './Button'
+import { closeDialog } from './leave'
 
 export interface ConfirmOptions {
   title: string
@@ -32,9 +33,13 @@ export function ConfirmDialog({
     const d = dialog.current
     if (d && !d.open) d.showModal()
   }, [])
+  // Answered after the closing movement (창 160ms), then useConfirm drops the dialog.
+  function answer(yes: boolean) {
+    closeDialog(dialog.current, () => onAnswer(yes))
+  }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault()
-    onAnswer(false)
+    answer(false)
   }
   return (
     <Box
@@ -80,11 +85,11 @@ export function ConfirmDialog({
         </VStack>
         <Flex gap="12px" justifyContent="flex-end">
           {/* showModal puts focus here first: the answer that keeps what was typed. */}
-          <Button onClick={() => onAnswer(false)} touch variant="secondary">
+          <Button onClick={() => answer(false)} touch variant="secondary">
             {cancelLabel}
           </Button>
           <Button
-            onClick={() => onAnswer(true)}
+            onClick={() => answer(true)}
             touch
             variant={danger ? 'danger' : 'primary'}
           >

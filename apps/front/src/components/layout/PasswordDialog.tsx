@@ -19,6 +19,7 @@ import {
 } from '@/app/(admin)/account-state'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { TextField } from '@/components/common/TextField'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
@@ -71,7 +72,7 @@ export function PasswordDialog({
     setAnswered(state.id)
     if (state.done) {
       fields.reset()
-      fields.closest('dialog')?.close()
+      closeDialog(fields.closest('dialog'))
       onDone()
       return
     }
@@ -112,7 +113,7 @@ export function PasswordDialog({
   }
 
   function cancel() {
-    form.current?.closest('dialog')?.close()
+    closeDialog(form.current?.closest('dialog') ?? null)
   }
 
   return (
@@ -125,6 +126,7 @@ export function PasswordDialog({
       borderRadius="16px"
       boxShadow="0 16px 48px 0 #12121A33"
       maxW="calc(100% - 32px)"
+      onCancel={escapeDialog}
       onClose={closed}
       p="24px"
       selectors={{

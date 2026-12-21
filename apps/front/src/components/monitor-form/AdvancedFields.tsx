@@ -59,6 +59,7 @@ export function AdvancedFields({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
+      data-motion="details"
       onToggle={toggle}
       open={open}
       p="24px"
@@ -88,7 +89,7 @@ export function AdvancedFields({
         <Icon bg="$sub" name={open ? 'caret-up' : 'caret-down'} size="16px" />
       </Flex>
       <VStack gap="20px" mt="20px">
-        <Grid gap="16px" gridTemplateColumns="repeat(3, 1fr)">
+        <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(3, 1fr)']}>
           <SelectField
             defaultValue={values.httpMethod}
             label="요청 방식"
@@ -110,7 +111,7 @@ export function AdvancedFields({
             options={REDIRECTS}
           />
         </Grid>
-        <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+        <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
           <TextField
             defaultValue={values.requestHeaders}
             error={errors.requestHeaders}
@@ -143,7 +144,10 @@ export function AdvancedFields({
           />
         )}
         {auth === 'basic' && (
-          <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+          <Grid
+            gap="16px"
+            gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}
+          >
             <TextField
               autoComplete="off"
               defaultValue={values.authUser}
