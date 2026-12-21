@@ -248,6 +248,129 @@ fn public_notice(n: NoticeItem, affected: Vec<String>) -> PublicNotice {
     }
 }
 
+/// A service's 90 days and its state, as the public page and the 08-2 preview draw them.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct ServiceHistory {
+    pub state: PublicState,
+    pub uptime90d: Option<f64>,
+    /// Oldest first, 90 entries.
+    pub days: Vec<DayBar>,
+}
+
+/// The offset days are cut with: the asked one within ±14 hours, else GMT+9.
+pub fn day_offset(minutes: Option<i32>) -> Result<(i32, FixedOffset), ApiError> {
+    let minutes = minutes.unwrap_or(DEFAULT_OFFSET_MINUTES).clamp(-840, 840);
+    let offset = FixedOffset::east_opt(minutes * 60)
+        .ok_or_else(|| ApiError::invalid("시간대가 맞지 않습니다"))?;
+    Ok((minutes, offset))
+}
+
+/// 90 local days of each monitor: 가용률 from checks counted in SQL, outages from incidents.
+pub async fn histories<C: ConnectionTrait>(
+    db: &C,
+    monitors: &[monitor::Model],
+    offset_minutes: i32,
+    offset: FixedOffset,
+    now: DateTime<Utc>,
+) -> Result<HashMap<i32, ServiceHistory>, ApiError> {
+    let ids: Vec<i32> = monitors.iter().map(|m| m.id).collect();
+    let today = now.with_timezone(&offset).date_naive();
+    let since = (today - Duration::days(DAYS - 1))
+        .and_hms_opt(0, 0, 0)
+        .and_then(|d| d.and_local_timezone(offset).single())
+        .map(|d| d.with_timezone(&Utc))
+        .unwrap_or(now - Duration::days(DAYS));
+    let mut by_monitor: HashMap<i32, Vec<DayCount>> = HashMap::new();
+    for (mid, count) in daily(db, &ids, since, offset_minutes).await? {
+        by_monitor.entry(mid).or_default().push(count);
+    }
+    let incidents = if ids.is_empty() {
+        vec![]
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::MonitorId.is_in(ids.clone()))
+            .filter(
+                sea_orm::Condition::any()
+                    .add(incident::Column::ResolvedAt.is_null())
+                    .add(incident::Column::ResolvedAt.gte(since.fixed_offset())),
+            )
+            .order_by_asc(incident::Column::StartedAt)
+            .all(db)
+            .await?
+    };
+    let mut spans: HashMap<i32, Vec<Span>> = HashMap::new();
+    for i in &incidents {
+        spans.entry(i.monitor_id).or_default().push(Span {
+            started_at: i.started_at.with_timezone(&Utc),
+            resolved_at: i.resolved_at.map(|t| t.with_timezone(&Utc)),
+        });
+    }
+    Ok(monitors
+        .iter()
+        .map(|m| {
+            let (days, uptime90d) = bars(
+                by_monitor.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
+                spans.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
+                offset,
+                now,
+            );
+            (
+                m.id,
+                ServiceHistory {
+                    state: public_state(&m.status),
+                    uptime90d,
+                    days,
+                },
+            )
+        })
+        .collect())
+}
+
+/// A page's notices: those going on, and those resolved in the last 90 days. 영향 names the
+/// outage's service by its name on the page (`shown`, monitor id → name); none when not shown.
+pub async fn page_notices<C: ConnectionTrait>(
+    db: &C,
+    page_id: i32,
+    shown: &HashMap<i32, String>,
+    now: DateTime<Utc>,
+) -> Result<(Vec<PublicNotice>, Vec<PublicNotice>), ApiError> {
+    let all = notices_for(db, page_id, None).await?;
+    let incident_ids: Vec<i32> = all.iter().filter_map(|n| n.incident_id).collect();
+    let incident_monitor: HashMap<i32, i32> = if incident_ids.is_empty() {
+        HashMap::new()
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::Id.is_in(incident_ids))
+            .all(db)
+            .await?
+            .into_iter()
+            .map(|i| (i.id, i.monitor_id))
+            .collect()
+    };
+    let affected = |n: &NoticeItem| -> Vec<String> {
+        n.incident_id
+            .and_then(|i| incident_monitor.get(&i))
+            .and_then(|m| shown.get(m))
+            .cloned()
+            .into_iter()
+            .collect()
+    };
+    let cutoff = now - Duration::days(DAYS);
+    let (active, past): (Vec<_>, Vec<_>) = all.into_iter().partition(|n| n.resolved_at.is_none());
+    let to_public = |n: NoticeItem| {
+        let a = affected(&n);
+        public_notice(n, a)
+    };
+    Ok((
+        active.into_iter().map(to_public).collect(),
+        past.into_iter()
+            .filter(|n| n.resolved_at.is_some_and(|r| r >= cutoff))
+            .map(to_public)
+            .collect(),
+    ))
+}
+
 #[vespera::route(get, path = "/status/{slug}", tags = ["public"], error_status = [404])]
 pub async fn status_page(
     State(state): State<AppState>,
@@ -266,102 +389,36 @@ pub async fn status_page(
         .all(&state.db)
         .await?;
     let ids: Vec<i32> = links.iter().map(|l| l.monitor_id).collect();
-    let monitors: HashMap<i32, monitor::Model> = if ids.is_empty() {
-        HashMap::new()
-    } else {
-        monitor::Entity::find()
-            .filter(monitor::Column::Id.is_in(ids.clone()))
-            .all(&state.db)
-            .await?
-            .into_iter()
-            .map(|m| (m.id, m))
-            .collect()
-    };
-    let now = Utc::now();
-    let offset_minutes = q
-        .offset_minutes
-        .unwrap_or(DEFAULT_OFFSET_MINUTES)
-        .clamp(-840, 840);
-    let offset = FixedOffset::east_opt(offset_minutes * 60)
-        .ok_or_else(|| ApiError::invalid("시간대가 맞지 않습니다"))?;
-    let today = now.with_timezone(&offset).date_naive();
-    let since = (today - Duration::days(DAYS - 1))
-        .and_hms_opt(0, 0, 0)
-        .and_then(|d| d.and_local_timezone(offset).single())
-        .map(|d| d.with_timezone(&Utc))
-        .unwrap_or(now - Duration::days(DAYS));
-    let mut by_monitor: HashMap<i32, Vec<DayCount>> = HashMap::new();
-    for (mid, count) in daily(&state.db, &ids, since, offset_minutes).await? {
-        by_monitor.entry(mid).or_default().push(count);
-    }
-    let incidents = if ids.is_empty() {
+    let monitors: Vec<monitor::Model> = if ids.is_empty() {
         vec![]
     } else {
-        incident::Entity::find()
-            .filter(incident::Column::MonitorId.is_in(ids.clone()))
-            .filter(
-                sea_orm::Condition::any()
-                    .add(incident::Column::ResolvedAt.is_null())
-                    .add(incident::Column::ResolvedAt.gte(since.fixed_offset())),
-            )
-            .order_by_asc(incident::Column::StartedAt)
+        monitor::Entity::find()
+            .filter(monitor::Column::Id.is_in(ids))
             .all(&state.db)
             .await?
     };
-    let mut spans: HashMap<i32, Vec<Span>> = HashMap::new();
-    for i in &incidents {
-        spans.entry(i.monitor_id).or_default().push(Span {
-            started_at: i.started_at.with_timezone(&Utc),
-            resolved_at: i.resolved_at.map(|t| t.with_timezone(&Utc)),
-        });
-    }
-    let mut shown_names: HashMap<i32, String> = HashMap::new();
+    let now = Utc::now();
+    let (offset_minutes, offset) = day_offset(q.offset_minutes)?;
+    let mut history = histories(&state.db, &monitors, offset_minutes, offset, now).await?;
+    let names: HashMap<i32, &str> = monitors.iter().map(|m| (m.id, m.name.as_str())).collect();
+    let mut shown: HashMap<i32, String> = HashMap::new();
     let mut out = Vec::new();
     for l in links {
-        let Some(m) = monitors.get(&l.monitor_id) else {
+        let (Some(h), Some(own)) = (history.remove(&l.monitor_id), names.get(&l.monitor_id)) else {
             continue;
         };
-        let (days, uptime90d) = bars(
-            by_monitor.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
-            spans.get(&m.id).map(Vec::as_slice).unwrap_or(&[]),
-            offset,
-            now,
-        );
-        let name = l.display_name.unwrap_or_else(|| m.name.clone());
-        shown_names.insert(m.id, name.clone());
+        let name = l.display_name.unwrap_or_else(|| (*own).to_string());
+        shown.insert(l.monitor_id, name.clone());
         out.push(PublicMonitor {
             name,
             group_name: l.group_name,
-            state: public_state(&m.status),
-            uptime90d,
-            days,
+            state: h.state,
+            uptime90d: h.uptime90d,
+            days: h.days,
         });
     }
     let states: Vec<PublicState> = out.iter().map(|m| m.state.clone()).collect();
-    let all = notices_for(&state.db, page.id, None).await?;
-    // 영향: the outage's service under its name on this page; none when it is not shown here.
-    let incident_ids: Vec<i32> = all.iter().filter_map(|n| n.incident_id).collect();
-    let incident_monitor: HashMap<i32, i32> = if incident_ids.is_empty() {
-        HashMap::new()
-    } else {
-        incident::Entity::find()
-            .filter(incident::Column::Id.is_in(incident_ids))
-            .all(&state.db)
-            .await?
-            .into_iter()
-            .map(|i| (i.id, i.monitor_id))
-            .collect()
-    };
-    let affected = |n: &NoticeItem| -> Vec<String> {
-        n.incident_id
-            .and_then(|i| incident_monitor.get(&i))
-            .and_then(|m| shown_names.get(m))
-            .cloned()
-            .into_iter()
-            .collect()
-    };
-    let cutoff = now - Duration::days(DAYS);
-    let (active, past): (Vec<_>, Vec<_>) = all.into_iter().partition(|n| n.resolved_at.is_none());
+    let (active_notices, past_notices) = page_notices(&state.db, page.id, &shown, now).await?;
     let general: settings::General = settings::get(&state.db, settings::GENERAL_KEY)
         .await?
         .unwrap_or_default();
@@ -377,21 +434,8 @@ pub async fn status_page(
         overall: overall(&states),
         updated_at: now,
         monitors: out,
-        active_notices: active
-            .into_iter()
-            .map(|n| {
-                let a = affected(&n);
-                public_notice(n, a)
-            })
-            .collect(),
-        past_notices: past
-            .into_iter()
-            .filter(|n| n.resolved_at.is_some_and(|r| r >= cutoff))
-            .map(|n| {
-                let a = affected(&n);
-                public_notice(n, a)
-            })
-            .collect(),
+        active_notices,
+        past_notices,
     }))
 }
 

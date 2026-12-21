@@ -17,9 +17,13 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::status_notice::{self, NoticeState};
 use crate::models::status_notice_update::{self, NoticeUpdateState};
-use crate::models::{customer, monitor, status_page, status_page_monitor};
+use crate::models::{customer, monitor, status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::monitors::Deleted;
-use crate::routes::api::public::{PublicState, overall, public_state};
+use crate::routes::api::public::{
+    DayBar, PublicNotice, PublicQuery, PublicState, day_offset, histories, overall, page_notices,
+    public_state,
+};
+use crate::routes::api::uploads;
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema)]
@@ -28,6 +32,14 @@ pub struct PageMonitor {
     pub monitor_id: i32,
     pub display_name: Option<String>,
     pub group_name: Option<String>,
+}
+
+/// The logo file as the edit screen shows it (08-2: "devfive-logo.svg 18KB").
+#[derive(Debug, Clone, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct LogoFile {
+    pub name: String,
+    pub size: i64,
 }
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -109,6 +121,8 @@ pub struct StatusPageDetail {
     pub description: Option<String>,
     pub logo_url: Option<String>,
     pub logo_alt: Option<String>,
+    /// The uploaded logo's name and size; none for no logo or an outside address.
+    pub logo: Option<LogoFile>,
     pub language: String,
     pub timezone: Option<String>,
     pub footer: Option<String>,
@@ -194,6 +208,16 @@ async fn detail<C: ConnectionTrait>(db: &C, id: i32) -> Result<StatusPageDetail,
             group_name: m.group_name,
         })
         .collect();
+    let logo = match p.logo_url.as_deref().and_then(uploads::file_id) {
+        Some(file) => uploaded_file::Entity::find_by_id(file)
+            .one(db)
+            .await?
+            .map(|f| LogoFile {
+                name: f.name,
+                size: i64::from(f.size),
+            }),
+        None => None,
+    };
     Ok(StatusPageDetail {
         path: format!("/status/{}", p.slug),
         id: p.id,
@@ -203,6 +227,7 @@ async fn detail<C: ConnectionTrait>(db: &C, id: i32) -> Result<StatusPageDetail,
         description: p.description,
         logo_url: p.logo_url,
         logo_alt: p.logo_alt,
+        logo,
         language: p.language.unwrap_or_else(|| "ko".to_string()),
         timezone: p.timezone,
         footer: p.footer,
@@ -346,6 +371,88 @@ pub async fn get_one(
     Path(id): Path<i32>,
 ) -> ApiResult<StatusPageDetail> {
     Ok(Json(detail(&state.db, id).await?))
+}
+
+/// A monitor of the page's customer as the 08-2 preview draws it, before it is saved.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewService {
+    pub monitor_id: i32,
+    /// The monitor's own name (the 표시 이름 is the editor's).
+    pub name: String,
+    pub state: PublicState,
+    pub uptime90d: Option<f64>,
+    /// Oldest first, 90 entries.
+    pub days: Vec<DayBar>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PagePreview {
+    pub offset_minutes: i32,
+    pub updated_at: DateTime<Utc>,
+    /// Every monitor of the page's customer, so one added in the editor shows at once.
+    pub services: Vec<PreviewService>,
+    pub active_notices: Vec<PublicNotice>,
+    pub past_notices: Vec<PublicNotice>,
+}
+
+/// 미리보기 (저장 전) of 08-2 (명세 11:20658): the data the public page would draw for any
+/// arrangement of the customer's monitors; the editor puts its unsaved names and order on it.
+#[vespera::route(get, path = "/{id}/preview", tags = ["status-pages"], error_status = [404])]
+pub async fn preview(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Query(q): Query<PublicQuery>,
+) -> ApiResult<PagePreview> {
+    let page = status_page::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
+    let monitors = monitor::Entity::find()
+        .filter(monitor::Column::CustomerId.eq(page.customer_id))
+        .order_by_asc(monitor::Column::Name)
+        .all(&state.db)
+        .await?;
+    let now = Utc::now();
+    let (offset_minutes, offset) = day_offset(q.offset_minutes)?;
+    let mut history = histories(&state.db, &monitors, offset_minutes, offset, now).await?;
+    let links = status_page_monitor::Entity::find()
+        .filter(status_page_monitor::Column::StatusPageId.eq(id))
+        .all(&state.db)
+        .await?;
+    let names: HashMap<i32, &str> = monitors.iter().map(|m| (m.id, m.name.as_str())).collect();
+    let shown: HashMap<i32, String> = links
+        .into_iter()
+        .filter_map(|l| {
+            let own = names.get(&l.monitor_id)?;
+            Some((
+                l.monitor_id,
+                l.display_name.unwrap_or_else(|| (*own).to_string()),
+            ))
+        })
+        .collect();
+    let (active_notices, past_notices) = page_notices(&state.db, id, &shown, now).await?;
+    let services = monitors
+        .iter()
+        .filter_map(|m| {
+            let h = history.remove(&m.id)?;
+            Some(PreviewService {
+                monitor_id: m.id,
+                name: m.name.clone(),
+                state: h.state,
+                uptime90d: h.uptime90d,
+                days: h.days,
+            })
+        })
+        .collect();
+    Ok(Json(PagePreview {
+        offset_minutes,
+        updated_at: now,
+        services,
+        active_notices,
+        past_notices,
+    }))
 }
 
 #[vespera::route(put, path = "/{id}", tags = ["status-pages"], error_status = [404, 409, 422])]

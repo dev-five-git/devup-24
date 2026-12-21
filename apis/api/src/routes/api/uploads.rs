@@ -98,6 +98,11 @@ pub fn file_url(id: i32) -> String {
     format!("/api/public/files/{id}")
 }
 
+/// The uploaded file a page's logo address points at, if it is one of ours.
+pub fn file_id(url: &str) -> Option<i32> {
+    url.strip_prefix("/api/public/files/")?.parse().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

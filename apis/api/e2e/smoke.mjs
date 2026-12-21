@@ -605,7 +605,9 @@ check(
   r.status === 200 &&
     r.json.logoAlt === '데브파이브 로고' &&
     r.json.footer &&
-    r.json.language === 'ko',
+    r.json.language === 'ko' &&
+    r.json.logo?.name === 'devfive-logo.svg' &&
+    r.json.logo?.size > 0,
   r.json,
 )
 const file = await fetch(base + logo?.url)
@@ -710,6 +712,23 @@ check(
     r.json.monitors[0].days.length === 90,
   r.json?.offsetMinutes,
 )
+r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
+check('unknown public page 404', r.status === 404, r.json)
+r = await call('GET', '/api/status-pages/' + pageId + '/preview')
+check(
+  '08-2 preview has every monitor of the customer and the notices',
+  r.status === 200 &&
+    r.json.services.length >= 2 &&
+    r.json.services.every((s) => s.days.length === 90) &&
+    r.json.services.some((s) => s.monitorId === m1) &&
+    r.json.activeNotices.length === 1 &&
+    r.json.offsetMinutes === 540,
+  r.json && { n: r.json.services?.length, a: r.json.activeNotices?.length },
+)
+r = await call('GET', '/api/status-pages/' + pageId + '/preview', undefined, {
+  noCookie: true,
+})
+check('preview needs a session', r.status === 401, r.status)
 r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
 check('unknown public page 404', r.status === 404, r.json)
 

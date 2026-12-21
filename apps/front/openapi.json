@@ -3194,6 +3194,61 @@
         }
       }
     },
+    "/api/status-pages/{id}/preview": {
+      "get": {
+        "operationId": "preview",
+        "tags": [
+          "status-pages"
+        ],
+        "summary": "미리보기 (저장 전) of 08-2 (명세 11:20658): the data the public page would draw for any arrangement of the customer's monitors; the editor puts its unsaved names and order on it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "offsetMinutes",
+            "in": "query",
+            "description": "UTC offset of the page's time zone in minutes for its local days, e.g. 540. Default 540.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagePreview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/stream": {
       "get": {
         "operationId": "events",
@@ -4755,6 +4810,23 @@
           "password"
         ]
       },
+      "LogoFile": {
+        "type": "object",
+        "description": "The logo file as the edit screen shows it (08-2: \"devfive-logo.svg 18KB\").",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "name",
+          "size"
+        ]
+      },
       "MailTestInput": {
         "type": "object",
         "properties": {
@@ -5728,6 +5800,45 @@
           "monitorId"
         ]
       },
+      "PagePreview": {
+        "type": "object",
+        "properties": {
+          "activeNotices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNotice"
+            }
+          },
+          "offsetMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pastNotices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicNotice"
+            }
+          },
+          "services": {
+            "type": "array",
+            "description": "Every monitor of the page's customer, so one added in the editor shows at once.",
+            "items": {
+              "$ref": "#/components/schemas/PreviewService"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "offsetMinutes",
+          "updatedAt",
+          "services",
+          "activeNotices",
+          "pastNotices"
+        ]
+      },
       "PageQuery": {
         "type": "object",
         "properties": {
@@ -5761,6 +5872,44 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ]
+      },
+      "PreviewService": {
+        "type": "object",
+        "description": "A monitor of the page's customer as the 08-2 preview draws it, before it is saved.",
+        "properties": {
+          "days": {
+            "type": "array",
+            "description": "Oldest first, 90 entries.",
+            "items": {
+              "$ref": "#/components/schemas/DayBar"
+            }
+          },
+          "monitorId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "The monitor's own name (the 표시 이름 is the editor's)."
+          },
+          "state": {
+            "$ref": "#/components/schemas/PublicState"
+          },
+          "uptime90d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        },
+        "required": [
+          "monitorId",
+          "name",
+          "state",
+          "uptime90d",
+          "days"
         ]
       },
       "ProbeWarning": {
@@ -6161,6 +6310,34 @@
           "retryAfterSeconds"
         ]
       },
+      "ServiceHistory": {
+        "type": "object",
+        "description": "A service's 90 days and its state, as the public page and the 08-2 preview draw them.",
+        "properties": {
+          "days": {
+            "type": "array",
+            "description": "Oldest first, 90 entries.",
+            "items": {
+              "$ref": "#/components/schemas/DayBar"
+            }
+          },
+          "state": {
+            "$ref": "#/components/schemas/PublicState"
+          },
+          "uptime90d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        },
+        "required": [
+          "state",
+          "uptime90d",
+          "days"
+        ]
+      },
       "SettingsView": {
         "type": "object",
         "properties": {
@@ -6457,6 +6634,17 @@
           "language": {
             "type": "string"
           },
+          "logo": {
+            "description": "The uploaded logo's name and size; none for no logo or an outside address.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogoFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "logoAlt": {
             "type": [
               "string",
@@ -6499,6 +6687,7 @@
           "description",
           "logoUrl",
           "logoAlt",
+          "logo",
           "language",
           "timezone",
           "footer",
