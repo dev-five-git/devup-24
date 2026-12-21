@@ -8,8 +8,10 @@ pub struct Failure {
     pub reason: String,
     /// A sentence for 시험 실패: 채널을 찾을 수 없습니다 (404 channel_not_found).
     pub title: String,
-    /// What to do about it.
+    /// What to do about it; only the [시험 보내기] box shows it (lists keep the reason).
     pub hint: String,
+    /// The fix is on /settings (the mail server): the box adds [설정에서 바꾸기] (07 명세).
+    pub in_settings: bool,
 }
 
 fn failure(reason: &str, title: impl Into<String>, hint: &str) -> Failure {
@@ -17,6 +19,14 @@ fn failure(reason: &str, title: impl Into<String>, hint: &str) -> Failure {
         reason: reason.to_string(),
         title: title.into(),
         hint: hint.to_string(),
+        in_settings: false,
+    }
+}
+
+fn mail_server(reason: &str, title: &str, hint: &str) -> Failure {
+    Failure {
+        in_settings: true,
+        ..failure(reason, title, hint)
     }
 }
 
@@ -109,31 +119,32 @@ pub fn describe(error: &str) -> Failure {
 /// Mail failures seen against real servers (smtp.gmail.com 587/465, badssl.com): the login the
 /// server asks for, its certificate, and a security setting that does not fit the port.
 fn mail_failure(lower: &str) -> Option<Failure> {
-    const CHECK_LOGIN: &str = "설정에서 메일 서버의 아이디와 비밀번호를 확인해 주세요.";
-    const CHECK_CERT: &str = "메일 서버 주소가 맞는지, 서버 인증서가 유효한지 확인해 주세요.";
+    // Wording of the 07 명세 (검수 00:01).
+    const CHECK_LOGIN: &str = "설정의 아이디와 비밀번호를 확인해 주세요.";
+    const CHECK_CERT: &str = "메일 서버의 인증서를 확인해 주세요.";
     if lower.contains("authentication") || lower.contains("(530)") || lower.contains("(535)") {
-        return Some(failure(
+        return Some(mail_server(
             "메일 서버 로그인 실패",
             "메일 서버가 로그인을 받아 주지 않았습니다",
             CHECK_LOGIN,
         ));
     }
     if lower.contains("certificate expired") {
-        return Some(failure(
+        return Some(mail_server(
             "인증서 만료",
             "메일 서버의 인증서가 만료됐습니다",
             CHECK_CERT,
         ));
     }
     if lower.contains("notvalidforname") || lower.contains("not valid for name") {
-        return Some(failure(
+        return Some(mail_server(
             "인증서 주소 불일치",
             "메일 서버의 인증서가 이 주소의 것이 아닙니다",
             CHECK_CERT,
         ));
     }
     if lower.contains("invalid peer certificate") {
-        return Some(failure(
+        return Some(mail_server(
             "믿을 수 없는 인증서",
             "메일 서버의 인증서를 믿을 수 없습니다",
             CHECK_CERT,
@@ -141,10 +152,10 @@ fn mail_failure(lower: &str) -> Option<Failure> {
     }
     // TLS spoken to a STARTTLS port (or the other way round).
     if lower.contains("corrupt message") || lower.contains("wrong version number") {
-        return Some(failure(
+        return Some(mail_server(
             "보안 방식이 맞지 않음",
             "메일 서버와 보안 방식이 맞지 않습니다",
-            "포트에 맞는 보안 방식을 고르세요. 보통 587은 STARTTLS, 465는 TLS입니다.",
+            "포트 587은 보통 STARTTLS, 465는 TLS를 씁니다.",
         ));
     }
     None
@@ -210,6 +221,8 @@ mod tests {
         );
         assert_eq!(login.reason, "메일 서버 로그인 실패");
         assert_eq!(login.title, "메일 서버가 로그인을 받아 주지 않았습니다");
+        assert_eq!(login.hint, "설정의 아이디와 비밀번호를 확인해 주세요.");
+        assert!(login.in_settings);
         assert_eq!(
             mail("permanent error (535): 5.7.8 Username and Password not accepted").reason,
             "메일 서버 로그인 실패"
@@ -230,11 +243,15 @@ mod tests {
             "Connection error: Connection error: received corrupt message of type InvalidContentType",
         );
         assert_eq!(port.reason, "보안 방식이 맞지 않음");
-        assert!(port.hint.contains("587은 STARTTLS, 465는 TLS"));
-        assert_eq!(
-            mail("permanent error (550): mailbox unavailable").reason,
-            "메일을 보내지 못함"
-        );
+        assert_eq!(port.hint, "포트 587은 보통 STARTTLS, 465는 TLS를 씁니다.");
+        assert!(port.in_settings);
+        let cert = mail("Connection error: invalid peer certificate: UnknownIssuer");
+        assert_eq!(cert.hint, "메일 서버의 인증서를 확인해 주세요.");
+        assert!(cert.in_settings);
+        let other = mail("permanent error (550): mailbox unavailable");
+        assert_eq!(other.reason, "메일을 보내지 못함");
+        assert!(!other.in_settings);
+        assert!(!describe("응답 코드 404 (channel_not_found)").in_settings);
         assert_eq!(describe("응답 코드 abc").reason, "보내지 못함");
     }
 }

@@ -67,6 +67,9 @@ jobs:
 
       - name: Build
         run: bun run build
+      - name: Typecheck front
+        # After the build: the devup-api client types come from it.
+        run: cd apps/front && ../../node_modules/.bin/tsc6 --noEmit -p .
       - uses: atos-actions/clean-self-hosted-runner@v1
         if: ${{ always() }}
 

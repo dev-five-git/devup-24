@@ -6623,6 +6623,10 @@
       "SendResult": {
         "type": "object",
         "properties": {
+          "fixInSettings": {
+            "type": "boolean",
+            "description": "Failed for the mail server's settings: the box adds [설정에서 바꾸기]."
+          },
           "hint": {
             "type": [
               "string",
@@ -6655,7 +6659,8 @@
           "message",
           "hint",
           "reason",
-          "retryAfterSeconds"
+          "retryAfterSeconds",
+          "fixInSettings"
         ]
       },
       "ServiceHistory": {

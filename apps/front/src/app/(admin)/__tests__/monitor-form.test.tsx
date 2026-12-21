@@ -298,7 +298,11 @@ describe('/monitors/new', () => {
     )
     expect(help.getAttribute('target')).toBe('_blank')
     // Asked for by address, or coming back to change from it: the picker, on 웹.
-    for (const query of [{ kind: 'ping' }, { change: 'ping' }]) {
+    const asked: Record<string, string>[] = [
+      { kind: 'ping' },
+      { change: 'ping' },
+    ]
+    for (const query of asked) {
       const back = await page(query)
       expect(back.querySelector('legend')?.textContent).toBe(
         '무엇을 감시할까요?',

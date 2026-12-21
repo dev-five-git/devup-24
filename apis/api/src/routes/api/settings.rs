@@ -196,6 +196,7 @@ pub async fn test_smtp(
             hint: Some("받은 편지함에서 [시험] 메일을 확인해 주세요.".to_string()),
             reason: None,
             retry_after_seconds: 0,
+            fix_in_settings: false,
         },
         Err(e) => {
             // The SMTP server's own words stay in the log; the screen gets Korean.
@@ -207,6 +208,7 @@ pub async fn test_smtp(
                 hint: Some(f.hint),
                 reason: Some(f.reason),
                 retry_after_seconds: 0,
+                fix_in_settings: f.in_settings,
             }
         }
     }))

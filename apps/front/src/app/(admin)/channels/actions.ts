@@ -98,8 +98,10 @@ function tried(data: {
   message: string
   hint?: string | null
   retryAfterSeconds: number
+  fixInSettings: boolean
 }): TryResult {
   return {
+    fixInSettings: data.fixInSettings,
     hint: data.hint,
     message: data.message,
     ok: data.ok,

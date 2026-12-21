@@ -446,6 +446,25 @@ describe('/channels (SCR-07)', () => {
       (dialog().querySelector('[name=emailTo]') as HTMLInputElement).value,
     ).toBe('ops@devfive.kr, cto@devfive.kr')
     expect(button(dialog(), '시험 보내기').disabled).toBe(false)
+    // A mail-server failure: its fix and [설정에서 바꾸기] under it, in the box only (07 명세).
+    post.mockResolvedValueOnce({
+      data: {
+        fixInSettings: true,
+        hint: '설정의 아이디와 비밀번호를 확인해 주세요.',
+        message: '메일 서버가 로그인을 받아 주지 않았습니다',
+        ok: false,
+        reason: '메일 서버 로그인 실패',
+        retryAfterSeconds: 10,
+      },
+    })
+    await act(async () => {
+      fireEvent.click(button(dialog(), '시험 보내기'))
+    })
+    const box = dialog().querySelector('output') as HTMLElement
+    expect(box.textContent).toBe(
+      '시험 실패: 메일 서버가 로그인을 받아 주지 않았습니다설정의 아이디와 비밀번호를 확인해 주세요.설정에서 바꾸기',
+    )
+    expect(box.querySelector('a')?.getAttribute('href')).toBe('/settings')
   })
 
   it('tests a row and says how it went', async () => {
