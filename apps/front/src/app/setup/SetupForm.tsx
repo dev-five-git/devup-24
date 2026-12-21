@@ -110,8 +110,10 @@ export function SetupForm({
           type="password"
           w="100%"
         />
-        <Flex gap="16px">
-          <VStack flexShrink="0" gap="8px" w="128px">
+        {/* Under 600 one under the other, each the full width, so 시간대 shows its offset
+            (검수 03:53, the same 600 as the 감시 대상 fields). */}
+        <Flex flexDir={['column', 'row']} gap="16px">
+          <VStack flexShrink="0" gap="8px" w={['100%', '128px']}>
             <Text
               as="label"
               color="$title"

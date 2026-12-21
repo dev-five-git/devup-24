@@ -174,7 +174,8 @@ export function StatusPageEditor({
           />
         </FormCard>
         <FormCard title="표시">
-          <Flex gap="16px">
+          {/* Under 600 one under the other, as on 처음 설정 (검수 03:53). */}
+          <Flex flexDir={['column', 'row']} gap="16px">
             <SelectField
               label="표시 언어"
               onChange={(e) => set('language', e.target.value)}
