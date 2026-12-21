@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $app = Join-Path $env:ProgramFiles 'Devup24'
 $base = 'http://127.0.0.1:3000'
+$lastAnswer = 'none yet'
 
 function Fail([string] $why) {
   Write-Host "FAIL: $why"
@@ -14,17 +15,20 @@ function Fail([string] $why) {
   $log = Join-Path $app 'data\devup24.log'
   if (Test-Path $log) { Write-Host '--- data\devup24.log'; Get-Content $log -Tail 60 | Write-Host }
   Get-NetTCPConnection -LocalPort 3000, 8000 -ErrorAction SilentlyContinue | Format-Table | Out-String | Write-Host
+  Write-Host '--- GET /login'
+  & curl.exe -s -i --max-time 10 "$base/login" | Select-Object -First 20 | Write-Host
   exit 1
 }
 function WaitUp {
   for ($i = 0; $i -lt 60; $i++) {
-    try {
-      $r = Invoke-WebRequest "$base/login" -UseBasicParsing -MaximumRedirection 0 -SkipHttpErrorCheck
-      if ($r.StatusCode -in 200, 307) { return }
-    } catch {}
+    # curl.exe as in scripts/bundle-smoke.sh: the 307 to /setup is an answer. Invoke-WebRequest
+    # throws on a redirect it may not follow, which read as 'not up' for a whole minute.
+    $code = & curl.exe -s -o NUL -w '%{http_code}' --max-time 10 "$base/login"
+    if ($code -in '200', '307') { return }
+    $script:lastAnswer = "HTTP $code"
     Start-Sleep 1
   }
-  Fail 'screens not up on 3000'
+  Fail "screens not up on 3000 (last answer: $script:lastAnswer)"
 }
 function Install {
   $p = Start-Process $Setup -ArgumentList '/S' -Wait -PassThru
@@ -36,6 +40,9 @@ if ((Get-Service devup24).Status -ne 'Running') { Fail 'service not running' }
 if ((Get-Service devup24).StartType -ne 'Automatic') { Fail 'service not automatic' }
 WaitUp
 Write-Host 'ok installed, service running, screens up'
+# People see the product name in services.msc; the service name stays devup24 (검수 00:16).
+if ((Get-Service devup24).DisplayName -cne 'Devup24') { Fail "display name: $((Get-Service devup24).DisplayName)" }
+Write-Host 'ok service shown as Devup24'
 
 # The first-run screen as a Windows user sees it (for review): the browser the runner has.
 if ($env:DEVUP24_SCREENS) {
