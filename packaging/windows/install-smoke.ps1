@@ -23,7 +23,7 @@ function WaitUp {
   Fail 'screens not up on 3000'
 }
 function Install {
-  $p = Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+  $p = Start-Process $Setup -ArgumentList '/S' -Wait -PassThru
   if ($p.ExitCode -ne 0) { Fail "installer exited $($p.ExitCode)" }
 }
 
@@ -58,7 +58,9 @@ Write-Host 'ok update keeps the data'
 if ($LASTEXITCODE -ne 0) { Fail 'service install again' }
 Write-Host 'ok service install twice'
 
-$p = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+# _?= keeps the uninstaller in place so -Wait really waits for it.
+$p = Start-Process (Join-Path $app 'uninstall.exe') -ArgumentList '/S', "_?=$app" -Wait -PassThru
+if ($p.ExitCode -ne 0) { Fail "uninstaller exited $($p.ExitCode)" }
 Start-Sleep 3
 if (Get-Service devup24 -ErrorAction SilentlyContinue) { Fail 'service left after uninstall' }
 if (Test-Path (Join-Path $app 'devup24.exe')) { Fail 'program left after uninstall' }

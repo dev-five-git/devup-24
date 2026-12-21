@@ -1,0 +1,108 @@
+﻿; Devup24 Windows installer (NSIS 3, zlib licence). Built by .github/workflows/release.yml:
+;   makensis /DVERSION=0.1.0 /DSOURCE=<absolute release folder> /DOUTPUT=<absolute dir> packaging\windows\devup24.nsi
+; Installs into Program Files\Devup24, puts that folder on PATH (devup24 setup-code from an
+; administrator terminal, cmd or PowerShell) and registers the devup24 service with
+; "devup24 service install". Updating stops the service first and keeps data\; uninstalling
+; removes the service, PATH entry and program, and asks before deleting data\.
+
+Unicode true
+!ifndef VERSION
+  !define VERSION "0.0.0"
+!endif
+!ifndef SOURCE
+  !error "Pass /DSOURCE=<absolute path of the scripts/package.mjs win-x64 folder>"
+!endif
+!ifndef OUTPUT
+  !define OUTPUT "."
+!endif
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Devup24"
+
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!include "x64.nsh"
+
+Name "Devup24"
+OutFile "${OUTPUT}\devup24-${VERSION}-win-x64-setup.exe"
+InstallDir "$PROGRAMFILES64\Devup24"
+RequestExecutionLevel admin
+SetCompressor /SOLID lzma
+ManifestDPIAware true
+BrandingText "Devup24 ${VERSION}"
+
+!define MUI_ABORTWARNING
+!define MUI_FINISHPAGE_LINK "관리 화면 열기 (http://localhost:3000)"
+!define MUI_FINISHPAGE_LINK_LOCATION "http://localhost:3000"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Korean"
+
+Function .onInit
+  ${IfNot} ${RunningX64}
+    MessageBox MB_ICONSTOP "64비트 Windows에서만 설치할 수 있습니다." /SD IDOK
+    Abort
+  ${EndIf}
+  SetRegView 64
+FunctionEnd
+
+Function un.onInit
+  SetRegView 64
+FunctionEnd
+
+; PATH through PowerShell (path.ps1): it keeps the value's REG_EXPAND_SZ type and has no length
+; limit, unlike NSIS strings.
+!macro EditPath ACTION
+  nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\path.ps1" ${ACTION} "$INSTDIR"'
+  Pop $0
+!macroend
+
+Section "Devup24"
+  SetOutPath "$INSTDIR"
+  ; An update replaces devup24.exe and web\: stop the running service first.
+  nsExec::Exec '"$SYSDIR\sc.exe" stop devup24'
+  Pop $0
+  Sleep 3000
+  File /r /x data "${SOURCE}\*.*"
+  File "path.ps1"
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "Devup24"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "Publisher" "DevFive"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\devup24.exe"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
+  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoModify" 1
+  WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
+
+  !insertmacro EditPath add
+
+  DetailPrint "devup24 서비스를 등록하는 중…"
+  nsExec::ExecToLog '"$INSTDIR\devup24.exe" service install'
+  Pop $0
+  ${If} $0 != 0
+    MessageBox MB_ICONEXCLAMATION "devup24 서비스를 등록하지 못했습니다(코드 $0).$\r$\n관리자 권한 터미널에서 devup24 service install을 실행해 주세요." /SD IDOK
+    SetErrorLevel 2
+  ${EndIf}
+SectionEnd
+
+Section "Uninstall"
+  nsExec::ExecToLog '"$INSTDIR\devup24.exe" service uninstall'
+  Pop $0
+  !insertmacro EditPath remove
+  RMDir /r "$INSTDIR\web"
+  Delete "$INSTDIR\devup24.exe"
+  Delete "$INSTDIR\README.txt"
+  Delete "$INSTDIR\path.ps1"
+  Delete "$INSTDIR\uninstall.exe"
+  DeleteRegKey HKLM "${UNINSTALL_KEY}"
+  ${If} ${FileExists} "$INSTDIR\data\*.*"
+    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "감시 기록과 설정이 든 data 폴더도 지울까요?$\r$\n지우면 되돌릴 수 없습니다. 남겨 두면 다시 설치할 때 그대로 씁니다." /SD IDNO IDNO keep
+    RMDir /r "$INSTDIR\data"
+    keep:
+  ${EndIf}
+  RMDir "$INSTDIR"
+SectionEnd

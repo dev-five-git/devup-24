@@ -61,9 +61,11 @@ jobs:
         shell: pwsh
         run: |
           $version = node -p "require('./package.json').version"
-          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
-          & $iscc "/DVersion=$version" "/DSource=release\devup24-$version-win-x64" "/DOutput=release" packaging\windows\devup24.iss
+          # NSIS (zlib licence, free for commercial use).
+          $makensis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (-not (Test-Path $makensis)) { choco install nsis --no-progress -y }
+          # Absolute paths: makensis resolves relative ones from the script's folder.
+          & $makensis "/DVERSION=$version" "/DSOURCE=$PWD\release\devup24-$version-win-x64" "/DOUTPUT=$PWD\release" packaging\windows\devup24.nsi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install as a Windows service
         if: matrix.target == 'win-x64'
