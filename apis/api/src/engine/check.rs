@@ -322,11 +322,14 @@ pub fn keyword_verdict(
     } else {
         body.to_lowercase().contains(&keyword.to_lowercase())
     };
+    // Copy follows the design rule: no particle after user text, curly quotes.
+    let found_msg = format!("‘{keyword}’ 글자를 찾았습니다");
+    let missing_msg = format!("‘{keyword}’ 글자를 찾지 못했습니다");
     match (rule, found) {
-        (KeywordRule::Present, true) => Ok(format!("'{keyword}' 글자가 있습니다")),
-        (KeywordRule::Present, false) => Err(format!("'{keyword}' 글자가 없습니다")),
-        (KeywordRule::Absent, false) => Ok(format!("'{keyword}' 글자가 없습니다")),
-        (KeywordRule::Absent, true) => Err(format!("'{keyword}' 글자가 있습니다")),
+        (KeywordRule::Present, true) => Ok(found_msg),
+        (KeywordRule::Present, false) => Err(missing_msg),
+        (KeywordRule::Absent, false) => Ok(missing_msg),
+        (KeywordRule::Absent, true) => Err(found_msg),
     }
 }
 
@@ -609,7 +612,14 @@ mod tests {
         assert!(keyword_verdict(body, "DevFive", &KeywordRule::Present, true).is_ok());
         assert!(keyword_verdict(body, "error", &KeywordRule::Absent, false).is_ok());
         assert!(keyword_verdict(body, "welcome", &KeywordRule::Absent, false).is_err());
-        assert!(keyword_verdict("점검 중입니다", "점검", &KeywordRule::Absent, false).is_err());
+        assert_eq!(
+            keyword_verdict("점검 중입니다", "점검", &KeywordRule::Absent, false),
+            Err("‘점검’ 글자를 찾았습니다".to_string())
+        );
+        assert_eq!(
+            keyword_verdict("ok", "로그인", &KeywordRule::Present, false),
+            Err("‘로그인’ 글자를 찾지 못했습니다".to_string())
+        );
     }
 
     #[test]

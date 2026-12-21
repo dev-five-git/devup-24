@@ -150,7 +150,7 @@ check(
   'keyword missing -> test fails',
   r.status === 200 &&
     r.json.ok === false &&
-    r.json.message.includes('없습니다'),
+    r.json.message.includes('글자를 찾지 못했습니다'),
   r.json,
 )
 r = await call('POST', '/api/monitors/test', {
