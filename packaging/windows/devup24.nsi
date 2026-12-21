@@ -44,6 +44,7 @@ BrandingText "Devup24 ${VERSION}"
 !define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치할 폴더를 골라 주세요."
 !define MUI_DIRECTORYPAGE_TEXT_TOP "Devup24를 아래 폴더에 설치합니다. 다른 폴더에 설치하려면 [찾아보기]를 누르세요."
 !insertmacro MUI_PAGE_DIRECTORY
+!define MUI_PAGE_HEADER_TEXT "설치 중"
 !define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치하는 동안 잠시 기다려 주세요."
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_LINK "관리 화면 열기 (http://localhost:3000)"
@@ -51,9 +52,22 @@ BrandingText "Devup24 ${VERSION}"
 !insertmacro MUI_PAGE_FINISH
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "Devup24를 아래 폴더에서 제거합니다. 계속하려면 [제거]를 누르세요."
 !insertmacro MUI_UNPAGE_CONFIRM
+!define MUI_PAGE_HEADER_TEXT "제거 중"
 !define MUI_PAGE_HEADER_SUBTEXT "Devup24를 제거하는 동안 잠시 기다려 주세요."
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Korean"
+; The rest of NSIS's own Korean with its spacing put right (검수 03:29): the title bar while
+; installing, the details list and the file error box.
+LangString ^InstallingSubCaption ${LANG_KOREAN} ": 파일 설치 중"
+LangString ^UninstallingSubCaption ${LANG_KOREAN} ": 제거 중"
+LangString ^Registering ${LANG_KOREAN} "등록 중: "
+LangString ^Unregistering ${LANG_KOREAN} "등록 해제 중: "
+LangString ^DeleteOnReboot ${LANG_KOREAN} "재부팅 시 삭제: "
+LangString ^RenameOnReboot ${LANG_KOREAN} "재부팅 시 이름 변경: "
+LangString ^ErrorDecompressing ${LANG_KOREAN} "압축 해제 중 오류가 났습니다. 설치 파일이 손상되었습니다."
+LangString ^InvalidOpcode ${LANG_KOREAN} "설치 파일 손상: 잘못된 실행 코드"
+LangString ^FileError ${LANG_KOREAN} "다음 파일을 열 수 없습니다:$\r$\n$\t$\"$0$\"$\r$\n[중단]을 눌러 설치를 끝내거나, [다시 시도]를 눌러 다시 시도하거나, [무시]를 눌러 이 파일을 건너뛰세요."
+LangString ^FileError_NoIgnore ${LANG_KOREAN} "다음 파일을 열 수 없습니다:$\r$\n$\t$\"$0$\"$\r$\n[다시 시도]를 눌러 다시 시도하거나, [취소]를 눌러 설치를 끝내세요."
 
 Function .onInit
   ${IfNot} ${RunningX64}
