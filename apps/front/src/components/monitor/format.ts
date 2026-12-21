@@ -61,6 +61,30 @@ export function ongoingFor(startedAt: string, now: Date): string {
   return outageAge((now.getTime() - new Date(startedAt).getTime()) / 1000)
 }
 
+/** "오늘 03:12", "내일 04:12", "어제 23:50", else "11/04 03:12" (배치 작업 cards, 04-3). */
+export function dayClock(iso: string, timeZone: string, now: Date): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  const time = `${pad(at.hour)}:${pad(at.minute)}`
+  const day = (d: Date) => {
+    const p = zonedParts(timeZone, d)
+    return Date.UTC(p.year, p.month - 1, p.day)
+  }
+  const diff = Math.round((day(new Date(iso)) - day(now)) / 86_400_000)
+  const word = { '-1': '어제', '0': '오늘', '1': '내일' }[String(diff)]
+  return word ? `${word} ${time}` : `${pad(at.month)}/${pad(at.day)} ${time}`
+}
+
+/** "하루", "2일", "1시간", "10분", "30초": a batch job's interval and grace (04-3). */
+export function span(seconds: number): string {
+  if (seconds > 0 && seconds % 86_400 === 0) {
+    const days = seconds / 86_400
+    return days === 1 ? '하루' : `${days}일`
+  }
+  if (seconds > 0 && seconds % 3600 === 0) return `${seconds / 3600}시간`
+  if (seconds > 0 && seconds % 60 === 0) return `${seconds / 60}분`
+  return `${seconds}초`
+}
+
 /** "11월 3일" from "2026-11-03". */
 export function monthDay(date: string): string {
   const [, month, day] = date.split('-').map(Number)

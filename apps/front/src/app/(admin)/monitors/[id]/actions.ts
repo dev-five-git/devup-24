@@ -23,6 +23,15 @@ export async function togglePause(formData: FormData): Promise<void> {
   refresh()
 }
 
+/** 04-3 [다시 만들기]: a new push address; the old one stops at once. */
+export async function rotateToken(formData: FormData): Promise<void> {
+  const id = idOf(formData)
+  if (id === null) return
+  const api = await serverApi()
+  await api.post('/api/monitors/{id}/heartbeat-token', { params: { id } })
+  refresh()
+}
+
 /** 04-6 [삭제]: then the dashboard with "삭제했습니다". */
 export async function deleteMonitor(formData: FormData): Promise<void> {
   const id = idOf(formData)

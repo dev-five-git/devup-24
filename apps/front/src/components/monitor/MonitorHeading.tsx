@@ -12,10 +12,11 @@ import { KIND_LABEL, type MonitorKind } from '@/components/dashboard/labels'
 import { subtitle } from '@/components/dashboard/rowText'
 
 import { DeleteMonitor } from './DeleteMonitor'
+import { span } from './format'
 
 const KIND_ICON: Record<MonitorKind, IconName> = {
   dns: 'globe-simple',
-  heartbeat: 'heartbeat',
+  heartbeat: 'clock-countdown',
   http: 'globe-simple',
   json: 'code',
   ping: 'broadcast',
@@ -32,6 +33,10 @@ export interface MonitorHeadingProps {
     port?: number | null
     dnsRecordType?: 'a' | 'aaaa' | 'cname' | 'mx' | 'ns' | 'txt' | null
     intervalSeconds: number
+    /** Batch jobs: the grace after each interval (유예). */
+    timeoutSeconds: number
+    /** Batch jobs: the latest push (마지막 신호). */
+    lastSignalAt?: string | null
     tags: string[]
   }
   impact: { checks: number; incidents: number; statusPages: number }
@@ -50,12 +55,20 @@ export function MonitorHeading({
   now,
 }: MonitorHeadingProps) {
   const paused = m.status === 'paused'
+  const job = m.kind === 'heartbeat'
   const meta: { icon: IconName; text: string }[] = [
     { icon: KIND_ICON[m.kind], text: KIND_LABEL[m.kind] },
-    ...(m.kind === 'heartbeat'
-      ? []
-      : [{ icon: 'link-simple' as const, text: subtitle(m, timezone, now) }]),
-    { icon: 'clock', text: `확인 주기 ${m.intervalSeconds}초` },
+    // 04-3: 마지막 신호 03:12 · 확인 주기 하루 · 유예 1시간.
+    {
+      icon: job ? 'lightning' : 'link-simple',
+      text: subtitle(m, timezone, now),
+    },
+    {
+      icon: 'clock',
+      text: job
+        ? `확인 주기 ${span(m.intervalSeconds)} · 유예 ${span(m.timeoutSeconds)}`
+        : `확인 주기 ${m.intervalSeconds}초`,
+    },
     ...(m.tags.length
       ? [{ icon: 'tag' as const, text: `태그 ${m.tags.join(', ')}` }]
       : []),

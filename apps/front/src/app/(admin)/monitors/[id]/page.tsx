@@ -5,12 +5,15 @@ import { FlashToast } from '@/components/common/FlashToast'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { CheckHistory } from '@/components/monitor/CheckHistory'
+import { HeartbeatStats } from '@/components/monitor/HeartbeatStats'
 import { MonitorHeading } from '@/components/monitor/MonitorHeading'
 import { MonitorStats } from '@/components/monitor/MonitorStats'
 import { OutageBanner } from '@/components/monitor/OutageBanner'
 import { RecentIncidents } from '@/components/monitor/RecentIncidents'
 import { ResponseCard } from '@/components/monitor/ResponseCard'
+import { SignalAddress } from '@/components/monitor/SignalAddress'
 import { loadMonitor, type MonitorQuery } from '@/lib/monitor'
+import { requestOrigin } from '@/lib/origin'
 
 interface MonitorPageProps {
   params: Promise<{ id: string }>
@@ -36,13 +39,16 @@ export default async function MonitorPage({
     (m.kind === 'http' || m.kind === 'json') &&
     (m.target ?? '').startsWith('https://')
   const waiting = !m.lastCheckedAt
+  const job = m.kind === 'heartbeat'
+  const pushUrl =
+    job && m.heartbeatPath ? (await requestOrigin()) + m.heartbeatPath : null
   return (
     <>
       <AdminHeader live={false} title="감시 상세" username={data.username} />
       <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
         <MonitorHeading
           impact={data.impact}
-          monitor={m}
+          monitor={{ ...m, lastSignalAt: m.lastSignal?.at ?? null }}
           now={data.now}
           timezone={data.timezone}
         />
@@ -56,36 +62,63 @@ export default async function MonitorPage({
             timezone={data.timezone}
           />
         )}
-        <MonitorStats
-          avgLatency24h={m.uptime.avgLatency24h ?? null}
-          cert={
-            https
-              ? {
-                  alertDays: m.certExpiryAlertDays,
-                  expiresAt: m.certExpiresAt ?? null,
-                  issuer: m.certIssuer ?? null,
-                }
-              : null
-          }
-          down={m.status === 'down'}
-          lastLatencyMs={m.lastLatencyMs ?? null}
-          now={data.now}
-          timezone={data.timezone}
-          uptime24h={m.uptime.h24 ?? null}
-          uptime30d={m.uptime.d30 ?? null}
-        />
-        <ResponseCard
-          daily={data.daily}
-          monitorId={m.id}
-          now={data.now}
-          period={data.period}
-          raw={data.raw}
-          timezone={data.timezone}
-          waiting={waiting}
-        />
+        {job ? (
+          <>
+            <HeartbeatStats
+              createdAt={m.createdAt}
+              graceSeconds={m.timeoutSeconds}
+              intervalSeconds={m.intervalSeconds}
+              lastSignal={
+                m.lastSignal
+                  ? {
+                      at: m.lastSignal.at,
+                      durationSeconds: m.lastSignal.durationSeconds ?? null,
+                      note: m.lastSignal.note ?? null,
+                      ok: m.lastSignal.ok,
+                    }
+                  : null
+              }
+              now={data.now}
+              timezone={data.timezone}
+              uptime30d={m.uptime.d30 ?? null}
+            />
+            {pushUrl && <SignalAddress monitorId={m.id} url={pushUrl} />}
+          </>
+        ) : (
+          <>
+            <MonitorStats
+              avgLatency24h={m.uptime.avgLatency24h ?? null}
+              cert={
+                https
+                  ? {
+                      alertDays: m.certExpiryAlertDays,
+                      expiresAt: m.certExpiresAt ?? null,
+                      issuer: m.certIssuer ?? null,
+                    }
+                  : null
+              }
+              down={m.status === 'down'}
+              lastLatencyMs={m.lastLatencyMs ?? null}
+              now={data.now}
+              timezone={data.timezone}
+              uptime24h={m.uptime.h24 ?? null}
+              uptime30d={m.uptime.d30 ?? null}
+            />
+            <ResponseCard
+              daily={data.daily}
+              monitorId={m.id}
+              now={data.now}
+              period={data.period}
+              raw={data.raw}
+              timezone={data.timezone}
+              waiting={waiting}
+            />
+          </>
+        )}
         <CheckHistory
           failedOnly={data.failedOnly}
           history={data.history}
+          job={job}
           monitorId={m.id}
           now={data.now}
           period={data.period === '24h' ? undefined : data.period}

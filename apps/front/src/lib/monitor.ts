@@ -31,7 +31,10 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
     }),
     api.get('/api/incidents', { query: { days: 90, monitorId: id } }),
     api.get('/api/monitors/{id}/impact', { params: { id } }),
-    loadResponse(id, period, timezone, now),
+    // A batch job has no 응답 시간 graph (04-3).
+    detail.data.kind === 'heartbeat'
+      ? { daily: null, raw: [] }
+      : loadResponse(id, period, timezone, now),
   ])
   return {
     ...response,

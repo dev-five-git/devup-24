@@ -1,0 +1,110 @@
+'use client'
+
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { useRef } from 'react'
+
+import { rotateToken } from '@/app/(admin)/monitors/[id]/actions'
+import { Button } from '@/components/common/Button'
+import { Icon } from '@/components/common/Icon'
+
+/**
+ * [신호 주소 다시 만들기] (04-3, 와이어 1:8876): asks first in the 04-6 window, because jobs
+ * calling the old address stop being heard at once.
+ */
+export function RotateToken({ id }: { id: number }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  function open() {
+    dialog.current?.showModal()
+  }
+  function close() {
+    dialog.current?.close()
+  }
+
+  return (
+    <>
+      <Button icon="arrow-clockwise" onClick={open} variant="ghost">
+        다시 만들기
+      </Button>
+      <Box
+        ref={dialog}
+        aria-labelledby="rotate-token-title"
+        as="dialog"
+        bg="$surface"
+        border="none"
+        borderRadius="16px"
+        boxShadow="0 16px 48px 0 #12121A33"
+        maxW="calc(100% - 32px)"
+        p="24px"
+        selectors={{
+          '&::backdrop': {
+            bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
+          },
+        }}
+        w="520px"
+      >
+        <VStack gap="24px">
+          <Flex alignItems="center" gap="8px">
+            <Text
+              as="h2"
+              color="$title"
+              flex="1"
+              id="rotate-token-title"
+              m="0"
+              typography="devup24Heading20SemiBold"
+              wordBreak="keep-all"
+            >
+              신호 주소를 다시 만들까요?
+            </Text>
+            <Center
+              _active={{ bg: '$pressed' }}
+              _focusVisible={{
+                outline: '2px solid $ring',
+                outlineOffset: '2px',
+              }}
+              _hover={{ bg: '$muted' }}
+              appearance="none"
+              aria-label="닫기"
+              as="button"
+              bg="transparent"
+              border="none"
+              borderRadius="8px"
+              boxSize={['44px', null, null, null, '36px']}
+              cursor="pointer"
+              flexShrink="0"
+              onClick={close}
+              p="0"
+              type="button"
+            >
+              <Icon bg="$sub" name="x" size="20px" />
+            </Center>
+          </Flex>
+          <Text
+            color="$textDefault"
+            typography="devup24Body14Regular"
+            wordBreak="keep-all"
+          >
+            다시 만들면 지금 주소는 바로 쓸 수 없습니다. 작업에 넣어 둔 주소를
+            새 주소로 바꿔 주세요.
+          </Text>
+          <Flex
+            action={rotateToken}
+            alignItems="center"
+            as="form"
+            gap="12px"
+            justifyContent="flex-end"
+            onSubmit={close}
+          >
+            <input name="id" type="hidden" value={id} />
+            <Button onClick={close} touch variant="secondary">
+              취소
+            </Button>
+            <Button icon="arrow-clockwise" touch type="submit" variant="danger">
+              다시 만들기
+            </Button>
+          </Flex>
+        </VStack>
+      </Box>
+    </>
+  )
+}

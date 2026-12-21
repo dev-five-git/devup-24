@@ -7,7 +7,7 @@ import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
 import { latencyLabel } from '@/components/dashboard/rowText'
 
-import { checkTime } from './format'
+import { checkTime, dayTime, duration } from './format'
 
 export interface HistoryData {
   items: {
@@ -15,6 +15,8 @@ export interface HistoryData {
     ok: boolean
     latencyMs: number | null
     text: string
+    /** Batch jobs: 소요 시간 from the push. */
+    durationSeconds?: number | null
   }[]
   page: number
   pageSize: number
@@ -29,6 +31,8 @@ export interface CheckHistoryProps {
   period?: string
   timezone: string
   now: Date
+  /** A batch job: 받은 신호 (04-3 11:10435) instead of 최근 확인 기록. */
+  job?: boolean
 }
 
 const COLUMNS: { label: string; w?: string }[] = [
@@ -36,6 +40,13 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '결과', w: '140px' },
   { label: '응답 시간', w: '140px' },
   { label: '내용' },
+]
+
+const JOB_COLUMNS: { label: string; w?: string }[] = [
+  { label: '받은 시각', w: '200px' },
+  { label: '상태', w: '180px' },
+  { label: '소요 시간', w: '180px' },
+  { label: '메시지' },
 ]
 
 function pageHref(
@@ -78,7 +89,10 @@ export function CheckHistory({
   period,
   timezone,
   now,
+  job = false,
 }: CheckHistoryProps) {
+  const title = job ? '받은 신호' : '최근 확인 기록'
+  const columns = job ? JOB_COLUMNS : COLUMNS
   const pages = Math.max(1, Math.ceil(history.total / history.pageSize))
   const page = Math.min(history.page, pages)
   return (
@@ -96,7 +110,7 @@ export function CheckHistory({
           m="0"
           typography="devup24Heading16SemiBold"
         >
-          최근 확인 기록
+          {title}
         </Text>
         <AutoSubmit>
           <Flex
@@ -125,10 +139,10 @@ export function CheckHistory({
         </AutoSubmit>
       </Flex>
       <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
-        <VisuallyHidden as="caption">최근 확인 기록</VisuallyHidden>
+        <VisuallyHidden as="caption">{title}</VisuallyHidden>
         <Box as="thead" bg="$subtle">
           <Box as="tr" borderBottom="solid 1px $borderDefault" h="40px">
-            {COLUMNS.map((c, i) => (
+            {columns.map((c, i) => (
               <Box
                 key={c.label}
                 as="th"
@@ -154,15 +168,22 @@ export function CheckHistory({
             <Box as="tr">
               <Box
                 as="td"
-                colSpan={COLUMNS.length}
+                colSpan={columns.length}
                 px="20px"
                 py="20px"
                 textAlign="center"
               >
                 <Text color="$sub" typography="devup24Body14Regular">
-                  {failedOnly
-                    ? '실패한 확인이 없습니다.'
-                    : '아직 확인 기록이 없습니다.'}
+                  {
+                    {
+                      check: failedOnly
+                        ? '실패한 확인이 없습니다.'
+                        : '아직 확인 기록이 없습니다.',
+                      job: failedOnly
+                        ? '실패한 기록이 없습니다.'
+                        : '아직 받은 신호가 없습니다.',
+                    }[job ? 'job' : 'check']
+                  }
                 </Text>
               </Box>
             </Box>
@@ -180,7 +201,9 @@ export function CheckHistory({
                   typography="devup24Body14Medium"
                   whiteSpace="pre"
                 >
-                  {checkTime(item.checkedAt, timezone, now)}
+                  {job
+                    ? dayTime(item.checkedAt, timezone)
+                    : checkTime(item.checkedAt, timezone, now)}
                 </Text>
               </Box>
               <Box as="td" p="0">
@@ -205,7 +228,11 @@ export function CheckHistory({
                   typography="devup24Body14Regular"
                   whiteSpace="pre"
                 >
-                  {latencyLabel(item.latencyMs)}
+                  {job
+                    ? item.durationSeconds == null
+                      ? '-'
+                      : duration(item.durationSeconds)
+                    : latencyLabel(item.latencyMs)}
                 </Text>
               </Box>
               <Box as="td" p="0" pr="20px">

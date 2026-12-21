@@ -36,6 +36,9 @@ const { ResponseCard } = await import('../ResponseCard')
 const { dayTicks, failureBands, rawPoints, rawTicks, ResponseChart } =
   await import('../ResponseChart')
 const { FlashToast } = await import('@/components/common/FlashToast')
+const { HeartbeatStats } = await import('../HeartbeatStats')
+const { RotateToken } = await import('../RotateToken')
+const { shortToken, SignalAddress } = await import('../SignalAddress')
 
 const NOW = new Date('2026-12-21T05:14:00Z')
 const TZ = 'Asia/Seoul'
@@ -730,6 +733,7 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
   const monitor = {
     id: 4,
     intervalSeconds: 60,
+    timeoutSeconds: 30,
     kind: 'http' as const,
     name: 'Braillify Studio',
     status: 'up' as const,
@@ -757,17 +761,28 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
     expect(container.textContent).toContain('일시 정지')
   })
 
-  it('offers 다시 켜기 when paused and leaves out the address of a batch job', () => {
+  it('offers 다시 켜기 when paused and shows a batch job like 04-3', () => {
     const { container } = render(
       <MonitorHeading
         impact={impact}
-        monitor={{ ...monitor, kind: 'heartbeat', status: 'paused', tags: [] }}
+        monitor={{
+          ...monitor,
+          intervalSeconds: 86_400,
+          kind: 'heartbeat',
+          lastSignalAt: '2026-12-20T18:12:00Z',
+          status: 'paused',
+          tags: [],
+          target: null,
+          timeoutSeconds: 3600,
+        }}
         now={NOW}
         timezone={TZ}
       />,
     )
     expect(container.textContent).toContain('다시 켜기')
-    expect(container.textContent).not.toContain('studio.braillify.kr')
+    expect(container.textContent).toContain(
+      '배치 작업마지막 신호 03:12확인 주기 하루 · 유예 1시간',
+    )
     expect(container.textContent).not.toContain('태그')
     expect(
       (container.querySelector('input[name=paused]') as HTMLInputElement).value,
@@ -828,6 +843,179 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
     expect(none.textContent).toContain(
       '삭제하면 되돌릴 수 없습니다.확인을 위해',
     )
+  })
+})
+
+describe('배치 작업 (04-3)', () => {
+  const signal = {
+    at: '2026-12-20T18:12:00Z',
+    durationSeconds: 720,
+    note: '백업 완료',
+    ok: true,
+  }
+  const stats = (extra: Record<string, unknown> = {}) =>
+    [
+      ...render(
+        <HeartbeatStats
+          createdAt="2026-11-01T00:00:00Z"
+          graceSeconds={3600}
+          intervalSeconds={86_400}
+          lastSignal={signal}
+          now={NOW}
+          timezone={TZ}
+          uptime30d={100}
+          {...extra}
+        />,
+      ).container.querySelectorAll('span'),
+    ].map((s) => s.textContent)
+
+  it('shows 마지막 신호, 다음 신호 예상, 유예 끝 and 30일 가용률', () => {
+    expect(stats()).toEqual([
+      '마지막 신호',
+      '오늘 03:12',
+      '소요 12분 · “백업 완료”',
+      '다음 신호 예상',
+      '내일 03:12',
+      '유예 끝',
+      '내일 04:12',
+      '이때까지 신호가 없으면 실패',
+      '30일 가용률',
+      '100%',
+    ])
+  })
+
+  it('reads a reported failure and a job that never called', () => {
+    expect(
+      stats({ lastSignal: { ...signal, durationSeconds: null, ok: false } }),
+    ).toContain('실패 신호 받음 · “백업 완료”')
+    expect(
+      stats({ lastSignal: { ...signal, durationSeconds: null, note: null } }),
+    ).toEqual(
+      expect.arrayContaining(['마지막 신호', '오늘 03:12', '다음 신호 예상']),
+    )
+    const never = stats({ lastSignal: null, uptime30d: null })
+    expect(never.slice(0, 3)).toEqual(['마지막 신호', '-', '아직 신호 없음'])
+    // Windows run from when the job was added: 11/01 09:00 + a day (+ 1 hour).
+    expect(never).toContain('11/02 09:00')
+    expect(never).toContain('11/02 10:00')
+  })
+
+  it('shows the push address and a curl line with the token shortened', async () => {
+    const token = '4f9c1a7e2b8d4e6f9a0b3c5d7e1f2a4b'.repeat(2)
+    const url = `https://monitor.devfive.kr/api/push/${token}`
+    expect(shortToken(url)).toBe(
+      'https://monitor.devfive.kr/api/push/4f9c…2a4b',
+    )
+    const { container } = render(<SignalAddress monitorId={8} url={url} />)
+    const codes = [...container.querySelectorAll('code')]
+    expect(codes.map((c) => c.textContent)).toEqual([
+      url,
+      'curl -fsS "https://monitor.devfive.kr/api/push/4f9c…2a4b?status=up&msg=백업%20완료&ping=720"',
+    ])
+    // The title (and the copy) carry the whole command.
+    expect(codes[1].getAttribute('title')).toBe(
+      `curl -fsS "${url}?status=up&msg=백업%20완료&ping=720"`,
+    )
+    expect(container.textContent).toContain(
+      '실패를 알릴 때는 status=down으로 보내면 바로 장애로 기록합니다.',
+    )
+  })
+
+  it('asks before making a new address', () => {
+    const opened = spyOn(
+      HTMLDialogElement.prototype,
+      'showModal',
+    ).mockImplementation(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    })
+    const closed = spyOn(
+      HTMLDialogElement.prototype,
+      'close',
+    ).mockImplementation(function (this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    })
+    const { container } = render(<RotateToken id={8} />)
+    fireEvent.click(container.querySelector('button') as HTMLElement)
+    const dialog = container.querySelector('dialog') as HTMLDialogElement
+    expect(dialog.hasAttribute('open')).toBe(true)
+    expect(dialog.textContent).toContain('신호 주소를 다시 만들까요?')
+    expect(
+      (dialog.querySelector('input[name=id]') as HTMLInputElement).value,
+    ).toBe('8')
+    fireEvent.click(
+      dialog.querySelector('button[aria-label="닫기"]') as HTMLElement,
+    )
+    expect(dialog.hasAttribute('open')).toBe(false)
+    fireEvent.click(container.querySelector('button') as HTMLElement)
+    fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    expect(dialog.hasAttribute('open')).toBe(false)
+    opened.mockRestore()
+    closed.mockRestore()
+  })
+
+  it('lists 받은 신호 with 소요 시간 and the job message', () => {
+    const { container } = render(
+      <CheckHistory
+        failedOnly={false}
+        history={{
+          items: [
+            {
+              checkedAt: '2026-12-20T18:12:00Z',
+              durationSeconds: 720,
+              latencyMs: null,
+              ok: true,
+              text: '백업 완료',
+            },
+            {
+              checkedAt: '2026-12-19T18:12:00Z',
+              latencyMs: null,
+              ok: false,
+              text: '유예 시간이 지나도 신호 없음',
+            },
+          ],
+          page: 1,
+          pageSize: 10,
+          total: 2,
+        }}
+        job
+        monitorId={8}
+        now={NOW}
+        timezone={TZ}
+      />,
+    )
+    expect(container.querySelector('h3')?.textContent).toBe('받은 신호')
+    expect(
+      [...container.querySelectorAll('th')].map((th) => th.textContent),
+    ).toEqual(['받은 시각', '상태', '소요 시간', '메시지'])
+    expect(container.textContent).toContain('12/21 03:12성공12분백업 완료')
+    expect(container.textContent).toContain(
+      '12/20 03:12실패-유예 시간이 지나도 신호 없음',
+    )
+    const empty = { items: [], page: 1, pageSize: 10, total: 0 }
+    expect(
+      render(
+        <CheckHistory
+          failedOnly={false}
+          history={empty}
+          job
+          monitorId={8}
+          now={NOW}
+          timezone={TZ}
+        />,
+      ).container.textContent,
+    ).toContain('아직 받은 신호가 없습니다.')
+    expect(
+      render(
+        <CheckHistory
+          failedOnly
+          history={empty}
+          job
+          monitorId={8}
+          now={NOW}
+          timezone={TZ}
+        />,
+      ).container.textContent,
+    ).toContain('실패한 기록이 없습니다.')
   })
 })
 

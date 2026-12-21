@@ -4,6 +4,7 @@ import {
   axisTop,
   checkTime,
   clock,
+  dayClock,
   daysLeft,
   dayTime,
   duration,
@@ -12,6 +13,7 @@ import {
   outageAge,
   shortDate,
   soFar,
+  span,
 } from '../format'
 import { periodOf } from '../periods'
 
@@ -53,6 +55,28 @@ describe('monitor format', () => {
     expect(axisTop([248, 296])).toBe(400)
     expect(axisTop([410])).toBe(600)
     expect(axisTop([90_000])).toBe(120_000)
+  })
+
+  it('names the day of batch-job times and their spans', () => {
+    // NOW is 14:00 on 12/21 in Seoul.
+    expect(dayClock('2026-12-20T18:12:00Z', 'Asia/Seoul', NOW)).toBe(
+      '오늘 03:12',
+    )
+    expect(dayClock('2026-12-21T18:12:00Z', 'Asia/Seoul', NOW)).toBe(
+      '내일 03:12',
+    )
+    expect(dayClock('2026-12-19T23:50:00Z', 'Asia/Seoul', NOW)).toBe(
+      '어제 08:50',
+    )
+    expect(dayClock('2026-12-18T23:50:00Z', 'Asia/Seoul', NOW)).toBe(
+      '12/19 08:50',
+    )
+    expect(span(86_400)).toBe('하루')
+    expect(span(172_800)).toBe('2일')
+    expect(span(3600)).toBe('1시간')
+    expect(span(600)).toBe('10분')
+    expect(span(45)).toBe('45초')
+    expect(span(0)).toBe('0초')
   })
 
   it('falls back to 24시간 for an unknown period', () => {

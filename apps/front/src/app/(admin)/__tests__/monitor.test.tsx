@@ -11,6 +11,8 @@ import {
 import { render } from 'bun-test-env-dom'
 import { refresh, revalidatePath } from 'next/cache'
 
+import { requestHeaders } from '../../../../test-preload'
+
 const get = mock()
 const post = mock()
 const del = mock()
@@ -32,7 +34,9 @@ mock.module('next/navigation', () => ({
 }))
 
 const { default: MonitorPage } = await import('../monitors/[id]/page')
-const { deleteMonitor, togglePause } = await import('../monitors/[id]/actions')
+const { deleteMonitor, rotateToken, togglePause } =
+  await import('../monitors/[id]/actions')
+const { requestOrigin } = await import('@/lib/origin')
 const { loadMonitor, loadResponse } = await import('@/lib/monitor')
 
 const NOW = new Date('2026-12-21T05:14:00Z')
@@ -218,6 +222,69 @@ describe('MonitorPage (SCR-04)', () => {
   })
 })
 
+describe('MonitorPage for a batch job (04-3)', () => {
+  const job = {
+    ...detail,
+    createdAt: '2026-11-01T00:00:00Z',
+    heartbeatPath: '/api/push/' + 'ab'.repeat(32),
+    intervalSeconds: 86_400,
+    kind: 'heartbeat',
+    lastSignal: {
+      at: '2026-12-20T18:12:00Z',
+      durationSeconds: 720,
+      note: '백업 완료',
+      ok: true,
+    },
+    target: null,
+    timeoutSeconds: 3600,
+  }
+
+  it('shows the signal cards, the push address and 받은 신호, no graph', async () => {
+    requestHeaders.set('host', 'monitor.devfive.kr')
+    requestHeaders.set('x-forwarded-proto', 'https')
+    serve(api({ '/api/monitors/{id}': job }))
+    const { container } = render(await page('8'))
+    requestHeaders.delete('host')
+    requestHeaders.delete('x-forwarded-proto')
+    expect(container.textContent).toContain(
+      '마지막 신호오늘 03:12소요 12분 · “백업 완료”',
+    )
+    expect(container.querySelector('code')?.textContent).toBe(
+      'https://monitor.devfive.kr/api/push/' + 'ab'.repeat(32),
+    )
+    expect(container.textContent).toContain('받은 신호')
+    expect(container.textContent).not.toContain('응답 시간')
+    expect(get).not.toHaveBeenCalledWith(
+      '/api/monitors/{id}/checks',
+      expect.anything(),
+    )
+  })
+
+  it('has no address card while the API gives no push path', async () => {
+    serve(
+      api({
+        '/api/monitors/{id}': { ...job, heartbeatPath: null, lastSignal: null },
+      }),
+    )
+    const { container } = render(await page('8'))
+    expect(container.textContent).not.toContain('신호 주소')
+    expect(container.textContent).toContain('아직 신호 없음')
+  })
+})
+
+describe('requestOrigin', () => {
+  it('uses the outside host and scheme a proxy passes on', async () => {
+    expect(await requestOrigin()).toBe('http://localhost')
+    requestHeaders.set('host', '10.0.0.5:3000')
+    expect(await requestOrigin()).toBe('http://10.0.0.5:3000')
+    requestHeaders.set('x-forwarded-host', 'monitor.devfive.kr, proxy')
+    requestHeaders.set('x-forwarded-proto', 'https,http')
+    expect(await requestOrigin()).toBe('https://monitor.devfive.kr')
+    for (const key of ['host', 'x-forwarded-host', 'x-forwarded-proto'])
+      requestHeaders.delete(key)
+  })
+})
+
 describe('loaders', () => {
   it('falls back when the API has nothing', async () => {
     serve({ '/api/monitors/{id}': detail })
@@ -295,7 +362,16 @@ describe('monitor actions', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
+  it('makes a new push address, then refreshes (04-3)', async () => {
+    await rotateToken(form({ id: '8' }))
+    expect(post).toHaveBeenCalledWith('/api/monitors/{id}/heartbeat-token', {
+      params: { id: 8 },
+    })
+    expect(refresh).toHaveBeenCalled()
+  })
+
   it('ignores a form without a valid id', async () => {
+    await rotateToken(form({ id: '-1' }))
     await togglePause(form({ id: 'x' }))
     await deleteMonitor(form({ id: '0' }))
     expect(post).not.toHaveBeenCalled()

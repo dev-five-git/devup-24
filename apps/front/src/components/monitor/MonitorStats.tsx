@@ -5,6 +5,7 @@ import { uptimeLabel } from '@/components/dashboard/labels'
 import { latencyLabel } from '@/components/dashboard/rowText'
 
 import { daysLeft, isoDate } from './format'
+import { StatCard as Card } from './StatCard'
 
 export interface MonitorStatsProps {
   lastLatencyMs: number | null
@@ -21,44 +22,6 @@ export interface MonitorStatsProps {
   } | null
   timezone: string
   now: Date
-}
-
-function Card({
-  label,
-  value,
-  danger = false,
-}: {
-  label: string
-  value: string
-  danger?: boolean
-}) {
-  return (
-    <VStack
-      bg="$surface"
-      border="solid 1px $borderDefault"
-      borderRadius="12px"
-      flex="1"
-      gap="6px"
-      minW="0"
-      px="20px"
-      py="16px"
-    >
-      <Text
-        color="$textDefault"
-        typography="devup24Body14Medium"
-        whiteSpace="pre"
-      >
-        {label}
-      </Text>
-      <Text
-        color={danger ? '$statusDownFg' : '$title'}
-        typography="devup24Number28Bold"
-        whiteSpace="pre"
-      >
-        {value}
-      </Text>
-    </VStack>
-  )
 }
 
 /**

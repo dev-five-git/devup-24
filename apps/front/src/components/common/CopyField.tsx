@@ -20,7 +20,14 @@ export const COPIED_MS = 2000
  * Copy Field (Figma 18:12714): a command with a copy button.
  * States: Default, Copied ("복사됨"), Failed (command selected, Ctrl+C hint).
  */
-export function CopyField({ command }: { command: string }) {
+export function CopyField({
+  command,
+  shown,
+}: {
+  command: string
+  /** What the field shows when it differs from what is copied (a shortened token). */
+  shown?: string
+}) {
   const [state, setState] = useState<CopyState>('default')
   const [shortcut, setShortcut] = useState('Ctrl+C')
   const commandRef = useRef<HTMLElement>(null)
@@ -69,7 +76,8 @@ export function CopyField({ command }: { command: string }) {
             typography="devup24Body14Medium"
             whiteSpace="nowrap"
           >
-            {command}
+            {/* Failed selects this text for Ctrl+C: then it must be the whole command. */}
+            {failed ? command : (shown ?? command)}
           </Text>
         </Flex>
         <Button

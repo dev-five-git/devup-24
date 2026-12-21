@@ -18,7 +18,12 @@ export const cookieJar = {
     return this.header
   },
 }
-mock.module('next/headers', () => ({ cookies: async () => cookieJar }))
+/** The request's headers for headers(); tests set what they need and clear it after. */
+export const requestHeaders = new Headers()
+mock.module('next/headers', () => ({
+  cookies: async () => cookieJar,
+  headers: async () => requestHeaders,
+}))
 
 type LinkProps = ComponentProps<'a'> & { scroll?: boolean }
 mock.module('next/link', () => ({
