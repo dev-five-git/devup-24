@@ -10,7 +10,13 @@ import {
 import { fireEvent, render } from 'bun-test-env-dom'
 
 import { AutoSubmit } from '../AutoSubmit'
-import { allTags, filterMonitors, isFiltering, withoutSearch } from '../filter'
+import {
+  allTags,
+  filterMonitors,
+  isFiltering,
+  statusHref,
+  withoutSearch,
+} from '../filter'
 import { GettingStarted } from '../GettingStarted'
 import { EVENT, KIND_LABEL, uptimeLabel } from '../labels'
 import { MobileStatusCounts } from '../MobileStatusCounts'
@@ -85,14 +91,66 @@ describe('filterMonitors', () => {
 describe('StatusCounts', () => {
   it('outlines 장애 only while something is down', () => {
     const counts = { down: 1, paused: 1, pending: 1, total: 4, up: 1 }
-    const { container } = render(<StatusCounts counts={counts} />)
+    const { container } = render(<StatusCounts counts={counts} filter={{}} />)
     expect(container).toMatchSnapshot()
     const quiet = render(
-      <StatusCounts counts={{ ...counts, down: 0 }} />,
+      <StatusCounts counts={{ ...counts, down: 0 }} filter={{}} />,
     ).container
     expect(quiet.innerHTML).not.toBe(container.innerHTML)
     expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
       '상태별 개수',
+    )
+  })
+
+  it('sets the status filter and returns to 전체 from the chosen card', () => {
+    const counts = { down: 1, paused: 1, pending: 1, total: 4, up: 1 }
+    const links = (filter: { q?: string; status?: string; tag?: string }) =>
+      [
+        ...render(
+          <StatusCounts counts={counts} filter={filter} />,
+        ).container.querySelectorAll('section > a'),
+      ].map((a) => [
+        a.textContent,
+        a.getAttribute('href'),
+        a.getAttribute('aria-current'),
+      ])
+    expect(links({})).toEqual([
+      ['전체4', '/', null],
+      ['정상1', '/?status=up', null],
+      ['장애1', '/?status=down', null],
+      ['확인 중1', '/?status=pending', null],
+      ['일시 정지1', '/?status=paused', null],
+    ])
+    expect(links({ q: '쇼핑', status: 'down', tag: '운영' })).toEqual([
+      ['전체4', '/?q=%EC%87%BC%ED%95%91&tag=%EC%9A%B4%EC%98%81', null],
+      [
+        '정상1',
+        '/?q=%EC%87%BC%ED%95%91&status=up&tag=%EC%9A%B4%EC%98%81',
+        null,
+      ],
+      ['장애1', '/?q=%EC%87%BC%ED%95%91&tag=%EC%9A%B4%EC%98%81', 'true'],
+      [
+        '확인 중1',
+        '/?q=%EC%87%BC%ED%95%91&status=pending&tag=%EC%9A%B4%EC%98%81',
+        null,
+      ],
+      [
+        '일시 정지1',
+        '/?q=%EC%87%BC%ED%95%91&status=paused&tag=%EC%9A%B4%EC%98%81',
+        null,
+      ],
+    ])
+  })
+})
+
+describe('statusHref', () => {
+  it('keeps search and tag, toggles the status', () => {
+    expect(statusHref({}, 'down')).toBe('/?status=down')
+    expect(statusHref({ status: 'down' }, 'down')).toBe('/')
+    expect(statusHref({ status: 'up' }, 'down')).toBe('/?status=down')
+    expect(statusHref({ q: '  ', status: 'up' })).toBe('/')
+    expect(statusHref({ q: 'api', tag: '운영' })).toBe(
+      '/?q=api&tag=%EC%9A%B4%EC%98%81',
     )
   })
 })
@@ -339,6 +397,21 @@ describe('MonitorToolbar', () => {
     ).toHaveLength(1)
     expect(container.textContent).not.toContain('필터 지우기')
     expect(container.querySelector('a[aria-label="검색어 지우기"]')).toBeNull()
+  })
+
+  it('follows a filter changed by a link (summary card, 필터 지우기)', () => {
+    const view = render(
+      <MonitorToolbar filter={{ q: 'api', status: 'down' }} tags={[]} />,
+    )
+    const field = (name: string) =>
+      view.container.querySelector<HTMLInputElement | HTMLSelectElement>(
+        `[name="${name}"]`,
+      )?.value
+    expect([field('q'), field('status')]).toEqual(['api', 'down'])
+    view.rerender(<MonitorToolbar filter={{ status: 'up' }} tags={[]} />)
+    expect([field('q'), field('status')]).toEqual(['', 'up'])
+    view.rerender(<MonitorToolbar filter={{}} tags={[]} />)
+    expect([field('q'), field('status')]).toEqual(['', ''])
   })
 })
 

@@ -15,14 +15,14 @@ export interface MonitorCardProps {
 }
 
 /**
- * 감시 대상 카드 of Mobile 360 (11:8143): the whole card opens the monitor. Figma has no
- * card states, so it follows Button / Secondary: hover $subtle, pressed $muted, focus-visible ring.
+ * 감시 대상 카드 of Mobile 360 (11:8143): the whole card opens the monitor (04-M). States from
+ * 명세 11:11591: hover bg/subtle, pressed bg/muted, focus ring on the card edge with its 12 corners.
  */
 export function MonitorCard({ monitor: m, timezone, now }: MonitorCardProps) {
   return (
     <VStack
       _active={{ bg: '$muted' }}
-      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '0' }}
       _hover={{ bg: '$subtle' }}
       as={Link}
       bg="$surface"

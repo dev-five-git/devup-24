@@ -1,6 +1,9 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
+import Link from 'next/link'
 
 import { Icon, type IconName } from '@/components/common/Icon'
+
+import { type MonitorFilter, statusHref } from './filter'
 
 export interface Counts {
   total: number
@@ -33,8 +36,17 @@ const CARDS: {
   },
 ]
 
-/** 상태별 개수 (Figma 4:2096), PC. The 장애 card is outlined while anything is down. */
-export function StatusCounts({ counts }: { counts: Counts }) {
+export interface StatusCountsProps {
+  counts: Counts
+  filter: MonitorFilter
+}
+
+/**
+ * 상태별 개수 (Figma 4:2096), PC. The 장애 card is outlined while anything is down. Each card
+ * sets the status filter; the chosen one returns to 전체 (명세 11:11591). Card states as the
+ * mobile monitor card: hover bg/subtle, pressed bg/muted, focus ring on the 12 corners.
+ */
+export function StatusCounts({ counts, filter }: StatusCountsProps) {
   return (
     <Flex
       aria-label="상태별 개수"
@@ -45,18 +57,30 @@ export function StatusCounts({ counts }: { counts: Counts }) {
     >
       {CARDS.map((card) => {
         const alert = card.key === 'down' && counts.down > 0
+        const status = card.key === 'total' ? undefined : card.key
+        const chosen = status !== undefined && filter.status === status
         return (
           <VStack
             key={card.key}
+            _active={{ bg: '$muted' }}
+            _focusVisible={{ outline: '2px solid $ring', outlineOffset: '0' }}
+            _hover={{ bg: '$subtle' }}
+            as={Link}
             bg="$surface"
             border={
               alert ? 'solid 2px $statusDownFg' : 'solid 1px $borderDefault'
             }
             borderRadius="12px"
+            color="inherit"
             flex="1"
             gap="8px"
+            props={{
+              'aria-current': chosen ? 'true' : undefined,
+              href: statusHref(filter, status),
+            }}
             px={alert ? '19px' : '20px'}
             py={alert ? '15px' : '16px'}
+            textDecoration="none"
           >
             <Flex alignItems="center" gap="6px">
               <Icon bg={card.color} name={card.icon} size="16px" />

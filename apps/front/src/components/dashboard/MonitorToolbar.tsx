@@ -12,6 +12,8 @@ import { STATUS_FILTERS } from './labels'
 /**
  * 도구 막대 (Figma 4:2133, 11:2175, 11:3006): search, status and tag filters as a GET form,
  * 검색어 지우기 while searching, 필터 지우기 while anything narrows the list, add button.
+ * The form is keyed by the filter: links (summary cards, 필터 지우기, 검색어 지우기) navigate on
+ * the client, and the uncontrolled fields must start again from the new address.
  */
 export function MonitorToolbar({
   filter,
@@ -22,7 +24,9 @@ export function MonitorToolbar({
 }) {
   return (
     <Flex alignItems="center" gap="8px" w="100%">
-      <AutoSubmit>
+      <AutoSubmit
+        key={[filter.q ?? '', filter.status ?? '', filter.tag ?? ''].join('\n')}
+      >
         <Flex
           action="/"
           alignItems="center"

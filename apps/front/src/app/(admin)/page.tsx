@@ -41,7 +41,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         px={['16px', null, null, null, '32px']}
       >
         <ConnectionBanner />
-        <StatusCounts counts={data.counts} />
+        <StatusCounts counts={data.counts} filter={active} />
         <Box display={['block', null, null, null, 'none']}>
           <MobileStatusCounts counts={data.counts} />
         </Box>

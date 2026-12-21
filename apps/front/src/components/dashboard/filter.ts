@@ -38,6 +38,20 @@ export function isFiltering(filter: MonitorFilter): boolean {
   return Boolean(filter.q?.trim() || filter.status || filter.tag)
 }
 
+/**
+ * Where a summary card leads (명세 11:11591): the same search and tag with its status, or 전체
+ * (no status) when that status is already chosen. 전체 passes no status.
+ */
+export function statusHref(filter: MonitorFilter, status?: string): string {
+  const params = new URLSearchParams()
+  const q = filter.q?.trim()
+  if (q) params.set('q', q)
+  if (status && filter.status !== status) params.set('status', status)
+  if (filter.tag) params.set('tag', filter.tag)
+  const query = params.toString()
+  return query ? `/?${query}` : '/'
+}
+
 /** The dashboard address with the same status and tag but no search words. */
 export function withoutSearch(filter: MonitorFilter): string {
   const params = new URLSearchParams()

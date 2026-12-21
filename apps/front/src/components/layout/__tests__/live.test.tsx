@@ -44,7 +44,14 @@ beforeEach(() => {
   refresh.mockClear()
   setSystemTime(new Date('2026-12-21T05:00:00Z'))
 })
-afterEach(() => setSystemTime())
+// A spied setTimeout looks like Jest fake timers to Testing Library; put it back even when a
+// test fails half way, or every later test that waits (SelectionScope) breaks.
+let timers: { mockRestore: () => void } | undefined
+afterEach(() => {
+  setSystemTime()
+  timers?.mockRestore()
+  timers = undefined
+})
 
 const banner = (c: HTMLElement) =>
   [...c.querySelectorAll('main > div')].find((el) =>
@@ -77,7 +84,8 @@ describe('LiveStatus', () => {
   })
 
   it('shows SCR-03-7 when the stream drops, keeps 마지막 갱신 through failed retries', () => {
-    const timers = spyOn(globalThis, 'setTimeout')
+    const spy = spyOn(globalThis, 'setTimeout')
+    timers = spy
     const { container } = screen()
     act(() => latest().emit('open'))
     setSystemTime(new Date('2026-12-21T05:03:00Z'))
@@ -89,10 +97,10 @@ describe('LiveStatus', () => {
       '연결이 끊겼습니다. 다시 연결하는 중입니다.마지막 갱신 14:00 · 30초마다 저절로 다시 연결합니다.지금 다시 연결',
     )
     expect(banner(container)).toMatchSnapshot()
-    const retry = timers.mock.calls.find(
+    const retry = spy.mock.calls.find(
       (call) => call[1] === RETRY_MS,
     )?.[0] as () => void
-    timers.mockRestore()
+    spy.mockRestore()
     act(() => retry())
     expect(FakeEventSource.instances).toHaveLength(2)
     const button = banner(container)?.querySelector(

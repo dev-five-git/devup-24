@@ -13,7 +13,10 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   icon?: IconName
   /** Icon colour when the drawn state differs from the variant (e.g. Copy Field "복사됨"). */
   iconColor?: string
-  /** At least 44px tall on mobile (48px md, 44px sm), the drawn height from the PC breakpoint (SCR-02 Mobile 360). */
+  /**
+   * Mobile touch size up to the PC breakpoint: md is 48px (SCR-02 Mobile 360); sm takes the md look
+   * at 44px (03-7-M 20:12743) and its drawn sm size on PC.
+   */
   touch?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
@@ -31,6 +34,7 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonProps) {
+  const touchSm = touch && size === 'sm'
   return (
     <Center
       _disabled={{
@@ -70,7 +74,11 @@ export function Button({
         }[variant]
       }
       cursor="pointer"
-      gap={{ md: '8px', sm: '6px' }[size]}
+      gap={
+        touchSm
+          ? ['8px', null, null, null, '6px']
+          : { md: '8px', sm: '6px' }[size]
+      }
       h={
         touch
           ? size === 'md'
@@ -79,7 +87,11 @@ export function Button({
           : { md: '40px', sm: '32px' }[size]
       }
       props={href ? { href } : { type }}
-      px={{ md: '20px', sm: '16px' }[size]}
+      px={
+        touchSm
+          ? ['20px', null, null, null, '16px']
+          : { md: '20px', sm: '16px' }[size]
+      }
       py="0"
       selectors={{
         '&:hover:not(:disabled):not(:active)': {
@@ -119,7 +131,11 @@ export function Button({
       <Text
         overflowWrap="break-word"
         typography={
-          size === 'md' ? 'devup24Body14SemiBold' : 'devup24Caption12SemiBold'
+          touchSm
+            ? 'devup24ButtonTouchSm'
+            : size === 'md'
+              ? 'devup24Body14SemiBold'
+              : 'devup24Caption12SemiBold'
         }
         whiteSpace="pre"
         wordBreak="keep-all"

@@ -53,7 +53,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
   </header>
   <main class="display-0-flex--0 flex-direction-0-column--0 gap-0-16px--255 gap-4-24px--255 padding-bottom-0-24px--255 padding-bottom-4-40px--255 padding-top-0-16px--255 padding-top-4-32px--255 padding-right-0-16px--255 padding-right-4-32px--255 padding-left-0-16px--255 padding-left-4-32px--255">
     <section aria-label="상태별 개수" class="display-0-flex--0 display-0-none--255 display-4-flex--255 gap-0-16px--255 width-0-100_pc_--255">
-      <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
+      <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/">
         <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/heartbeat.svg);">
           </div>
@@ -64,8 +64,8 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
           4
         </span>
-      </div>
-      <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
+      </a>
+      <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=up">
         <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
           </div>
@@ -76,8 +76,8 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
           1
         </span>
-      </div>
-      <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-19px--255 padding-left-0-19px--255 padding-bottom-0-15px--255 padding-top-0-15px--255">
+      </a>
+      <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-19px--255 padding-left-0-19px--255 padding-bottom-0-15px--255 padding-top-0-15px--255" href="/?status=down">
         <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
           </div>
@@ -88,8 +88,8 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
           1
         </span>
-      </div>
-      <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
+      </a>
+      <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=pending">
         <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
           </div>
@@ -100,8 +100,8 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
           1
         </span>
-      </div>
-      <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
+      </a>
+      <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=paused">
         <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
           </div>
@@ -112,7 +112,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
           1
         </span>
-      </div>
+      </a>
     </section>
     <div class="display-0-block--255 display-4-none--255">
       <section aria-label="상태별 개수" class="display-0-grid--0 gap-0-8px--255 grid-template-columns-0-repeat_lp_2_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255">
@@ -965,7 +965,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
         </div>
         <ul class="display-0-flex--0 flex-direction-0-column--0 gap-0-8px--255 list-style-0-none--255 margin-0-0--255 padding-0-0--255">
           <li class="display-0-flex--0 flex-direction-0-column--0">
-            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/1">
+            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/1">
               <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
                 <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
                   <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
@@ -1061,7 +1061,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             </a>
           </li>
           <li class="display-0-flex--0 flex-direction-0-column--0">
-            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/3">
+            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/3">
               <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
                 <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
                   <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
@@ -1157,7 +1157,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             </a>
           </li>
           <li class="display-0-flex--0 flex-direction-0-column--0">
-            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/4">
+            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/4">
               <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
                 <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
                   <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
@@ -1259,7 +1259,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             </a>
           </li>
           <li class="display-0-flex--0 flex-direction-0-column--0">
-            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/2">
+            <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/2">
               <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
                 <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
                   <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
