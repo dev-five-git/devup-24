@@ -29,13 +29,29 @@ SetCompressor /SOLID lzma
 ManifestDPIAware true
 BrandingText "Devup24 ${VERSION}"
 
+; The app icon (Figma D4 11:22952, 16~256) on the setup file, the uninstaller and the windows;
+; the wizard's head shows it on white (header.bmp, 150×57, made from devup24-48.png).
+!define MUI_ICON "devup24.ico"
+!define MUI_UNICON "devup24.ico"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "header.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "header.bmp"
+
 !define MUI_ABORTWARNING
+; NSIS's Korean texts write the name with both particles, '(을)를'. The name is fixed, so the
+; pages shown here say it plainly (검수 03:26).
+!define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치할 폴더를 골라 주세요."
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Devup24를 아래 폴더에 설치합니다. 다른 폴더에 설치하려면 [찾아보기]를 누르세요."
+!insertmacro MUI_PAGE_DIRECTORY
+!define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치하는 동안 잠시 기다려 주세요."
+!insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_LINK "관리 화면 열기 (http://localhost:3000)"
 !define MUI_FINISHPAGE_LINK_LOCATION "http://localhost:3000"
-!insertmacro MUI_PAGE_DIRECTORY
-!insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Devup24를 아래 폴더에서 제거합니다. 계속하려면 [제거]를 누르세요."
 !insertmacro MUI_UNPAGE_CONFIRM
+!define MUI_PAGE_HEADER_SUBTEXT "Devup24를 제거하는 동안 잠시 기다려 주세요."
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Korean"
 
