@@ -12,6 +12,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   icon?: IconName
   /** Icon colour when the drawn state differs from the variant (e.g. Copy Field "복사됨"). */
   iconColor?: string
+  /** 48px tall on mobile, 40px from the PC breakpoint (SCR-02 Mobile 360). */
+  touch?: boolean
 }
 
 /** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. */
@@ -20,6 +22,7 @@ export function Button({
   size = 'md',
   icon,
   iconColor,
+  touch = false,
   children,
   type = 'button',
   ...props
@@ -64,7 +67,11 @@ export function Button({
       }
       cursor="pointer"
       gap={{ md: '8px', sm: '6px' }[size]}
-      h={{ md: '40px', sm: '32px' }[size]}
+      h={
+        touch
+          ? ['48px', null, null, null, '40px']
+          : { md: '40px', sm: '32px' }[size]
+      }
       px={{ md: '20px', sm: '16px' }[size]}
       py="0"
       selectors={{

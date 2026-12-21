@@ -39,14 +39,13 @@ export async function loginAction(
         error: { attemptsLeft: error.attemptsLeft ?? 0, kind: 'wrong' },
         values,
       }
-    if (error.code === 'login_locked')
-      return {
-        error: {
-          kind: 'locked',
-          minutes: Math.max(1, Math.ceil((error.retryAfterSeconds ?? 60) / 60)),
-        },
-        values,
-      }
+    if (error.code === 'login_locked') {
+      // SCR-02-3 is a server screen, so the lock stays on reload.
+      const lockedUntil = new Date(
+        Date.now() + (error.retryAfterSeconds ?? 60) * 1000,
+      ).toISOString()
+      redirect(`/login?${new URLSearchParams({ lockedUntil, username })}`)
+    }
     return {
       error: {
         kind: 'form',

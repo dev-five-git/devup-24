@@ -1,17 +1,15 @@
 'use client'
 
 import { Flex, Text, VStack } from '@devup-ui/react'
-import { useActionState, useRef, useState } from 'react'
+import { useActionState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { Checkbox } from '@/components/common/Checkbox'
 import { Icon } from '@/components/common/Icon'
-import { RemainingTime } from '@/components/common/RemainingTime'
 import { TextField } from '@/components/common/TextField'
 
 import { loginAction } from './actions'
-import { ForgotPasswordDialog } from './ForgotPasswordDialog'
-import { LinkButton } from './LinkButton'
+import { ForgotPassword } from './ForgotPassword'
 import { initialLoginState, type LoginState } from './state'
 
 export interface LoginFormProps {
@@ -20,79 +18,12 @@ export interface LoginFormProps {
   initialState?: LoginState
 }
 
-/** SCR-02 로그인 with its states SCR-02-2 (wrong), SCR-02-3 (locked) and SCR-02-6 (forgot). */
+/** SCR-02 로그인 with SCR-02-2 (wrong) and SCR-02-6 (forgot); SCR-02-3 is LoginLocked. */
 export function LoginForm({
   resetCommand,
   initialState = initialLoginState,
 }: LoginFormProps) {
   const [state, formAction, pending] = useActionState(loginAction, initialState)
-  const dialog = useRef<HTMLDialogElement>(null)
-  const usernameInput = useRef<HTMLInputElement>(null)
-  const [forUser, setForUser] = useState('')
-
-  function openForgot() {
-    setForUser(usernameInput.current?.value.trim() || state.values.username)
-    dialog.current?.showModal()
-  }
-  function closeForgot() {
-    dialog.current?.close()
-  }
-
-  const forgot = (
-    <ForgotPasswordDialog
-      ref={dialog}
-      command={`${resetCommand} ${forUser || 'admin'}`}
-      onClose={closeForgot}
-    />
-  )
-
-  if (state.error?.kind === 'locked')
-    return (
-      <>
-        <VStack gap="8px">
-          <Text
-            as="h1"
-            color="$title"
-            m="0"
-            overflowWrap="break-word"
-            textWrap="pretty"
-            typography="devup24Heading24Bold"
-            wordBreak="keep-all"
-          >
-            로그인이 잠겼습니다
-          </Text>
-          <Text
-            color="$sub"
-            overflowWrap="break-word"
-            textWrap="pretty"
-            typography="devup24Body14Regular"
-            wordBreak="keep-all"
-          >
-            비밀번호를 5번 틀려 15분 동안 로그인을 막았습니다.
-          </Text>
-        </VStack>
-        <RemainingTime minutes={state.error.minutes} />
-        <Flex bg="$subtle" borderRadius="8px" gap="8px" px="16px" py="12px">
-          <Icon bg="$sub" name="info" size="16px" />
-          <VStack flex="1" gap="4px">
-            <Text
-              color="$textDefault"
-              overflowWrap="break-word"
-              textWrap="pretty"
-              typography="devup24Body14Regular"
-              wordBreak="keep-all"
-            >
-              급하면 서버에서 비밀번호를 다시 정해 바로 로그인할 수 있습니다.
-            </Text>
-            <LinkButton icon="caret-right" onClick={openForgot}>
-              방법 보기
-            </LinkButton>
-          </VStack>
-        </Flex>
-        {forgot}
-      </>
-    )
-
   const wrong = state.error?.kind === 'wrong' ? state.error : undefined
   return (
     <>
@@ -149,7 +80,6 @@ export function LoginForm({
       >
         <VStack gap="16px">
           <TextField
-            ref={usernameInput}
             autoComplete="username"
             defaultValue={state.values.username}
             id="username"
@@ -182,16 +112,18 @@ export function LoginForm({
             {state.error.message}
           </Text>
         )}
-        <Button aria-busy={pending} disabled={pending} type="submit">
+        <Button aria-busy={pending} disabled={pending} touch type="submit">
           로그인
         </Button>
       </VStack>
       <Flex justifyContent="center">
-        <LinkButton h={['44px', null, null, null, '32px']} onClick={openForgot}>
-          비밀번호를 잊었나요?
-        </LinkButton>
+        <ForgotPassword
+          label="비밀번호를 잊었나요?"
+          resetCommand={resetCommand}
+          size="touch"
+          usernameInputId="username"
+        />
       </Flex>
-      {forgot}
     </>
   )
 }

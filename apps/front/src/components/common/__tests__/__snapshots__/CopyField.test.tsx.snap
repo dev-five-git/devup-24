@@ -72,7 +72,7 @@ exports[`CopyField selects the command and explains Ctrl+C when copying fails (F
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/warning-circle-fill.svg);">
       </div>
       <span class="color-0-_dl_statusDownFg--255 flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Medium word-break-0-keep-all--255">
-        복사하지 못했습니다. 선택된 명령을 Ctrl+C(맥은 ⌘+C)로 복사해 주세요.
+        복사하지 못했습니다. 선택된 명령을 Ctrl+C로 복사해 주세요.
       </span>
     </div>
   </div>

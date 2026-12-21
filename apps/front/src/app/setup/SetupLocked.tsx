@@ -3,17 +3,6 @@ import { Text, VStack } from '@devup-ui/react'
 import { CopyField } from '@/components/common/CopyField'
 import { RemainingTime } from '@/components/common/RemainingTime'
 
-/** Whole minutes left until `lockedUntil`, at least 1 while locked. */
-export function remainingMinutes(
-  lockedUntil: string,
-  now = Date.now(),
-): number {
-  return Math.max(
-    1,
-    Math.ceil((new Date(lockedUntil).getTime() - now) / 60_000),
-  )
-}
-
 export interface SetupLockedProps {
   minutes: number
   command: string

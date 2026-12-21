@@ -1,7 +1,5 @@
 export type LoginError =
-  | { kind: 'wrong'; attemptsLeft: number }
-  | { kind: 'locked'; minutes: number }
-  | { kind: 'form'; message: string }
+  { kind: 'wrong'; attemptsLeft: number } | { kind: 'form'; message: string }
 
 export interface LoginState {
   error?: LoginError

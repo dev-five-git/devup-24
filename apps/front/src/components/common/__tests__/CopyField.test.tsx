@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, mock } from 'bun:test'
 import { render } from 'bun-test-env-dom'
 import { act } from 'react'
 
-import { COPIED_MS, CopyField } from '../CopyField'
+import { COPIED_MS, CopyField, copyShortcut } from '../CopyField'
 
 function clipboard(writeText: () => Promise<void>) {
   Object.defineProperty(navigator, 'clipboard', {
@@ -17,6 +17,15 @@ function button(container: HTMLElement) {
 
 afterEach(() => {
   window.getSelection()?.removeAllRanges()
+})
+
+describe('copyShortcut', () => {
+  it('shows one shortcut for the device', () => {
+    expect(copyShortcut('MacIntel')).toBe('⌘+C')
+    expect(copyShortcut('iPhone')).toBe('⌘+C')
+    expect(copyShortcut('Win32')).toBe('Ctrl+C')
+    expect(copyShortcut('Linux x86_64')).toBe('Ctrl+C')
+  })
 })
 
 describe('CopyField', () => {
@@ -54,7 +63,7 @@ describe('CopyField', () => {
     const { container } = render(<CopyField command="devup24 setup-code" />)
     await act(async () => button(container).click())
     expect(container.querySelector('[role=alert]')?.textContent).toBe(
-      '복사하지 못했습니다. 선택된 명령을 Ctrl+C(맥은 ⌘+C)로 복사해 주세요.',
+      `복사하지 못했습니다. 선택된 명령을 ${copyShortcut(navigator.platform || navigator.userAgent)}로 복사해 주세요.`,
     )
     expect(window.getSelection()?.toString()).toBe('devup24 setup-code')
     expect(container).toMatchSnapshot()

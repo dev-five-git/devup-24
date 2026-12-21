@@ -3,9 +3,10 @@ import { redirect } from 'next/navigation'
 
 import { AuthShell } from '@/components/layout/AuthShell'
 import { serverApi } from '@/lib/api'
+import { remainingMinutes } from '@/lib/lock'
 
 import { SetupForm } from './SetupForm'
-import { remainingMinutes, SetupLocked } from './SetupLocked'
+import { SetupLocked } from './SetupLocked'
 import { timezoneOptions } from './timezones'
 
 export const dynamic = 'force-dynamic'

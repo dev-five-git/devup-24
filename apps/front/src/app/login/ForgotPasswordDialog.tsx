@@ -4,6 +4,7 @@ import type { Ref } from 'react'
 import { Button } from '@/components/common/Button'
 import { CopyField } from '@/components/common/CopyField'
 import { Icon } from '@/components/common/Icon'
+import { TextLink } from '@/components/common/TextLink'
 
 export const RESET_PASSWORD_DOC =
   'https://github.com/dev-five-git/devup-24#비밀번호-다시-정하기'
@@ -85,24 +86,15 @@ export function ForgotPasswordDialog({
             로그인은 모두 끊깁니다.
           </Text>
           <CopyField command={command} />
-          <Flex
-            _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
-            alignItems="center"
-            alignSelf="flex-start"
-            as="a"
-            borderRadius="4px"
-            color="$link"
-            gap="4px"
-            h="32px"
-            href={RESET_PASSWORD_DOC}
-            rel="noreferrer"
-            target="_blank"
-            textDecoration="none"
-          >
-            <Text typography="devup24Body14SemiBold" whiteSpace="pre">
+          <Flex>
+            <TextLink
+              external
+              href={RESET_PASSWORD_DOC}
+              icon="arrow-up-right"
+              size="md"
+            >
               설치 문서: 비밀번호 다시 정하기
-            </Text>
-            <Icon bg="$link" name="arrow-up-right" size="16px" />
+            </TextLink>
           </Flex>
         </VStack>
         <Flex alignItems="center" justifyContent="flex-end">

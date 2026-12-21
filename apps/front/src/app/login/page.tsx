@@ -2,27 +2,41 @@ import { redirect } from 'next/navigation'
 
 import { AuthShell } from '@/components/layout/AuthShell'
 import { serverApi } from '@/lib/api'
+import { lockMinutesLeft } from '@/lib/lock'
 
 import { LoginForm } from './LoginForm'
+import { LoginLocked } from './LoginLocked'
 
 export const dynamic = 'force-dynamic'
 
-/** SCR-02 로그인 (Figma 11:1006 PC 1440, 11:1062 Mobile 360). */
-export default async function LoginPage() {
+interface LoginPageProps {
+  searchParams?: Promise<{ lockedUntil?: string; username?: string }>
+}
+
+/** SCR-02 로그인 (Figma 11:1006 PC 1440, 11:1062 Mobile 360); SCR-02-3 while locked. */
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const api = await serverApi()
-  const [setup, me] = await Promise.all([
+  const [setup, me, query] = await Promise.all([
     api.get('/api/setup'),
     api.get('/api/auth/me'),
+    searchParams,
   ])
   if (setup.data?.needsSetup) redirect('/setup')
   if (me.data) redirect('/')
+  const resetCommand =
+    setup.data?.resetPasswordCommand ?? 'devup24 reset-password'
+  const lockedMinutes = lockMinutesLeft(query?.lockedUntil)
   return (
     <AuthShell>
-      <LoginForm
-        resetCommand={
-          setup.data?.resetPasswordCommand ?? 'devup24 reset-password'
-        }
-      />
+      {lockedMinutes ? (
+        <LoginLocked
+          minutes={lockedMinutes}
+          resetCommand={resetCommand}
+          username={query?.username}
+        />
+      ) : (
+        <LoginForm resetCommand={resetCommand} />
+      )}
     </AuthShell>
   )
 }

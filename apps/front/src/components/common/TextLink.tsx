@@ -1,0 +1,115 @@
+import { Flex, Text } from '@devup-ui/react'
+import type { ComponentProps, ReactNode } from 'react'
+
+import { Icon, type IconName } from './Icon'
+
+interface CommonProps {
+  children: ReactNode
+  icon?: IconName
+  /** Hit area: sm 24px (component), md 32px (screens), touch 44px on mobile and 32px on PC. */
+  size?: 'sm' | 'md' | 'touch'
+}
+
+export type TextLinkProps = CommonProps &
+  (
+    | { href: string; external?: boolean }
+    | (Omit<ComponentProps<'button'>, 'children' | 'color'> & {
+        href?: undefined
+      })
+  )
+
+/**
+ * Text Link (Figma 18:12729). Default action/link; hover and pressed
+ * action/linkHover with an underline; focus-visible ring with radius 4.
+ * With `href` it is a link (external opens a new tab), otherwise a button.
+ */
+export function TextLink({
+  children,
+  icon,
+  size = 'sm',
+  ...rest
+}: TextLinkProps) {
+  const content = (
+    <>
+      <Text
+        overflowWrap="break-word"
+        textUnderlineOffset="4px"
+        typography="devup24Body14SemiBold"
+        whiteSpace="pre"
+        wordBreak="keep-all"
+      >
+        {children}
+      </Text>
+      {icon && <Icon bg="currentColor" name={icon} size="16px" />}
+    </>
+  )
+  if (rest.href !== undefined) {
+    const { href, external } = rest
+    return (
+      <Flex
+        _active={{ color: '$linkHover' }}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+        _hover={{ color: '$linkHover' }}
+        alignItems="center"
+        as="a"
+        borderRadius="4px"
+        color="$link"
+        cursor="pointer"
+        gap="4px"
+        href={href}
+        minH={
+          size === 'touch'
+            ? ['44px', null, null, null, '32px']
+            : size === 'md'
+              ? '32px'
+              : '24px'
+        }
+        px="2px"
+        rel={external ? 'noreferrer' : undefined}
+        selectors={{
+          '&:active > span, &:hover > span': {
+            textDecorationLine: 'underline',
+          },
+        }}
+        target={external ? '_blank' : undefined}
+        textDecoration="none"
+      >
+        {content}
+      </Flex>
+    )
+  }
+  const { href: _href, ...buttonProps } = rest
+  return (
+    <Flex
+      _active={{ color: '$linkHover' }}
+      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+      _hover={{ color: '$linkHover' }}
+      alignItems="center"
+      appearance="none"
+      as="button"
+      bg="transparent"
+      border="none"
+      borderRadius="4px"
+      color="$link"
+      cursor="pointer"
+      gap="4px"
+      minH={
+        size === 'touch'
+          ? ['44px', null, null, null, '32px']
+          : size === 'md'
+            ? '32px'
+            : '24px'
+      }
+      px="2px"
+      py="0"
+      selectors={{
+        '&:active > span, &:hover > span': { textDecorationLine: 'underline' },
+      }}
+      textDecoration="none"
+      type="button"
+      {...buttonProps}
+    >
+      {content}
+    </Flex>
+  )
+}

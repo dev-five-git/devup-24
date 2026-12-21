@@ -8,6 +8,11 @@ import { Icon } from './Icon'
 
 type CopyState = 'default' | 'copied' | 'failed'
 
+/** The copy shortcut of the visitor's device: ⌘+C on Apple devices, Ctrl+C elsewhere. */
+export function copyShortcut(platform: string): string {
+  return /Mac|iPhone|iPad|iPod/i.test(platform) ? '⌘+C' : 'Ctrl+C'
+}
+
 /** How long "복사됨" stays before the button returns to "복사". */
 export const COPIED_MS = 2000
 
@@ -17,6 +22,7 @@ export const COPIED_MS = 2000
  */
 export function CopyField({ command }: { command: string }) {
   const [state, setState] = useState<CopyState>('default')
+  const [shortcut, setShortcut] = useState('Ctrl+C')
   const commandRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -32,6 +38,7 @@ export function CopyField({ command }: { command: string }) {
     } catch {
       const node = commandRef.current
       if (node) window.getSelection()?.selectAllChildren(node)
+      setShortcut(copyShortcut(navigator.platform || navigator.userAgent))
       setState('failed')
     }
   }
@@ -97,7 +104,7 @@ export function CopyField({ command }: { command: string }) {
             typography="devup24Caption12Medium"
             wordBreak="keep-all"
           >
-            복사하지 못했습니다. 선택된 명령을 Ctrl+C(맥은 ⌘+C)로 복사해 주세요.
+            {`복사하지 못했습니다. 선택된 명령을 ${shortcut}로 복사해 주세요.`}
           </Text>
         </Flex>
       )}

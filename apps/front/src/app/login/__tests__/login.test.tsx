@@ -17,6 +17,7 @@ const { loginAction } = await import('../actions')
 const { initialLoginState } = await import('../state')
 const { LoginForm } = await import('../LoginForm')
 const { default: LoginPage } = await import('../page')
+const { LoginLocked } = await import('../LoginLocked')
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData()
@@ -62,17 +63,25 @@ describe('loginAction', () => {
     })
   })
 
-  it('turns a lock into whole minutes', async () => {
+  it('sends a lock to the SCR-02-3 screen with the lock end', async () => {
     post.mockResolvedValue({
       error: { code: 'login_locked', retryAfterSeconds: 721 },
       isError: true,
     })
-    const state = await loginAction(
+    const before = Date.now()
+    const error = await loginAction(
       initialLoginState,
       form({ password: 'x', username: 'admin' }),
+    ).catch((e: Error) => e)
+    const url = new URL(
+      String((error as Error).message).replace('redirect:', ''),
+      'http://x',
     )
-    expect(state.error).toEqual({ kind: 'locked', minutes: 13 })
-    expect(state.values.remember).toBe(false)
+    expect(url.pathname).toBe('/login')
+    expect(url.searchParams.get('username')).toBe('admin')
+    const until = Date.parse(url.searchParams.get('lockedUntil') ?? '')
+    expect(until - before).toBeGreaterThanOrEqual(721_000)
+    expect(until - before).toBeLessThan(731_000)
   })
 
   it('falls back for missing details', async () => {
@@ -92,14 +101,9 @@ describe('loginAction', () => {
       error: { code: 'login_locked' },
       isError: true,
     })
-    expect(
-      (
-        await loginAction(
-          initialLoginState,
-          form({ password: 'x', username: 'a' }),
-        )
-      ).error,
-    ).toEqual({ kind: 'locked', minutes: 1 })
+    await expect(
+      loginAction(initialLoginState, form({ password: 'x', username: 'a' })),
+    ).rejects.toThrow(/^redirect:\/login\?lockedUntil=/)
     post.mockResolvedValueOnce({ error: undefined, isError: true })
     expect(
       (
@@ -191,31 +195,34 @@ describe('LoginForm', () => {
       ?.click()
     expect(close).toHaveBeenCalled()
   })
+})
 
-  it('shows the lock screen (SCR-02-3)', async () => {
+describe('LoginLocked', () => {
+  it('shows SCR-02-3 with the reset guide for the user', async () => {
+    const showModal = mock()
+    HTMLDialogElement.prototype.showModal = showModal
     const { container } = render(
-      <LoginForm
-        initialState={{
-          error: { kind: 'locked', minutes: 13 },
-          values: { remember: true, username: '' },
-        }}
+      <LoginLocked
+        minutes={13}
         resetCommand="docker exec -it devup24 devup24 reset-password"
+        username="ops1"
       />,
     )
     expect(container.querySelector('h1')?.textContent).toBe(
       '로그인이 잠겼습니다',
     )
     expect(container.textContent).toContain('13분')
-    expect(container.querySelector('form')).toBeNull()
     const how = [...container.querySelectorAll('button')].find(
       (b) => b.textContent === '방법 보기',
     )
     await act(async () => {
       how?.click()
     })
+    expect(showModal).toHaveBeenCalled()
     expect(container.querySelector('dialog code')?.textContent).toBe(
-      'docker exec -it devup24 devup24 reset-password admin',
+      'docker exec -it devup24 devup24 reset-password ops1',
     )
+    expect(container).toMatchSnapshot()
   })
 })
 
@@ -226,7 +233,7 @@ describe('LoginPage', () => {
         ? { data: { needsSetup: true } }
         : { data: undefined },
     )
-    await expect(LoginPage()).rejects.toThrow('redirect:/setup')
+    await expect(LoginPage({})).rejects.toThrow('redirect:/setup')
   })
 
   it('sends signed-in admins to the dashboard', async () => {
@@ -235,7 +242,30 @@ describe('LoginPage', () => {
         ? { data: { needsSetup: false } }
         : { data: { id: 1, username: 'admin' } },
     )
-    await expect(LoginPage()).rejects.toThrow('redirect:/')
+    await expect(LoginPage({})).rejects.toThrow('redirect:/')
+  })
+
+  it('shows the lock screen while lockedUntil is ahead', async () => {
+    get.mockImplementation(async (path: string) =>
+      path === '/api/setup'
+        ? { data: { needsSetup: false } }
+        : { data: undefined },
+    )
+    const ahead = new Date(Date.now() + 5 * 60_000).toISOString()
+    const locked = render(
+      await LoginPage({
+        searchParams: Promise.resolve({
+          lockedUntil: ahead,
+          username: 'admin',
+        }),
+      }),
+    ).container
+    expect(locked.querySelector('h1')?.textContent).toBe('로그인이 잠겼습니다')
+    const past = new Date(Date.now() - 60_000).toISOString()
+    const open = render(
+      await LoginPage({ searchParams: Promise.resolve({ lockedUntil: past }) }),
+    ).container
+    expect(open.querySelector('h1')?.textContent).toBe('로그인')
   })
 
   it('renders the login card', async () => {
@@ -249,11 +279,11 @@ describe('LoginPage', () => {
           }
         : { data: undefined },
     )
-    const { container } = render(await LoginPage())
+    const { container } = render(await LoginPage({}))
     expect(container.querySelector('main h1')?.textContent).toBe('로그인')
     get.mockImplementation(async () => ({ data: undefined }))
     expect(
-      render(await LoginPage()).container.querySelector('h1'),
+      render(await LoginPage({})).container.querySelector('h1'),
     ).not.toBeNull()
   })
 })

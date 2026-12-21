@@ -17,7 +17,7 @@ const { initialSetupState } = await import('../state')
 const { timezoneOptions } = await import('../timezones')
 const { SetupForm } = await import('../SetupForm')
 const { default: SetupPage } = await import('../page')
-const { remainingMinutes } = await import('../SetupLocked')
+const { remainingMinutes } = await import('@/lib/lock')
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData()
