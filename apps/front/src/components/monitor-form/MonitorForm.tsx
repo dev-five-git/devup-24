@@ -154,7 +154,11 @@ export function MonitorForm({
       ) : (
         <CheckFields errors={errors} values={v} />
       )}
-      <ChannelFields channels={channels} checked={v.channelIds} />
+      <ChannelFields
+        channels={channels}
+        checked={v.channelIds}
+        editing={id !== undefined}
+      />
       <VStack
         bg="$surface"
         border="solid 1px $borderDefault"

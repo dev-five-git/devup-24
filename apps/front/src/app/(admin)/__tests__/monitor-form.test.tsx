@@ -93,7 +93,6 @@ describe('monitorAction (SCR-05)', () => {
           lead: null,
           ok: true,
           text: '성공',
-          verb: '접속' as const,
         },
       },
       form([
@@ -121,7 +120,6 @@ describe('monitorAction (SCR-05)', () => {
           lead: null,
           ok: true,
           text: '성공',
-          verb: '접속' as const,
         },
       },
       form([...filled.slice(0, 2), ['intent', 'test']]),
@@ -149,7 +147,6 @@ describe('monitorAction (SCR-05)', () => {
       lead: null,
       ok: true,
       text: '성공 · 응답 코드 200 · 127ms · 인증서 만료 152일 남음',
-      verb: '접속',
     })
     post.mockResolvedValueOnce({
       data: { latencyMs: 0, ok: true, testedAt: '2026-12-21T05:05:41Z' },
@@ -361,7 +358,7 @@ describe('MonitorForm', () => {
     })
     expect(post.mock.calls[0][0]).toBe('/api/monitors/test')
     expect(container.querySelector('output')?.textContent).toBe(
-      '시험 결과 · 성공 · 응답 코드 200 · 236ms14:05:41에 한 번 접속해 본 결과입니다. 아직 저장되지 않았습니다.',
+      '시험 결과 · 성공 · 응답 코드 200 · 236ms14:05:41에 시험했습니다. 아직 저장되지 않았습니다.',
     )
     expect(field('name').value).toBe('블로그')
   })
@@ -513,7 +510,6 @@ describe('form parts', () => {
           lead: null,
           ok: false,
           text: '실패 · 연결 거부',
-          verb: '접속',
         }}
         time="14:05:41"
       />,
@@ -578,7 +574,6 @@ describe('지금 시험 by kind (05-3 ~ 05-5-3)', () => {
       lead: 'A 레코드 1개를 받았습니다.',
       ok: true,
       text: '성공 · 211.45.12.30 · 35ms',
-      verb: '조회',
     })
     const mx = await tryKind([...dns, ['dnsRecordType', 'mx']], {
       latencyMs: 12,
@@ -605,7 +600,6 @@ describe('지금 시험 by kind (05-3 ~ 05-5-3)', () => {
       lead: 'mail.devfive.kr:587에 연결했습니다. 데이터는 보내지 않습니다.',
       ok: true,
       text: '성공 · 연결됨 · 21ms',
-      verb: null,
     })
   })
 
@@ -620,7 +614,6 @@ describe('지금 시험 by kind (05-3 ~ 05-5-3)', () => {
     ).toMatchObject({
       lead: '10.0.0.12 서버가 응답했습니다.',
       text: '성공 · 응답 1/1 · 2ms',
-      verb: null,
     })
     expect(
       (
@@ -660,7 +653,6 @@ describe('지금 시험 by kind (05-3 ~ 05-5-3)', () => {
       lead: '꺼낸 값이 기대값과 같습니다 (none).',
       ok: true,
       text: '성공 · 응답 코드 200 · 141ms',
-      verb: '접속',
     })
     const leads = {
       contains: '꺼낸 값에 기대값이 들어 있습니다 (none).',
@@ -739,7 +731,6 @@ describe('응답 보기 (05-3)', () => {
         lead: null,
         ok: true,
         text: '성공',
-        verb: '접속' as const,
       },
     }
     post.mockResolvedValueOnce({
@@ -896,26 +887,17 @@ describe('배치 작업 (05-4)', () => {
 
 describe('resultNote', () => {
   const line = { at: '', ok: true, text: '' }
-  it('joins what was seen with when it ran', () => {
-    expect(resultNote({ ...line, lead: null, verb: '접속' }, '14:05:41')).toBe(
-      '14:05:41에 한 번 접속해 본 결과입니다. 아직 저장되지 않았습니다.',
+  it('puts the sentence of the kind before the two fixed ones (명세 11:13604)', () => {
+    expect(resultNote({ ...line, lead: null }, '14:05:41')).toBe(
+      '14:05:41에 시험했습니다. 아직 저장되지 않았습니다.',
     )
     expect(
       resultNote(
-        { ...line, lead: 'A 레코드 1개를 받았습니다.', verb: '조회' },
+        { ...line, lead: '꺼낸 값이 기대값과 같습니다 (none).' },
         '14:05:41',
       ),
     ).toBe(
-      'A 레코드 1개를 받았습니다. 14:05:41에 한 번 조회해 본 결과이며 아직 저장되지 않았습니다.',
-    )
-    expect(
-      resultNote(
-        { ...line, lead: '10.0.0.12 서버가 응답했습니다.', verb: null },
-        '',
-      ),
-    ).toBe('10.0.0.12 서버가 응답했습니다. 아직 저장되지 않았습니다.')
-    expect(resultNote({ ...line, lead: null, verb: null }, '')).toBe(
-      '아직 저장되지 않았습니다.',
+      '꺼낸 값이 기대값과 같습니다 (none). 14:05:41에 시험했습니다. 아직 저장되지 않았습니다.',
     )
   })
 })
@@ -1035,7 +1017,17 @@ describe('/monitors/:id/edit (05-7)', () => {
     expect(value('customerId')).toBe('3')
     expect(value('target')).toBe('https://studio.braillify.kr')
     expect(value('authKind')).toBe('bearer')
-    expect(value('authToken')).toBe('abc')
+    // The token never comes to the screen: the box says one is saved (명세 11:23384).
+    expect(value('authToken')).toBe('')
+    expect(
+      container.querySelector('[name=authToken]')?.getAttribute('placeholder'),
+    ).toBe('••••••••  저장됨')
+    expect(container.textContent).toContain(
+      '비워 두면 저장된 값을 그대로 씁니다',
+    )
+    expect(value('authSaved')).toBe('bearer')
+    expect(container.innerHTML).not.toContain('Bearer abc')
+    expect(container.textContent).toContain('체크한 채널로 알림을 보냅니다.')
     expect(value('requestHeaders')).toBe('X-Key: 1')
     expect(
       (container.querySelector('input[name=channelIds]') as HTMLInputElement)
@@ -1063,6 +1055,79 @@ describe('/monitors/:id/edit (05-7)', () => {
       await EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
     ).container
     expect(quiet.textContent).toContain('감시 시작09:00')
+  })
+
+  it('keeps the saved secret when 저장 leaves it empty', async () => {
+    const edit: [string, string][] = [
+      ...filled,
+      ['id', '7'],
+      ['authKind', 'bearer'],
+      ['authSaved', 'bearer'],
+    ]
+    serve(api(saved))
+    put.mockResolvedValueOnce({ data: { id: 7 } })
+    await expect(monitorAction(initial, form(edit))).rejects.toThrow(
+      'redirect:/monitors/7?saved=1',
+    )
+    expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
+      Authorization: 'Bearer abc',
+    })
+    // A new token replaces it; 지금 시험 uses the saved one too.
+    put.mockResolvedValueOnce({ data: { id: 7 } })
+    await expect(
+      monitorAction(initial, form([...edit, ['authToken', 'new']])),
+    ).rejects.toThrow('redirect')
+    expect(put.mock.calls[1][1].body.requestHeaders).toEqual({
+      Authorization: 'Bearer new',
+    })
+    post.mockResolvedValueOnce({
+      data: { ok: true, testedAt: '2026-12-21T05:05:41Z' },
+    })
+    await monitorAction(initial, form([...edit, ['intent', 'test']]))
+    expect(post.mock.calls[0][1].body.requestHeaders).toEqual({
+      Authorization: 'Bearer abc',
+    })
+  })
+
+  it('asks for the password again when the 기본 인증 user changes', async () => {
+    const basic = `Basic ${btoa('admin:pw')}`
+    serve(api({ ...saved, requestHeaders: { Authorization: basic } }))
+    const edit: [string, string][] = [
+      ...filled,
+      ['id', '7'],
+      ['authKind', 'basic'],
+      ['authSaved', 'basic'],
+    ]
+    const changed = await monitorAction(
+      initial,
+      form([...edit, ['authUser', 'root']]),
+    )
+    expect(changed.errors).toEqual({
+      authPassword: '아이디를 바꾸면 비밀번호도 새로 넣어 주세요',
+    })
+    expect(put).not.toHaveBeenCalled()
+    put.mockResolvedValueOnce({ data: { id: 7 } })
+    await expect(
+      monitorAction(initial, form([...edit, ['authUser', 'admin']])),
+    ).rejects.toThrow('redirect')
+    expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
+      Authorization: basic,
+    })
+    // Nothing saved any more (removed on the server): nothing to add.
+    serve(api({ ...saved, requestHeaders: {} }))
+    put.mockResolvedValueOnce({ data: { id: 7 } })
+    await expect(
+      monitorAction(
+        initial,
+        form([
+          ...filled,
+          ['id', '7'],
+          ['authKind', 'bearer'],
+          ['authSaved', 'bearer'],
+        ]),
+      ),
+    ).rejects.toThrow('redirect')
+    expect(put.mock.calls[1][1].body.requestHeaders).toEqual({})
   })
 
   it('is not found for a missing monitor', async () => {

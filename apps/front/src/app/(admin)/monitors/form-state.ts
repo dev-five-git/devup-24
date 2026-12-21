@@ -12,8 +12,6 @@ export interface TestLine {
    * (none).", "A 레코드 1개를 받았습니다." (05-3, 05-5).
    */
   lead: string | null
-  /** Whether the line says when it ran: 접속 (web, JSON) or 조회 (DNS); none for port and Ping. */
-  verb: '접속' | '조회' | null
 }
 
 export interface MonitorFormState {

@@ -111,6 +111,11 @@ export interface MonitorValues {
   authToken: string
   authUser: string
   authPassword: string
+  /**
+   * 05-7: the 인증 the monitor already has (bearer or basic). Its secret never comes to the
+   * screen (명세 11:23384); left empty, 저장 keeps it.
+   */
+  authSaved: string
   requestBody: string
   ignoreTlsErrors: boolean
   certAlertDays: string[]
@@ -136,6 +141,7 @@ export function blankValues(
     acceptedStatusCodes: '200~299',
     authKind: 'none',
     authPassword: '',
+    authSaved: '',
     authToken: '',
     authUser: '',
     certAlertDays: ['30', '14', '7'],
@@ -180,6 +186,7 @@ export function readValues(data: FormData): MonitorValues {
     acceptedStatusCodes: text(data, 'acceptedStatusCodes'),
     authKind: text(data, 'authKind') || 'none',
     authPassword: String(data.get('authPassword') ?? ''),
+    authSaved: text(data, 'authSaved'),
     authToken: text(data, 'authToken'),
     authUser: text(data, 'authUser'),
     certAlertDays: data.getAll('certAlertDays').map(String),
@@ -384,7 +391,9 @@ export interface SavedMonitor {
 }
 
 /** "Basic YWRtaW46cHc=" → admin, pw; null when it is not a readable 기본 인증. */
-function basicOf(header: string): { user: string; password: string } | null {
+export function basicOf(
+  header: string,
+): { user: string; password: string } | null {
   try {
     const bytes = Uint8Array.from(atob(header.slice(6)), (c) => c.charCodeAt(0))
     const pair = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
@@ -399,25 +408,22 @@ function basicOf(header: string): { user: string; password: string } | null {
 
 /**
  * A saved monitor back into form values (05-7 11:23071). The Authorization header returns to
- * 인증 (Bearer or 기본 인증) so it is not shown twice; any other header stays a line.
+ * 인증 (Bearer or 기본 인증) so it is not shown twice; any other header stays a line. The
+ * token and the password stay on the server: the form shows that one is saved (authSaved).
  */
 export function valuesOf(m: SavedMonitor): MonitorValues {
   const blank = blankValues(m.kind, [])
   const headers = { ...m.requestHeaders }
   const auth = headers.Authorization ?? ''
   let authKind = 'none'
-  let authToken = ''
   let authUser = ''
-  let authPassword = ''
   const basic = auth.startsWith('Basic ') ? basicOf(auth) : null
   if (auth.startsWith('Bearer ')) {
     authKind = 'bearer'
-    authToken = auth.slice(7)
     delete headers.Authorization
   } else if (basic) {
     authKind = 'basic'
     authUser = basic.user
-    authPassword = basic.password
     delete headers.Authorization
   }
   const text = (v: string | null | undefined, fallback = '') => v ?? fallback
@@ -425,8 +431,9 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
     ...blank,
     acceptedStatusCodes: text(m.acceptedStatusCodes, blank.acceptedStatusCodes),
     authKind,
-    authPassword,
-    authToken,
+    authPassword: '',
+    authSaved: authKind === 'none' ? '' : authKind,
+    authToken: '',
     authUser,
     certAlertDays: m.certExpiryAlertDays.map(String),
     channelIds: m.channelIds.map(String),

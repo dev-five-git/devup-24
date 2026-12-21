@@ -13,20 +13,24 @@ export interface ChannelChoice {
 
 /**
  * 알림 받을 곳 (SCR-05-2 4:4311): every channel with the default ones checked for a new
- * monitor; a new channel opens in another tab so nothing typed here is lost.
+ * monitor, the saved ones when editing (명세 11:23384); a new channel opens in another tab so
+ * nothing typed here is lost.
  */
 export function ChannelFields({
   channels,
   checked,
+  editing = false,
 }: {
   channels: ChannelChoice[]
   checked: string[]
+  editing?: boolean
 }) {
+  const description = editing
+    ? '체크한 채널로 알림을 보냅니다.'
+    : '기본 채널이 미리 골라져 있습니다.'
   return (
     <FormCard
-      description={
-        channels.length ? '기본 채널이 미리 골라져 있습니다.' : undefined
-      }
+      description={channels.length ? description : undefined}
       title="알림 받을 곳"
     >
       <VStack gap="4px">

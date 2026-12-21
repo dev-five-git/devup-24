@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 import {
+  basicOf,
   type FieldErrors,
   type MonitorValues,
   readValues,
@@ -44,6 +45,12 @@ const SAVE_FAILED = '저장하지 못했습니다. 잠시 뒤 다시 시도해 �
  */
 const shown = (message: string, fallback: string) =>
   /[가-힣]/.test(message) ? message : fallback
+
+/** The 인증 the monitor has stays as it is: same kind, no new token or password typed. */
+function keepsSecret(v: MonitorValues): boolean {
+  if (!v.authSaved || v.authKind !== v.authSaved) return false
+  return v.authKind === 'bearer' ? !v.authToken : !v.authPassword
+}
 
 function problem(error: unknown): {
   errors: FieldErrors
@@ -101,18 +108,11 @@ function latency(ms: number | null | undefined): string | null {
  * 11:13070, 05-5-3 11:13338): the headline, then what the check saw.
  */
 function testLine(v: MonitorValues, r: TestAnswer): TestLine {
-  const verb =
-    v.kind === 'dns'
-      ? '조회'
-      : v.kind === 'port' || v.kind === 'ping'
-        ? null
-        : '접속'
   const line = (text: (string | null | undefined)[], lead: string | null) => ({
     at: r.testedAt,
     lead,
     ok: r.ok,
     text: text.filter(Boolean).join(' · '),
-    verb: verb as TestLine['verb'],
   })
   const observed = r.observed ?? []
   if (!r.ok) {
@@ -201,7 +201,27 @@ export async function monitorAction(
       version,
     }
   const api = await serverApi()
+  const id = Number(data.get('id'))
   const body = toInput(values, Number(data.get('customerId')))
+  // 05-7: a saved token or password never reaches the form; left empty, the saved header stays.
+  if (id > 0 && keepsSecret(values)) {
+    const saved = await api.get('/api/monitors/{id}', { params: { id } })
+    const header = saved.data?.requestHeaders.Authorization ?? ''
+    const savedUser = header.startsWith('Basic ')
+      ? basicOf(header)?.user
+      : undefined
+    if (values.authKind === 'basic' && savedUser !== values.authUser)
+      return {
+        errors: { authPassword: '아이디를 바꾸면 비밀번호도 새로 넣어 주세요' },
+        message: null,
+        peek: prev.peek,
+        test: testing ? null : prev.test,
+        values,
+        version,
+      }
+    if (header)
+      body.requestHeaders = { ...body.requestHeaders, Authorization: header }
+  }
   if (testing) {
     const result = await api.post('/api/monitors/test', { body })
     if (!result.data)
@@ -223,7 +243,6 @@ export async function monitorAction(
       version,
     }
   }
-  const id = Number(data.get('id'))
   const result =
     id > 0
       ? await api.put('/api/monitors/{id}', { body, params: { id } })

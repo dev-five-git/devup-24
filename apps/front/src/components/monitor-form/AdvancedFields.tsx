@@ -25,6 +25,9 @@ const WITH_BODY = new Set(['post', 'put', 'patch'])
  * 고급 설정 (SCR-05-2 4:4311): request details and certificates, folded by default and opened
  * when one of its fields has an error (명세 11:13604).
  */
+const SAVED = '••••••••  저장됨'
+const KEEP = '비워 두면 저장된 값을 그대로 씁니다'
+
 export function AdvancedFields({
   values,
   errors,
@@ -37,6 +40,8 @@ export function AdvancedFields({
   )
   const [method, setMethod] = useState(values.httpMethod)
   const [auth, setAuth] = useState(values.authKind)
+  // 05-7: a saved secret is never shown; the box says one is there (명세 11:23384).
+  const kept = Boolean(values.authSaved) && auth === values.authSaved
 
   function toggle(event: SyntheticEvent<HTMLDetailsElement>) {
     setOpen(event.currentTarget.open)
@@ -122,12 +127,17 @@ export function AdvancedFields({
             options={AUTH_KINDS}
           />
         </Grid>
+        {values.authSaved && (
+          <input name="authSaved" type="hidden" value={values.authSaved} />
+        )}
         {auth === 'bearer' && (
           <TextField
             autoComplete="off"
             defaultValue={values.authToken}
+            helper={kept ? KEEP : undefined}
             label="토큰"
             name="authToken"
+            placeholder={kept ? SAVED : undefined}
             type="password"
             w="100%"
           />
@@ -144,8 +154,11 @@ export function AdvancedFields({
             <TextField
               autoComplete="new-password"
               defaultValue={values.authPassword}
+              error={errors.authPassword}
+              helper={kept ? KEEP : undefined}
               label="비밀번호"
               name="authPassword"
+              placeholder={kept ? SAVED : undefined}
               type="password"
               w="100%"
             />

@@ -283,7 +283,9 @@ describe('monitor form values', () => {
     expect(v).toMatchObject({
       acceptedStatusCodes: '200~299',
       authKind: 'basic',
-      authPassword: '비번',
+      // The password stays on the server; the form says one is saved (명세 11:23384).
+      authPassword: '',
+      authSaved: 'basic',
       authUser: 'admin',
       certAlertDays: ['7'],
       channelIds: ['1', '2'],
@@ -298,8 +300,16 @@ describe('monitor form values', () => {
       requestHeaders: 'X-Key: 1',
       target: '',
     })
-    // Saving it again sends the same Authorization header.
-    expect(headersOf(v).Authorization).toBe(saved.requestHeaders.Authorization)
+    const bearer = valuesOf({
+      ...saved,
+      requestHeaders: { Authorization: 'Bearer s3cret' },
+    })
+    expect(bearer).toMatchObject({
+      authKind: 'bearer',
+      authSaved: 'bearer',
+      authToken: '',
+    })
+    expect(JSON.stringify(bearer)).not.toContain('s3cret')
     const full = valuesOf({
       ...saved,
       acceptedStatusCodes: '200',
@@ -321,6 +331,7 @@ describe('monitor form values', () => {
       // Not a readable 기본 인증: kept as a header line rather than lost.
       requestHeaders: 'Authorization: Basic !!!',
     })
+    expect(full.authSaved).toBe('')
     const noColon = valuesOf({
       ...saved,
       requestHeaders: { Authorization: `Basic ${btoa('admin')}` },
