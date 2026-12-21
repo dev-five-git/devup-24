@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, Text } from '@devup-ui/react'
+import { Box, Flex, Text } from '@devup-ui/react'
 import { useState, useTransition } from 'react'
 
 import { saveRetention } from '@/app/(admin)/settings/actions'
@@ -62,7 +62,16 @@ export function RetentionCard({ days }: { days: number }) {
   return (
     <FormCard
       // Events and sent-alert logs go after a year (engine prune), so the design's sentence holds.
-      description="기간이 지난 확인 기록은 한 시간마다 지웁니다. 이벤트·알림 발송 기록은 1년 동안 남깁니다."
+      description={
+        <>
+          기간이 지난 확인 기록은 한 시간마다 지웁니다.{' '}
+          {/* keep-all still breaks after '·' (검수 00:08). */}
+          <Box as="span" whiteSpace="nowrap">
+            이벤트·알림
+          </Box>{' '}
+          발송 기록은 1년 동안 남깁니다.
+        </>
+      }
       title="기록 보관 기간"
     >
       {failed && (

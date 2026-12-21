@@ -8,7 +8,8 @@ export function FormCard({
   children,
 }: {
   title: string
-  description?: string
+  /** A line, or a line with parts kept together (/settings '이벤트·알림'). */
+  description?: ReactNode
   children: ReactNode
 }) {
   return (
