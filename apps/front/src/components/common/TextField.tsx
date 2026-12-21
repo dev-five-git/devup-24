@@ -13,7 +13,11 @@ export interface TextFieldProps extends Omit<
   w?: string
 }
 
-/** Text Field (Figma 4:850). States: focus (focus-within), error, disabled. */
+/**
+ * Text Field (Figma 4:850). States: focus (focus-within), error, disabled. An error keeps
+ * the red 2px border even when focused (D2 설명); the form clears it once the field is edited
+ * (useClearableErrors), and from then on focus shows the ring.
+ */
 export function TextField({
   label,
   helper,
@@ -40,14 +44,19 @@ export function TextField({
         {label}
       </Text>
       <Flex
-        _focusWithin={{ border: 'solid 2px $ring' }}
         alignItems="center"
         bg="$surface"
-        border={error ? 'solid 2px $danger' : 'solid 1px $strong'}
+        border={error ? 'solid 2px $statusDownFg' : 'solid 1px $strong'}
         borderRadius="8px"
         h="40px"
         px="12px"
-        selectors={{ '&:has(input:disabled)': { bg: '$muted' } }}
+        selectors={{
+          '&:has(input:disabled)': { bg: '$muted' },
+          // An error keeps its red border while focused; Focus (ring) only without one.
+          '&:focus-within:not(:has([aria-invalid="true"]))': {
+            border: 'solid 2px $ring',
+          },
+        }}
       >
         <Box
           _disabled={{ color: '$disabled', cursor: 'not-allowed' }}
@@ -72,10 +81,10 @@ export function TextField({
       {message && (
         <Flex alignItems="center" gap={error ? '4px' : undefined}>
           {error && (
-            <Icon bg="$danger" name="warning-circle-fill" size="16px" />
+            <Icon bg="$statusDownFg" name="warning-circle-fill" size="16px" />
           )}
           <Text
-            color={error ? '$danger' : '$sub'}
+            color={error ? '$statusDownFg' : '$sub'}
             flex="1"
             id={messageId}
             overflowWrap="break-word"

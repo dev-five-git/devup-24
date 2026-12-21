@@ -6,6 +6,7 @@ import { useActionState } from 'react'
 import { Button } from '@/components/common/Button'
 import { Select } from '@/components/common/Select'
 import { TextField } from '@/components/common/TextField'
+import { useClearableErrors } from '@/lib/useClearableErrors'
 
 import { setupAction } from './actions'
 import { initialSetupState, type SetupState } from './state'
@@ -25,9 +26,16 @@ export function SetupForm({
   initialState = initialSetupState,
 }: SetupFormProps) {
   const [state, formAction, pending] = useActionState(setupAction, initialState)
-  const { errors, values } = state
+  const { values } = state
+  const [errors, clearOnInput] = useClearableErrors(state.errors, state)
   return (
-    <VStack action={formAction} as="form" gap="24px" noValidate>
+    <VStack
+      action={formAction}
+      as="form"
+      gap="24px"
+      noValidate
+      onInput={clearOnInput}
+    >
       <VStack gap="20px">
         <Text
           color="$sub"

@@ -20,6 +20,7 @@ import {
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { TextField } from '@/components/common/TextField'
+import { useClearableErrors } from '@/lib/useClearableErrors'
 
 export interface PasswordDialogProps {
   ref: Ref<HTMLDialogElement>
@@ -59,6 +60,10 @@ export function PasswordDialog({
   }>()
   const [answered, setAnswered] = useState(0)
   const error = local ?? (answered === state.id ? state.error : undefined)
+  const [errors, clearOnInput] = useClearableErrors(
+    error ? { [NAMES[error.field]]: error.message } : {},
+    error,
+  )
 
   useEffect(() => {
     const fields = form.current
@@ -129,7 +134,14 @@ export function PasswordDialog({
       }}
       w="480px"
     >
-      <VStack ref={form} as="form" gap="24px" noValidate onSubmit={submit}>
+      <VStack
+        ref={form}
+        as="form"
+        gap="24px"
+        noValidate
+        onInput={clearOnInput}
+        onSubmit={submit}
+      >
         <Flex alignItems="center" gap="8px">
           <Text
             as="h2"
@@ -165,7 +177,7 @@ export function PasswordDialog({
         <VStack gap="16px">
           <TextField
             autoComplete="current-password"
-            error={error?.field === 'current' ? error.message : undefined}
+            error={errors.currentPassword}
             label="지금 비밀번호"
             name="currentPassword"
             required
@@ -174,7 +186,7 @@ export function PasswordDialog({
           />
           <TextField
             autoComplete="new-password"
-            error={error?.field === 'next' ? error.message : undefined}
+            error={errors.newPassword}
             helper="아이디와 다르게 10자 이상"
             label="새 비밀번호"
             name="newPassword"
@@ -184,7 +196,7 @@ export function PasswordDialog({
           />
           <TextField
             autoComplete="new-password"
-            error={error?.field === 'confirm' ? error.message : undefined}
+            error={errors.confirmPassword}
             label="새 비밀번호 확인"
             name="confirmPassword"
             required

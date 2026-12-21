@@ -165,6 +165,14 @@ describe('비밀번호 바꾸기 window', () => {
     expect(field('confirmPassword').value).toBe('devup24-new-pass')
     expect(document.activeElement?.getAttribute('name')).toBe('currentPassword')
     expect(field('currentPassword').getAttribute('aria-invalid')).toBe('true')
+    // Typing clears the error (D2 Text Field); the same answer again shows it again.
+    field('currentPassword').value = 'w'
+    fireEvent.input(field('currentPassword'))
+    expect(dialog.textContent).not.toContain('지금 비밀번호가 맞지 않습니다')
+    expect(field('currentPassword').hasAttribute('aria-invalid')).toBe(false)
+    fireEvent.input(field('newPassword'))
+    await submit('wrong-again!', 'devup24-new-pass')
+    expect(dialog.textContent).toContain('지금 비밀번호가 맞지 않습니다')
   })
 
   it('shows a refused new password under it (02-10)', async () => {

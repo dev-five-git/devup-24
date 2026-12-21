@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
-import { render } from 'bun-test-env-dom'
+import { fireEvent, render } from 'bun-test-env-dom'
 
 const post = mock()
 const get = mock()
@@ -198,6 +198,17 @@ describe('SetupForm', () => {
     expect(container.querySelector<HTMLInputElement>('#setupCode')?.value).toBe(
       '1234',
     )
+    // Editing the field clears its error (D2 Text Field); others stay until edited.
+    fireEvent.input(container.querySelector('#username') as HTMLInputElement)
+    expect(container.querySelector('#username-message')).toBeNull()
+    expect(
+      container.querySelector('#username')?.hasAttribute('aria-invalid'),
+    ).toBe(false)
+    expect(container.querySelector('[role=alert]')?.textContent).toBe(
+      '설정을 마치지 못했습니다',
+    )
+    fireEvent.input(container.querySelector('#setupCode') as HTMLInputElement)
+    fireEvent.input(container.querySelector('#username') as HTMLInputElement)
   })
 })
 
