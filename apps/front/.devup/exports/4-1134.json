@@ -1,0 +1,267 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:1134",
+  "output": "tsx",
+  "nodes": {
+    "4:1134": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "border=\"solid 1px $default\"",
+        "borderRadius=\"8px\"",
+        "gap=\"8px\"",
+        "h=\"36px\"",
+        "pl=\"8px\"",
+        "pr=\"12px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box",
+        "Text",
+        "Box"
+      ]
+    },
+    "4:1135": {
+      "elementIndex": 1,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"20px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-user-circle.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box",
+        "Text",
+        "Box"
+      ]
+    },
+    "4:1137": {
+      "elementIndex": 2,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$title\"",
+        "typography=\"devup24Body14Medium\"",
+        "whiteSpace=\"pre\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box",
+        "Text",
+        "Box"
+      ]
+    },
+    "4:1138": {
+      "elementIndex": 3,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-caret-down.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box",
+        "Text",
+        "Box"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": null,
+  "interactionHints": [],
+  "behaviorPlan": {
+    "version": 2,
+    "artifactId": "wx_hWIyZJydf6X8A6jtJLyYl8xdMhotX9385KcswkYY",
+    "snapshotFingerprint": "0548c150f2b9a5df933dfe2e540b0f766cad7265f63d29629fa187f416d2e3f5",
+    "scopeNodeIds": [
+      "4:1134"
+    ],
+    "candidateCount": 0,
+    "candidates": [],
+    "aggregateCandidates": [],
+    "aggregateBindingKeys": [],
+    "coverageReceipt": {
+      "payload": {
+        "artifactId": "wx_hWIyZJydf6X8A6jtJLyYl8xdMhotX9385KcswkYY",
+        "snapshotFingerprint": "0548c150f2b9a5df933dfe2e540b0f766cad7265f63d29629fa187f416d2e3f5",
+        "scopeNodeIds": [
+          "4:1134"
+        ],
+        "complete": true,
+        "pageCount": 1,
+        "candidates": [],
+        "bindingKeys": []
+      },
+      "signature": "c7480c4f02329eea9b4c8661c5f2ed9ea7073048c03960c4734750b11d5422b6"
+    },
+    "dataBindings": [],
+    "pageContracts": [],
+    "implemented": false,
+    "runtimeVerified": false,
+    "requiresReview": true,
+    "pagination": {
+      "pageIndex": 0,
+      "complete": true,
+      "accumulatedNodes": 6,
+      "cursorBudgetExceeded": false,
+      "nextAction": null
+    },
+    "evidenceLimits": {
+      "nodesScanned": 6,
+      "maxNodes": 8192,
+      "maxCandidates": 128,
+      "truncated": false
+    },
+    "guide": "devup://guide/usage#behavior-and-data-contracts"
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:1134",
+            "4:1135",
+            "4:1137",
+            "4:1138"
+          ],
+          "assetUrls": [
+            "/icons/icon-caret-down.svg",
+            "/icons/icon-user-circle.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "4:1134",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "4:1135",
+              "elementIndex": 1,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:1137",
+              "elementIndex": 2,
+              "tag": "Text"
+            },
+            {
+              "nodeId": "4:1138",
+              "elementIndex": 3,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:1134"
+  ],
+  "artifactId": "wx_hWIyZJydf6X8A6jtJLyYl8xdMhotX9385KcswkYY",
+  "generatedStyles": [
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "border": "border=\"solid 1px $default\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"8px\"",
+        "h": "h=\"36px\"",
+        "pl": "pl=\"8px\"",
+        "pr": "pr=\"12px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"20px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-user-circle.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-caret-down.svg)\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Flex, Text } from \"@devup-ui/react\";\n\nexport function 계정() {\n  return (\n    <Flex\n      alignItems=\"center\"\n      border=\"solid 1px $default\"\n      borderRadius=\"8px\"\n      gap=\"8px\"\n      h=\"36px\"\n      pl=\"8px\"\n      pr=\"12px\"\n    >\n      <Box\n        bg=\"$sub\"\n        boxSize=\"20px\"\n        flexShrink=\"0\"\n        maskImage=\"url(/icons/icon-user-circle.svg)\"\n        maskPos=\"center\"\n        maskRepeat=\"no-repeat\"\n        maskSize=\"contain\"\n      />\n      <Text color=\"$title\" typography=\"devup24Body14Medium\" whiteSpace=\"pre\">\n        admin\n      </Text>\n      <Box\n        bg=\"$sub\"\n        boxSize=\"16px\"\n        flexShrink=\"0\"\n        maskImage=\"url(/icons/icon-caret-down.svg)\"\n        maskPos=\"center\"\n        maskRepeat=\"no-repeat\"\n        maskSize=\"contain\"\n      />\n    </Flex>\n  );\n}\n"
+}

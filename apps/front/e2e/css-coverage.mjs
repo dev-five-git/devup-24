@@ -2,7 +2,9 @@
 // the page links. Catches styles lost by CSS chunking (a component's CSS only shipped
 // with another page's client chunk).
 // Usage: node apps/front/e2e/css-coverage.mjs http://127.0.0.1:3000 /setup /login ...
+// Signed-in screens: COOKIE='devup24_session=...' node apps/front/e2e/css-coverage.mjs ... /
 const [base, ...paths] = process.argv.slice(2)
+const headers = process.env.COOKIE ? { cookie: process.env.COOKIE } : {}
 const cssCache = new Map()
 
 async function css(href) {
@@ -19,7 +21,7 @@ function escape(name) {
 
 const results = []
 for (const path of paths) {
-  const res = await fetch(new URL(path, base), { redirect: 'manual' })
+  const res = await fetch(new URL(path, base), { headers, redirect: 'manual' })
   const html = await res.text()
   const hrefs = [
     ...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g),

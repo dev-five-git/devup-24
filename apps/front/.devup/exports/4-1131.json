@@ -1,0 +1,261 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:1131",
+  "output": "tsx",
+  "nodes": {
+    "4:1131": {
+      "elementIndex": 0,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$default\"",
+        "borderRadius=\"8px\"",
+        "boxSize=\"36px\"",
+        "maskImage=\"url(/icons/asset.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Box"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "4:1132",
+      "mainComponentId": "4:400",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:1132;4:399",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:225",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.2980392277240753,
+            "g": 0.24705882370471952,
+            "r": 0.24705882370471952
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"16.25px\"",
+        "bg=\"$default\"",
+        "maskImage=\"url(/icons/icon-question-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [],
+  "behaviorPlan": {
+    "version": 2,
+    "artifactId": "wx_hWIyZQJGPynkcZvYF-s31hd3SRuGZ8zT0TBg3XBM",
+    "snapshotFingerprint": "e6cead031cad7d03e4ea83872e832f9f531be4ed33296f28c217053d5efb0f8b",
+    "scopeNodeIds": [
+      "4:1131"
+    ],
+    "candidateCount": 1,
+    "candidates": [
+      {
+        "id": "palette-state-review:4:1132",
+        "kind": "palette-state-review",
+        "nodeId": "4:1132",
+        "name": "Icon/question",
+        "confidence": "heuristic",
+        "classification": "implementation-recommendation",
+        "evidence": {
+          "overrideFields": [
+            "fills"
+          ],
+          "mainComponentId": "4:400"
+        },
+        "intentBasis": "visual-inference",
+        "capturedPrototypeActions": [],
+        "figmaAnimationVerified": false,
+        "implemented": false,
+        "runtimeVerified": false,
+        "implementation": {
+          "review": [
+            "default",
+            "hover",
+            "active",
+            "focus-visible",
+            "disabled",
+            "border",
+            "text",
+            "icon"
+          ],
+          "source": "captured variant states and actual project theme tokens",
+          "rule": "a colour override must not inherit the master's unrelated colour family",
+          "derivation": "do not invent a matching shade suffix; record any chosen fallback policy separately from Figma evidence",
+          "verify": [
+            "default/hover/press/keyboard focus computed colours",
+            "disabled/pending",
+            "instance colour overrides"
+          ]
+        },
+        "guide": "devup://guide/usage#behavior-and-data-contracts"
+      }
+    ],
+    "aggregateCandidates": [
+      {
+        "id": "palette-state-review:4:1132",
+        "kind": "palette-state-review",
+        "nodeId": "4:1132"
+      }
+    ],
+    "aggregateBindingKeys": [],
+    "coverageReceipt": {
+      "payload": {
+        "artifactId": "wx_hWIyZQJGPynkcZvYF-s31hd3SRuGZ8zT0TBg3XBM",
+        "snapshotFingerprint": "e6cead031cad7d03e4ea83872e832f9f531be4ed33296f28c217053d5efb0f8b",
+        "scopeNodeIds": [
+          "4:1131"
+        ],
+        "complete": true,
+        "pageCount": 1,
+        "candidates": [
+          {
+            "id": "palette-state-review:4:1132",
+            "kind": "palette-state-review",
+            "nodeId": "4:1132"
+          }
+        ],
+        "bindingKeys": []
+      },
+      "signature": "1668b1fe5b2f35a393ea942772ba5104e46e736cadb098b729ae62e977a0a7dc"
+    },
+    "dataBindings": [],
+    "pageContracts": [],
+    "implemented": false,
+    "runtimeVerified": false,
+    "requiresReview": true,
+    "pagination": {
+      "pageIndex": 0,
+      "complete": true,
+      "accumulatedNodes": 3,
+      "cursorBudgetExceeded": false,
+      "nextAction": null
+    },
+    "evidenceLimits": {
+      "nodesScanned": 3,
+      "maxNodes": 8192,
+      "maxCandidates": 128,
+      "truncated": false
+    },
+    "guide": "devup://guide/usage#behavior-and-data-contracts"
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:1131"
+          ],
+          "assetUrls": [
+            "/icons/asset.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "4:1131",
+              "elementIndex": 0,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:1131"
+  ],
+  "artifactId": "wx_hWIyZQJGPynkcZvYF-s31hd3SRuGZ8zT0TBg3XBM",
+  "generatedStyles": [
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$default\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "boxSize": "boxSize=\"36px\"",
+        "maskImage": "maskImage=\"url(/icons/asset.svg)\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box } from \"@devup-ui/react\";\n\nexport function 도움말() {\n  return (\n    <Box\n      bg=\"$default\"\n      borderRadius=\"8px\"\n      boxSize=\"36px\"\n      maskImage=\"url(/icons/asset.svg)\"\n      maskPos=\"center\"\n      maskRepeat=\"no-repeat\"\n      maskSize=\"contain\"\n    />\n  );\n}\n"
+}

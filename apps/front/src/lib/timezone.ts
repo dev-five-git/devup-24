@@ -28,6 +28,40 @@ export function offsetMinutes(timeZone: string, date: Date): number {
   return Math.round((wall - instant) / 60_000)
 }
 
+/** Wall-clock parts of `date` in `timeZone`, from formatToParts numbers. */
+export function zonedParts(timeZone: string, date: Date) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    day: 'numeric',
+    hour: 'numeric',
+    hourCycle: 'h23',
+    minute: 'numeric',
+    month: 'numeric',
+    timeZone,
+    year: 'numeric',
+  }).formatToParts(date)
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value)
+  return {
+    day: part('day'),
+    hour: part('hour'),
+    minute: part('minute'),
+    month: part('month'),
+    year: part('year'),
+  }
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** "14:02" today, "11/05 18:30" on another day, in the install's time zone. */
+export function eventTime(iso: string, timeZone: string, now: Date): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  const today = zonedParts(timeZone, now)
+  const clock = `${pad(at.hour)}:${pad(at.minute)}`
+  const sameDay =
+    at.year === today.year && at.month === today.month && at.day === today.day
+  return sameDay ? clock : `${pad(at.month)}/${pad(at.day)} ${clock}`
+}
+
 /** "GMT+9", "GMT-4", "GMT+5:30", "GMT" — the design's time zone notation. */
 export function gmtLabel(minutes: number): string {
   if (minutes === 0) return 'GMT'

@@ -1,26 +1,37 @@
-# Screen plan sp-a5d5f23774bcb856
+# Screen plan sp-8d05e635601fe928
 
-Status: **confirmed**. Source: https://www.figma.com/design/cK9QRYSdAGpgumJd9j22u8?node-id=11-1005.
+Status: **confirmed**. Source: https://www.figma.com/design/cK9QRYSdAGpgumJd9j22u8?node-id=4-4663.
 
 ## Screens
 
 | Figma screen | nodeId | widths | proposed route | evidence | existing file | shared parts | open decisions |
 |---|---|---|---|---|---|---|---|
-| SCR-02 로그인 · PC 1440 | 11:1006 | 1440, 360 | - | UNVERIFIED | - | - | one-page-or-separate, no-route-evidence, several-widths |
-| SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440 | 11:1117 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
-| SCR-02-3 5번 틀려 잠겼을 때 · PC 1440 | 11:1186 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
-| SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440 | 11:1226 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03 대시보드 · PC 1440 | 4:1983 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-M2 메뉴 열림 · Mobile 360 | 11:8604 | 360 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-2 감시 대상이 없을 때 (처음 쓸 때) · PC 1440 | 11:1358 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-3 상태·태그로 걸러 본 모습 · PC 1440 | 11:2175 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440 | 11:2970 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-9 여러 대상을 골라 일시 정지 · PC 1440 | 11:3782 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-9-2 일시 정지한 뒤 · PC 1440 | 11:4626 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440 | 11:5521 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-8 감시 서버 연결 확인 필요 · 알림 발송 실패 · PC 1440 | 11:6306 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
+| SCR-03-10 새 버전 안내 (보안 수정 포함) · PC 1440 | 11:7173 | 1440 | - | UNVERIFIED | - | - | no-route-evidence |
 
 ## Frame inventory
 
 | Frame | nodeId | disposition | route |
 |---|---|---|---|
-| SCR-02 로그인 · PC 1440 | 11:1006 | page | /login |
-| SCR-02 로그인 · Mobile 360 | 11:1062 | page | /login |
-| 명세 · /login 로그인 | 11:1314 | excluded | - |
-| SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440 | 11:1117 | state | - |
-| SCR-02-3 5번 틀려 잠겼을 때 · PC 1440 | 11:1186 | state | - |
-| SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440 | 11:1226 | state | - |
+| SCR-03 대시보드 · PC 1440 | 4:1983 | page | / |
+| SCR-03-M2 메뉴 열림 · Mobile 360 | 11:8604 | state | - |
+| 명세 · / 대시보드 | 11:11591 | excluded | - |
+| SCR-03-2 감시 대상이 없을 때 (처음 쓸 때) · PC 1440 | 11:1358 | state | - |
+| SCR-03-3 상태·태그로 걸러 본 모습 · PC 1440 | 11:2175 | state | - |
+| SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440 | 11:2970 | state | - |
+| SCR-03-9 여러 대상을 골라 일시 정지 · PC 1440 | 11:3782 | state | - |
+| SCR-03-9-2 일시 정지한 뒤 · PC 1440 | 11:4626 | state | - |
+| SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440 | 11:5521 | state | - |
+| SCR-03-8 감시 서버 연결 확인 필요 · 알림 발송 실패 · PC 1440 | 11:6306 | state | - |
+| SCR-03-10 새 버전 안내 (보안 수정 포함) · PC 1440 | 11:7173 | state | - |
 
 Say a screen does not exist only after searching frameInventory and running devup_figma_search for its name. A name missing from this list was not seen, which is not the same as absent: report it as unverified. outOfScope frames exist in the file but sit outside the linked node.
 
@@ -34,22 +45,25 @@ Say a screen does not exist only after searching frameInventory and running devu
 Ask known decisions together before implementing. Show the `proposal` table and use the runtime question tool, never numbered chat questions. Keep table approval and individual decisions as separate entries in the same call: headers up to 30 characters, two to four options, recommended first and labelled "(Recommended)". Ask in the user's language; translate for display only, keeping question ids and original answer labels (or custom routes) for confirm. After approval, confirm with `acceptRecommended: true` and only changed rows in `answers`. After confirm never ask numbered chat questions; new user-owned decisions still require the question tool. Record the chosen answer, id, affected model/endpoint/file and rationale with existing defer/assume actions; do not invent an ask action. Update source models and re-confirm ERD changes before dependent work. Without a question tool, report the limitation and leave the decision unresolved. Workers escalate to the supervisor; continue independent work while answers are pending. Ordinary implementation choices use assume.
 
 
-- **Excluded areas** (`exclusions`): These 1 frames were excluded as trash, archive, draft, copy or hidden, and will not be built: "명세 · /login 로그인" (11:1314): frame "명세 · /login 로그인" contains "명세". Accept the exclusions?
+- **Excluded areas** (`exclusions`): These 1 frames were excluded as trash, archive, draft, copy or hidden, and will not be built: "명세 · / 대시보드" (11:11591): frame "명세 · / 대시보드" contains "명세". Accept the exclusions?
   - Accept the exclusions (Recommended): None of them is built; they stay listed in the plan.
   - Review individually: Ask about each one in the next round.
-- **Excluded: 명세 · /login 로그인** (`exclusion:11:1314`): "명세 · /login 로그인" (11:1314) was excluded: frame "명세 · /login 로그인" contains "명세". Keep it out of the build?
+- **Excluded: 명세 · / 대시보드** (`exclusion:11:11591`): "명세 · / 대시보드" (11:11591) was excluded: frame "명세 · / 대시보드" contains "명세". Keep it out of the build?
   - Keep it excluded (Recommended): Not built; listed as excluded.
   - Build it: Build it; its URL is asked next.
-- **Route: 명세 · /login 로그인** (`exclusion-route:11:1314`): Which URL should "명세 · /login 로그인" (11:1314) be served at?
-  - /login (Recommended): Named after the layer.
-  - Skip this screen: Leave it out after all.
+- **Route: 명세 · / 대시보드** (`exclusion-route:11:11591`): Which URL should "명세 · / 대시보드" (11:11591) be served at?
+  - Skip this screen (Recommended): Leave it out after all.
+  - Not a page (part of another screen): It is a section or state of another screen; it gets no URL.
+- **Mobile menu** (`mobile-menu`): The measured header navigation exceeds the narrow viewport and no mobile menu frame was supplied. Which mobile navigation should be built?
+  - Drawer behind a menu button (Recommended) (Recommended): Below the navigation content-fit breakpoint, show a menu button opening an accessible drawer.
+  - Request a mobile menu design: Leave mobile navigation pending a Figma menu frame.
 - **Favicon / app icon** (`site:favicon`): Which file should be the site's favicon and app icon? The options come from the project's files and the linked Figma scope.
   - Use src/app/favicon.ico (Recommended): Already in the project.
   - I will provide a file: Answer with its path, e.g. public/favicon.ico. Nothing is generated or drawn.
   - Leave it for later: Not added now; status reports it missing.
   - Answer: Leave it for later
 - **Share (OG) image** (`site:og`): Which file should be the site's share image (Open Graph)? Nothing in the project or the linked Figma scope looks like one.
-  - Use the top of "SCR-02 로그인 · PC 1440" (11:1006) (Recommended): Export the first screen as PNG and crop it to 1200x630 for src/app/opengraph-image.png.
+  - Use the top of "SCR-03 대시보드 · PC 1440" (4:1983) (Recommended): Export the first screen as PNG and crop it to 1200x630 for src/app/opengraph-image.png.
   - I will provide a file: Answer with its path, e.g. public/favicon.ico. Nothing is generated or drawn.
   - Leave it for later: Not added now; status reports it missing.
   - Answer: Leave it for later
@@ -65,47 +79,80 @@ Ask known decisions together before implementing. Show the `proposal` table and 
   - Predict from the design (Recommended): Read each frame's prototype reactions and layout (hero, card grids, lists, counters, logo rows, tabs) and apply the motion they imply - entrance reveals, count-up, marquee, eased hover/focus/field states - from behaviorPlan motion candidates, as Devup UI static keyframes and transitions (no animation library), off under prefers-reduced-motion; the runtime audit motion check proves each one.
   - None: Only hover, focus and field-state transitions; nothing reveals or loops.
   - Subtle reveal on scroll: Sections fade and slide in once as they enter, as Devup UI static keyframes on a view timeline (CSS only, no animation library); off under prefers-reduced-motion.
-- **Pages: SCR-02 로그인 · PC 1440** (`group:11:1006`): These frames share the name "SCR-02 로그인 · PC 1440" and are drawn at several widths in one section with matching names: "SCR-02 로그인 · PC 1440" (11:1006, 1440px, section /login - 로그인); "SCR-02 로그인 · Mobile 360" (11:1062, 360px, section /login - 로그인). One responsive page, or separate pages? A custom answer may list one route per frame, e.g. "/a, /b".
-  - One responsive page (Recommended): One URL; the widths become devup-ui responsive arrays (responsiveTsx).
-  - Separate pages: Each frame is its own page and gets its own route, asked next.
-- **Route: SCR-02 로그인 · PC 1440 1…** (`split-route:11:1006`): As a separate page, which URL should "SCR-02 로그인 · PC 1440" (11:1006, 1440px) be served at?
-  - /login/scr-02 (Recommended): Named after its Figma section and layer. New page at src/app/login/scr-02/page.tsx.
-  - Skip this screen: Leave this frame out of this build.
-- **Route: SCR-02 로그인 · Mobile 36…** (`split-route:11:1062`): As a separate page, which URL should "SCR-02 로그인 · Mobile 360" (11:1062, 360px) be served at?
-  - /login/scr-02 (Recommended): Named after its Figma section and layer. New page at src/app/login/scr-02/page.tsx.
-  - Skip this screen: Leave this frame out of this build.
-- **Route: SCR-02 로그인 · PC 1440** (`route:11:1006`): Which URL should the Figma screen "SCR-02 로그인 · PC 1440" (11:1006, drawn at 1440/360) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
-  - /scr-02 (Recommended): Named after the layer. New page at src/app/scr-02/page.tsx.
+- **Route: SCR-03 대시보드 · PC 1440** (`route:4:1983`): Which URL should the Figma screen "SCR-03 대시보드 · PC 1440" (4:1983, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03 (Recommended): Named after the layer. New page at src/app/scr-03/page.tsx.
   - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
   - Skip this screen: Leave it out of this build.
-  - Answer: /login
-- **Route: SCR-02-2 아이디나 비밀번호가 틀렸…** (`route:11:1117`): Which URL should the Figma screen "SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440" (11:1117, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
-  - /scr-02-2 (Recommended): Named after the layer. New page at src/app/scr-02-2/page.tsx.
+  - Answer: /
+- **Route: SCR-03-M2 메뉴 열림 · Mobi…** (`route:11:8604`): Which URL should the Figma screen "SCR-03-M2 메뉴 열림 · Mobile 360" (11:8604, drawn at 360) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-m2 (Recommended): Named after the layer. New page at src/app/scr-03-m2/page.tsx.
   - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
-  - State on SCR-02 로그인 · PC 1440: A different state of the page built from SCR-02 로그인 · PC 1440 (11:1006); no URL of its own.
+  - State on SCR-03 대시보드 · PC 1440: A different state of the page built from SCR-03 대시보드 · PC 1440 (4:1983); no URL of its own.
   - Skip this screen: Leave it out of this build.
-  - Answer: State on SCR-02 로그인 · PC 1440
-- **Route: SCR-02-3 5번 틀려 잠겼을 때 ·…** (`route:11:1186`): Which URL should the Figma screen "SCR-02-3 5번 틀려 잠겼을 때 · PC 1440" (11:1186, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
-  - /scr-02-3 (Recommended): Named after the layer. New page at src/app/scr-02-3/page.tsx.
+  - Answer: State on SCR-03 대시보드 · PC 1440
+- **Route: SCR-03-2 감시 대상이 없을 때 (…** (`route:11:1358`): Which URL should the Figma screen "SCR-03-2 감시 대상이 없을 때 (처음 쓸 때) · PC 1440" (11:1358, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-2 (Recommended): Named after the layer. New page at src/app/scr-03-2/page.tsx.
   - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
-  - State on SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440: A different state of the page built from SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440 (11:1117); no URL of its own.
+  - State on SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440: A different state of the page built from SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440 (11:2970); no URL of its own.
   - Skip this screen: Leave it out of this build.
-  - Answer: State on SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440
-- **Route: SCR-02-6 비밀번호를 잊었을 때 안…** (`route:11:1226`): Which URL should the Figma screen "SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440" (11:1226, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
-  - /scr-02-6 (Recommended): Named after the layer. New page at src/app/scr-02-6/page.tsx.
+  - Answer: State on SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440
+- **Route: SCR-03-3 상태·태그로 걸러 본 모…** (`route:11:2175`): Which URL should the Figma screen "SCR-03-3 상태·태그로 걸러 본 모습 · PC 1440" (11:2175, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-3 (Recommended): Named after the layer. New page at src/app/scr-03-3/page.tsx.
   - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
-  - State on SCR-02-3 5번 틀려 잠겼을 때 · PC 1440: A different state of the page built from SCR-02-3 5번 틀려 잠겼을 때 · PC 1440 (11:1186); no URL of its own.
+  - State on SCR-03-9-2 일시 정지한 뒤 · PC 1440: A different state of the page built from SCR-03-9-2 일시 정지한 뒤 · PC 1440 (11:4626); no URL of its own.
   - Skip this screen: Leave it out of this build.
-  - Answer: State on SCR-02-3 5번 틀려 잠겼을 때 · PC 1440
+  - Answer: State on SCR-03-9-2 일시 정지한 뒤 · PC 1440
+- **Route: SCR-03-4 찾는 감시 대상이 없을 …** (`route:11:2970`): Which URL should the Figma screen "SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440" (11:2970, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-4 (Recommended): Named after the layer. New page at src/app/scr-03-4/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-9-2 일시 정지한 뒤 · PC 1440: A different state of the page built from SCR-03-9-2 일시 정지한 뒤 · PC 1440 (11:4626); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-9-2 일시 정지한 뒤 · PC 1440
+- **Route: SCR-03-9 여러 대상을 골라 일시 …** (`route:11:3782`): Which URL should the Figma screen "SCR-03-9 여러 대상을 골라 일시 정지 · PC 1440" (11:3782, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-9 (Recommended): Named after the layer. New page at src/app/scr-03-9/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-9-2 일시 정지한 뒤 · PC 1440: A different state of the page built from SCR-03-9-2 일시 정지한 뒤 · PC 1440 (11:4626); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-9-2 일시 정지한 뒤 · PC 1440
+- **Route: SCR-03-9-2 일시 정지한 뒤 · …** (`route:11:4626`): Which URL should the Figma screen "SCR-03-9-2 일시 정지한 뒤 · PC 1440" (11:4626, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-9-2 (Recommended): Named after the layer. New page at src/app/scr-03-9-2/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-M2 메뉴 열림 · Mobile 360: A different state of the page built from SCR-03-M2 메뉴 열림 · Mobile 360 (11:8604); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-M2 메뉴 열림 · Mobile 360
+- **Route: SCR-03-7 화면과 서버 연결이 끊겼…** (`route:11:5521`): Which URL should the Figma screen "SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440" (11:5521, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-7 (Recommended): Named after the layer. New page at src/app/scr-03-7/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440: A different state of the page built from SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440 (11:2970); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440
+- **Route: SCR-03-8 감시 서버 연결 확인 필…** (`route:11:6306`): Which URL should the Figma screen "SCR-03-8 감시 서버 연결 확인 필요 · 알림 발송 실패 · PC 1440" (11:6306, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-8 (Recommended): Named after the layer. New page at src/app/scr-03-8/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440: A different state of the page built from SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440 (11:5521); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440
+- **Route: SCR-03-10 새 버전 안내 (보안 …** (`route:11:7173`): Which URL should the Figma screen "SCR-03-10 새 버전 안내 (보안 수정 포함) · PC 1440" (11:7173, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.
+  - /scr-03-10 (Recommended): Named after the layer. New page at src/app/scr-03-10/page.tsx.
+  - /: Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it.
+  - State on SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440: A different state of the page built from SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440 (11:5521); no URL of its own.
+  - Skip this screen: Leave it out of this build.
+  - Answer: State on SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440
 
 ## Confirmed routes
 
 | URL | Figma screen | Figma page | nodeIds | widths | file | implementation | app |
 |---|---|---|---|---|---|---|---|
-| /login | SCR-02 로그인 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:1006, 11:1062 | 1440, 360 | src/app/login/page.tsx | page | - |
-| (state on /login) | SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:1117 | 1440 | - | state | - |
-| (state on -) | SCR-02-3 5번 틀려 잠겼을 때 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:1186 | 1440 | - | state | - |
-| (state on -) | SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:1226 | 1440 | - | state | - |
+| / | SCR-03 대시보드 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 4:1983 | 1440 | src/app/page.tsx | page | - |
+| (state on /) | SCR-03-M2 메뉴 열림 · Mobile 360 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:8604 | 360 | - | state | - |
+| (state on -) | SCR-03-2 감시 대상이 없을 때 (처음 쓸 때) · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:1358 | 1440 | - | state | - |
+| (state on -) | SCR-03-3 상태·태그로 걸러 본 모습 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:2175 | 1440 | - | state | - |
+| (state on -) | SCR-03-4 찾는 감시 대상이 없을 때 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:2970 | 1440 | - | state | - |
+| (state on -) | SCR-03-9 여러 대상을 골라 일시 정지 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:3782 | 1440 | - | state | - |
+| (state on -) | SCR-03-9-2 일시 정지한 뒤 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:4626 | 1440 | - | state | - |
+| (state on -) | SCR-03-7 화면과 서버 연결이 끊겼을 때 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:5521 | 1440 | - | state | - |
+| (state on -) | SCR-03-8 감시 서버 연결 확인 필요 · 알림 발송 실패 · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:6306 | 1440 | - | state | - |
+| (state on -) | SCR-03-10 새 버전 안내 (보안 수정 포함) · PC 1440 | {"id":null,"name":"D3 화면 시안 v1 (1차 범위)"} | 11:7173 | 1440 | - | state | - |
 
 ## Not built, and why
 
@@ -123,4 +170,4 @@ Filled in by default (no question):
 - not-found: Add src/app/not-found.tsx in the site's own style.
 
 Excluded (never built):
-- "명세 · /login 로그인" (11:1314): frame "명세 · /login 로그인" contains "명세"
+- "명세 · / 대시보드" (11:11591): frame "명세 · / 대시보드" contains "명세"

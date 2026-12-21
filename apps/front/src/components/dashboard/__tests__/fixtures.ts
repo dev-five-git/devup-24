@@ -1,0 +1,82 @@
+import type { MonitorRow } from '../MonitorTable'
+import type { EventRow } from '../RecentEvents'
+
+const at = (minutesAgo: number) =>
+  new Date(Date.UTC(2026, 11, 21, 5, 10) - minutesAgo * 60_000).toISOString()
+
+/** 30 checks with failures at the end, like Golden5 API in SCR-03. */
+export const failing = Array.from({ length: 30 }, (_, i) => ({
+  checkedAt: at(30 - i),
+  ok: i < 27,
+}))
+
+export const monitors: MonitorRow[] = [
+  {
+    id: 1,
+    kind: 'json',
+    lastLatencyMs: null,
+    name: 'Golden5 API',
+    recent: failing,
+    status: 'down',
+    tags: ['외부 API'],
+    target: 'https://api.golden5.kr/health',
+    uptime24h: 97.5,
+  },
+  {
+    id: 2,
+    kind: 'http',
+    lastLatencyMs: 182,
+    name: 'Braillify Studio',
+    recent: failing.map((c) => ({ ...c, ok: true })),
+    status: 'up',
+    tags: ['운영', '웹'],
+    target: 'https://studio.braillify.kr',
+    uptime24h: 100,
+  },
+  {
+    id: 3,
+    kind: 'heartbeat',
+    lastLatencyMs: null,
+    name: '야간 정산 배치',
+    recent: [],
+    status: 'pending',
+    tags: ['배치'],
+    target: null,
+    uptime24h: null,
+  },
+  {
+    id: 4,
+    kind: 'ping',
+    lastLatencyMs: 12,
+    name: '사내 NAS',
+    recent: failing.slice(0, 5).map((c) => ({ ...c, ok: true })),
+    status: 'paused',
+    tags: [],
+    target: '10.0.0.12',
+    uptime24h: 99.9,
+  },
+]
+
+export const events: EventRow[] = [
+  {
+    id: 11,
+    kind: 'down',
+    message: '응답 없음 (30초 안에 응답하지 않음)',
+    monitorName: 'Golden5 API',
+    occurredAt: at(8),
+  },
+  {
+    id: 12,
+    kind: 'certExpiring',
+    message: null,
+    monitorName: 'Braillify Studio',
+    occurredAt: '2026-11-05T09:30:00Z',
+  },
+  {
+    id: 13,
+    kind: 'up',
+    message: '정상으로 돌아왔습니다',
+    monitorName: '사내 NAS',
+    occurredAt: at(240),
+  },
+]

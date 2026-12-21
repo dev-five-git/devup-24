@@ -1,0 +1,159 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:1121",
+  "output": "tsx",
+  "nodes": {
+    "4:1121": {
+      "elementIndex": 0,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$title\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Heading20SemiBold\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": null,
+  "interactionHints": [],
+  "behaviorPlan": {
+    "version": 2,
+    "artifactId": "wx_hWIyZEZLhw5OKSmk0g7sSBxS9NTZFrN2wqJ7IUks",
+    "snapshotFingerprint": "9368ab12a7926b5d2eefa529045ba681e6c7e79729d640c93f06aa3c917c6929",
+    "scopeNodeIds": [
+      "4:1121"
+    ],
+    "candidateCount": 0,
+    "candidates": [],
+    "aggregateCandidates": [],
+    "aggregateBindingKeys": [],
+    "coverageReceipt": {
+      "payload": {
+        "artifactId": "wx_hWIyZEZLhw5OKSmk0g7sSBxS9NTZFrN2wqJ7IUks",
+        "snapshotFingerprint": "9368ab12a7926b5d2eefa529045ba681e6c7e79729d640c93f06aa3c917c6929",
+        "scopeNodeIds": [
+          "4:1121"
+        ],
+        "complete": true,
+        "pageCount": 1,
+        "candidates": [],
+        "bindingKeys": []
+      },
+      "signature": "b6d11a6372e29305c3f2ad4b23447c2970f97b9a9c59d37a61066418a66089b4"
+    },
+    "dataBindings": [],
+    "pageContracts": [],
+    "implemented": false,
+    "runtimeVerified": false,
+    "requiresReview": true,
+    "pagination": {
+      "pageIndex": 0,
+      "complete": true,
+      "accumulatedNodes": 1,
+      "cursorBudgetExceeded": false,
+      "nextAction": null
+    },
+    "evidenceLimits": {
+      "nodesScanned": 1,
+      "maxNodes": 8192,
+      "maxCandidates": 128,
+      "truncated": false
+    },
+    "guide": "devup://guide/usage#behavior-and-data-contracts"
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:1121"
+          ],
+          "assetUrls": [],
+          "elementMappings": [
+            {
+              "nodeId": "4:1121",
+              "elementIndex": 0,
+              "tag": "Text"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:1121"
+  ],
+  "artifactId": "wx_hWIyZEZLhw5OKSmk0g7sSBxS9NTZFrN2wqJ7IUks",
+  "generatedStyles": [
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Heading20SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    }
+  ],
+  "generatedSource": "import { Text } from \"@devup-ui/react\";\n\nexport function 화면제목() {\n  return (\n    <Text\n      color=\"$title\"\n      overflowWrap=\"break-word\"\n      typography=\"devup24Heading20SemiBold\"\n      whiteSpace=\"pre\"\n      wordBreak=\"keep-all\"\n    >\n      대시보드\n    </Text>\n  );\n}\n"
+}

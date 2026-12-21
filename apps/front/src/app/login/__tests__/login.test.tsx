@@ -11,7 +11,8 @@ const redirect = mock((url: string) => {
 
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ get, post }) }))
 mock.module('@/lib/session', () => ({ forwardSessionCookie }))
-mock.module('next/navigation', () => ({ redirect }))
+// Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
+mock.module('next/navigation', () => ({ redirect, usePathname: () => '/' }))
 
 const { loginAction } = await import('../actions')
 const { initialLoginState } = await import('../state')

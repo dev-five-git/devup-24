@@ -1,0 +1,31 @@
+import { Flex, VStack } from '@devup-ui/react'
+import { redirect } from 'next/navigation'
+import type { ReactNode } from 'react'
+
+import { AdminSidebar } from '@/components/layout/AdminSidebar'
+import { serverApi } from '@/lib/api'
+
+export const dynamic = 'force-dynamic'
+
+/** Signed-in admin screens: sidebar and the page column. */
+export default async function AdminLayout({
+  children,
+}: {
+  children: ReactNode
+}) {
+  const api = await serverApi()
+  const me = await api.get('/api/auth/me')
+  if (!me.data) {
+    const setup = await api.get('/api/setup')
+    redirect(setup.data?.needsSetup ? '/setup' : '/login')
+  }
+  const open = await api.get('/api/incidents', { query: { state: 'open' } })
+  return (
+    <Flex bg="$canvas" minH="100dvh">
+      <AdminSidebar openIncidents={open.data?.length ?? 0} />
+      <VStack flex="1" minW="0">
+        {children}
+      </VStack>
+    </Flex>
+  )
+}

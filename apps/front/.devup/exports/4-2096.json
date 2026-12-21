@@ -1,0 +1,1353 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "4:2096",
+  "output": "tsx",
+  "nodes": {
+    "4:2096": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "gap=\"16px\"",
+        "w=\"100%\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2097": {
+      "elementIndex": 1,
+      "tag": "VStack",
+      "attributes": [
+        "alignSelf=\"flex-start\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2099": {
+      "elementIndex": 3,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-heartbeat.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2103": {
+      "elementIndex": 6,
+      "tag": "VStack",
+      "attributes": [
+        "alignSelf=\"flex-start\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2105": {
+      "elementIndex": 8,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusUpFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-check-circle-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2109": {
+      "elementIndex": 11,
+      "tag": "VStack",
+      "attributes": [
+        "bg=\"$surface\"",
+        "border=\"solid 2px $statusDownFg\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2111": {
+      "elementIndex": 13,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusDownFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-x-circle-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2115": {
+      "elementIndex": 16,
+      "tag": "VStack",
+      "attributes": [
+        "alignSelf=\"flex-start\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2117": {
+      "elementIndex": 18,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusPendingFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-clock-countdown-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2121": {
+      "elementIndex": 21,
+      "tag": "VStack",
+      "attributes": [
+        "alignSelf=\"flex-start\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2123": {
+      "elementIndex": 23,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusMaintenanceFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-wrench-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2127": {
+      "elementIndex": 26,
+      "tag": "VStack",
+      "attributes": [
+        "alignSelf=\"flex-start\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"12px\"",
+        "flex=\"1\"",
+        "gap=\"8px\"",
+        "px=\"20px\"",
+        "py=\"16px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    },
+    "4:2129": {
+      "elementIndex": 28,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$statusPausedFg\"",
+        "boxSize=\"16px\"",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-pause-circle-fill.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text",
+        "VStack",
+        "Flex",
+        "Box",
+        "Text",
+        "Text"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "4:2129",
+      "mainComponentId": "4:460",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:2129;4:459",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:246",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.4235294163227082,
+            "g": 0.3725490272045135,
+            "r": 0.3725490272045135
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$statusPausedFg\"",
+        "maskImage=\"url(/icons/icon-pause-circle-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:2123",
+      "mainComponentId": "4:472",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:2123;4:471",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:243",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.800000011920929,
+            "g": 0.35686275362968445,
+            "r": 0.12156862765550612
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$statusMaintenanceFg\"",
+        "maskImage=\"url(/icons/icon-wrench-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:2117",
+      "mainComponentId": "4:454",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:2117;4:453",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:240",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0,
+            "g": 0.32156863808631897,
+            "r": 0.5411764979362488
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"12.99px\"",
+        "bg=\"$statusPendingFg\"",
+        "maskImage=\"url(/icons/icon-clock-countdown-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:2111",
+      "mainComponentId": "4:475",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:2111;4:474",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:237",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.1725490242242813,
+            "g": 0.12156862765550612,
+            "r": 0.7607843279838562
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$statusDownFg\"",
+        "maskImage=\"url(/icons/icon-x-circle-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "4:2105",
+      "mainComponentId": "4:451",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I4:2105;4:450",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:234",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 0.24313725531101227,
+            "g": 0.41960784792900085,
+            "r": 0.05098039284348488
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "boxSize=\"13px\"",
+        "bg=\"$statusUpFg\"",
+        "maskImage=\"url(/icons/icon-check-circle-fill-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "4:2097",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:2103",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:2109",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:2115",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:2121",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "4:2127",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 11,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZeO3pvDwdxCRqpeXBruDZRN_nUZZ04bWs_lw/outputs/xD6MK_n4Vmh2VRUARKexcA/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {
+      "tsx": {
+        "sourceMap": null,
+        "sectionCoverage": {
+          "nodeIds": [
+            "4:2096",
+            "4:2097",
+            "4:2099",
+            "4:2103",
+            "4:2105",
+            "4:2109",
+            "4:2111",
+            "4:2115",
+            "4:2117",
+            "4:2121",
+            "4:2123",
+            "4:2127",
+            "4:2129"
+          ],
+          "assetUrls": [
+            "/icons/icon-check-circle-fill.svg",
+            "/icons/icon-clock-countdown-fill.svg",
+            "/icons/icon-heartbeat.svg",
+            "/icons/icon-pause-circle-fill.svg",
+            "/icons/icon-wrench-fill.svg",
+            "/icons/icon-x-circle-fill.svg"
+          ],
+          "elementMappings": [
+            {
+              "nodeId": "4:2096",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "4:2097",
+              "elementIndex": 1,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2099",
+              "elementIndex": 3,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:2103",
+              "elementIndex": 6,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2105",
+              "elementIndex": 8,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:2109",
+              "elementIndex": 11,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2111",
+              "elementIndex": 13,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:2115",
+              "elementIndex": 16,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2117",
+              "elementIndex": 18,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:2121",
+              "elementIndex": 21,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2123",
+              "elementIndex": 23,
+              "tag": "Box"
+            },
+            {
+              "nodeId": "4:2127",
+              "elementIndex": 26,
+              "tag": "VStack"
+            },
+            {
+              "nodeId": "4:2129",
+              "elementIndex": 28,
+              "tag": "Box"
+            }
+          ],
+          "identityStrategy": "source-map-sidecar",
+          "runtimeVerified": false
+        }
+      }
+    }
+  },
+  "frames": [],
+  "frameIds": [
+    "4:2096"
+  ],
+  "artifactId": "wx_hWIyZeO3pvDwdxCRqpeXBruDZRN_nUZZ04bWs_lw",
+  "generatedStyles": [
+    {
+      "tag": "Flex",
+      "props": {
+        "gap": "gap=\"16px\"",
+        "w": "w=\"100%\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignSelf": "alignSelf=\"flex-start\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-heartbeat.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignSelf": "alignSelf=\"flex-start\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusUpFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-check-circle-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 2px $statusDownFg\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusDownFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-x-circle-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$statusDownFg\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignSelf": "alignSelf=\"flex-start\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusPendingFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-clock-countdown-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignSelf": "alignSelf=\"flex-start\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusMaintenanceFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-wrench-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "alignSelf": "alignSelf=\"flex-start\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"12px\"",
+        "flex": "flex=\"1\"",
+        "gap": "gap=\"8px\"",
+        "px": "px=\"20px\"",
+        "py": "py=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "gap": "gap=\"6px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$statusPausedFg\"",
+        "boxSize": "boxSize=\"16px\"",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-pause-circle-fill.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Number28Bold\"",
+        "whiteSpace": "whiteSpace=\"pre\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Flex, Text, VStack } from \"@devup-ui/react\";\n\nexport function 상태별개수() {\n  return (\n    <Flex gap=\"16px\" w=\"100%\">\n      <VStack\n        alignSelf=\"flex-start\"\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-heartbeat.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            전체\n          </Text>\n        </Flex>\n        <Text color=\"$title\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          10\n        </Text>\n      </VStack>\n      <VStack\n        alignSelf=\"flex-start\"\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$statusUpFg\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-check-circle-fill.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            정상\n          </Text>\n        </Flex>\n        <Text color=\"$title\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          7\n        </Text>\n      </VStack>\n      <VStack\n        bg=\"$surface\"\n        border=\"solid 2px $statusDownFg\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$statusDownFg\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-x-circle-fill.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            장애\n          </Text>\n        </Flex>\n        <Text color=\"$statusDownFg\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          1\n        </Text>\n      </VStack>\n      <VStack\n        alignSelf=\"flex-start\"\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$statusPendingFg\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-clock-countdown-fill.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            확인 중\n          </Text>\n        </Flex>\n        <Text color=\"$title\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          1\n        </Text>\n      </VStack>\n      <VStack\n        alignSelf=\"flex-start\"\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$statusMaintenanceFg\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-wrench-fill.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            점검 중\n          </Text>\n        </Flex>\n        <Text color=\"$title\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          1\n        </Text>\n      </VStack>\n      <VStack\n        alignSelf=\"flex-start\"\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"12px\"\n        flex=\"1\"\n        gap=\"8px\"\n        px=\"20px\"\n        py=\"16px\"\n      >\n        <Flex alignItems=\"center\" gap=\"6px\">\n          <Box\n            bg=\"$statusPausedFg\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-pause-circle-fill.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            일시 정지\n          </Text>\n        </Flex>\n        <Text color=\"$title\" typography=\"devup24Number28Bold\" whiteSpace=\"pre\">\n          0\n        </Text>\n      </VStack>\n    </Flex>\n  );\n}\n"
+}

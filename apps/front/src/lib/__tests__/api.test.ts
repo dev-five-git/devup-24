@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test'
+import { DevupApi } from '@devup-api/fetch'
+import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
 let cookieHeader = ''
 mock.module('next/headers', () => ({
   cookies: async () => ({ toString: () => cookieHeader }),
 }))
 
-const { API_ORIGIN, serverApi } = await import('../api')
+const { API_ORIGIN, forwardCookie, serverApi } = await import('../api')
 const { proxyToApi } = await import('../proxy')
 
 const realFetch = globalThis.fetch
@@ -16,18 +17,35 @@ afterEach(() => {
 })
 
 describe('serverApi', () => {
-  it('targets the API process and forwards the session cookie', async () => {
+  it('targets the API process and forwards the session cookie on every call', async () => {
     cookieHeader = 'devup24_session=abc'
+    const use = spyOn(DevupApi.prototype, 'use')
     const api = await serverApi()
     expect(api.getBaseUrl()).toBe(API_ORIGIN)
-    expect(api.getDefaultOptions().headers).toEqual({
-      cookie: 'devup24_session=abc',
-    })
+    expect(api.getDefaultOptions()).toEqual({ cache: 'no-store' })
+    expect(use).toHaveBeenCalledTimes(1)
+    // The DOM test environment's Request drops the forbidden Cookie header, so the
+    // middleware runs on a request-shaped object; the live API run covers the rest.
+    const request = { headers: new Headers({ accept: 'application/json' }) }
+    expect(
+      use.mock.calls[0][0].onRequest?.({ request } as never),
+    ).toBeUndefined()
+    expect(request.headers.get('cookie')).toBe('devup24_session=abc')
+    expect(request.headers.get('accept')).toBe('application/json')
+    use.mockRestore()
   })
 
   it('sends no cookie header for anonymous visitors', async () => {
-    const api = await serverApi()
-    expect(api.getDefaultOptions().headers).toEqual({})
+    const use = spyOn(DevupApi.prototype, 'use')
+    await serverApi()
+    expect(use).not.toHaveBeenCalled()
+    use.mockRestore()
+  })
+
+  it('replaces a cookie header set by the call', () => {
+    const request = { headers: new Headers({ cookie: 'old=1' }) }
+    forwardCookie('devup24_session=x').onRequest?.({ request } as never)
+    expect(request.headers.get('cookie')).toBe('devup24_session=x')
   })
 })
 
