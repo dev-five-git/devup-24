@@ -8,16 +8,25 @@ export interface SelectProps extends Omit<
   'color' | 'size' | 'width'
 > {
   w?: string
+  /** Error: a red 2px border that stays while focused (D2 Text Field 설명, 05-6). */
+  invalid?: boolean
 }
 
-/** Select (Figma 4:864). Native select; states: focus (focus-within), disabled. */
-export function Select({ w = '200px', children, ...props }: SelectProps) {
+/** Select (Figma 4:864). Native select; states: focus (focus-within), disabled, error. */
+export function Select({
+  w = '200px',
+  invalid = false,
+  children,
+  ...props
+}: SelectProps) {
   return (
     <Flex
-      _focusWithin={{ border: 'solid 2px $ring' }}
+      _focusWithin={{
+        border: invalid ? 'solid 2px $statusDownFg' : 'solid 2px $ring',
+      }}
       alignItems="center"
       bg="$surface"
-      border="solid 1px $strong"
+      border={invalid ? 'solid 2px $statusDownFg' : 'solid 1px $strong'}
       borderRadius="8px"
       flexShrink="0"
       h="40px"
@@ -31,6 +40,7 @@ export function Select({ w = '200px', children, ...props }: SelectProps) {
       <Box
         _disabled={{ color: '$disabled', cursor: 'not-allowed' }}
         appearance="none"
+        aria-invalid={invalid ? true : undefined}
         as="select"
         bg="transparent"
         border="none"

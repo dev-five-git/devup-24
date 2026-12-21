@@ -1,0 +1,171 @@
+'use client'
+
+import { Flex, Grid, Text, VStack } from '@devup-ui/react'
+import { useActionState, useState } from 'react'
+
+import { monitorAction } from '@/app/(admin)/monitors/form-actions'
+import type { MonitorFormState } from '@/app/(admin)/monitors/form-state'
+import { Button } from '@/components/common/Button'
+import { Icon } from '@/components/common/Icon'
+import { TextAreaField } from '@/components/common/TextAreaField'
+import { TextField } from '@/components/common/TextField'
+import { checkTime } from '@/components/monitor/format'
+import { useClearableErrors } from '@/lib/useClearableErrors'
+
+import { AdvancedFields } from './AdvancedFields'
+import { type ChannelChoice, ChannelFields } from './ChannelFields'
+import { CheckFields } from './CheckFields'
+import { ErrorSummary } from './ErrorSummary'
+import { FormCard } from './FormCard'
+import { KeywordFields } from './KeywordFields'
+import { TagsInput } from './TagsInput'
+import { TestResultBox } from './TestResultBox'
+
+export interface MonitorFormProps {
+  initial: MonitorFormState
+  /** Editing (05-7): the monitor's id; a new one has none. */
+  id?: number
+  customerId: number
+  channels: ChannelChoice[]
+  tagSuggestions: string[]
+  timezone: string
+  /** Where 취소 goes: the dashboard, or 감시 상세 when editing. */
+  cancelHref: string
+}
+
+/**
+ * 감시 대상 입력 (SCR-05-2 4:4311 and the kinds after it): 기본 정보, 확인 방법, 알림 받을 곳,
+ * 설명 and 고급 설정; [지금 시험] tries once without saving, [저장] creates or updates. A
+ * refused save keeps every value and lists what to fix (05-6 11:12133).
+ */
+export function MonitorForm({
+  initial,
+  id,
+  customerId,
+  channels,
+  tagSuggestions,
+  timezone,
+  cancelHref,
+}: MonitorFormProps) {
+  const [state, formAction, pending] = useActionState(monitorAction, initial)
+  const [errors, clearOnInput] = useClearableErrors(state.errors, state)
+  const [intent, setIntent] = useState<'test' | 'save'>('save')
+  const v = state.values
+  const web = v.kind === 'http' || v.kind === 'json'
+  const count = Object.keys(state.errors).length
+
+  function test() {
+    setIntent('test')
+  }
+  function save() {
+    setIntent('save')
+  }
+
+  return (
+    <VStack
+      key={state.version}
+      action={formAction}
+      as="form"
+      gap="16px"
+      maxW="880px"
+      noValidate
+      onInput={clearOnInput}
+    >
+      <input name="kind" type="hidden" value={v.kind} />
+      <input name="customerId" type="hidden" value={customerId} />
+      {id !== undefined && <input name="id" type="hidden" value={id} />}
+      {count > 0 && <ErrorSummary count={count} />}
+      {state.message && (
+        <Flex
+          bg="$statusDownBg"
+          border="solid 1px $statusDownFg"
+          borderRadius="8px"
+          gap="10px"
+          px="16px"
+          py="12px"
+          role="alert"
+        >
+          <Icon bg="$statusDownFg" name="warning-circle-fill" size="20px" />
+          <Text color="$statusDownFg" typography="devup24Body14SemiBold">
+            {state.message}
+          </Text>
+        </Flex>
+      )}
+      <FormCard title="기본 정보">
+        <Grid gap="16px" gridTemplateColumns="repeat(2, 1fr)">
+          <TextField
+            defaultValue={v.name}
+            error={errors.name}
+            helper="최대 100자"
+            label="이름"
+            maxLength={100}
+            name="name"
+            w="100%"
+          />
+          <TagsInput defaultValue={v.tags} suggestions={tagSuggestions} />
+        </Grid>
+        {web && (
+          <TextField
+            defaultValue={v.target}
+            error={errors.target}
+            helper="http:// 또는 https://로 시작합니다"
+            inputMode="url"
+            label="주소"
+            name="target"
+            placeholder="https://"
+            w="100%"
+          />
+        )}
+      </FormCard>
+      {v.kind === 'http' && <KeywordFields errors={errors} values={v} />}
+      <CheckFields errors={errors} values={v} />
+      <ChannelFields channels={channels} checked={v.channelIds} />
+      <VStack
+        bg="$surface"
+        border="solid 1px $borderDefault"
+        borderRadius="12px"
+        p="24px"
+      >
+        <TextAreaField
+          defaultValue={v.description}
+          label="설명 (선택)"
+          maxLength={2000}
+          name="description"
+          placeholder="이 감시 대상에 대한 메모"
+        />
+      </VStack>
+      {web && <AdvancedFields errors={errors} values={v} />}
+      {state.test && (
+        <TestResultBox
+          test={state.test}
+          time={checkTime(state.test.at, timezone, new Date(state.test.at))}
+        />
+      )}
+      <Flex gap="12px" justifyContent="flex-end">
+        <Button href={cancelHref} variant="ghost">
+          취소
+        </Button>
+        <Button
+          disabled={pending}
+          icon="play"
+          name="intent"
+          onClick={test}
+          type="submit"
+          value="test"
+          variant="secondary"
+        >
+          {pending && intent === 'test' ? '시험하는 중…' : '지금 시험'}
+        </Button>
+        <Button
+          disabled={pending}
+          name="intent"
+          onClick={save}
+          type="submit"
+          value="save"
+        >
+          {pending && intent === 'save' ? '저장하는 중…' : '저장'}
+        </Button>
+      </Flex>
+    </VStack>
+  )
+}

@@ -22,7 +22,12 @@ export function useClearableErrors(
   )
   function onInput(event: FormEvent<HTMLFormElement>) {
     const target = event.target
-    if (!(target instanceof HTMLInputElement)) return
+    if (!(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof HTMLTextAreaElement
+    ))
+      return
     const { name } = target
     if (!errors[name] || names.includes(name)) return
     setEdited({ answer, names: [...names, name] })

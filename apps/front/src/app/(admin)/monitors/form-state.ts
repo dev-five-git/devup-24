@@ -1,0 +1,23 @@
+import type { FieldErrors, MonitorValues } from '@/lib/monitor-form'
+
+/** One line of 시험 결과 (05-2 4:4311): green on success, red with 실패 이유 on failure. */
+export interface TestLine {
+  ok: boolean
+  /** "성공 · 응답 코드 200 · 236ms · 인증서 만료 14일 남음" or "실패 · 연결 거부". */
+  text: string
+  /** When the check ran (ISO). */
+  at: string
+}
+
+export interface MonitorFormState {
+  values: MonitorValues
+  errors: FieldErrors
+  /** A refusal not tied to one field, shown above the form. */
+  message: string | null
+  test: TestLine | null
+  /**
+   * Counts answers. The form is drawn anew for each, because a select keeps the default
+   * it was first drawn with when React resets the form after an action (05-6 keeps values).
+   */
+  version: number
+}
