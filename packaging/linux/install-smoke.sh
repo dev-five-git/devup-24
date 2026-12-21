@@ -45,8 +45,12 @@ others=$(sudo find /var/lib/devup24 ! -user devup24)
 [ -z "$others" ] || fail "not owned by devup24: $others"
 echo "ok sudo devup24 keeps the data owned by devup24"
 
-code=$(sudo journalctl -u devup24 --no-pager | grep -oE '설정 코드: [0-9]+' | tail -1 | grep -oE '[0-9]+$')
-[ -n "$code" ] || fail "no setup code in the journal"
+# The service printed a first code to the journal; sudo devup24 setup-code above replaced it,
+# so the one that counts is the code that command printed.
+journal=$(sudo journalctl -u devup24 --no-pager)
+grep -q '설정 코드' <<< "$journal" || fail "no setup code in the journal"
+code=$(grep -oE '설정 코드: [0-9]+' <<< "$out" | grep -oE '[0-9]+$')
+[ -n "$code" ] || fail "no code from sudo devup24 setup-code: $out"
 me=$(api POST /api/setup "{\"setupCode\":\"$code\",\"username\":\"admin\",\"password\":\"devup24-pass!\"}")
 grep -q '"username":"admin"' <<< "$me" || fail "setup: $me"
 customers=$(api GET /api/customers)
