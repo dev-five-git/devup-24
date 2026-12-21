@@ -34,6 +34,8 @@ pub struct Model {
     #[sea_orm(default_value = "investigating")]
     pub state: NoticeState,
     pub resolved_at: Option<DateTimeWithTimeZone>,
+    /// The outage this notice was posted for (04 상태 페이지에 공지 올리기, 06-2 공지 보기). No foreign key, so adding it never rebuilds the SQLite table; a removed incident leaves a dangling id that reads as none.
+    pub incident_id: Option<i32>,
     #[sea_orm(default_value = "NOW()")]
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: Option<DateTimeWithTimeZone>,

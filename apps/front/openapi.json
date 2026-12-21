@@ -4174,19 +4174,31 @@
           "incident": {
             "$ref": "#/components/schemas/IncidentItem"
           },
+          "notice": {
+            "description": "The notice posted for this outage, for [상태 페이지 공지 보기] (08-5).",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoticeLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "statusPageId": {
             "type": [
               "integer",
               "null"
             ],
             "format": "int32",
-            "description": "[상태 페이지 공지 보기]: the first status page that shows the monitor; none hides it."
+            "description": "The first status page that shows the monitor, for [공지 올리기]; none hides the button."
           }
         },
         "required": [
           "incident",
           "checks",
-          "statusPageId"
+          "statusPageId",
+          "notice"
         ]
       },
       "IncidentItem": {
@@ -5137,6 +5149,14 @@
             "minLength": 1,
             "maxLength": 5000
           },
+          "incidentId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The outage it is posted for (04 상태 페이지에 공지 올리기, 06-2 공지 올리기)."
+          },
           "state": {
             "$ref": "#/components/schemas/NoticeState"
           },
@@ -5196,6 +5216,23 @@
           "createdAt",
           "resolvedAt",
           "updates"
+        ]
+      },
+      "NoticeLink": {
+        "type": "object",
+        "properties": {
+          "noticeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statusPageId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "statusPageId",
+          "noticeId"
         ]
       },
       "NoticeState": {

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "The outage this notice was posted for (04 상태 페이지에 공지 올리기, 06-2 공지 보기). No foreign key, so adding it never rebuilds the SQLite table; a removed incident leaves a dangling id that reads as none.",
+        "name": "incident_id",
+        "nullable": true,
+        "type": "integer"
+      },
+      "fill_with": null,
+      "table": "status_notice",
+      "type": "add_column"
+    }
+  ],
+  "comment": "notice incident",
+  "created_at": "2026-12-21T09:51:05Z",
+  "id": "e1d9b9ac-ff8d-41b2-a1f1-46f71dd912da",
+  "version": 11
+}

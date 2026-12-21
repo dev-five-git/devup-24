@@ -530,12 +530,21 @@ r = await call('POST', '/api/status-pages/' + pageId + '/notices', {
   title: '시험 포트 장애',
   state: 'investigating',
   body: '확인하고 있습니다.',
+  incidentId: inc?.id,
 })
 const noticeId = r.json?.id
 check(
   'notice created',
   r.status === 200 && r.json.updates.length === 1,
   r.json && r.json.state,
+)
+r = await call('GET', '/api/incidents/' + inc?.id)
+check(
+  'incident points at the notice posted for it',
+  r.status === 200 &&
+    r.json.notice?.noticeId === noticeId &&
+    r.json.notice?.statusPageId === pageId,
+  r.json && r.json.notice,
 )
 r = await call('POST', '/api/notices/' + noticeId + '/updates', {
   state: 'identified',

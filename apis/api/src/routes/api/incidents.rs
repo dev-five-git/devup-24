@@ -17,7 +17,7 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{check_result, incident, monitor, status_page_monitor};
+use crate::models::{check_result, incident, monitor, status_notice, status_page_monitor};
 use crate::notify::{FINAL_ATTEMPT, retry_offsets};
 use crate::utils::AppState;
 
@@ -121,19 +121,33 @@ pub async fn list(
     let since = q
         .since
         .unwrap_or_else(|| Utc::now() - Duration::days(q.days.unwrap_or(30).clamp(1, 365)));
-    let mut iq = incident::Entity::find()
-        .filter(incident::Column::MonitorId.is_in(names.keys().copied().collect::<Vec<_>>()))
-        .filter(incident::Column::StartedAt.gte(since.fixed_offset()));
-    match q.state.unwrap_or(IncidentState::All) {
-        IncidentState::Open => iq = iq.filter(incident::Column::ResolvedAt.is_null()),
-        IncidentState::Resolved => iq = iq.filter(incident::Column::ResolvedAt.is_not_null()),
-        IncidentState::All => {}
-    }
-    let rows = iq
-        .order_by_desc(incident::Column::StartedAt)
-        .limit(500)
-        .all(&state.db)
-        .await?;
+    let ids: Vec<i32> = names.keys().copied().collect();
+    let state_filter = q.state.unwrap_or(IncidentState::All);
+    // 진행 중 comes first whatever the period (명세 11:14783); the period narrows the ended ones.
+    let open = if state_filter == IncidentState::Resolved {
+        vec![]
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::MonitorId.is_in(ids.clone()))
+            .filter(incident::Column::ResolvedAt.is_null())
+            .order_by_desc(incident::Column::StartedAt)
+            .limit(500)
+            .all(&state.db)
+            .await?
+    };
+    let resolved = if state_filter == IncidentState::Open {
+        vec![]
+    } else {
+        incident::Entity::find()
+            .filter(incident::Column::MonitorId.is_in(ids))
+            .filter(incident::Column::ResolvedAt.is_not_null())
+            .filter(incident::Column::StartedAt.gte(since.fixed_offset()))
+            .order_by_desc(incident::Column::StartedAt)
+            .limit(500)
+            .all(&state.db)
+            .await?
+    };
+    let rows: Vec<incident::Model> = open.into_iter().chain(resolved).collect();
     let counts = alert_counts(&state.db, rows.iter().map(|i| i.id).collect()).await?;
     Ok(Json(
         rows.into_iter()
@@ -322,8 +336,17 @@ pub struct IncidentDetail {
     pub incident: IncidentItem,
     /// 확인 기록 (SCR-06-2): from the last success before the outage to the one that ended it.
     pub checks: Vec<IncidentCheck>,
-    /// [상태 페이지 공지 보기]: the first status page that shows the monitor; none hides it.
+    /// The first status page that shows the monitor, for [공지 올리기]; none hides the button.
     pub status_page_id: Option<i32>,
+    /// The notice posted for this outage, for [상태 페이지 공지 보기] (08-5).
+    pub notice: Option<NoticeLink>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct NoticeLink {
+    pub status_page_id: i32,
+    pub notice_id: i32,
 }
 
 /// The checks from the last success before `started` to `until` (oldest first).
@@ -383,6 +406,15 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
         .one(&state.db)
         .await?
         .map(|l| l.status_page_id);
+    let notice = status_notice::Entity::find()
+        .filter(status_notice::Column::IncidentId.eq(id))
+        .order_by_desc(status_notice::Column::CreatedAt)
+        .one(&state.db)
+        .await?
+        .map(|n| NoticeLink {
+            status_page_id: n.status_page_id,
+            notice_id: n.id,
+        });
     let sent = alert_counts(&state.db, vec![id])
         .await?
         .get(&id)
@@ -392,6 +424,7 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
         incident: item(i, name, sent),
         checks,
         status_page_id,
+        notice,
     })
 }
 

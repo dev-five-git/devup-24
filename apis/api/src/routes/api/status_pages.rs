@@ -406,6 +406,9 @@ pub struct NoticeInput {
     pub state: NoticeState,
     #[garde(length(chars, min = 1, max = 5000))]
     pub body: String,
+    /// The outage it is posted for (04 상태 페이지에 공지 올리기, 06-2 공지 올리기).
+    #[garde(skip)]
+    pub incident_id: Option<i32>,
 }
 
 pub fn to_update_state(s: &NoticeState) -> NoticeUpdateState {
@@ -435,6 +438,7 @@ pub async fn create_notice(
         title: Set(input.title.trim().to_string()),
         state: Set(input.state.clone()),
         resolved_at: Set((input.state == NoticeState::Resolved).then_some(now)),
+        incident_id: Set(input.incident_id),
         created_at: Set(now),
         ..Default::default()
     }
