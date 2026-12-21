@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "app_setting",
+  "description": "Install-wide settings (setup state, SMTP, retention). value is JSON.",
+  "columns": [
+    {
+      "name": "key",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "primary_key": true
+    },
+    {
+      "name": "value",
+      "type": "json",
+      "nullable": false
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

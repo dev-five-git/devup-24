@@ -5,11 +5,10 @@ edition = "2024"
 publish = false
 
 [dependencies]
-vespera = "0.4.0"
+vespera = "0.9.1"
+serde = { version = "1", features = ["derive"] }
 tokio = { version = "1.53", features = ["full"] }
 tower-http = { version = "0.7", features = ["cors"] }
 sea-orm = { version = "2.0.4", features = ["runtime-tokio-rustls", "sqlx-postgres", "sqlx-sqlite", "macros", "chrono", "uuid"] }
 vespertide = "0.3.0"
 
-[build-dependencies]
-vespera = "0.4.0"

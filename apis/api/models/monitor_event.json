@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "monitor_event",
+  "description": "Recent events feed (SCR-03 최근 이벤트).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "big_int",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "monitor_event_kind",
+        "values": [
+          "down",
+          "up",
+          "paused",
+          "resumed",
+          "cert_expiring",
+          "heartbeat"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "message",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "occurred_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()",
+      "index": true
+    }
+  ]
+}

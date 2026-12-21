@@ -4,11 +4,6 @@
     "title": "API",
     "version": "0.1.0"
   },
-  "servers": [
-    {
-      "url": "http://localhost:3000"
-    }
-  ],
   "paths": {
     "/health": {
       "get": {
@@ -28,6 +23,100 @@
             }
           }
         }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DnsRecordType": {
+        "type": "string",
+        "enum": [
+          "a",
+          "aaaa",
+          "cname",
+          "mx",
+          "ns",
+          "txt"
+        ]
+      },
+      "HttpMethod": {
+        "type": "string",
+        "enum": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete",
+          "head"
+        ]
+      },
+      "MonitorEventKind": {
+        "type": "string",
+        "enum": [
+          "down",
+          "up",
+          "paused",
+          "resumed",
+          "certExpiring",
+          "heartbeat"
+        ]
+      },
+      "MonitorKind": {
+        "type": "string",
+        "enum": [
+          "http",
+          "json",
+          "ping",
+          "port",
+          "dns",
+          "heartbeat"
+        ]
+      },
+      "MonitorStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "up",
+          "down",
+          "maintenance",
+          "paused"
+        ]
+      },
+      "NoticeState": {
+        "type": "string",
+        "enum": [
+          "investigating",
+          "identified",
+          "monitoring",
+          "resolved"
+        ]
+      },
+      "NoticeUpdateState": {
+        "type": "string",
+        "enum": [
+          "investigating",
+          "identified",
+          "monitoring",
+          "resolved"
+        ]
+      },
+      "NotificationEvent": {
+        "type": "string",
+        "enum": [
+          "down",
+          "up",
+          "renotify",
+          "certExpiring",
+          "test"
+        ]
+      },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "slack",
+          "jandi",
+          "email"
+        ]
       }
     }
   }

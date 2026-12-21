@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "admin_session",
+  "description": "Login sessions. Only the SHA-256 hash of the cookie token is stored.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "admin_user_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "admin_user",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "token_hash",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "expires_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    },
+    {
+      "name": "last_seen_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "user_agent",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

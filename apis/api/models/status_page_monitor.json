@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "status_page_monitor",
+  "columns": [
+    {
+      "name": "status_page_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "status_page",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "display_name",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": true
+    },
+    {
+      "name": "group_name",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": true
+    },
+    {
+      "name": "sort_order",
+      "type": "integer",
+      "nullable": false,
+      "default": 0
+    }
+  ]
+}

@@ -1,0 +1,1201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "name": "username",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 50
+          },
+          "unique": true
+        },
+        {
+          "comment": "argon2id PHC string. Never exposed.",
+          "name": "password_hash",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "default": 0,
+          "name": "failed_login_count",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "comment": "Lock after 5 consecutive failures (SCR-02-3).",
+          "name": "locked_until",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_login_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "admin_user",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "key",
+          "nullable": false,
+          "primary_key": true,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "name": "value",
+          "nullable": false,
+          "type": "json"
+        },
+        {
+          "default": "NOW()",
+          "name": "updated_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "app_setting",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          },
+          "unique": true
+        },
+        {
+          "name": "description",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "name": "is_default",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "customer",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "admin_user"
+          },
+          "index": true,
+          "name": "admin_user_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "token_hash",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          },
+          "unique": true
+        },
+        {
+          "index": true,
+          "name": "expires_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "last_seen_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "user_agent",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "admin_session",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "restrict",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "monitor_kind",
+            "values": [
+              "http",
+              "json",
+              "ping",
+              "port",
+              "dns",
+              "heartbeat"
+            ]
+          }
+        },
+        {
+          "comment": "URL for http/json, host for ping/port/dns, null for heartbeat.",
+          "name": "target",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "port",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "default": 60,
+          "name": "interval_seconds",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "default": 30,
+          "name": "timeout_seconds",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "default": 3,
+          "name": "failure_threshold",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "default": 2,
+          "name": "recovery_threshold",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "comment": "null = do not repeat alerts while down.",
+          "name": "renotify_minutes",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "default": "'pending'",
+          "index": true,
+          "name": "status",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "monitor_status",
+            "values": [
+              "pending",
+              "up",
+              "down",
+              "maintenance",
+              "paused"
+            ]
+          }
+        },
+        {
+          "default": 0,
+          "name": "consecutive_failures",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "default": 0,
+          "name": "consecutive_successes",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "http_method",
+          "nullable": true,
+          "type": {
+            "kind": "enum",
+            "name": "http_method",
+            "values": [
+              "get",
+              "post",
+              "put",
+              "patch",
+              "delete",
+              "head"
+            ]
+          }
+        },
+        {
+          "comment": "e.g. 200-299,301",
+          "name": "accepted_status_codes",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "max_redirects",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "name": "request_headers",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "name": "request_body",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "name": "ignore_tls_errors",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "comment": "e.g. [30,14,7]",
+          "name": "cert_expiry_alert_days",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "name": "json_path",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "json_expected",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "dns_record_type",
+          "nullable": true,
+          "type": {
+            "kind": "enum",
+            "name": "dns_record_type",
+            "values": [
+              "a",
+              "aaaa",
+              "cname",
+              "mx",
+              "ns",
+              "txt"
+            ]
+          }
+        },
+        {
+          "name": "dns_resolver",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 255
+          }
+        },
+        {
+          "name": "dns_expected",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "comment": "Push token for batch-job (heartbeat) monitors.",
+          "name": "heartbeat_token",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          },
+          "unique": true
+        },
+        {
+          "name": "description",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "last_checked_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_latency_ms",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "name": "cert_expires_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "monitor",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "notification_kind",
+            "values": [
+              "slack",
+              "jandi",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "nullable": false,
+          "type": "json"
+        },
+        {
+          "default": false,
+          "name": "is_default",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "notification_channel",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "slug",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          },
+          "unique": true
+        },
+        {
+          "name": "title",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "description",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "logo_url",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": true,
+          "name": "is_published",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "status_page",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer",
+          "unique": [
+            "customer_id__name"
+          ]
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 50
+          },
+          "unique": [
+            "customer_id__name"
+          ]
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "tag",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "big_int"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": [
+            "monitor_id__checked_at"
+          ],
+          "name": "monitor_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "index": [
+            "monitor_id__checked_at"
+          ],
+          "name": "checked_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "ok",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "name": "latency_ms",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "name": "status_code",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "name": "message",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": false,
+          "name": "in_maintenance",
+          "nullable": false,
+          "type": "boolean"
+        }
+      ],
+      "constraints": [],
+      "table": "check_result",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": [
+            "monitor_id__started_at"
+          ],
+          "name": "monitor_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "index": [
+            "monitor_id__started_at"
+          ],
+          "name": "started_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "index": true,
+          "name": "resolved_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "name": "cause",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "comment": "Operator memo (SCR-06-2).",
+          "name": "note",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "last_notified_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "incident",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "big_int"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "monitor_event_kind",
+            "values": [
+              "down",
+              "up",
+              "paused",
+              "resumed",
+              "cert_expiring",
+              "heartbeat"
+            ]
+          }
+        },
+        {
+          "name": "message",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": "NOW()",
+          "index": true,
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "monitor_event",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "notification_channel"
+          },
+          "index": true,
+          "name": "channel_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "monitor_channel",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_page"
+          },
+          "index": true,
+          "name": "status_page_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "title",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 200
+          }
+        },
+        {
+          "default": "'investigating'",
+          "name": "state",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "notice_state",
+            "values": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ]
+          }
+        },
+        {
+          "name": "resolved_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "status_notice",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_page"
+          },
+          "index": true,
+          "name": "status_page_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "name": "display_name",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "group_name",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "default": 0,
+          "name": "sort_order",
+          "nullable": false,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "status_page_monitor",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "tag"
+          },
+          "index": true,
+          "name": "tag_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "monitor_tag",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "big_int"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "set_null",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "notification_channel"
+          },
+          "index": true,
+          "name": "channel_id",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "incident"
+          },
+          "index": true,
+          "name": "incident_id",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "name": "event",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "notification_event",
+            "values": [
+              "down",
+              "up",
+              "renotify",
+              "cert_expiring",
+              "test"
+            ]
+          }
+        },
+        {
+          "name": "success",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "name": "error",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "default": "NOW()",
+          "name": "sent_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "notification_log",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_notice"
+          },
+          "index": true,
+          "name": "status_notice_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "state",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "notice_update_state",
+            "values": [
+              "investigating",
+              "identified",
+              "monitoring",
+              "resolved"
+            ]
+          }
+        },
+        {
+          "name": "body",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "status_notice_update",
+      "type": "create_table"
+    }
+  ],
+  "comment": "initial schema",
+  "created_at": "2026-12-21T00:02:41Z",
+  "id": "e24b501b-52ad-4480-b210-b160eb5463ed",
+  "version": 1
+}

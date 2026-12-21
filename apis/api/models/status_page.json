@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "status_page",
+  "description": "Public status page (SCR-08, SCR-09). Served at /status/{slug} in MVP.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "slug",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "title",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "logo_url",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "is_published",
+      "type": "boolean",
+      "nullable": false,
+      "default": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

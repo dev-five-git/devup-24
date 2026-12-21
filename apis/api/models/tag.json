@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "tag",
+  "description": "Per-customer monitor tags (SCR-03-3 filter).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true,
+      "unique": [
+        "customer_id__name"
+      ]
+    },
+    {
+      "name": "name",
+      "type": {
+        "kind": "varchar",
+        "length": 50
+      },
+      "nullable": false,
+      "unique": [
+        "customer_id__name"
+      ]
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

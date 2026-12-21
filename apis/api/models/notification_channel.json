@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "notification_channel",
+  "description": "Alert destination (SCR-07). config holds webhook URL or recipients and is never returned unmasked.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "name",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "notification_kind",
+        "values": [
+          "slack",
+          "jandi",
+          "email"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "config",
+      "type": "json",
+      "nullable": false
+    },
+    {
+      "name": "is_default",
+      "type": "boolean",
+      "nullable": false,
+      "default": false
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

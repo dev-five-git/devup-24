@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "check_result",
+  "description": "One row per check run. Pruned by retention setting.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "big_int",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": [
+        "monitor_id__checked_at"
+      ]
+    },
+    {
+      "name": "checked_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": [
+        "monitor_id__checked_at"
+      ]
+    },
+    {
+      "name": "ok",
+      "type": "boolean",
+      "nullable": false
+    },
+    {
+      "name": "latency_ms",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "status_code",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "message",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "in_maintenance",
+      "type": "boolean",
+      "nullable": false,
+      "default": false
+    }
+  ]
+}

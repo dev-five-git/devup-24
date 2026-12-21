@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "incident",
+  "description": "Down period of a monitor (SCR-06).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": [
+        "monitor_id__started_at"
+      ]
+    },
+    {
+      "name": "started_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": [
+        "monitor_id__started_at"
+      ]
+    },
+    {
+      "name": "resolved_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "index": true
+    },
+    {
+      "name": "cause",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "nullable": true,
+      "comment": "Operator memo (SCR-06-2)."
+    },
+    {
+      "name": "last_notified_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

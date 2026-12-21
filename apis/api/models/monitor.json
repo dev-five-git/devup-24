@@ -1,0 +1,254 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "monitor",
+  "description": "A monitored target (SCR-04, SCR-05). Kind-specific settings are nullable typed columns.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "restrict"
+      },
+      "index": true
+    },
+    {
+      "name": "name",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "monitor_kind",
+        "values": [
+          "http",
+          "json",
+          "ping",
+          "port",
+          "dns",
+          "heartbeat"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "target",
+      "type": "text",
+      "nullable": true,
+      "comment": "URL for http/json, host for ping/port/dns, null for heartbeat."
+    },
+    {
+      "name": "port",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "interval_seconds",
+      "type": "integer",
+      "nullable": false,
+      "default": 60
+    },
+    {
+      "name": "timeout_seconds",
+      "type": "integer",
+      "nullable": false,
+      "default": 30
+    },
+    {
+      "name": "failure_threshold",
+      "type": "integer",
+      "nullable": false,
+      "default": 3
+    },
+    {
+      "name": "recovery_threshold",
+      "type": "integer",
+      "nullable": false,
+      "default": 2
+    },
+    {
+      "name": "renotify_minutes",
+      "type": "integer",
+      "nullable": true,
+      "comment": "null = do not repeat alerts while down."
+    },
+    {
+      "name": "status",
+      "type": {
+        "kind": "enum",
+        "name": "monitor_status",
+        "values": [
+          "pending",
+          "up",
+          "down",
+          "maintenance",
+          "paused"
+        ]
+      },
+      "nullable": false,
+      "default": "'pending'",
+      "index": true
+    },
+    {
+      "name": "consecutive_failures",
+      "type": "integer",
+      "nullable": false,
+      "default": 0
+    },
+    {
+      "name": "consecutive_successes",
+      "type": "integer",
+      "nullable": false,
+      "default": 0
+    },
+    {
+      "name": "http_method",
+      "type": {
+        "kind": "enum",
+        "name": "http_method",
+        "values": [
+          "get",
+          "post",
+          "put",
+          "patch",
+          "delete",
+          "head"
+        ]
+      },
+      "nullable": true
+    },
+    {
+      "name": "accepted_status_codes",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": true,
+      "comment": "e.g. 200-299,301"
+    },
+    {
+      "name": "max_redirects",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "request_headers",
+      "type": "json",
+      "nullable": true
+    },
+    {
+      "name": "request_body",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "ignore_tls_errors",
+      "type": "boolean",
+      "nullable": false,
+      "default": false
+    },
+    {
+      "name": "cert_expiry_alert_days",
+      "type": "json",
+      "nullable": true,
+      "comment": "e.g. [30,14,7]"
+    },
+    {
+      "name": "json_path",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "json_expected",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "dns_record_type",
+      "type": {
+        "kind": "enum",
+        "name": "dns_record_type",
+        "values": [
+          "a",
+          "aaaa",
+          "cname",
+          "mx",
+          "ns",
+          "txt"
+        ]
+      },
+      "nullable": true
+    },
+    {
+      "name": "dns_resolver",
+      "type": {
+        "kind": "varchar",
+        "length": 255
+      },
+      "nullable": true
+    },
+    {
+      "name": "dns_expected",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "heartbeat_token",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": true,
+      "unique": true,
+      "comment": "Push token for batch-job (heartbeat) monitors."
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "last_checked_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "last_latency_ms",
+      "type": "integer",
+      "nullable": true
+    },
+    {
+      "name": "cert_expires_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

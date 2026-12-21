@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "status_notice_update",
+  "description": "Progress entries of a notice (SCR-08-5).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "status_notice_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "status_notice",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "state",
+      "type": {
+        "kind": "enum",
+        "name": "notice_update_state",
+        "values": [
+          "investigating",
+          "identified",
+          "monitoring",
+          "resolved"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "body",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "admin_user",
+  "description": "Administrator accounts created at first-run setup (SCR-01) and used for login (SCR-02).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "username",
+      "type": {
+        "kind": "varchar",
+        "length": 50
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "password_hash",
+      "type": "text",
+      "nullable": false,
+      "comment": "argon2id PHC string. Never exposed."
+    },
+    {
+      "name": "failed_login_count",
+      "type": "integer",
+      "nullable": false,
+      "default": 0
+    },
+    {
+      "name": "locked_until",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "Lock after 5 consecutive failures (SCR-02-3)."
+    },
+    {
+      "name": "last_login_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

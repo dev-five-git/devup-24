@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "status_notice",
+  "description": "Incident notice shown on a status page (SCR-08-3/4, SCR-09).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "status_page_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "status_page",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "title",
+      "type": {
+        "kind": "varchar",
+        "length": 200
+      },
+      "nullable": false
+    },
+    {
+      "name": "state",
+      "type": {
+        "kind": "enum",
+        "name": "notice_state",
+        "values": [
+          "investigating",
+          "identified",
+          "monitoring",
+          "resolved"
+        ]
+      },
+      "nullable": false,
+      "default": "'investigating'"
+    },
+    {
+      "name": "resolved_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}
