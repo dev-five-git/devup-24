@@ -6,6 +6,7 @@ let pathname = '/'
 mock.module('next/navigation', () => ({
   redirect: mock(),
   usePathname: () => pathname,
+  useRouter: () => ({ refresh: () => undefined }),
 }))
 
 const { isCurrent, SidebarNav } = await import('../SidebarNav')

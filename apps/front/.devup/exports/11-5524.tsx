@@ -1,0 +1,124 @@
+import { Box, Flex, Text } from "@devup-ui/react";
+
+export function AdminHeader() {
+  return (
+    <Flex
+      alignItems="center"
+      bg="$surface"
+      borderBottom="solid 1px $borderDefault"
+      data-navigation-width="1144"
+      gap="12px"
+      h="64px"
+      pl="32px"
+      pr="24px"
+      w="100%"
+    >
+      <Flex alignItems="center" flex="1" gap="12px">
+        <Text
+          color="$title"
+          overflowWrap="break-word"
+          typography="devup24Heading20SemiBold"
+          whiteSpace="pre"
+          wordBreak="keep-all"
+        >
+          대시보드
+        </Text>
+        <Flex
+          alignItems="center"
+          bg="$muted"
+          borderRadius="999px"
+          gap="6px"
+          px="10px"
+          py="4px"
+        >
+          <Box bg="$fg" borderRadius="50%" boxSize="8px" />
+          <Text
+            color="$sub"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            연결 끊김
+          </Text>
+        </Flex>
+      </Flex>
+      <Flex
+        alignItems="center"
+        borderRadius="8px"
+        gap="6px"
+        h="36px"
+        px="12px"
+      >
+        <Box
+          bg="$sub"
+          boxSize="16px"
+          flexShrink="0"
+          maskImage="url(/icons/icon-translate.svg)"
+          maskPos="center"
+          maskRepeat="no-repeat"
+          maskSize="contain"
+        />
+        <Text
+          color="$textDefault"
+          overflowWrap="break-word"
+          typography="devup24Body14Medium"
+          whiteSpace="pre"
+          wordBreak="keep-all"
+        >
+          한국어
+        </Text>
+        <Box
+          bg="$sub"
+          boxSize="16px"
+          flexShrink="0"
+          maskImage="url(/icons/icon-caret-down.svg)"
+          maskPos="center"
+          maskRepeat="no-repeat"
+          maskSize="contain"
+        />
+      </Flex>
+      <Box
+        bg="$textDefault"
+        borderRadius="8px"
+        boxSize="36px"
+        flexShrink="0"
+        maskImage="url(/icons/admin-header-image.svg)"
+        maskPos="center"
+        maskRepeat="no-repeat"
+        maskSize="contain"
+      />
+      <Flex
+        alignItems="center"
+        border="solid 1px $borderDefault"
+        borderRadius="8px"
+        gap="8px"
+        h="36px"
+        pl="8px"
+        pr="12px"
+      >
+        <Box
+          bg="$sub"
+          boxSize="20px"
+          flexShrink="0"
+          maskImage="url(/icons/icon-user-circle.svg)"
+          maskPos="center"
+          maskRepeat="no-repeat"
+          maskSize="contain"
+        />
+        <Text color="$title" typography="devup24Body14Medium" whiteSpace="pre">
+          admin
+        </Text>
+        <Box
+          bg="$sub"
+          boxSize="16px"
+          flexShrink="0"
+          maskImage="url(/icons/icon-caret-down-2.svg)"
+          maskPos="center"
+          maskRepeat="no-repeat"
+          maskSize="contain"
+        />
+      </Flex>
+    </Flex>
+  );
+}

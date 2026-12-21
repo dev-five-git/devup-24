@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
+import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
@@ -19,13 +20,18 @@ export default async function AdminLayout({
     const setup = await api.get('/api/setup')
     redirect(setup.data?.needsSetup ? '/setup' : '/login')
   }
-  const open = await api.get('/api/incidents', { query: { state: 'open' } })
+  const [open, settings] = await Promise.all([
+    api.get('/api/incidents', { query: { state: 'open' } }),
+    api.get('/api/settings'),
+  ])
   return (
-    <Flex bg="$canvas" minH="100dvh">
-      <AdminSidebar openIncidents={open.data?.length ?? 0} />
-      <VStack flex="1" minW="0">
-        {children}
-      </VStack>
-    </Flex>
+    <LiveStatus timezone={settings.data?.timezone ?? 'Asia/Seoul'}>
+      <Flex bg="$canvas" minH="100dvh">
+        <AdminSidebar openIncidents={open.data?.length ?? 0} />
+        <VStack flex="1" minW="0">
+          {children}
+        </VStack>
+      </Flex>
+    </LiveStatus>
   )
 }

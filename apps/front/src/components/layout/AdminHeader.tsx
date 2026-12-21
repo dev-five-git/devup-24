@@ -1,6 +1,8 @@
-import { Box, Center, Flex, Text } from '@devup-ui/react'
+import { Center, Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
+
+import { LiveBadge } from './LiveBadge'
 
 export const HELP_URL = 'https://github.com/dev-five-git/devup-24#readme'
 
@@ -34,23 +36,7 @@ export function AdminHeader({ title, username }: AdminHeaderProps) {
         >
           {title}
         </Text>
-        <Flex
-          alignItems="center"
-          bg="$statusUpBg"
-          borderRadius="999px"
-          gap="6px"
-          px="10px"
-          py="4px"
-        >
-          <Box bg="$statusUpBar" borderRadius="50%" boxSize="8px" />
-          <Text
-            color="$statusUpFg"
-            typography="devup24Caption12SemiBold"
-            whiteSpace="pre"
-          >
-            실시간
-          </Text>
-        </Flex>
+        <LiveBadge />
       </Flex>
       <Flex
         alignItems="center"

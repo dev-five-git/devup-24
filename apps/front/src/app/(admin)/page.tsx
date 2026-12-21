@@ -12,6 +12,7 @@ import { RecentEvents } from '@/components/dashboard/RecentEvents'
 import { SelectionScope } from '@/components/dashboard/SelectionScope'
 import { StatusCounts } from '@/components/dashboard/StatusCounts'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { loadDashboard } from '@/lib/dashboard'
 
 import { bulkAction } from './bulk'
@@ -28,6 +29,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
     <>
       <AdminHeader title="대시보드" username={data.username} />
       <VStack as="main" gap="24px" pb="40px" pt="32px" px="32px">
+        <ConnectionBanner />
         <StatusCounts counts={data.counts} />
         {data.monitors.length === 0 ? (
           <GettingStarted />

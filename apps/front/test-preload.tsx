@@ -12,3 +12,34 @@ mock.module('next/link', () => ({
     <a {...props}>{children}</a>
   ),
 }))
+
+/** happy-dom has no EventSource. Tests drive this one through FakeEventSource.instances. */
+export class FakeEventSource {
+  static instances: FakeEventSource[] = []
+  readonly url: string
+  closed = false
+  onopen: (() => void) | null = null
+  onerror: (() => void) | null = null
+  private listeners = new Map<string, (() => void)[]>()
+
+  constructor(url: string) {
+    this.url = url
+    FakeEventSource.instances.push(this)
+  }
+
+  addEventListener(type: string, listener: () => void) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener])
+  }
+
+  /** Simulates the server: 'open', 'error' or a named event such as 'check'. */
+  emit(type: string) {
+    if (type === 'open') this.onopen?.()
+    else if (type === 'error') this.onerror?.()
+    else for (const listener of this.listeners.get(type) ?? []) listener()
+  }
+
+  close() {
+    this.closed = true
+  }
+}
+Object.assign(globalThis, { EventSource: FakeEventSource })
