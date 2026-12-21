@@ -17,3 +17,7 @@
 **/build
 **/.venv
 target
+**/.devup/exports
+coverage
+cobertura.xml
+tarpaulin-report.html

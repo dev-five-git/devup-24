@@ -70,6 +70,16 @@ jobs:
       - uses: atos-actions/clean-self-hosted-runner@v1
         if: ${{ always() }}
 
+  image:
+    # The product image users run: build it and check first run, setup-code, restart, stop.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build image
+        run: docker build -t devup24:ci .
+      - name: Smoke
+        run: sh docker/smoke.sh devup24:ci
+
   changepacks:
     name: changepacks
     runs-on: ubuntu-latest

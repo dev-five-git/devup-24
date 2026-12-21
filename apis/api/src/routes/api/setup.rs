@@ -98,7 +98,9 @@ pub const DEFAULT_CUSTOMER_NAME: &str = "기본";
 #[vespera::route(get, tags = ["setup"])]
 pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     let needs_setup = !auth::admin_exists(&state.db).await?;
-    let in_container = std::path::Path::new("/.dockerenv").exists();
+    // The image sets DEVUP24_CONTAINER; /.dockerenv covers images built from other files.
+    let in_container = std::env::var_os("DEVUP24_CONTAINER").is_some()
+        || std::path::Path::new("/.dockerenv").exists();
     let locked = if needs_setup {
         app_setting::Entity::find_by_id(SETUP_KEY.to_string())
             .one(&state.db)

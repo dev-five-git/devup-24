@@ -88,6 +88,20 @@ bunx @changepacks/cli --yes --update-type patch --message "변경 이유"
 
 플래그 없이 실행하면 대화형 선택 화면이 열립니다.
 
+## 설치 (Docker)
+
+컨테이너 하나에 화면과 API가 함께 딕니다. 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
+
+```bash
+docker build -t devup24 .
+docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
+docker logs devup24   # 처음 설정 코드가 찍힙니다
+```
+
+브라우저에서 `http://<서버>:3000`을 열고 코드를 넣으면 관리자를 만듭니다. 컨테이너 이름을 `devup24`로 두면 화면에 나오는 `docker exec devup24 ...` 명령을 그대로 쓸 수 있습니다. API(8000)는 컨테이너 안에서만 쓰고 밖으로 열지 않습니다. 둘 중 하나가 멈추면 컨테이너가 끝나고 `--restart always`가 다시 띄웁니다.
+
+이미지 동작 확인: `sh docker/smoke.sh devup24` (첫 화면, `setup-code`, 다시 시작 뒤 데이터 유지, API가 멈추면 컨테이너도 멈춤).
+
 ## 업데이트
 
 업데이트하기 전에 백업하세요. 데이터는 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 `devup24.db` 하나에 있습니다. Postgres를 쓰면 `pg_dump`로 백업합니다.
