@@ -70,9 +70,26 @@ jobs:
       - name: Install as a Windows service
         if: matrix.target == 'win-x64'
         shell: pwsh
+        env:
+          DEVUP24_SCREENS: ${{ github.workspace }}\screens
         run: |
           $version = node -p "require('./package.json').version"
           ./packaging/windows/install-smoke.ps1 "release/devup24-$version-win-x64-setup.exe"
+      - name: Installer screenshots (best effort)
+        if: matrix.target == 'win-x64'
+        continue-on-error: true
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          ./packaging/windows/capture-wizard.ps1 "release/devup24-$version-win-x64-setup.exe" "$PWD\screens"
+      - uses: actions/upload-artifact@v7
+        if: matrix.target == 'win-x64' && always()
+        with:
+          # Not devup24-*: the publish job attaches those to the release.
+          name: screens-win-x64
+          path: screens
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
           name: devup24-${{ matrix.target }}
@@ -92,6 +109,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: devup24-*
           merge-multiple: true
       - name: Attach to the release
         env:

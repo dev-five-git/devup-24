@@ -33,6 +33,24 @@ if ((Get-Service devup24).StartType -ne 'Automatic') { Fail 'service not automat
 WaitUp
 Write-Host 'ok installed, service running, screens up'
 
+# The first-run screen as a Windows user sees it (for review): the browser the runner has.
+if ($env:DEVUP24_SCREENS) {
+  New-Item -ItemType Directory -Force $env:DEVUP24_SCREENS | Out-Null
+  $browser = @(
+    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+  ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+  if ($browser) {
+    foreach ($size in @(@{ name = 'pc'; w = 1440; h = 900 }, @{ name = 'mobile'; w = 390; h = 844 })) {
+      $file = Join-Path $env:DEVUP24_SCREENS "setup-$($size.name).png"
+      $shot = Start-Process $browser -PassThru -ArgumentList '--headless=new', '--disable-gpu',
+        '--hide-scrollbars', "--window-size=$($size.w),$($size.h)", "--screenshot=$file", "$base/setup"
+      if (-not $shot.WaitForExit(30000)) { $shot.Kill() }
+    }
+    Write-Host "ok first-run screen captured with $browser"
+  }
+}
+
 $status = Invoke-RestMethod "$base/api/setup"
 if ($status.setupCodeCommand -ne 'devup24 setup-code') { Fail "command: $($status.setupCodeCommand)" }
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
