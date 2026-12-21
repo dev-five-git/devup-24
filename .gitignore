@@ -40,3 +40,6 @@ tsconfig.tsbuildinfo
 
 # local Devup24 data directory (SQLite)
 /data
+
+# scripts/package.mjs output
+/release/

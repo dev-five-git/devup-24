@@ -102,6 +102,21 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 
 이미지 동작 확인: `sh docker/smoke.sh devup24` (첫 화면, `setup-code`, 다시 시작 뒤 데이터 유지, API가 멈추면 컨테이너도 멈춤).
 
+## 설치 (내려받기)
+
+컨테이너를 쓰지 않는 서버에는 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). `v*` 태그를 올리면 `.github/workflows/release.yml`이 만들어 릴리스에 붙입니다. 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다.
+
+```bash
+tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
+./devup24             # 화면 http://localhost:3000, 첫 설정 코드가 찍힙니다
+./devup24 setup-code  # 다른 창에서도 같은 data/를 씁니다
+```
+
+- `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
+- `PORT`는 화면 포트(기본 3000)입니다. API는 127.0.0.1의 `DEVUP24_API_PORT`(기본 8000)에서만 받습니다.
+- 데이터는 폴더 안 `data/devup24.db`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
+- 로컬에서 만들기: `cargo build --release && node scripts/package.mjs darwin-arm64`, 확인: `bash scripts/bundle-smoke.sh release/devup24-0.1.0-darwin-arm64`
+
 ## 업데이트
 
 업데이트하기 전에 백업하세요. 데이터는 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 `devup24.db` 하나에 있습니다. Postgres를 쓰면 `pg_dump`로 백업합니다.

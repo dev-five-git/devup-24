@@ -14,6 +14,7 @@ mod notify;
 mod routes;
 mod services;
 mod utils;
+mod web;
 
 use crate::{
     config::{Config, create_db_connection},
@@ -37,7 +38,19 @@ async fn main() {
         println!("{}", cli::HELP);
         return;
     }
-    let config = Config::from_env();
+    // An installed copy runs its screens too (web.rs); PORT is then theirs.
+    let bundle = std::env::current_exe()
+        .ok()
+        .and_then(|exe| web::Bundle::beside(&exe));
+    let ports = bundle.as_ref().map(|_| {
+        let env = |k| std::env::var(k).ok();
+        web::ports(env("PORT").as_deref(), env("DEVUP24_API_PORT").as_deref()).unwrap_or_else(|e| {
+            eprintln!("{e}");
+            std::process::exit(2);
+        })
+    });
+    let data_dir = bundle.as_ref().map(web::Bundle::data_dir);
+    let config = Config::from_env(data_dir.as_deref().zip(ports.as_ref().map(|p| p.api)));
 
     let db = create_db_connection(&config.database_url).await;
     vespertide::vespertide_migration!(&db).await.unwrap();
@@ -68,6 +81,7 @@ async fn main() {
     let engine = engine::start(db.clone());
     let state = AppState { db, config, engine };
     let port = state.config.port;
+    let listen = state.config.listen;
 
     let app = vespera::vespera!(
         openapi = [
@@ -97,8 +111,23 @@ async fn main() {
             .allow_credentials(true),
     );
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], port));
-    println!("API server is running on port {}", port);
+    let addr = SocketAddr::from((listen, port));
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    vespera::axum::serve(listener, app).await.unwrap();
+    println!("API server is running on port {}", port);
+    let mut screens = bundle.zip(ports).map(|(bundle, ports)| {
+        let host = std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
+        println!("Devup24 관리 화면: http://localhost:{}", ports.web);
+        bundle
+            .spawn(&ports, &host)
+            .expect("web/node must start the screens")
+    });
+    // Either half stopping stops both, so a service manager restarts them together.
+    tokio::select! {
+        result = vespera::axum::serve(listener, app) => result.unwrap(),
+        status = web::exited(&mut screens) => {
+            eprintln!("화면 서버가 멈췄습니다 ({status}). devup24를 끝냅니다.");
+            std::process::exit(1);
+        }
+        () = web::stop_requested() => {}
+    }
 }

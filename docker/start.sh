@@ -5,7 +5,7 @@ set -u
 
 PORT=8000 devup24 &
 api=$!
-PORT="${PORT:-3000}" HOSTNAME=0.0.0.0 node /app/front/server.js &
+PORT="${PORT:-3000}" HOST=0.0.0.0 node /app/front/server.js &
 front=$!
 
 stop() {

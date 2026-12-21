@@ -1,19 +1,28 @@
 use sea_orm::{Database, DatabaseConnection};
 use std::env;
+use std::path::Path;
 
 #[derive(Clone)]
 pub struct Config {
     pub database_url: String,
     pub port: u16,
+    /// 0.0.0.0, or 127.0.0.1 in an installed copy where only its own screens call the API.
+    pub listen: [u8; 4],
     /// Mark the session cookie Secure. Turn on when served over HTTPS.
     pub secure_cookies: bool,
 }
 
 impl Config {
-    pub fn from_env() -> Self {
-        // SQLite in DEVUP24_DATA_DIR (default ./data) unless DATABASE_URL points elsewhere.
+    /// `bundled`: an installed copy's data folder and API port (see web.rs); PORT then belongs
+    /// to the screens.
+    pub fn from_env(bundled: Option<(&Path, u16)>) -> Self {
+        // SQLite in DEVUP24_DATA_DIR (default ./data, or data/ beside an installed binary)
+        // unless DATABASE_URL points elsewhere.
         let database_url = env::var("DATABASE_URL").unwrap_or_else(|_| {
-            let dir = env::var("DEVUP24_DATA_DIR").unwrap_or_else(|_| "./data".to_string());
+            let dir = env::var("DEVUP24_DATA_DIR").unwrap_or_else(|_| match bundled {
+                Some((data, _)) => data.display().to_string(),
+                None => "./data".to_string(),
+            });
             std::fs::create_dir_all(&dir).expect("data directory must be writable");
             format!("sqlite:{dir}/devup24.db?mode=rwc")
         });
@@ -21,10 +30,18 @@ impl Config {
 
         Self {
             database_url,
-            port: env::var("PORT")
-                .unwrap_or_else(|_| "8000".to_string())
-                .parse()
-                .expect("PORT must be a valid number"),
+            port: match bundled {
+                Some((_, api)) => api,
+                None => env::var("PORT")
+                    .unwrap_or_else(|_| "8000".to_string())
+                    .parse()
+                    .expect("PORT must be a valid number"),
+            },
+            listen: if bundled.is_some() {
+                [127, 0, 0, 1]
+            } else {
+                [0, 0, 0, 0]
+            },
             secure_cookies: matches!(
                 env::var("DEVUP24_SECURE_COOKIES").as_deref(),
                 Ok("1" | "true")
