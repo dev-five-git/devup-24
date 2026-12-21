@@ -4580,11 +4580,23 @@
           },
           "ok": {
             "type": "boolean"
+          },
+          "status": {
+            "description": "Monitor status right after the check: a failure while still pending is drawn\nstatus/pending/bar, from the confirmed outage on status/down/bar. null on old checks.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonitorStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "ok",
           "checkedAt",
+          "status",
           "latencyMs",
           "message"
         ]

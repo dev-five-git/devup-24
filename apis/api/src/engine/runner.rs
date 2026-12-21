@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel, QueryFilter,
-    QueryOrder, Set, TransactionTrait,
+    ActiveEnum, ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel,
+    QueryFilter, QueryOrder, Set, TransactionTrait,
 };
 use serde::Serialize;
 use tokio::sync::{broadcast, mpsc};
@@ -308,6 +308,7 @@ async fn apply(
         status_code: Set(outcome.status_code),
         message: Set(outcome.message.clone()),
         in_maintenance: Set(m.status == MonitorStatus::Maintenance),
+        status: Set(Some(next.status.to_value())),
         ..Default::default()
     }
     .insert(&txn)

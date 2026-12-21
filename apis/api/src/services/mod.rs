@@ -15,12 +15,16 @@ use vespera::Schema;
 use crate::engine::check::HEARTBEAT_RECEIVED;
 use crate::models::monitor::MonitorStatus;
 use crate::models::{check_result, monitor_tag, tag};
+use sea_orm::ActiveEnum;
 
 #[derive(Debug, Clone, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct RecentCheck {
     pub ok: bool,
     pub checked_at: DateTime<Utc>,
+    /// Monitor status right after the check: a failure while still pending is drawn
+    /// status/pending/bar, from the confirmed outage on status/down/bar. null on old checks.
+    pub status: Option<MonitorStatus>,
     pub latency_ms: Option<i32>,
     pub message: Option<String>,
 }
@@ -80,6 +84,9 @@ pub async fn recent_checks<C: ConnectionTrait>(
         .map(|r| RecentCheck {
             ok: r.ok,
             checked_at: r.checked_at.with_timezone(&Utc),
+            status: r
+                .status
+                .and_then(|s| MonitorStatus::try_from_value(&s).ok()),
             latency_ms: r.latency_ms,
             message: r.message,
         })

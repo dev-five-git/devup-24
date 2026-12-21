@@ -24,7 +24,7 @@ import { EVENT, KIND_LABEL, uptimeLabel } from '../labels'
 import { MobileStatusCounts } from '../MobileStatusCounts'
 import { ProbeBanner } from '../ProbeBanner'
 import { ProbeDetails } from '../ProbeDetails'
-import { RecentBars, SLOTS } from '../RecentBars'
+import { barTone, RecentBars, SLOTS } from '../RecentBars'
 import { latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
@@ -658,5 +658,33 @@ describe('SCR-03-8 banners', () => {
       '14:04감시 서버 연결 회복감시 서버지속 6분',
     )
     expect(EVENT.probeOutage.label).toBe('감시 서버 인터넷 이상')
+  })
+})
+
+describe('barTone', () => {
+  it('draws failures before a confirmed outage as pending', () => {
+    const at = '2026-12-21T05:00:00Z'
+    expect(barTone({ checkedAt: at, ok: true, status: 'up' })).toBe('up')
+    expect(barTone({ checkedAt: at, ok: false, status: 'pending' })).toBe(
+      'pending',
+    )
+    expect(barTone({ checkedAt: at, ok: false, status: 'down' })).toBe('down')
+    expect(barTone({ checkedAt: at, ok: true, status: 'maintenance' })).toBe(
+      'maintenance',
+    )
+    // Checks recorded before the status was kept.
+    expect(barTone({ checkedAt: at, ok: false })).toBe('down')
+    expect(barTone({ checkedAt: at, ok: false, status: null })).toBe('down')
+    const bars = render(
+      <RecentBars
+        recent={[
+          { checkedAt: at, ok: false, status: 'pending' },
+          { checkedAt: '2026-12-21T05:01:00Z', ok: false, status: 'down' },
+        ]}
+      />,
+    ).container.querySelectorAll('[aria-hidden]')
+    const [pending, down] = [...bars].slice(-2)
+    expect(pending.className).not.toBe(down.className)
+    expect(pending.getAttribute('style')).toBeNull()
   })
 })

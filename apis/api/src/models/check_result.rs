@@ -15,6 +15,8 @@ pub struct Model {
     pub message: Option<String>,
     #[sea_orm(default_value = false)]
     pub in_maintenance: bool,
+    /// Monitor status right after this check (up, pending, down, maintenance). Colours the 최근 30회 확인 bars: a failure before the monitor is confirmed down is pending. null on rows written before this column. Text because an enum column rebuilds the table on SQLite.
+    pub status: Option<String>,
     #[sea_orm(belongs_to, from = "monitor_id", to = "id")]
     pub monitor: HasOne<super::monitor::Entity>,
 }
