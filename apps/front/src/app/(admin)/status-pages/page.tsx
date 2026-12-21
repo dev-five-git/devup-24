@@ -13,12 +13,25 @@ export default async function StatusPagesPage() {
     <>
       <AdminHeader live={false} title="상태 페이지" username={data.username} />
       <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
-        <Flex alignItems="center" gap="8px">
-          <Text color="$textDefault" typography="devup24Body14Regular">
+        {/* 목록 머리 (명세 32:26393): under 600 the line on its own, the button full width under it. */}
+        <Flex
+          alignItems={['stretch', 'center']}
+          flexDir={['column', 'row']}
+          gap={['12px', '8px']}
+        >
+          <Text
+            color="$textDefault"
+            flex="1"
+            typography="devup24Body14Regular"
+            wordBreak="keep-all"
+          >
             고객과 이용자에게 보여 줄 공개 화면입니다.
           </Text>
-          <Box flex="1" />
-          <CreateStatusPage customerId={data.customerId} origin={data.origin} />
+          <CreateStatusPage
+            customerId={data.customerId}
+            origin={data.origin}
+            wide
+          />
         </Flex>
         {data.pages ? (
           <StatusPageTable

@@ -106,12 +106,21 @@ export function ChannelsScreen({
 
   return (
     <VStack gap="24px">
-      <Flex alignItems="center" gap="8px">
-        <Text color="$textDefault" typography="devup24Body14Regular">
+      {/* 목록 머리 (명세 32:26393): under 600 the line on its own, the button full width under it. */}
+      <Flex
+        alignItems={['stretch', 'center']}
+        flexDir={['column', 'row']}
+        gap={['12px', '8px']}
+      >
+        <Text
+          color="$textDefault"
+          flex="1"
+          typography="devup24Body14Regular"
+          wordBreak="keep-all"
+        >
           장애가 나면 알림을 받을 곳입니다.
         </Text>
-        <Box flex="1" />
-        <Button icon="plus" onClick={add}>
+        <Button icon="plus" onClick={add} wide>
           알림 채널 추가
         </Button>
       </Flex>

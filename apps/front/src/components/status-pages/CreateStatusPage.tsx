@@ -21,9 +21,12 @@ const START: CreatePageState = { errors: {}, message: null }
 export function CreateStatusPage({
   customerId,
   origin,
+  wide = false,
 }: {
   customerId: number
   origin: string
+  /** The list's main button: full width under 600 (목록 머리). */
+  wide?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [slug, setSlug] = useState('')
@@ -46,7 +49,7 @@ export function CreateStatusPage({
   }
   return (
     <>
-      <Button icon="plus" onClick={show}>
+      <Button icon="plus" onClick={show} wide={wide}>
         상태 페이지 만들기
       </Button>
       <Modal

@@ -18,6 +18,11 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    * at 44px (03-7-M 20:12743) and its drawn sm size on PC.
    */
   touch?: boolean
+  /**
+   * A list's main button (목록 머리, 명세 32:26393): under 600 the full width and 48 high, under
+   * the line that explains the list.
+   */
+  wide?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
@@ -33,6 +38,7 @@ export function Button({
   icon,
   iconColor,
   touch = false,
+  wide = false,
   href,
   external = false,
   tone,
@@ -89,11 +95,13 @@ export function Button({
         touchSm ? ['8px', null, null, '6px'] : { md: '8px', sm: '6px' }[size]
       }
       h={
-        touch
-          ? size === 'md'
-            ? ['48px', null, null, '40px']
-            : ['44px', null, null, '32px']
-          : { md: '40px', sm: '32px' }[size]
+        wide
+          ? ['48px', '40px']
+          : touch
+            ? size === 'md'
+              ? ['48px', null, null, '40px']
+              : ['44px', null, null, '32px']
+            : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={

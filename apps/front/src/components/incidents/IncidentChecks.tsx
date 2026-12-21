@@ -44,12 +44,17 @@ export function IncidentChecks({
             </Text>
           </Box>
         ) : (
-          // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393).
+          // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393); a failure has no
+          // 응답 시간 line (검수 03:19: a line with no value only makes the card longer).
           <Box key={c.checkedAt} as="li">
             <ListCard
               badge={<ResultMark ok={c.ok} />}
               note={checkText(c)}
-              sub={`응답 시간 ${c.ok ? latencyLabel(c.latencyMs ?? null) : '-'}`}
+              sub={
+                c.ok
+                  ? `응답 시간 ${latencyLabel(c.latencyMs ?? null)}`
+                  : undefined
+              }
               title={rowTime(c.checkedAt, startedAt, timezone)}
             />
           </Box>

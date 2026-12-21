@@ -290,6 +290,7 @@ export function StatusPageTable({
                     {publicAddress(origin, p.slug)}
                   </Box>
                 }
+                subEnd
                 title={p.title}
               />
             </Box>

@@ -131,7 +131,7 @@ export function MobileRecentChecks({
       </Center>
     )
   // 04-3 on the phone had no design: 신호 기록 as the list cards (명세 32:26393, 검수 02:23) —
-  // 1줄 시각 and 결과, 2줄 소요 시간, 3줄 내용.
+  // 1줄 시각 and 결과, 2줄 소요 시간, 3줄 내용; no line without a value (검수 03:19).
   function card(item: HistoryData['items'][number]) {
     return (
       <Box key={item.checkedAt} as="li">
@@ -140,7 +140,7 @@ export function MobileRecentChecks({
           note={item.text === '-' ? undefined : item.text}
           sub={
             item.durationSeconds == null
-              ? '소요 시간 -'
+              ? undefined
               : `소요 ${duration(item.durationSeconds)}`
           }
           title={eventTime(item.checkedAt, timezone, now)}

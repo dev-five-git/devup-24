@@ -9,6 +9,8 @@ export interface ListCardProps {
   badge?: ReactNode
   /** 2줄: kind · address, or the time. */
   sub?: ReactNode
+  /** An address: cut at its start ('…/status/devfive'), the end being what tells them apart. */
+  subEnd?: boolean
   /** 3줄: numbers as '라벨 값'. */
   facts?: [string, ReactNode][]
   /** 3줄 instead of facts: a sentence (a record's 내용). */
@@ -23,12 +25,15 @@ export interface ListCardProps {
  * A table row as a card under 768 (폭별 전환 명세 32:26393, the frame of 대시보드 휴대폰 카드
  * 11:8097): 1줄 name and state badge, 2줄 kind · address or time, 3줄 numbers as '라벨 값',
  * ⋯ at the top right opening the actions from the bottom. A card that opens a screen is one link,
- * with 11:11591's hover, pressed and focus states.
+ * with 11:11591's hover, pressed and focus states. The badge and ⋯ keep to the first line's
+ * height; the name takes two lines before its …, and from the second line on the card's full
+ * width is the text's (검수 03:19).
  */
 export function ListCard({
   title,
   badge,
   sub,
+  subEnd = false,
   facts,
   note,
   href,
@@ -36,37 +41,46 @@ export function ListCard({
 }: ListCardProps) {
   const body = (
     <>
-      {/* As 11:8143: name over kind · address, the badge beside both lines. */}
-      <Flex alignItems="center" gap="8px">
-        <VStack flex="1" gap="2px" minW="0">
+      <VStack gap="2px">
+        <Flex alignItems="flex-start" gap="8px">
+          {/* 2px above and below: the first line is as high as the badge (24). */}
           <Text
             color="$title"
+            display="-webkit-box"
+            flex="1"
+            minW="0"
             overflow="hidden"
-            textOverflow="ellipsis"
+            overflowWrap="anywhere"
+            py="2px"
             typography="devup24Body14SemiBold"
-            whiteSpace="nowrap"
+            WebkitBoxOrient="vertical"
+            WebkitLineClamp="2"
+            wordBreak="keep-all"
           >
             {title}
           </Text>
-          {sub && (
-            <Text
-              color="$sub"
-              overflow="hidden"
-              textOverflow="ellipsis"
-              typography="devup24Caption12Regular"
-              whiteSpace="nowrap"
-            >
-              {sub}
-            </Text>
+          {badge}
+          {menu && (
+            <Flex flexShrink="0" m="-10px -12px -10px -4px">
+              {menu}
+            </Flex>
           )}
-        </VStack>
-        {badge}
-        {menu && (
-          <Flex flexShrink="0" m="-10px -12px -10px -4px">
-            {menu}
-          </Flex>
+        </Flex>
+        {sub && (
+          <Text
+            color="$sub"
+            // rtl puts the … at the start; the inner span keeps the address reading left to right.
+            direction={subEnd ? 'rtl' : undefined}
+            overflow="hidden"
+            textAlign="left"
+            textOverflow="ellipsis"
+            typography="devup24Caption12Regular"
+            whiteSpace="nowrap"
+          >
+            {subEnd ? <bdi dir="ltr">{sub}</bdi> : sub}
+          </Text>
         )}
-      </Flex>
+      </VStack>
       {facts && facts.length > 0 && (
         <Flex columnGap="16px" flexWrap="wrap" rowGap="4px">
           {facts.map(([label, value]) => (

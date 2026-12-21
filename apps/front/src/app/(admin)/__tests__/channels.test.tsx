@@ -563,7 +563,7 @@ describe('/channels (SCR-07)', () => {
       return card.textContent
     })
     expect(cards).toEqual([
-      'Slack #장애알림Slack기본연결된 감시7개최근 발송성공 · 14:03',
+      'Slack #장애알림기본Slack연결된 감시7개최근 발송성공 · 14:03',
       '개발팀 Slack #dev-alertSlack연결된 감시2개최근 발송실패 · 11/04 · 채널을 찾을 수 없음',
       '운영팀 메일이메일연결된 감시0개최근 발송아직 보낸 적 없음',
     ])

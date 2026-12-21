@@ -228,6 +228,16 @@ describe('/incidents/:id (SCR-06-2)', () => {
       ['11:19:20', '성공', '520ms', '회복 확인 1/2'],
       ['11:20:20', '성공', '1ms 미만', '회복 확인 2/2 → 회복'],
     ])
+    // Under 768 the same as cards; a failure has no 응답 시간 line (검수 03:19).
+    const cards = [...checks.querySelectorAll('ul > li')].map(
+      (li) => li.textContent,
+    )
+    expect(cards.slice(0, 4)).toEqual([
+      '11:15:40성공응답 시간 402ms응답 코드 200',
+      '11:16:40실패시간 초과 30초 (확인 중 1/3)',
+      '11:17:20실패시간 초과 30초 → 장애 시작',
+      '이 사이 확인 12번은 생략했습니다',
+    ])
   })
 
   it('lists every send, a failure with when it goes again', async () => {

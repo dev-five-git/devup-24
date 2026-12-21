@@ -1126,7 +1126,7 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     // 04-3 on the phone (명세 32:26393): a card each — 시각 and 결과, 소요 시간, 내용.
     const cards = [...job.querySelectorAll('ul[aria-label="신호 기록"] > li')]
     expect(cards).toHaveLength(4)
-    expect(cards[1].textContent).toBe('14:13소요 시간 -성공응답 코드 200')
+    expect(cards[1].textContent).toBe('14:13성공응답 코드 200')
     expect(job.querySelector('a')?.textContent).toBe('신호 기록 더 보기')
     // The ten a press adds come as one block that opens downward.
     const jobMore = list(1, 16, true)
@@ -1166,7 +1166,7 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
         total={1}
       />,
     ).container
-    expect(ran.querySelector('li')?.textContent).toBe('14:14소요 1분성공')
+    expect(ran.querySelector('li')?.textContent).toBe('14:14성공소요 1분')
   })
 
   it('says how long a batch job ran when it sent no message (04-M)', () => {
