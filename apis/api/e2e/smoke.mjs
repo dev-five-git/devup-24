@@ -358,6 +358,19 @@ check(
 r = await call('DELETE', '/api/monitors/' + m3)
 check('delete', r.status === 200 && r.json.id === m3, r.json)
 
+r = await call('PUT', '/api/auth/password', {
+  currentPassword: 'wrong',
+  newPassword: 'devup24-new-pass',
+})
+check('change password needs current', r.status === 401, r.json)
+r = await call('PUT', '/api/auth/password', {
+  currentPassword: 'devup24-pass!',
+  newPassword: 'devup24-new-pass',
+})
+check('change password', r.status === 200 && r.json.ok, r.json)
+r = await call('GET', '/api/auth/me')
+check('current session kept after change', r.status === 200, r.json)
+
 const saved = cookie
 r = await call('POST', '/api/auth/logout')
 check('logout clears session', r.status === 200, r.json)

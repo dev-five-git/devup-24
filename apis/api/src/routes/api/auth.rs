@@ -130,6 +130,52 @@ pub async fn logout(
     Ok((out, Json(Ack { ok: true })))
 }
 
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct PasswordChange {
+    #[garde(length(chars, min = 1, max = 128))]
+    pub current_password: String,
+    #[garde(length(chars, min = 8, max = 128))]
+    pub new_password: String,
+}
+
+/// Changes the signed-in admin's password and ends every other session of that account.
+#[vespera::route(put, path = "/password", tags = ["auth"], error_status = [401, 422])]
+pub async fn change_password(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+    headers: HeaderMap,
+    Validated(Json(req)): Validated<Json<PasswordChange>>,
+) -> ApiResult<Ack> {
+    let user = admin_user::Entity::find_by_id(admin.id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(ApiError::unauthorized)?;
+    if !auth::verify_password(&req.current_password, &user.password_hash) {
+        return Err(ApiError::new(
+            StatusCode::UNAUTHORIZED,
+            "wrong_password",
+            "지금 비밀번호가 맞지 않습니다",
+        ));
+    }
+    if req.new_password == req.current_password {
+        return Err(ApiError::invalid(
+            "새 비밀번호는 지금 비밀번호와 달라야 합니다",
+        ));
+    }
+    let mut am = user.into_active_model();
+    am.password_hash = Set(auth::hash_password(&req.new_password)?);
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    am.update(&state.db).await?;
+    let mut others = admin_session::Entity::delete_many()
+        .filter(admin_session::Column::AdminUserId.eq(admin.id));
+    if let Some(token) = auth::session_token(&headers) {
+        others = others.filter(admin_session::Column::TokenHash.ne(auth::sha256_hex(&token)));
+    }
+    others.exec(&state.db).await?;
+    Ok(Json(Ack { ok: true }))
+}
+
 #[vespera::route(get, path = "/me", tags = ["auth"], error_status = [401])]
 pub async fn me(Extension(admin): Extension<CurrentAdmin>) -> ApiResult<MeResponse> {
     Ok(Json(MeResponse {
