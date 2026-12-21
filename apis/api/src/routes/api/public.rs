@@ -1,6 +1,6 @@
 //! Public status page data (SCR-09). No session; only published pages, no targets or raw errors.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::{DateTime, Duration, FixedOffset, NaiveDate, Utc};
 use sea_orm::{
@@ -52,6 +52,8 @@ pub struct DayBar {
     pub date: NaiveDate,
     /// Percent with two decimals; null when there was no check that day.
     pub uptime: Option<f64>,
+    /// Some checks that day ran in a maintenance window (점검 막대).
+    pub maintenance: bool,
     /// Seconds of outage within the day (날짜별 표 장애 시간 "2분").
     pub incident_seconds: i64,
     /// Outages touching the day ("(14:10~14:12)").
@@ -137,7 +139,7 @@ async fn daily<C: ConnectionTrait>(
     ids: &[i32],
     since: DateTime<Utc>,
     offset_minutes: i32,
-) -> Result<Vec<(i32, String, bool, i64)>, sea_orm::DbErr> {
+) -> Result<Vec<(i32, DayCount)>, sea_orm::DbErr> {
     if ids.is_empty() {
         return Ok(vec![]);
     }
@@ -150,47 +152,65 @@ async fn daily<C: ConnectionTrait>(
         _ => format!("substr(datetime(checked_at, '{offset_minutes:+} minutes'), 1, 10)"),
     };
     let sql = format!(
-        "SELECT monitor_id, {day} AS day, ok, COUNT(*) AS n FROM check_result \
-         WHERE monitor_id IN ({list}) AND checked_at >= $1 AND in_maintenance = $2 \
-         GROUP BY monitor_id, {day}, ok"
+        "SELECT monitor_id, {day} AS day, ok, in_maintenance, COUNT(*) AS n FROM check_result \
+         WHERE monitor_id IN ({list}) AND checked_at >= $1 \
+         GROUP BY monitor_id, {day}, ok, in_maintenance"
     );
     let sql = if backend == DbBackend::Postgres {
         sql
     } else {
-        sql.replace("$1", "?").replace("$2", "?")
+        sql.replace("$1", "?")
     };
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
             backend,
             sql,
-            [since.fixed_offset().into(), false.into()],
+            [since.fixed_offset().into()],
         ))
         .await?;
     rows.into_iter()
         .map(|r| {
             Ok((
                 r.try_get::<i32>("", "monitor_id")?,
-                r.try_get::<String>("", "day")?,
-                r.try_get::<bool>("", "ok")?,
-                r.try_get::<i64>("", "n")?,
+                DayCount {
+                    day: r.try_get::<String>("", "day")?,
+                    ok: r.try_get::<bool>("", "ok")?,
+                    maintenance: r.try_get::<bool>("", "in_maintenance")?,
+                    n: r.try_get::<i64>("", "n")?,
+                },
             ))
         })
         .collect()
 }
 
+/// Checks of one local day with one result, counted in SQL.
+#[derive(Debug, Clone)]
+pub struct DayCount {
+    pub day: String,
+    pub ok: bool,
+    pub maintenance: bool,
+    pub n: i64,
+}
+
 pub fn bars(
-    rows: &[(String, bool, i64)],
+    rows: &[DayCount],
     spans: &[Span],
     offset: FixedOffset,
     now: DateTime<Utc>,
 ) -> (Vec<DayBar>, Option<f64>) {
     let today = now.with_timezone(&offset).date_naive();
     let mut per_day: BTreeMap<String, (i64, i64)> = BTreeMap::new();
-    for (day, ok, n) in rows {
-        let e = per_day.entry(day.clone()).or_insert((0, 0));
-        e.1 += n;
-        if *ok {
-            e.0 += n;
+    let mut maintenance: BTreeSet<&str> = BTreeSet::new();
+    for c in rows {
+        // Checks in maintenance do not count for or against 가용률; they mark the day 점검.
+        if c.maintenance {
+            maintenance.insert(&c.day);
+            continue;
+        }
+        let e = per_day.entry(c.day.clone()).or_insert((0, 0));
+        e.1 += c.n;
+        if c.ok {
+            e.0 += c.n;
         }
     }
     let pct = |ok: i64, total: i64| ((ok as f64) * 10000.0 / (total as f64)).floor() / 100.0;
@@ -208,6 +228,7 @@ pub fn bars(
         out.push(DayBar {
             date,
             uptime,
+            maintenance: maintenance.contains(key.as_str()),
             incident_seconds,
             incidents,
         });
@@ -269,9 +290,9 @@ pub async fn status_page(
         .and_then(|d| d.and_local_timezone(offset).single())
         .map(|d| d.with_timezone(&Utc))
         .unwrap_or(now - Duration::days(DAYS));
-    let mut by_monitor: HashMap<i32, Vec<(String, bool, i64)>> = HashMap::new();
-    for (mid, day, ok, n) in daily(&state.db, &ids, since, offset_minutes).await? {
-        by_monitor.entry(mid).or_default().push((day, ok, n));
+    let mut by_monitor: HashMap<i32, Vec<DayCount>> = HashMap::new();
+    for (mid, count) in daily(&state.db, &ids, since, offset_minutes).await? {
+        by_monitor.entry(mid).or_default().push(count);
     }
     let incidents = if ids.is_empty() {
         vec![]
@@ -442,10 +463,17 @@ mod tests {
                 .unwrap()
                 .with_timezone(&Utc)
         };
+        let count = |day: &str, ok: bool, maintenance: bool, n: i64| DayCount {
+            day: day.to_string(),
+            ok,
+            maintenance,
+            n,
+        };
         let rows = vec![
-            ("2026-12-21".to_string(), true, 99),
-            ("2026-12-21".to_string(), false, 1),
-            ("2026-12-20".to_string(), true, 100),
+            count("2026-12-21", true, false, 99),
+            count("2026-12-21", false, false, 1),
+            count("2026-12-20", true, false, 100),
+            count("2026-12-20", false, true, 5),
         ];
         let outage = Span {
             started_at: at(14, 10),
@@ -459,6 +487,9 @@ mod tests {
         assert_eq!(days.last().unwrap().incidents, vec![outage]);
         assert_eq!(days[88].uptime, Some(100.0));
         assert_eq!(days[88].incident_seconds, 0);
+        // A failed check in maintenance marks the day 점검 and leaves its 가용률 at 100%.
+        assert!(days[88].maintenance);
+        assert!(!days.last().unwrap().maintenance);
         assert_eq!(days[0].uptime, None);
         assert_eq!(total, Some(99.5));
     }

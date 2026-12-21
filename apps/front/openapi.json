@@ -3985,6 +3985,10 @@
               "$ref": "#/components/schemas/Span"
             }
           },
+          "maintenance": {
+            "type": "boolean",
+            "description": "Some checks that day ran in a maintenance window (점검 막대)."
+          },
           "uptime": {
             "type": [
               "number",
@@ -3997,6 +4001,7 @@
         "required": [
           "date",
           "uptime",
+          "maintenance",
           "incidentSeconds",
           "incidents"
         ]
