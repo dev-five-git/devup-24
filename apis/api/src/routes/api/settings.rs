@@ -193,10 +193,21 @@ pub async fn test_smtp(
         Ok(()) => SendResult {
             ok: true,
             message: "시험 메일을 보냈습니다".to_string(),
+            hint: Some("받은 편지함에서 [시험] 메일을 확인해 주세요.".to_string()),
+            reason: None,
+            retry_after_seconds: 0,
         },
-        Err(e) => SendResult {
-            ok: false,
-            message: e,
-        },
+        Err(e) => {
+            // The SMTP server's own words stay in the log; the screen gets Korean.
+            eprintln!("[settings] test mail failed: {e}");
+            let f = crate::notify::failure::describe(&e);
+            SendResult {
+                ok: false,
+                message: f.title,
+                hint: Some(f.hint),
+                reason: Some(f.reason),
+                retry_after_seconds: 0,
+            }
+        }
     }))
 }

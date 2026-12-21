@@ -2,6 +2,8 @@
 //! A failed alert is sent again one and five minutes later (FR-025); the third failure is
 //! what the dashboard reports as 알림 발송 실패 (SCR-03-8).
 
+pub mod failure;
+
 use chrono::{DateTime, FixedOffset, Utc};
 use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set};
 use serde_json::{Value, json};
@@ -374,10 +376,23 @@ impl Notifier {
         }
         let resp = req.send().await.map_err(|e| format!("발송 실패: {e}"))?;
         if resp.status().is_success() {
-            Ok(())
-        } else {
-            Err(format!("발송 실패: 응답 코드 {}", resp.status().as_u16()))
+            return Ok(());
         }
+        let code = resp.status().as_u16();
+        // Slack answers a short word (channel_not_found, invalid_token); keep it for 07-5.
+        let word: String = resp
+            .text()
+            .await
+            .unwrap_or_default()
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .take(60)
+            .collect();
+        Err(if word.is_empty() {
+            format!("발송 실패: 응답 코드 {code}")
+        } else {
+            format!("발송 실패: 응답 코드 {code} ({word})")
+        })
     }
 
     /// One attempt, recorded with its number and the time the alert was raised.

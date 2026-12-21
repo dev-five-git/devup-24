@@ -363,6 +363,97 @@
         }
       }
     },
+    "/api/channels/try": {
+      "post": {
+        "operationId": "try_send",
+        "tags": [
+          "channels"
+        ],
+        "summary": "SCR-07-3 [시험 보내기]: sends with what is typed, without saving (명세 11:17348).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelTryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/channels/{id}": {
       "put": {
         "operationId": "api_channels_update",
@@ -493,13 +584,58 @@
         }
       }
     },
+    "/api/channels/{id}/monitors": {
+      "get": {
+        "operationId": "monitors",
+        "tags": [
+          "channels"
+        ],
+        "summary": "[연결된 감시] (SCR-07) and 07-6 삭제 확인: the monitors alerting through this channel.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedMonitor"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/channels/{id}/test": {
       "post": {
         "operationId": "api_channels_test",
         "tags": [
           "channels"
         ],
-        "summary": "SCR-07-5: send a test message and record it.",
+        "summary": "SCR-07-5: send a test message to a saved channel and record it.",
         "parameters": [
           {
             "name": "id",
@@ -523,6 +659,16 @@
             }
           },
           "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -3370,7 +3516,7 @@
           },
           "destination": {
             "type": "string",
-            "description": "Masked webhook (last 4 characters) or recipient list."
+            "description": "Masked webhook (its first 4 secret characters) or recipient list."
           },
           "id": {
             "type": "integer",
@@ -3381,6 +3527,13 @@
           },
           "kind": {
             "$ref": "#/components/schemas/NotificationKind"
+          },
+          "lastReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last send failed: why, in short Korean (채널을 찾을 수 없음)."
           },
           "lastSentAt": {
             "type": [
@@ -3412,7 +3565,8 @@
           "isDefault",
           "monitorCount",
           "lastSentAt",
-          "lastSuccess"
+          "lastSuccess",
+          "lastReason"
         ]
       },
       "ChannelQuery": {
@@ -3428,6 +3582,25 @@
         },
         "required": [
           "customerId"
+        ]
+      },
+      "ChannelTryInput": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ChannelInput"
+          },
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Editing (07-5): the saved channel, whose webhook is used when none is typed."
+          }
+        },
+        "required": [
+          "channel"
         ]
       },
       "CheckPhase": {
@@ -4380,6 +4553,27 @@
           "ok",
           "durationSeconds",
           "note"
+        ]
+      },
+      "LinkedMonitor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "onlyChannel": {
+            "type": "boolean",
+            "description": "This channel is its only one: deleting it leaves the monitor with nowhere to alert."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "onlyChannel"
         ]
       },
       "ListQuery": {
@@ -5689,16 +5883,39 @@
       "SendResult": {
         "type": "object",
         "properties": {
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Failed: what to do about it."
+          },
           "message": {
-            "type": "string"
+            "type": "string",
+            "description": "시험 메시지를 보냈습니다, or why it failed: 채널을 찾을 수 없습니다 (404 channel_not_found)."
           },
           "ok": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Failed: the short reason the list shows."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds until this channel can be tried again (10초에 한 번)."
           }
         },
         "required": [
           "ok",
-          "message"
+          "message",
+          "hint",
+          "reason",
+          "retryAfterSeconds"
         ]
       },
       "SettingsView": {

@@ -1,5 +1,9 @@
 //! Notification channels (SCR-07): Slack, JANDI, e-mail. Secrets are never returned.
 
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+use std::time::{Duration, Instant};
+
 use chrono::{DateTime, Utc};
 use garde::Validate;
 use sea_orm::{
@@ -15,7 +19,8 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{customer, monitor_channel};
+use crate::models::{customer, monitor, monitor_channel};
+use crate::notify::failure::describe;
 use crate::notify::{Alert, AlertKind};
 use crate::routes::api::monitors::Deleted;
 use crate::utils::AppState;
@@ -48,28 +53,36 @@ pub struct ChannelItem {
     pub customer_id: i32,
     pub name: String,
     pub kind: NotificationKind,
-    /// Masked webhook (last 4 characters) or recipient list.
+    /// Masked webhook (its first 4 secret characters) or recipient list.
     pub destination: String,
     pub is_default: bool,
     pub monitor_count: i64,
     pub last_sent_at: Option<DateTime<Utc>>,
     pub last_success: Option<bool>,
+    /// The last send failed: why, in short Korean (채널을 찾을 수 없음).
+    pub last_reason: Option<String>,
 }
 
+/// Where the secret part of a webhook starts, by service; elsewhere it is the whole path.
+const SECRET_AFTER: [&str; 2] = [
+    "https://hooks.slack.com/services/",
+    "https://wh.jandi.com/connect-api/webhook/",
+];
+
+/// "https://hooks.slack.com/services/T03K…": the address up to its secret part and the first
+/// 4 characters of it (명세 11:17348 저장하면 앞 4자리만 보입니다).
 pub fn mask_webhook(url: &str) -> String {
-    let host = url
-        .strip_prefix("https://")
-        .and_then(|r| r.split('/').next())
-        .unwrap_or("webhook");
-    let tail: String = url
-        .chars()
-        .rev()
-        .take(4)
-        .collect::<Vec<_>>()
-        .into_iter()
-        .rev()
-        .collect();
-    format!("https://{host}/…{tail}")
+    let start = SECRET_AFTER
+        .iter()
+        .find(|p| url.starts_with(*p))
+        .map(|p| p.len())
+        .or_else(|| {
+            let after_scheme = url.find("://").map_or(0, |i| i + 3);
+            url[after_scheme..].find('/').map(|i| after_scheme + i + 1)
+        })
+        .unwrap_or(url.len());
+    let shown: String = url[start..].chars().take(4).collect();
+    format!("{}{shown}…", &url[..start])
 }
 
 fn destination(c: &notification_channel::Model) -> String {
@@ -162,6 +175,10 @@ async fn to_item(
     Ok(ChannelItem {
         destination: destination(&c),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
+        last_reason: last
+            .as_ref()
+            .filter(|l| !l.success)
+            .map(|l| describe(l.error.as_deref().unwrap_or_default()).reason),
         last_success: last.map(|l| l.success),
         id: c.id,
         customer_id: c.customer_id,
@@ -263,16 +280,51 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
 #[serde(rename_all = "camelCase")]
 pub struct SendResult {
     pub ok: bool,
+    /// 시험 메시지를 보냈습니다, or why it failed: 채널을 찾을 수 없습니다 (404 channel_not_found).
     pub message: String,
+    /// Failed: what to do about it.
+    pub hint: Option<String>,
+    /// Failed: the short reason the list shows.
+    pub reason: Option<String>,
+    /// Seconds until this channel can be tried again (10초에 한 번).
+    pub retry_after_seconds: i64,
 }
 
-/// SCR-07-5: send a test message and record it.
-#[vespera::route(post, path = "/{id}/test", tags = ["channels"], error_status = [404])]
-pub async fn test(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<SendResult> {
-    let c = notification_channel::Entity::find_by_id(id)
-        .one(&state.db)
-        .await?
-        .ok_or_else(|| ApiError::not_found("알림 채널"))?;
+/// One test per channel every 10 seconds (명세 11:17348).
+pub const TEST_GAP: Duration = Duration::from_secs(10);
+
+static LAST_TEST: LazyLock<Mutex<HashMap<String, Instant>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Takes the channel's turn, or says how many seconds remain until it comes.
+fn take_turn(key: &str, now: Instant) -> Result<(), i64> {
+    let mut last = LAST_TEST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    last.retain(|_, at| now.duration_since(*at) < TEST_GAP);
+    if let Some(at) = last.get(key) {
+        let left = TEST_GAP.saturating_sub(now.duration_since(*at));
+        return Err(i64::try_from(left.as_secs()).unwrap_or(0) + i64::from(left.subsec_nanos() > 0));
+    }
+    last.insert(key.to_string(), now);
+    Ok(())
+}
+
+fn too_soon(seconds: i64) -> ApiError {
+    ApiError::new(
+        vespera::axum::http::StatusCode::TOO_MANY_REQUESTS,
+        "too_soon",
+        format!("{seconds}초 뒤에 다시 시험할 수 있습니다"),
+    )
+    .with_retry_after(seconds)
+}
+
+/// Sends the [시험] message to `c` and words the outcome; a saved channel keeps a record.
+async fn send_test(
+    state: &AppState,
+    c: &notification_channel::Model,
+    saved: bool,
+) -> Result<SendResult, ApiError> {
     let alert = Alert {
         kind: AlertKind::Test,
         monitor_id: None,
@@ -282,27 +334,153 @@ pub async fn test(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResu
         incident_id: None,
         at: Utc::now(),
     };
-    let result = state.engine.notifier().send(&c, &alert).await;
-    notification_log::ActiveModel {
-        channel_id: Set(Some(c.id)),
-        event: Set(NotificationEvent::Test),
-        success: Set(result.is_ok()),
-        error: Set(result.as_ref().err().cloned()),
-        sent_at: Set(Utc::now().fixed_offset()),
-        ..Default::default()
+    let result = state.engine.notifier().send(c, &alert).await;
+    if saved {
+        notification_log::ActiveModel {
+            channel_id: Set(Some(c.id)),
+            event: Set(NotificationEvent::Test),
+            success: Set(result.is_ok()),
+            error: Set(result.as_ref().err().cloned()),
+            sent_at: Set(Utc::now().fixed_offset()),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await?;
     }
-    .insert(&state.db)
-    .await?;
-    Ok(Json(match result {
+    let wait = i64::try_from(TEST_GAP.as_secs()).unwrap_or(10);
+    Ok(match result {
         Ok(()) => SendResult {
             ok: true,
-            message: "시험 알림을 보냈습니다".to_string(),
+            message: "시험 메시지를 보냈습니다".to_string(),
+            hint: Some("받은 곳에서 [시험]이 붙은 메시지를 확인해 주세요.".to_string()),
+            reason: None,
+            retry_after_seconds: wait,
         },
-        Err(e) => SendResult {
-            ok: false,
-            message: e,
-        },
-    }))
+        Err(e) => {
+            let f = describe(&e);
+            SendResult {
+                ok: false,
+                message: f.title,
+                hint: Some(f.hint),
+                reason: Some(f.reason),
+                retry_after_seconds: wait,
+            }
+        }
+    })
+}
+
+/// SCR-07-5: send a test message to a saved channel and record it.
+#[vespera::route(post, path = "/{id}/test", tags = ["channels"], error_status = [404, 429])]
+pub async fn test(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<SendResult> {
+    let c = notification_channel::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("알림 채널"))?;
+    take_turn(&format!("id:{id}"), Instant::now()).map_err(too_soon)?;
+    Ok(Json(send_test(&state, &c, true).await?))
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct ChannelTryInput {
+    /// Editing (07-5): the saved channel, whose webhook is used when none is typed.
+    #[garde(skip)]
+    pub id: Option<i32>,
+    #[garde(dive)]
+    pub channel: ChannelInput,
+}
+
+/// SCR-07-3 [시험 보내기]: sends with what is typed, without saving (명세 11:17348).
+#[vespera::route(post, path = "/try", tags = ["channels"], error_status = [404, 422, 429])]
+pub async fn try_send(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<ChannelTryInput>>,
+) -> ApiResult<SendResult> {
+    let previous = match input.id {
+        Some(id) => Some(
+            notification_channel::Entity::find_by_id(id)
+                .one(&state.db)
+                .await?
+                .ok_or_else(|| ApiError::not_found("알림 채널"))?,
+        ),
+        None => None,
+    };
+    let config = build_config(
+        &input.channel,
+        previous
+            .as_ref()
+            .filter(|p| p.kind == input.channel.kind)
+            .map(|p| &p.config),
+    )?;
+    let key = match input.id {
+        Some(id) => format!("id:{id}"),
+        None => format!("new:{config}"),
+    };
+    take_turn(&key, Instant::now()).map_err(too_soon)?;
+    let c = notification_channel::Model {
+        id: input.id.unwrap_or(0),
+        customer_id: input.channel.customer_id,
+        name: input.channel.name.trim().to_string(),
+        kind: input.channel.kind.clone(),
+        config,
+        is_default: input.channel.is_default,
+        created_at: Utc::now().fixed_offset(),
+        updated_at: None,
+    };
+    Ok(Json(send_test(&state, &c, input.id.is_some()).await?))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkedMonitor {
+    pub id: i32,
+    pub name: String,
+    /// This channel is its only one: deleting it leaves the monitor with nowhere to alert.
+    pub only_channel: bool,
+}
+
+/// [연결된 감시] (SCR-07) and 07-6 삭제 확인: the monitors alerting through this channel.
+#[vespera::route(get, path = "/{id}/monitors", tags = ["channels"], error_status = [404])]
+pub async fn monitors(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<Vec<LinkedMonitor>> {
+    notification_channel::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("알림 채널"))?;
+    let ids: Vec<i32> = monitor_channel::Entity::find()
+        .filter(monitor_channel::Column::ChannelId.eq(id))
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .map(|l| l.monitor_id)
+        .collect();
+    if ids.is_empty() {
+        return Ok(Json(vec![]));
+    }
+    let mut counts: HashMap<i32, usize> = HashMap::new();
+    for l in monitor_channel::Entity::find()
+        .filter(monitor_channel::Column::MonitorId.is_in(ids.clone()))
+        .all(&state.db)
+        .await?
+    {
+        *counts.entry(l.monitor_id).or_default() += 1;
+    }
+    let rows = monitor::Entity::find()
+        .filter(monitor::Column::Id.is_in(ids))
+        .order_by_asc(monitor::Column::Name)
+        .all(&state.db)
+        .await?;
+    Ok(Json(
+        rows.into_iter()
+            .map(|m| LinkedMonitor {
+                only_channel: counts.get(&m.id).copied().unwrap_or(0) <= 1,
+                id: m.id,
+                name: m.name,
+            })
+            .collect(),
+    ))
 }
 
 #[cfg(test)]
@@ -310,11 +488,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn webhook_is_masked() {
+    fn webhook_shows_only_its_first_4_secret_characters() {
         assert_eq!(
-            mask_webhook("https://hooks.slack.com/services/T000/B000/XXXXabcd"),
-            "https://hooks.slack.com/…abcd"
+            mask_webhook("https://hooks.slack.com/services/T03K9/B000/XXXXabcd"),
+            "https://hooks.slack.com/services/T03K…"
         );
+        assert_eq!(
+            mask_webhook("https://wh.jandi.com/connect-api/webhook/123456/abcdef"),
+            "https://wh.jandi.com/connect-api/webhook/1234…"
+        );
+        assert_eq!(
+            mask_webhook("https://example.com/hook/secret"),
+            "https://example.com/hook…"
+        );
+        assert_eq!(mask_webhook("https://example.com"), "https://example.com…");
+    }
+
+    #[test]
+    fn a_channel_is_tried_once_every_10_seconds() {
+        let start = Instant::now();
+        assert_eq!(take_turn("t:a", start), Ok(()));
+        assert_eq!(
+            take_turn("t:a", start + Duration::from_millis(500)),
+            Err(10)
+        );
+        assert_eq!(take_turn("t:a", start + Duration::from_secs(7)), Err(3));
+        assert_eq!(take_turn("t:b", start + Duration::from_secs(7)), Ok(()));
+        assert_eq!(take_turn("t:a", start + TEST_GAP), Ok(()));
+        assert_eq!(too_soon(3).retry_after_seconds, Some(3));
     }
 
     #[test]

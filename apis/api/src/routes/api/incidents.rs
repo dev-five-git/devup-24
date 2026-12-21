@@ -178,22 +178,9 @@ pub struct DeliveryItem {
     pub sent_at: DateTime<Utc>,
 }
 
-/// Short Korean wording for a failed send; the notifier's text carries the library's error.
+/// Short Korean wording for a failed send (the same words as 알림 채널 최근 발송).
 pub fn delivery_reason(error: &str) -> String {
-    let lower = error.to_lowercase();
-    if let Some(at) = error.find("응답 코드 ") {
-        return error[at..].trim().to_string();
-    }
-    if lower.contains("timed out") || lower.contains("timeout") {
-        return "응답 없음 (시간 초과)".to_string();
-    }
-    if lower.contains("connection refused") {
-        return "연결 거부".to_string();
-    }
-    if lower.contains("dns error") || lower.contains("failed to lookup address") {
-        return "주소를 찾을 수 없음".to_string();
-    }
-    "보내지 못함".to_string()
+    crate::notify::failure::describe(error).reason
 }
 
 /// Minutes until the try after `attempt` (1 → 1분, 2 → 4분 more); none after the last.
@@ -619,7 +606,7 @@ mod tests {
             delivery_reason("발송 실패: dns error: failed to lookup address"),
             "주소를 찾을 수 없음"
         );
-        assert_eq!(delivery_reason("SMTP 550"), "보내지 못함");
+        assert_eq!(delivery_reason("SMTP 550"), "메일을 보내지 못함");
     }
 
     #[test]

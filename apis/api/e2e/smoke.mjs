@@ -146,8 +146,8 @@ const channelId = r.json?.id
 check(
   'channel created masked',
   r.status === 200 &&
-    r.json.destination === 'https://example.com/…1234' &&
-    !JSON.stringify(r.json).includes('hooks/abcd'),
+    r.json.destination === 'https://example.com/hook…' &&
+    !JSON.stringify(r.json).includes('abcd1234'),
   r.json,
 )
 r = await call('POST', '/api/channels', {
@@ -159,8 +159,40 @@ r = await call('POST', '/api/channels', {
 check('channel needs https', r.status === 422, r.json)
 r = await call('POST', '/api/channels/' + channelId + '/test')
 check(
-  'channel test returns result',
-  r.status === 200 && r.json.ok === false,
+  'channel test returns a worded result',
+  r.status === 200 &&
+    r.json.ok === false &&
+    r.json.reason &&
+    r.json.hint &&
+    r.json.retryAfterSeconds === 10,
+  r.json,
+)
+r = await call('POST', '/api/channels/try', {
+  id: channelId,
+  channel: { customerId, name: 'Slack #장애알림', kind: 'slack' },
+})
+check(
+  'the same channel waits 10 seconds between tests',
+  r.status === 429 && r.json.retryAfterSeconds >= 1,
+  r.json,
+)
+r = await call('POST', '/api/channels/try', {
+  channel: {
+    customerId,
+    name: '새 채널',
+    kind: 'jandi',
+    webhookUrl: 'https://127.0.0.1:9/hook',
+  },
+})
+check(
+  'an unsaved channel can be tried with what is typed',
+  r.status === 200 && r.json.ok === false && r.json.message,
+  r.json,
+)
+r = await call('GET', '/api/channels/' + channelId + '/monitors')
+check(
+  'linked monitors listed',
+  r.status === 200 && Array.isArray(r.json),
   r.json,
 )
 
