@@ -358,8 +358,9 @@ describe('08-5 공지', () => {
   it('shows the 기록 newest first and adds one', async () => {
     serve()
     const container = await open()
+    // Title, 단계, and [제목·영향 고치기] to its right (명세 11:20670).
     expect(text(container.querySelector('main h2')?.parentElement)).toBe(
-      'Golden5 API 응답 오류조치 중',
+      'Golden5 API 응답 오류조치 중제목·영향 고치기',
     )
     const records = [...container.querySelectorAll('main ol > li')].slice(0, 3)
     expect(records.map((r) => text(r))).toEqual([
@@ -460,6 +461,78 @@ describe('08-5 공지', () => {
       },
     )
     expect(first().querySelector('textarea')).toBeNull()
+  })
+
+  it('fixes the title and 영향받는 서비스 without touching the 기록', async () => {
+    serve()
+    const container = await open()
+    const dialog = () =>
+      document.querySelector(
+        'dialog[aria-labelledby="notice-edit-title-heading"]',
+      ) as HTMLElement
+    const title = () =>
+      document.getElementById('notice-edit-title') as HTMLInputElement
+    const box = (name: string) =>
+      [...dialog().querySelectorAll('label')]
+        .find((l) => l.textContent === name)
+        ?.querySelector('input') as HTMLInputElement
+    expect(dialog().hasAttribute('open')).toBe(false)
+    fireEvent.click(button('제목·영향 고치기'))
+    expect(dialog().hasAttribute('open')).toBe(true)
+    expect(text(dialog().querySelector('h2'))).toBe('제목·영향 고치기')
+    expect(title().value).toBe('Golden5 API 응답 오류')
+    expect(box('Golden5 API').checked).toBe(true)
+    expect(box('데브파이브 홈페이지').checked).toBe(false)
+    // Empty title: asked for, nothing sent.
+    fireEvent.change(title(), { target: { value: ' ' } })
+    fireEvent.click(button('저장', dialog()))
+    expect(put).not.toHaveBeenCalled()
+    expect(text(dialog())).toContain('제목을 넣어 주세요')
+    expect(document.activeElement).toBe(title())
+    // A refusal stays in the window with what was typed.
+    fireEvent.change(title(), {
+      target: { value: 'Golden5·홈페이지 응답 오류' },
+    })
+    fireEvent.click(box('데브파이브 홈페이지'))
+    put.mockResolvedValueOnce({ error: {} })
+    await act(async () => {
+      fireEvent.click(button('저장', dialog()))
+    })
+    expect(text(dialog().querySelector('[role=alert]'))).toBe(
+      '고치지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    )
+    expect(title().value).toBe('Golden5·홈페이지 응답 오류')
+    put.mockResolvedValueOnce({ data: notices[0] })
+    await act(async () => {
+      fireEvent.click(button('저장', dialog()))
+    })
+    expect(put).toHaveBeenLastCalledWith('/api/notices/{id}', {
+      body: { affected: [1, 4], title: 'Golden5·홈페이지 응답 오류' },
+      params: { id: 5 },
+    })
+    expect(dialog().hasAttribute('open')).toBe(false)
+    expect(
+      [...document.querySelectorAll('output')]
+        .map((o) => o.textContent)
+        .join(''),
+    ).toContain('공지를 고쳤습니다')
+    expect(post).not.toHaveBeenCalled()
+    expect(text(container.querySelector('main ol > li'))).toBe(
+      '조치 중14:20원인을 찾았습니다.수정',
+    )
+    // Reopening starts from the notice again.
+    fireEvent.click(button('제목·영향 고치기'))
+    expect(title().value).toBe('Golden5 API 응답 오류')
+    fireEvent.click(button('취소', dialog()))
+    expect(dialog().hasAttribute('open')).toBe(false)
+    // ✕ closes it too while nothing changed.
+    fireEvent.click(button('제목·영향 고치기'))
+    await act(async () => {
+      fireEvent.click(
+        dialog().querySelector('button[aria-label="닫기"]') as HTMLElement,
+      )
+    })
+    expect(dialog().hasAttribute('open')).toBe(false)
   })
 
   it('deletes the notice after asking', async () => {

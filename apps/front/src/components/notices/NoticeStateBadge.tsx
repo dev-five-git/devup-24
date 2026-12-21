@@ -25,6 +25,8 @@ export function NoticeStateBadge({
         h="24px"
         pl="6px"
         pr="10px"
+        // As long as its words in any parent, also a table cell's block (검수 21:13).
+        w="fit-content"
       >
         <Icon bg="$statusUpFg" name="check-circle-fill" size="16px" />
         <Text
@@ -44,6 +46,7 @@ export function NoticeStateBadge({
       borderRadius="12px"
       h="24px"
       px="10px"
+      w="fit-content"
     >
       <Text
         color={tone === 'current' ? '$primary' : '$textDefault'}

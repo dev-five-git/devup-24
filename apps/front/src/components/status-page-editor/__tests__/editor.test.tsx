@@ -497,7 +497,11 @@ describe('보여 줄 서비스', () => {
         d.className.includes(''),
       ).length
     const before = lines()
+    // Text the pointer crossed is unselected when the drag begins (검수 21:13).
+    document.getSelection()?.selectAllChildren(container)
+    expect(document.getSelection()?.rangeCount).toBe(1)
     fireEvent.dragStart(handle('Golden5 API 옮기기'), { dataTransfer: dt })
+    expect(document.getSelection()?.rangeCount).toBe(0)
     expect(handle('Golden5 API 옮기기').getAttribute('aria-pressed')).toBe(
       'true',
     )
@@ -511,7 +515,7 @@ describe('보여 줄 서비스', () => {
       '외부 연동:',
     ])
     expect(container.textContent).toContain(
-      '감시 대상을 여기로 끌어다 놓거나 [감시 대상 추가]로 넣습니다.',
+      '감시 대상을 여기로 끌어다 놓거나 [감시 대상 추가]로 넣을 수 있습니다.',
     )
     // Into an empty 묶음.
     fireEvent.dragStart(handle('데브파이브 홈페이지 옮기기'), {
@@ -597,8 +601,9 @@ describe('보여 줄 서비스', () => {
     expect(groups(container)[2]).toBe('이름 없는 묶음:쇼핑몰 결제 API')
     fireEvent.click(button('감시 대상 추가'))
     expect(addDialog().textContent).toContain(
-      '이 고객의 감시 대상이 모두 들어 있습니다.',
+      '넣을 수 있는 감시 대상이 없습니다.',
     )
+    expect(button('추가').disabled).toBe(true)
     fireEvent.click(button('취소'))
     // ✕ takes a service off; removing a 묶음 with services asks first.
     fireEvent.click(handle('쇼핑몰 결제 API 빼기'))
@@ -620,11 +625,11 @@ describe('보여 줄 서비스', () => {
     fireEvent.click(handle('외부 연동 묶음 지우기'))
     await answer('삭제')
     expect(groups(container)).toEqual([])
-    // With no 묶음 left, added services make a nameless one.
+    // With no 묶음 left, added services go into a new '서비스' one.
     fireEvent.click(button('감시 대상 추가'))
     fireEvent.click(addDialog().querySelector('input') as HTMLInputElement)
     fireEvent.click(button('1개 추가'))
-    expect(groups(container)).toEqual(['이름 없는 묶음:데브파이브 홈페이지'])
+    expect(groups(container)).toEqual(['서비스:데브파이브 홈페이지'])
   })
 })
 

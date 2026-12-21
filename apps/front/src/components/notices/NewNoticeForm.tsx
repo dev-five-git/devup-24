@@ -6,11 +6,11 @@ import { useState, useTransition } from 'react'
 
 import { createNotice } from '@/app/(admin)/status-pages/[id]/notices/actions'
 import { Button } from '@/components/common/Button'
-import { Checkbox } from '@/components/common/Checkbox'
 import { TextField } from '@/components/common/TextField'
 import { NOTICE_MAX, type PageService, previewNotice } from '@/lib/notices'
 import type { NoticeState } from '@/lib/public-status'
 
+import { AffectedServices } from './AffectedServices'
 import { NoticeBodyField } from './NoticeBodyField'
 import { NoticePreview } from './NoticePreview'
 import { StateChoice } from './StateChoice'
@@ -99,6 +99,7 @@ export function NewNoticeForm({
               setErrors((x) => ({ ...x, title: undefined }))
             }}
             value={title}
+            w="100%"
           />
           <StateChoice name="state" onChange={setState} value={state} />
           <NoticeBodyField
@@ -110,36 +111,11 @@ export function NewNoticeForm({
             }}
             value={body}
           />
-          <VStack as="fieldset" border="none" gap="4px" m="0" p="0">
-            <Text
-              as="legend"
-              color="$title"
-              p="0"
-              typography="devup24Body14SemiBold"
-            >
-              영향받는 서비스
-            </Text>
-            {services.length === 0 && (
-              <Text color="$sub" py="8px" typography="devup24Body14Regular">
-                이 상태 페이지에 보여 줄 서비스가 아직 없습니다.
-              </Text>
-            )}
-            {services.map((s) => (
-              <Flex key={s.monitorId} alignItems="center" h="40px">
-                <Checkbox
-                  checked={affected.includes(s.monitorId)}
-                  label={s.name}
-                  onChange={(e) =>
-                    setAffected((a) =>
-                      e.target.checked
-                        ? [...a, s.monitorId]
-                        : a.filter((x) => x !== s.monitorId),
-                    )
-                  }
-                />
-              </Flex>
-            ))}
-          </VStack>
+          <AffectedServices
+            onChange={setAffected}
+            services={services}
+            value={affected}
+          />
         </VStack>
         <Flex gap="12px" justifyContent="flex-end" pt="8px">
           <Button

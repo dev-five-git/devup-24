@@ -1,0 +1,126 @@
+'use client'
+
+import { Flex, Text, VStack } from '@devup-ui/react'
+import { useState, useTransition } from 'react'
+
+import { editNotice } from '@/app/(admin)/status-pages/[id]/notices/actions'
+import { Button } from '@/components/common/Button'
+import { Modal } from '@/components/common/Modal'
+import { TextField } from '@/components/common/TextField'
+import { Toast } from '@/components/common/Toast'
+import { ToastRegion } from '@/components/common/ToastRegion'
+import type { AdminNotice, PageService } from '@/lib/notices'
+
+import { AffectedServices } from './AffectedServices'
+
+/**
+ * [제목·영향 고치기] beside the 08-5 title (명세 11:20670): a 520 window in the 04-6 frame with
+ * the title and 영향받는 서비스, for an outage that spreads to more services mid-notice. Saving
+ * leaves the 기록 alone and says '공지를 고쳤습니다'.
+ */
+export function EditNoticeTitle({
+  pageId,
+  notice,
+  services,
+}: {
+  pageId: number
+  notice: Pick<AdminNotice, 'id' | 'title' | 'affected'>
+  services: PageService[]
+}) {
+  const [open, setOpen] = useState(false)
+  const [title, setTitle] = useState(notice.title)
+  const [affected, setAffected] = useState(notice.affected)
+  const [error, setError] = useState<string | undefined>()
+  const [failed, setFailed] = useState<string | null>(null)
+  const [toast, setToast] = useState(0)
+  const [saving, startSaving] = useTransition()
+  const dirty =
+    title !== notice.title ||
+    affected.length !== notice.affected.length ||
+    affected.some((id) => !notice.affected.includes(id))
+
+  function show() {
+    setTitle(notice.title)
+    setAffected(notice.affected)
+    setError(undefined)
+    setFailed(null)
+    setOpen(true)
+  }
+
+  function save() {
+    if (!title.trim()) {
+      setError('제목을 넣어 주세요')
+      document.getElementById('notice-edit-title')?.focus()
+      return
+    }
+    startSaving(async () => {
+      const result = await editNotice(pageId, notice.id, {
+        affected,
+        title: title.trim(),
+      })
+      setFailed(result.message)
+      if (result.ok) {
+        setOpen(false)
+        setToast((t) => t + 1)
+      }
+    })
+  }
+
+  return (
+    <>
+      <Button icon="pencil-simple" onClick={show} size="sm" variant="ghost">
+        제목·영향 고치기
+      </Button>
+      <Modal
+        dirty={dirty}
+        onClose={() => setOpen(false)}
+        open={open}
+        title="제목·영향 고치기"
+        titleId="notice-edit-title-heading"
+        width="520px"
+      >
+        <VStack gap="20px">
+          {failed && (
+            <Text
+              color="$statusDownFg"
+              role="alert"
+              typography="devup24Body14SemiBold"
+            >
+              {failed}
+            </Text>
+          )}
+          <TextField
+            error={error}
+            id="notice-edit-title"
+            label="제목"
+            maxLength={200}
+            onChange={(e) => {
+              setTitle(e.target.value)
+              setError(undefined)
+            }}
+            value={title}
+            w="100%"
+          />
+          <AffectedServices
+            onChange={setAffected}
+            services={services}
+            value={affected}
+          />
+          <Flex gap="8px" justifyContent="flex-end">
+            <Button onClick={() => setOpen(false)} variant="ghost">
+              취소
+            </Button>
+            <Button disabled={saving} onClick={save} variant="primary">
+              {saving ? '저장하는 중…' : '저장'}
+            </Button>
+          </Flex>
+        </VStack>
+      </Modal>
+      <ToastRegion>
+        {toast > 0 && (
+          <Toast key={toast} text="공지를 고쳤습니다" tone="success" />
+        )}
+      </ToastRegion>
+    </>
+  )
+}

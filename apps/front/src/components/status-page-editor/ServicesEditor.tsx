@@ -163,6 +163,8 @@ export function ServicesEditor({
     event.dataTransfer.setData('text/plain', '')
     const row = (event.currentTarget as HTMLElement).parentElement
     if (row) event.dataTransfer.setDragImage(row, 16, 16)
+    // Text the pointer crossed before the drag began stays unselected.
+    window.getSelection()?.removeAllRanges()
     setDrag(from)
   }
 
@@ -240,7 +242,8 @@ export function ServicesEditor({
       ? groups.map((g, i) =>
           i === groups.length - 1 ? { ...g, items: [...g.items, ...items] } : g,
         )
-      : [{ items, key: groupKey(), name: '' }]
+      : // No 묶음 yet: a '서비스' one holds them (검수 21:13).
+        [{ items, key: groupKey(), name: '서비스' }]
     onChange(next)
     setAdding(false)
   }
@@ -258,7 +261,13 @@ export function ServicesEditor({
     drop.place.index === index
 
   return (
-    <VStack gap="8px" onDrop={dropped}>
+    <VStack
+      gap="8px"
+      onDrop={dropped}
+      // Dragging must not paint the names and hints blue; the inputs stay selectable.
+      selectors={{ '& input': { userSelect: 'text' } }}
+      userSelect="none"
+    >
       {groups.map((g, gi) => (
         <VStack key={g.key} gap="8px">
           {drop?.kind === 'group' && drop.index === gi && <DropLine />}
@@ -349,7 +358,8 @@ export function ServicesEditor({
             {lineAt(gi, g.items.length) && <DropLine />}
             {g.items.length === 0 && (
               <Text color="$sub" px="8px" typography="devup24Caption12Regular">
-                감시 대상을 여기로 끌어다 놓거나 [감시 대상 추가]로 넣습니다.
+                감시 대상을 여기로 끌어다 놓거나 [감시 대상 추가]로 넣을 수
+                있습니다.
               </Text>
             )}
           </VStack>

@@ -77,6 +77,26 @@ export async function editRecord(
   return { message: null, ok: true }
 }
 
+/** 08-5 [제목·영향 고치기] [저장]: title and 영향받는 서비스 only; the 기록 stay as they are. */
+export async function editNotice(
+  pageId: number,
+  noticeId: number,
+  input: { title: string; affected: number[] },
+): Promise<NoticeResult> {
+  const api = await serverApi()
+  const result = await api.put('/api/notices/{id}', {
+    body: input,
+    params: { id: noticeId },
+  })
+  if (!result.data)
+    return refused(
+      result.error,
+      '고치지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    )
+  revalidatePath(`/status-pages/${pageId}/notices`, 'layout')
+  return { message: null, ok: true }
+}
+
 /** 08-5 [공지 삭제]: back to the tab, which says so. */
 export async function deleteNotice(
   pageId: number,

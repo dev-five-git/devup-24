@@ -125,6 +125,7 @@ export function StatusPageEditor({
             maxLength={100}
             onChange={(e) => set('title', e.target.value)}
             value={state.title}
+            w="100%"
           />
           <TextField
             error={errors.slug}
@@ -134,6 +135,7 @@ export function StatusPageEditor({
             maxLength={40}
             onChange={(e) => set('slug', e.target.value)}
             value={state.slug}
+            w="100%"
           />
           <TextAreaField
             label="설명 (선택)"
@@ -157,6 +159,7 @@ export function StatusPageEditor({
               maxLength={200}
               onChange={(e) => set('logoAlt', e.target.value)}
               value={state.logoAlt}
+              w="100%"
             />
           )}
         </FormCard>
@@ -193,6 +196,7 @@ export function StatusPageEditor({
             onChange={(e) => set('footer', e.target.value)}
             placeholder="예: 문의: support@devfive.kr"
             value={state.footer}
+            w="100%"
           />
         </FormCard>
         <Flex gap="12px" justifyContent="flex-end" pt="8px">

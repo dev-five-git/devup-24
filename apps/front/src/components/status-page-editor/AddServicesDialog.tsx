@@ -35,7 +35,7 @@ export function AddServicesDialog({
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          이 고객의 감시 대상이 모두 들어 있습니다.
+          넣을 수 있는 감시 대상이 없습니다.
         </Text>
       ) : (
         <VStack gap="12px" maxH="360px" overflowY="auto">

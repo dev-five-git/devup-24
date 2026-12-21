@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { EditNoticeTitle } from '@/components/notices/EditNoticeTitle'
 import { NoticeEditor } from '@/components/notices/NoticeEditor'
 import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
 import { loadNotices } from '@/lib/notices'
@@ -48,6 +49,12 @@ export default async function NoticePage({ params }: NoticePageProps) {
               {notice.title}
             </Text>
             <NoticeStateBadge state={notice.state} tone="current" />
+            {/* Opening it reads the current title and services; no key, so its toast stays. */}
+            <EditNoticeTitle
+              notice={notice}
+              pageId={id}
+              services={data.services}
+            />
           </Flex>
         </VStack>
         <NoticeEditor
