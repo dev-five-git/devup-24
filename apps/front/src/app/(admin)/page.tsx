@@ -18,6 +18,7 @@ import { SelectionScope } from '@/components/dashboard/SelectionScope'
 import { StatusCounts } from '@/components/dashboard/StatusCounts'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
+import { ListMemory } from '@/components/layout/ListMemory'
 import { UpdateBanner } from '@/components/layout/UpdateBanner'
 import { loadDashboard } from '@/lib/dashboard'
 
@@ -95,6 +96,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         )}
       </VStack>
       {deleted === '1' && <FlashToast param="deleted" text="삭제했습니다" />}
+      <ListMemory />
     </>
   )
 }

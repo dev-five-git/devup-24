@@ -10,6 +10,7 @@ import {
 import { TextLink } from '@/components/common/TextLink'
 import { KIND_LABEL, type MonitorKind } from '@/components/dashboard/labels'
 import { subtitle } from '@/components/dashboard/rowText'
+import { BackToList } from '@/components/layout/BackToList'
 
 import { DeleteMonitor } from './DeleteMonitor'
 import { span } from './format'
@@ -87,9 +88,11 @@ export function MonitorHeading({
         display={['none', null, null, null, 'flex']}
         h="32px"
       >
-        <TextLink href="/" icon="caret-left" iconPosition="start" size="md">
-          대시보드
-        </TextLink>
+        <BackToList>
+          <TextLink href="/" icon="caret-left" iconPosition="start" size="md">
+            대시보드
+          </TextLink>
+        </BackToList>
       </Flex>
       <Flex
         alignItems="center"

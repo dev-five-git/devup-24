@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '@/components/common/Icon'
 
 import { AccountMenu } from './AccountMenu'
+import { BackToList } from './BackToList'
 import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
@@ -42,21 +43,23 @@ export function AdminHeader({
     >
       <Box display={['block', null, null, null, 'none']}>
         {back ? (
-          <Center
-            _active={{ bg: '$pressed' }}
-            _focusVisible={{
-              outline: '2px solid $ring',
-              outlineOffset: '-2px',
-            }}
-            _hover={{ bg: '$muted' }}
-            aria-label={back.label}
-            as={Link}
-            borderRadius="8px"
-            boxSize="44px"
-            props={{ href: back.href }}
-          >
-            <Icon bg="$title" name="caret-left" size="24px" />
-          </Center>
+          <BackToList>
+            <Center
+              _active={{ bg: '$pressed' }}
+              _focusVisible={{
+                outline: '2px solid $ring',
+                outlineOffset: '-2px',
+              }}
+              _hover={{ bg: '$muted' }}
+              aria-label={back.label}
+              as={Link}
+              borderRadius="8px"
+              boxSize="44px"
+              props={{ href: back.href }}
+            >
+              <Icon bg="$title" name="caret-left" size="24px" />
+            </Center>
+          </BackToList>
         ) : (
           <MenuButton />
         )}
