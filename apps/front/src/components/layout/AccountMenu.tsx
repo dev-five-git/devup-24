@@ -24,22 +24,6 @@ export interface AccountMenuProps {
   variant: 'chip' | 'icon'
 }
 
-const ITEM = {
-  _active: { bg: '$muted' },
-  _focus: { bg: '$subtle', outline: 'none' },
-  _hover: { bg: '$subtle' },
-  alignItems: 'center',
-  appearance: 'none',
-  bg: 'transparent',
-  border: 'none',
-  borderRadius: '6px',
-  cursor: 'pointer',
-  gap: '10px',
-  px: '10px',
-  textAlign: 'left',
-  w: '100%',
-} as const
-
 /**
  * 계정 메뉴 (SCR-02-7, Figma 12:7500): admin ▾ opens 비밀번호 바꾸기 and 로그아웃.
  * ↑↓ move between the items, Esc closes and returns focus to the button, a press
@@ -256,24 +240,58 @@ export function AccountMenu({ username, variant }: AccountMenuProps) {
           <Box as="hr" bg="$borderDefault" border="none" h="1px" m="0" />
         </Box>
         <Flex
-          {...ITEM}
+          // Written out, not spread: devup-ui extracts literal props only. The ring shows for
+          // the keyboard alone (:focus-visible, 04-M 검수 17:28).
+          _active={{ bg: '$muted' }}
+          _focusVisible={{
+            bg: '$subtle',
+            outline: '2px solid $ring',
+            outlineOffset: '-2px',
+          }}
+          _hover={{ bg: '$subtle' }}
+          alignItems="center"
+          appearance="none"
           as="button"
+          bg="transparent"
+          border="none"
+          borderRadius="6px"
+          cursor="pointer"
+          gap="10px"
           h={['44px', null, null, null, '40px']}
           onClick={changePassword}
+          px="10px"
           role="menuitem"
           tabIndex={-1}
+          textAlign="left"
           type="button"
+          w="100%"
         >
           {item('key', '비밀번호 바꾸기')}
         </Flex>
         <form action={logout}>
           <Flex
-            {...ITEM}
+            _active={{ bg: '$muted' }}
+            _focusVisible={{
+              bg: '$subtle',
+              outline: '2px solid $ring',
+              outlineOffset: '-2px',
+            }}
+            _hover={{ bg: '$subtle' }}
+            alignItems="center"
+            appearance="none"
             as="button"
+            bg="transparent"
+            border="none"
+            borderRadius="6px"
+            cursor="pointer"
+            gap="10px"
             h={['44px', null, null, null, '40px']}
+            px="10px"
             role="menuitem"
             tabIndex={-1}
+            textAlign="left"
             type="submit"
+            w="100%"
           >
             {item('sign-out', '로그아웃')}
           </Flex>

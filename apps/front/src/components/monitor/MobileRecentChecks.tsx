@@ -2,37 +2,58 @@ import { Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { eventTime } from '@/lib/timezone'
 
 import type { HistoryData } from './CheckHistory'
+import { duration } from './format'
 
 export interface MobileRecentChecksProps {
   monitorId: number
   items: HistoryData['items']
-  /** ?more=1: the whole page of ten instead of the latest four. */
-  more: boolean
+  /** 더 보기 pressed this many times (?more=N): 4 rows and 10 more a press. */
+  more: number
+  /** Checks there are in all. */
+  total: number
   timezone: string
   now: Date
   /** A batch job lists 신호 기록. */
   job?: boolean
 }
 
-/** Rows shown before 확인 기록 더 보기 (04-M 11:11364). */
-export const MOBILE_ROWS = 4
+/**
+ * The words after 성공·실패: 응답 시간 of a check; a batch job's msg, or with none how long it
+ * ran ('소요 1분', 04-M 검수 17:28); 실패 이유 of a failure.
+ */
+export function mobileDetail(
+  item: HistoryData['items'][number],
+  job: boolean,
+): string {
+  if (!job)
+    return item.ok && item.latencyMs !== null
+      ? `${item.latencyMs}ms`
+      : item.text
+  if (item.ok && item.text === '-')
+    return item.durationSeconds == null
+      ? '-'
+      : `소요 ${duration(item.durationSeconds)}`
+  return item.text
+}
 
 /**
  * 최근 확인 on Mobile 360 (04-M 11:11364): the latest checks as rows — time, result and
- * 실패 이유 or 응답 시간 — with 확인 기록 더 보기 for the rest of the page.
+ * 실패 이유 or 응답 시간 — with 확인 기록 더 보기 adding ten more under them each press.
  */
 export function MobileRecentChecks({
   monitorId,
   items,
   more,
+  total,
   timezone,
   now,
   job = false,
 }: MobileRecentChecksProps) {
-  const rows = more ? items : items.slice(0, MOBILE_ROWS)
+  const rows = items.slice(0, MOBILE_ROWS + MOBILE_MORE * more)
   return (
     <VStack
       bg="$surface"
@@ -99,13 +120,11 @@ export function MobileRecentChecks({
             typography="devup24Body14Regular"
             whiteSpace="nowrap"
           >
-            {item.ok && !job && item.latencyMs !== null
-              ? `${item.latencyMs}ms`
-              : item.text}
+            {mobileDetail(item, job)}
           </Text>
         </Flex>
       ))}
-      {!more && items.length > MOBILE_ROWS && (
+      {total > rows.length && (
         <Center
           _active={{ bg: '$pressed' }}
           _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
@@ -114,14 +133,17 @@ export function MobileRecentChecks({
           borderTop="solid 1px $borderDefault"
           gap="4px"
           h="48px"
-          props={{ href: `/monitors/${monitorId}?more=1`, scroll: false }}
+          props={{
+            href: `/monitors/${monitorId}?more=${more + 1}`,
+            scroll: false,
+          }}
           px="16px"
           textDecoration="none"
         >
           <Text color="$link" typography="devup24Body14SemiBold">
             {job ? '신호 기록 더 보기' : '확인 기록 더 보기'}
           </Text>
-          <Icon bg="$link" name="caret-right" size="16px" />
+          <Icon bg="$link" name="caret-down" size="16px" />
         </Center>
       )}
     </VStack>

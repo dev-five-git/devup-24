@@ -23,7 +23,7 @@ export type TextLinkProps = CommonProps &
 /**
  * Text Link (Figma 18:12729). Default action/link; hover and pressed
  * action/linkHover with an underline; focus-visible ring with radius 4.
- * With `href` it is a link (external opens a new tab), otherwise a button.
+ * With `href` it is a link (external opens a new tab and ends in ↗), otherwise a button.
  */
 export function TextLink({
   children,
@@ -33,6 +33,10 @@ export function TextLink({
   ...rest
 }: TextLinkProps) {
   const lead = icon && iconPosition === 'start'
+  // A link to a new tab always says so with ↗ (05 검수 17:56), whatever leads it.
+  const opensTab = rest.href !== undefined && rest.external === true
+  const trailing: IconName | undefined =
+    icon && !lead ? icon : opensTab ? 'arrow-up-right' : undefined
   const content = (
     <>
       {lead && <Icon bg="currentColor" name={icon} size="16px" />}
@@ -45,7 +49,7 @@ export function TextLink({
       >
         {children}
       </Text>
-      {icon && !lead && <Icon bg="currentColor" name={icon} size="16px" />}
+      {trailing && <Icon bg="currentColor" name={trailing} size="16px" />}
     </>
   )
   if (rest.href !== undefined) {

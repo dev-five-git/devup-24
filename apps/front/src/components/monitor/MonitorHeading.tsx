@@ -68,7 +68,7 @@ export function MonitorHeading({
       icon: 'clock',
       text: job
         ? `확인 주기 ${span(m.intervalSeconds)} · 유예 ${span(m.timeoutSeconds)}`
-        : `확인 주기 ${m.intervalSeconds}초`,
+        : `확인 주기 ${span(m.intervalSeconds)}`,
     },
     ...(m.tags.length
       ? [{ icon: 'tag' as const, text: `태그 ${m.tags.join(', ')}` }]
@@ -78,7 +78,7 @@ export function MonitorHeading({
   const mobileLine = [
     KIND_LABEL[m.kind],
     subtitle(m, timezone, now).replace(/^https?:\/\//, ''),
-    job ? `${span(m.intervalSeconds)}마다` : `${m.intervalSeconds}초마다`,
+    `${span(m.intervalSeconds)}마다`,
   ].join(' · ')
   return (
     <VStack gap={['6px', null, null, null, '8px']}>

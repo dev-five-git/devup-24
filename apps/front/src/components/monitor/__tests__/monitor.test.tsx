@@ -38,7 +38,8 @@ const { dayTicks, failureBands, rawPoints, rawTicks, ResponseChart } =
 const { FlashToast } = await import('@/components/common/FlashToast')
 const { HeartbeatStats } = await import('../HeartbeatStats')
 const { MobileMonitorStats } = await import('../MobileMonitorStats')
-const { MOBILE_ROWS, MobileRecentChecks } =
+const { MOBILE_MORE, MOBILE_ROWS } = await import('@/lib/monitor')
+const { MobileRecentChecks, mobileDetail } =
   await import('../MobileRecentChecks')
 const { MonitorSheet } = await import('../MonitorSheet')
 const { RotateToken } = await import('../RotateToken')
@@ -757,7 +758,7 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
     )
     expect(container.querySelector('h2')?.textContent).toBe('Braillify Studio')
     expect(container.textContent).toContain(
-      '웹https://studio.braillify.kr확인 주기 60초태그 운영',
+      '웹https://studio.braillify.kr확인 주기 1분태그 운영',
     )
     expect(
       [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
@@ -1084,56 +1085,93 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     expect(stats().slice(-2)).toEqual(['지금 응답 시간', '236ms'])
   })
 
-  it('lists the latest four checks and offers the rest', () => {
-    const items = Array.from({ length: 6 }, (_, i) => ({
+  it('lists the latest four checks and adds ten a press of 더 보기', () => {
+    const items = Array.from({ length: 16 }, (_, i) => ({
       checkedAt: new Date(NOW.getTime() - i * 60_000).toISOString(),
       latencyMs: i === 0 ? null : 182,
       ok: i !== 0,
       text: i === 0 ? '응답 코드 503' : '응답 코드 200',
     }))
-    const few = render(
-      <MobileRecentChecks
-        items={items}
-        monitorId={1}
-        more={false}
-        now={NOW}
-        timezone={TZ}
-      />,
-    ).container
+    const list = (more: number, total = 16, job = false) =>
+      render(
+        <MobileRecentChecks
+          items={items.slice(0, MOBILE_ROWS + MOBILE_MORE * more)}
+          job={job}
+          monitorId={job ? 8 : 1}
+          more={more}
+          now={NOW}
+          timezone={TZ}
+          total={total}
+        />,
+      ).container
+    const few = list(0)
     expect(few.querySelector('h3')?.textContent).toBe('최근 확인')
     expect(few.textContent).toContain('14:14실패응답 코드 503')
     expect(few.textContent).toContain('14:13성공182ms')
     expect(few.textContent).not.toContain('14:10')
-    expect(MOBILE_ROWS).toBe(4)
+    expect([MOBILE_ROWS, MOBILE_MORE]).toEqual([4, 10])
     const link = few.querySelector('a') as HTMLAnchorElement
     expect(link.textContent).toBe('확인 기록 더 보기')
     expect(link.getAttribute('href')).toBe('/monitors/1?more=1')
-    const all = render(
-      <MobileRecentChecks
-        items={items}
-        job
-        monitorId={8}
-        more
-        now={NOW}
-        timezone={TZ}
-      />,
-    ).container
-    expect(all.querySelector('h3')?.textContent).toBe('신호 기록')
-    expect(all.textContent).toContain('14:09')
+    // ⌄: the rows come under the ones shown.
+    expect(link.querySelector('[style*="caret-down"]')).not.toBeNull()
+    const more = list(1)
+    expect(more.textContent).toContain('14:01')
+    expect(more.querySelector('a')?.getAttribute('href')).toBe(
+      '/monitors/1?more=2',
+    )
+    expect(list(1, 14).querySelector('a')).toBeNull()
+    const job = list(0, 16, true)
+    expect(job.querySelector('h3')?.textContent).toBe('신호 기록')
     // A batch job's success shows its message, not a response time.
-    expect(all.textContent).toContain('14:13성공응답 코드 200')
-    expect(all.querySelector('a')).toBeNull()
-    const jobLink = render(
-      <MobileRecentChecks
-        items={items}
-        job
-        monitorId={8}
-        more={false}
-        now={NOW}
-        timezone={TZ}
-      />,
-    ).container.querySelector('a')
-    expect(jobLink?.textContent).toBe('신호 기록 더 보기')
+    expect(job.textContent).toContain('14:13성공응답 코드 200')
+    expect(job.querySelector('a')?.textContent).toBe('신호 기록 더 보기')
+  })
+
+  it('says how long a batch job ran when it sent no message (04-M)', () => {
+    const at = NOW.toISOString()
+    expect(
+      mobileDetail(
+        {
+          checkedAt: at,
+          durationSeconds: 60,
+          latencyMs: null,
+          ok: true,
+          text: '-',
+        },
+        true,
+      ),
+    ).toBe('소요 1분')
+    expect(
+      mobileDetail(
+        { checkedAt: at, latencyMs: null, ok: true, text: '-' },
+        true,
+      ),
+    ).toBe('-')
+    expect(
+      mobileDetail(
+        {
+          checkedAt: at,
+          durationSeconds: 60,
+          latencyMs: null,
+          ok: true,
+          text: '백업 완료',
+        },
+        true,
+      ),
+    ).toBe('백업 완료')
+    expect(
+      mobileDetail(
+        { checkedAt: at, latencyMs: null, ok: false, text: '신호 없음' },
+        true,
+      ),
+    ).toBe('신호 없음')
+    expect(
+      mobileDetail(
+        { checkedAt: at, latencyMs: null, ok: true, text: '성공' },
+        false,
+      ),
+    ).toBe('성공')
   })
 
   it('says why the list is empty', () => {
@@ -1143,9 +1181,10 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
           items={[]}
           job={job}
           monitorId={1}
-          more={false}
+          more={0}
           now={NOW}
           timezone={TZ}
+          total={0}
         />,
       ).container.textContent
     expect(empty(false)).toContain('아직 확인 기록이 없습니다.')

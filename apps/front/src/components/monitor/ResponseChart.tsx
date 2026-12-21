@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { uptimeLabel } from '@/components/dashboard/labels'
+import { dayTone } from '@/lib/day-tone'
 import { zonedParts } from '@/lib/timezone'
 
 import { DailyBars, type DayBar } from './DailyBars'
@@ -104,8 +105,7 @@ function dayBars(daily: DailyData, timezone: string): DayBar[] {
         d.uptime === null
           ? `${monthDay(d.date)} · 기록 없음`
           : `${monthDay(d.date)} · 가용률 ${uptimeLabel(d.uptime)}`,
-      tone:
-        d.incidentSeconds > 0 ? 'incident' : d.uptime === null ? 'empty' : 'up',
+      tone: dayTone(d),
     }
   })
 }

@@ -113,18 +113,7 @@ export function groupServices(
   return groups
 }
 
-export type DayTone = 'up' | 'incident' | 'down' | 'maintenance' | 'empty'
-
-/**
- * Colour of a day bar: red while an outage is still going on, orange on a day that had one
- * (as 04 하루 막대), 점검 on a day with a maintenance window, grey without checks.
- */
-export function dayTone(day: PublicDay): DayTone {
-  if (day.incidents.some((i) => i.resolvedAt === null)) return 'down'
-  if (day.incidentSeconds > 0) return 'incident'
-  if (day.maintenance) return 'maintenance'
-  return day.uptime === null ? 'empty' : 'up'
-}
+export { type DayTone, dayTone } from '@/lib/day-tone'
 
 /**
  * What the bars say before the bars (명세 11:22858 09-4): "90일 가용률 99.98%, 장애 있던 날 2일".

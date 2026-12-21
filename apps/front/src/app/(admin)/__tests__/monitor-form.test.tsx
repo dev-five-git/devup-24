@@ -734,46 +734,136 @@ describe('응답 보기 (05-3)', () => {
       },
     }
     post.mockResolvedValueOnce({
-      data: { bodyPreview: '{\n  "status": "up"\n}', ok: true, testedAt: '' },
+      data: { body: '{"status":"up"}', ok: true, testedAt: '' },
     })
     const shown = await monitorAction(tested, form(json))
+    // No name yet: the address stands in for the API.
+    expect(post.mock.calls.at(-1)?.[1].body.name).toBe(
+      'https://api.golden5.kr/health',
+    )
     expect(shown.errors).toEqual({})
-    expect(shown.peek).toBe('{\n  "status": "up"\n}')
+    expect(shown.peek).toEqual({ body: '{"status":"up"}', failure: null })
     expect(shown.test).toBe(tested.test)
+    // No answer: why, in the words of 실패 이유.
+    post.mockResolvedValueOnce({
+      data: { ok: false, summary: '연결 거부', testedAt: '' },
+    })
+    expect((await monitorAction(initial, form(json))).peek).toEqual({
+      body: null,
+      failure: '연결 거부',
+    })
     post.mockResolvedValueOnce({ data: { ok: false, testedAt: '' } })
-    expect((await monitorAction(initial, form(json))).peek).toBe('')
+    expect((await monitorAction(initial, form(json))).peek?.failure).toBe(
+      '응답을 받지 못했습니다',
+    )
+    const before = { body: '{}', failure: null }
     const noAddress = await monitorAction(
-      { ...initial, peek: 'before' },
+      { ...initial, peek: before },
       form(json.filter(([k]) => k !== 'target')),
     )
     expect(Object.keys(noAddress.errors)).toEqual(['target'])
-    expect(noAddress.peek).toBe('before')
+    expect(noAddress.peek).toBe(before)
   })
 
-  it('shows the body under 값 위치, or that it was empty', () => {
-    const values = { ...blankValues('json', []), target: 'https://a.kr' }
-    const props = {
-      cancelHref: '/',
-      channels: [],
-      customerId: 1,
-      tagSuggestions: [],
-      timezone: 'Asia/Seoul',
-    }
-    const { container } = render(
-      <MonitorForm
-        initial={{ ...initial, peek: '{"a":1}', values }}
-        {...props}
-      />,
+  const values = {
+    ...blankValues('json', []),
+    jsonPath: 'status',
+    target: 'https://a.kr',
+  }
+  const props = {
+    cancelHref: '/',
+    channels: [],
+    customerId: 1,
+    tagSuggestions: [],
+    timezone: 'Asia/Seoul',
+  }
+  const show = (
+    peek: { body: string | null; failure: string | null },
+    v = values,
+  ) =>
+    render(<MonitorForm initial={{ ...initial, peek, values: v }} {...props} />)
+      .container
+
+  it('lays the answer out with 꺼낸 값 on top, following 값 위치 as it is typed', () => {
+    const container = show({
+      body: '{"status":"none","items":[{"name":"a"}]}',
+      failure: null,
+    })
+    const box = () =>
+      container.querySelector('section[aria-label="받은 응답"]') as HTMLElement
+    expect(box().querySelector('pre')?.textContent).toBe(
+      '{\n  "status": "none",\n  "items": [\n    {\n      "name": "a"\n    }\n  ]\n}',
     )
-    expect(container.querySelector('pre')?.textContent).toBe('{"a":1}')
-    expect(container.textContent).toContain('받은 응답 (앞 4KB)')
+    expect(box().querySelector('output')?.textContent).toBe('꺼낸 값: none')
+    const path = container.querySelector(
+      'input[name="jsonPath"]',
+    ) as HTMLInputElement
+    fireEvent.input(path, { target: { value: 'items[0]' } })
+    expect(box().querySelector('output')?.textContent).toBe(
+      '꺼낸 값: {"name":"a"}',
+    )
+    fireEvent.input(path, { target: { value: 'nope' } })
+    expect(box().querySelector('output')?.textContent).toBe(
+      '이 위치에 값이 없습니다',
+    )
+    fireEvent.input(path, { target: { value: '' } })
+    expect(box().querySelector('output')).toBeNull()
+    // Only a cut answer says so.
+    expect(container.textContent).not.toContain('앞 4KB만 보여 줍니다')
+    // [응답 접기] folds it without asking again.
+    const fold = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === '응답 접기',
+    ) as HTMLElement
+    fireEvent.click(fold)
+    expect(box()).toBeNull()
     expect(container.querySelector('button[value=peek]')?.textContent).toBe(
       '응답 보기',
     )
-    const empty = render(
-      <MonitorForm initial={{ ...initial, peek: '', values }} {...props} />,
+  })
+
+  it('says when the answer is cut, not JSON, empty or missing', () => {
+    const long = JSON.stringify({ text: '가'.repeat(3000) })
+    expect(show({ body: long, failure: null }).textContent).toContain(
+      '앞 4KB만 보여 줍니다',
+    )
+    const html = show({ body: '<html>', failure: null })
+    expect(html.textContent).toContain('응답이 JSON이 아닙니다')
+    expect(html.querySelector('pre')?.textContent).toBe('<html>')
+    expect(
+      show({ body: '', failure: null }).querySelector('pre')?.textContent,
+    ).toBe('(빈 응답)')
+    const failed = show({ body: null, failure: '연결 거부' })
+    expect(failed.querySelector('[role=alert]')?.textContent).toBe('연결 거부')
+  })
+
+  it('needs an address before [응답 보기]', async () => {
+    const container = render(
+      <MonitorForm
+        initial={{ ...initial, values: { ...values, target: '' } }}
+        {...props}
+      />,
     ).container
-    expect(empty.querySelector('pre')?.textContent).toBe('(빈 응답)')
+    const peek = container.querySelector(
+      'button[value=peek]',
+    ) as HTMLButtonElement
+    expect(peek.disabled).toBe(true)
+    const target = container.querySelector(
+      'input[name="target"]',
+    ) as HTMLInputElement
+    target.value = 'https://a.kr'
+    fireEvent.input(target)
+    expect(peek.disabled).toBe(false)
+    // Pressed: it asks once and opens the box.
+    post.mockResolvedValueOnce({
+      data: { body: '{"status":"none"}', ok: true, testedAt: '' },
+    })
+    await act(async () => {
+      fireEvent.click(peek)
+    })
+    expect(
+      container.querySelector('section[aria-label="받은 응답"] output')
+        ?.textContent,
+    ).toBe('꺼낸 값: none')
   })
 })
 

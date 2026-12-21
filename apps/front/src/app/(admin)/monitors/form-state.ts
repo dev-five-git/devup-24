@@ -1,3 +1,4 @@
+import type { Peek } from '@/lib/json-peek'
 import type { FieldErrors, MonitorValues } from '@/lib/monitor-form'
 
 /** One line of 시험 결과 (05-2 4:4311): green on success, red with 실패 이유 on failure. */
@@ -20,8 +21,8 @@ export interface MonitorFormState {
   /** A refusal not tied to one field, shown above the form. */
   message: string | null
   test: TestLine | null
-  /** The body [응답 보기] brought back (05-3), laid out; null until it is pressed. */
-  peek: string | null
+  /** What [응답 보기] brought back (05-3): the answer, or why there was none. */
+  peek: Peek | null
   /**
    * Counts answers. The form is drawn anew for each, because a select keeps the default
    * it was first drawn with when React resets the form after an action (05-6 keeps values).

@@ -164,8 +164,10 @@ export function IncidentTable({
                   </Text>
                 </Box>
                 <Box as="td" p="0" pl="12px">
+                  {/* One line with … ; the whole reason on hover (06 검수 19:01). */}
                   <Text
                     color="$textDefault"
+                    display="block"
                     overflow="hidden"
                     textOverflow="ellipsis"
                     title={i.cause ?? '접속 실패'}

@@ -1,8 +1,12 @@
-import { Box, Flex, Text, VStack } from '@devup-ui/react'
+'use client'
+
+import { Box, Flex, VStack } from '@devup-ui/react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
+import type { Peek } from '@/lib/json-peek'
 import {
   type FieldErrors,
   JSON_OPERATORS,
@@ -10,6 +14,7 @@ import {
 } from '@/lib/monitor-form'
 
 import { FormCard } from './FormCard'
+import { PeekBox } from './PeekBox'
 
 /**
  * 응답 값 확인 (SCR-05-3 11:11817): where the value sits in the JSON answer, and how it must
@@ -24,16 +29,32 @@ export function JsonFields({
 }: {
   values: MonitorValues
   errors: FieldErrors
-  /** The body [응답 보기] brought back, laid out; null before it is pressed. */
-  preview: string | null
+  /** What [응답 보기] brought back; null before it is pressed. */
+  preview: Peek | null
   pending: boolean
 }) {
+  const [path, setPath] = useState(values.jsonPath)
+  // Shown once it came back; [응답 접기] folds it without asking again.
+  const [open, setOpen] = useState(preview !== null)
+  const [hasTarget, setHasTarget] = useState(values.target.trim() !== '')
+  const card = useRef<HTMLDivElement>(null)
+  // [응답 보기] needs an address: it follows 주소 as it is typed (명세 11:13604).
+  useEffect(() => {
+    const target = card.current
+      ?.closest('form')
+      ?.querySelector<HTMLInputElement>('[name="target"]')
+    if (!target) return
+    const typed = () => setHasTarget(target.value.trim() !== '')
+    target.addEventListener('input', typed)
+    return () => target.removeEventListener('input', typed)
+  }, [])
+  const shown = open && preview !== null
   return (
     <FormCard
       description="응답 코드가 정상이면 응답 속 값을 꺼내 기대값과 비교합니다."
       title="응답 값 확인"
     >
-      <VStack gap="8px">
+      <VStack ref={card} gap="8px">
         <Flex alignItems="flex-start" gap="8px">
           <Box flex="1" minW="0">
             <TextField
@@ -42,52 +63,36 @@ export function JsonFields({
               helper="점(.)으로 잇습니다. 예: status.indicator, items.0.name"
               label="값 위치"
               name="jsonPath"
+              onInput={(e) => setPath((e.target as HTMLInputElement).value)}
               w="100%"
             />
           </Box>
           {/* Sits on the input line: the label above the field is 20px and the gap 8px. */}
           <Box pt="28px">
-            <Button
-              disabled={pending}
-              icon="eye"
-              name="intent"
-              type="submit"
-              value="peek"
-              variant="secondary"
-            >
-              응답 보기
-            </Button>
+            {shown ? (
+              <Button
+                icon="caret-up"
+                onClick={() => setOpen(false)}
+                variant="secondary"
+              >
+                응답 접기
+              </Button>
+            ) : (
+              <Button
+                disabled={pending || !hasTarget}
+                icon="eye"
+                name="intent"
+                onClick={() => setOpen(true)}
+                type="submit"
+                value="peek"
+                variant="secondary"
+              >
+                응답 보기
+              </Button>
+            )}
           </Box>
         </Flex>
-        {preview !== null && (
-          <VStack
-            aria-label="받은 응답"
-            as="section"
-            bg="$subtle"
-            borderRadius="8px"
-            gap="6px"
-            p="12px"
-          >
-            <Text color="$sub" typography="devup24Caption12Medium">
-              받은 응답 (앞 4KB)
-            </Text>
-            <Box
-              as="pre"
-              color="$textDefault"
-              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-              fontSize="12px"
-              lineHeight="18px"
-              m="0"
-              maxH="240px"
-              overflow="auto"
-              tabIndex={0}
-              whiteSpace="pre-wrap"
-              wordBreak="break-all"
-            >
-              {preview || '(빈 응답)'}
-            </Box>
-          </VStack>
-        )}
+        {shown && <PeekBox path={path} peek={preview} />}
       </VStack>
       <Flex gap="16px">
         <SelectField

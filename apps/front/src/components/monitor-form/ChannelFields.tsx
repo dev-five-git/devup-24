@@ -1,9 +1,9 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Checkbox } from '@/components/common/Checkbox'
-import { TextLink } from '@/components/common/TextLink'
 
 import { FormCard } from './FormCard'
+import { NewChannelLink } from './NewChannelLink'
 
 export interface ChannelChoice {
   id: number
@@ -50,14 +50,7 @@ export function ChannelFields({
         ))}
       </VStack>
       <Flex>
-        <TextLink
-          external
-          href="/channels/new"
-          icon="plus"
-          iconPosition="start"
-        >
-          알림 채널 새로 만들기
-        </TextLink>
+        <NewChannelLink />
       </Flex>
     </FormCard>
   )

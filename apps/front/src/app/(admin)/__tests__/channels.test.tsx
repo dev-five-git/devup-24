@@ -33,6 +33,8 @@ mock.module('next/navigation', () => ({
 }))
 
 const { default: ChannelsPage } = await import('../channels/page')
+const { NewChannelLink } =
+  await import('@/components/monitor-form/NewChannelLink')
 const actions = await import('../channels/actions')
 const { lastSent } = await import('@/lib/channels')
 
@@ -709,5 +711,42 @@ describe('channel actions', () => {
         NOW,
       ),
     ).toBe('실패 · 10:00 · 보내지 못함')
+  })
+})
+
+describe('[알림 채널 새로 만들기 ↗] from 05', () => {
+  it('opens 종류 고르기 at once on /channels?new=1', async () => {
+    serve(api)
+    render(await ChannelsPage({ searchParams: Promise.resolve({ new: '1' }) }))
+    expect(dialog()?.textContent).toContain('어디로 알림을 받을까요?')
+  })
+
+  it('opens a new tab with ↗ and loads the list again on coming back', () => {
+    const { container, unmount } = render(<NewChannelLink />)
+    const link = container.querySelector('a') as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('/channels?new=1')
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.querySelector('[style*="arrow-up-right"]')).not.toBeNull()
+    // Coming back without having gone does nothing.
+    window.dispatchEvent(new Event('focus'))
+    expect(refresh).not.toHaveBeenCalled()
+    link.addEventListener('click', (e) => e.preventDefault())
+    fireEvent.click(link)
+    const state = (v: string) =>
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => v,
+      })
+    state('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(refresh).not.toHaveBeenCalled()
+    state('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(refresh).toHaveBeenCalledTimes(1)
+    // Once only per trip.
+    window.dispatchEvent(new Event('focus'))
+    expect(refresh).toHaveBeenCalledTimes(1)
+    delete (document as { visibilityState?: string }).visibilityState
+    unmount()
   })
 })

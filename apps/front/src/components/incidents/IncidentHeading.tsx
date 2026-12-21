@@ -73,7 +73,7 @@ export function IncidentHeading({
           <Text as="h2" m="0" typography="devup24Heading24Bold">
             {incident.monitorName}
           </Text>
-          <Icon bg="$link" name="arrow-up-right" size="20px" />
+          <Icon bg="$link" name="caret-right" size="20px" />
         </Flex>
         <IncidentBadge open={!incident.resolvedAt} />
         <Flex flex="1" />

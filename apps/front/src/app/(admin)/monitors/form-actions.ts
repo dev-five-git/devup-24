@@ -223,7 +223,9 @@ export async function monitorAction(
       body.requestHeaders = { ...body.requestHeaders, Authorization: header }
   }
   if (testing) {
-    const result = await api.post('/api/monitors/test', { body })
+    // [응답 보기] asks before a name is typed; the API wants one, so the address stands in.
+    const tried = body.name.trim() ? body : { ...body, name: values.target }
+    const result = await api.post('/api/monitors/test', { body: tried })
     if (!result.data)
       return {
         ...problem(result.error),
@@ -237,7 +239,16 @@ export async function monitorAction(
       message: null,
       ...(intent === 'peek'
         ? // [응답 보기] shows the body only; the last 시험 결과 stays as it was.
-          { peek: result.data.bodyPreview ?? '', test: prev.test }
+          {
+            peek: {
+              body: result.data.body ?? null,
+              failure:
+                result.data.body == null
+                  ? (result.data.summary ?? '응답을 받지 못했습니다')
+                  : null,
+            },
+            test: prev.test,
+          }
         : { peek: prev.peek, test: testLine(values, result.data) }),
       values,
       version,

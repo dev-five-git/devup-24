@@ -54,16 +54,17 @@ export function IncidentChecks({
     >
       {checks.map((c) =>
         c.skipped ? (
+          // 생략 줄 (명세 11:14797): the table's width, 40 high, subtle, centred caption.
           <Box
             key={`gap-${c.checkedAt}`}
             as="tr"
             bg="$subtle"
             borderTop="solid 1px $borderDefault"
-            h="44px"
+            h="40px"
           >
-            <Box as="td" colSpan={COLUMNS.length} p="0" pl="24px">
-              <Text color="$sub" typography="devup24Body14Regular">
-                {`… 이 사이 확인 ${c.skipped}번은 생략했습니다`}
+            <Box as="td" colSpan={COLUMNS.length} p="0" textAlign="center">
+              <Text color="$sub" typography="devup24Caption12Medium">
+                {`이 사이 확인 ${c.skipped}번은 생략했습니다`}
               </Text>
             </Box>
           </Box>

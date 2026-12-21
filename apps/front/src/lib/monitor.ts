@@ -2,6 +2,10 @@ import { type Period, periodOf, PERIODS } from '@/components/monitor/periods'
 import { serverApi } from '@/lib/api'
 import { offsetMinutes } from '@/lib/timezone'
 
+/** Rows Mobile 360 shows before 더 보기, and how many each press adds (04-M 11:11364). */
+export const MOBILE_ROWS = 4
+export const MOBILE_MORE = 10
+
 export interface MonitorQuery {
   period?: string
   page?: string
@@ -10,7 +14,7 @@ export interface MonitorQuery {
   created?: string
   /** Set by 감시 대상 수정 (05-7) after saving. */
   saved?: string
-  /** Mobile 360 확인 기록 더 보기: the whole page of checks. */
+  /** Mobile 360 확인 기록 더 보기 pressed N times: 10 more rows each (04-M). */
   more?: string
 }
 
@@ -20,6 +24,7 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
   const period = periodOf(query.period)
   const page = Math.max(1, Number(query.page) || 1)
   const failedOnly = query.failed === '1'
+  const more = Math.max(0, Math.floor(Number(query.more) || 0))
   const [me, detail, settings] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/monitors/{id}', { params: { id } }),
@@ -28,10 +33,15 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
   if (!detail.data) return null
   const timezone = settings.data?.timezone ?? 'Asia/Seoul'
   const now = new Date()
-  const [history, incidents, impact, response] = await Promise.all([
+  const [history, mobile, incidents, impact, response] = await Promise.all([
     api.get('/api/monitors/{id}/history', {
       params: { id },
       query: { failedOnly, page },
+    }),
+    // Mobile 360 lists the latest checks, 4 and 10 more a press; the PC table pages on its own.
+    api.get('/api/monitors/{id}/history', {
+      params: { id },
+      query: { page: 1, pageSize: MOBILE_ROWS + MOBILE_MORE * more },
     }),
     api.get('/api/incidents', { query: { days: 90, monitorId: id } }),
     api.get('/api/monitors/{id}/impact', { params: { id } }),
@@ -44,7 +54,13 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
     ...response,
     created: query.created === '1',
     saved: query.saved === '1',
-    more: query.more === '1',
+    more,
+    mobileHistory: mobile.data ?? {
+      items: [],
+      page: 1,
+      pageSize: MOBILE_ROWS,
+      total: 0,
+    },
     detail: detail.data,
     failedOnly,
     history: history.data ?? { items: [], page, pageSize: 10, total: 0 },

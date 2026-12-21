@@ -43,6 +43,7 @@ export function ChannelsScreen({
   timezone,
   now,
   preview,
+  startPicking = false,
 }: {
   /** null: the list could not be loaded. */
   channels: Channel[] | null
@@ -51,9 +52,13 @@ export function ChannelsScreen({
   timezone: string
   now: string
   preview: { when: string; zone: string }
+  /** Opened from [알림 채널 새로 만들기 ↗] of 05 (/channels?new=1): 종류 고르기 at once. */
+  startPicking?: boolean
 }) {
   const router = useRouter()
-  const [open, setOpen] = useState<Open>({ what: 'none' })
+  const [open, setOpen] = useState<Open>(
+    startPicking ? { what: 'pick' } : { what: 'none' },
+  )
   const [smtpOpen, setSmtpOpen] = useState(false)
   const [linked, setLinked] = useState<LinkedMonitor[] | null | undefined>(
     undefined,

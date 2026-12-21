@@ -5,7 +5,12 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { loadChannels } from '@/lib/channels'
 
 /** /channels 알림 채널 (SCR-07 11:14802 ~ 07-6 11:17004, 명세 11:17348). */
-export default async function ChannelsPage() {
+export default async function ChannelsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ new?: string }>
+} = {}) {
+  const query = (await searchParams) ?? {}
   const data = await loadChannels()
   return (
     <>
@@ -17,6 +22,7 @@ export default async function ChannelsPage() {
           now={data.now.toISOString()}
           preview={data.preview}
           smtp={data.smtp}
+          startPicking={query.new === '1'}
           timezone={data.timezone}
         />
       </VStack>

@@ -151,12 +151,13 @@ export default async function MonitorPage({
         )}
         <Box display={['block', null, null, null, 'none']}>
           <MobileRecentChecks
-            items={data.history.items}
+            items={data.mobileHistory.items}
             job={job}
             monitorId={m.id}
             more={data.more}
             now={data.now}
             timezone={data.timezone}
+            total={data.mobileHistory.total}
           />
         </Box>
         <Box display={['none', null, null, null, 'block']}>

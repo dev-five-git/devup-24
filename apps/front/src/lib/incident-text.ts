@@ -4,6 +4,7 @@ import {
   dayTime,
   duration,
   ongoingFor,
+  span,
 } from '@/components/monitor/format'
 import { zonedParts } from '@/lib/timezone'
 
@@ -70,7 +71,10 @@ export interface DeliveryLine {
   success: boolean
   attempt: number
   reason?: string | null
-  retryInMinutes?: number | null
+  /** The wait the sender really uses before the next try (60 → 1분 뒤). */
+  retryInSeconds?: number | null
+  /** The last try failed too. */
+  gaveUp?: boolean
 }
 
 const TITLES: Record<string, string> = {
@@ -82,7 +86,8 @@ const TITLES: Record<string, string> = {
 
 /**
  * 보낸 알림 내용 (11:14187): what was sent ("[장애] 고객 문의 폼 API", "[회복] … (지속 4분)"),
- * "다시 보내기 1번째에 성공", or why it failed and when it goes again.
+ * "다시 보내기 1번째에 성공", or why it failed and when it goes again (1분 뒤, 5분 뒤), or that
+ * both tries failed (명세 11:14797).
  */
 export function deliveryText(
   d: DeliveryLine,
@@ -91,9 +96,9 @@ export function deliveryText(
 ): string {
   if (!d.success) {
     const reason = d.reason ?? '보내지 못함'
-    return d.retryInMinutes
-      ? `${reason} · ${d.retryInMinutes}분 뒤 다시 보냄`
-      : reason
+    if (d.retryInSeconds)
+      return `${reason} · ${span(d.retryInSeconds)} 뒤 다시 보냄`
+    return d.gaveUp ? `${reason} · 다시 보내기 2번 모두 실패` : reason
   }
   if (d.attempt > 1) return `다시 보내기 ${d.attempt - 1}번째에 성공`
   const title = `${TITLES[d.event] ?? '[알림]'} ${monitorName}`
