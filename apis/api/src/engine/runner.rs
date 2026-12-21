@@ -310,6 +310,7 @@ async fn apply(
         message: Set(outcome.message.clone()),
         in_maintenance: Set(m.status == MonitorStatus::Maintenance),
         status: Set(Some(next.status.to_value())),
+        summary: Set(outcome.headline()),
         ..Default::default()
     }
     .insert(&txn)

@@ -336,6 +336,47 @@ check(
     r.json.points.length >= 1,
   r.json && r.json.bucketSeconds,
 )
+check(
+  'detail has the 24h average response time',
+  typeof (await call('GET', '/api/monitors/' + m1)).json?.uptime
+    ?.avgLatency24h === 'number',
+)
+r = await call('GET', '/api/monitors/' + m2 + '/history')
+check(
+  'history: newest first, ten per page, failure reason not the raw error',
+  r.status === 200 &&
+    r.json.pageSize === 10 &&
+    r.json.total >= 1 &&
+    r.json.items[0].ok === false &&
+    r.json.items[0].text === '연결 거부',
+  r.json && r.json.items && r.json.items[0],
+)
+r = await call('GET', '/api/monitors/' + m1 + '/history?failedOnly=true')
+check(
+  'history: failures only',
+  r.status === 200 && r.json.total === 0 && r.json.items.length === 0,
+  r.json,
+)
+r = await call('GET', '/api/monitors/' + m2 + '/daily?days=7&offsetMinutes=540')
+check(
+  'daily: seven local days, today marked by the outage',
+  r.status === 200 &&
+    r.json.days.length === 7 &&
+    r.json.days.at(-1).incidentSeconds > 0 &&
+    r.json.incidentCount === 1 &&
+    r.json.uptime === 0 &&
+    typeof r.json.firstCheckedAt === 'string',
+  r.json && { count: r.json.incidentCount, last: r.json.days?.at(-1) },
+)
+r = await call('GET', '/api/monitors/' + m2 + '/impact')
+check(
+  'delete impact counts',
+  r.status === 200 &&
+    r.json.checks >= 1 &&
+    r.json.incidents === 1 &&
+    r.json.statusPages === 0,
+  r.json,
+)
 r = await call('GET', '/api/events?customerId=' + customerId)
 check(
   'events feed has down',

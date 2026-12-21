@@ -7,7 +7,7 @@ use chrono::{DateTime, Duration, Utc};
 use garde::Validate;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, IntoActiveModel, PaginatorTrait,
-    QueryFilter, QueryOrder, Set, TransactionTrait,
+    QueryFilter, QueryOrder, QuerySelect, Set, TransactionTrait,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -17,13 +17,16 @@ use vespera::axum::extract::{Path, Query, State};
 use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
+use crate::engine::check::FAILED;
 use crate::engine::check::{CheckSpec, KeywordRule, parse_accepted};
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
+use crate::models::status_page_monitor;
 use crate::models::{
     check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
 };
+use crate::services::stats::{self, CheckRow, Day, Span};
 use crate::services::{self, RecentCheck};
 use crate::utils::AppState;
 
@@ -453,6 +456,8 @@ pub struct Uptime {
     pub h24: Option<f64>,
     pub d7: Option<f64>,
     pub d30: Option<f64>,
+    /// Average response time of the last 24 hours' successful checks (SCR-04 24시간 평균).
+    pub avg_latency_24h: Option<i32>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -535,10 +540,23 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
             started_at: i.started_at.with_timezone(&Utc),
             cause: i.cause,
         });
+    let latencies: Vec<i32> = check_result::Entity::find()
+        .select_only()
+        .column(check_result::Column::LatencyMs)
+        .filter(check_result::Column::MonitorId.eq(id))
+        .filter(check_result::Column::Ok.eq(true))
+        .filter(check_result::Column::CheckedAt.gte((now - Duration::hours(24)).fixed_offset()))
+        .into_tuple::<Option<i32>>()
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .flatten()
+        .collect();
     let uptime = Uptime {
         h24: services::uptime(&state.db, id, now - Duration::hours(24)).await?,
         d7: services::uptime(&state.db, id, now - Duration::days(7)).await?,
         d30: services::uptime(&state.db, id, now - Duration::days(30)).await?,
+        avg_latency_24h: stats::average_latency(&latencies),
     };
     Ok(MonitorDetail {
         heartbeat_path: m.heartbeat_token.as_ref().map(|t| format!("/api/push/{t}")),
@@ -915,6 +933,214 @@ pub async fn checks(
     Ok(Json(ChecksResponse {
         bucket_seconds: 3600,
         points: bucket_hourly(&tuples),
+    }))
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryQuery {
+    /// From 1. Default 1.
+    pub page: Option<u64>,
+    /// 실패만 보기.
+    pub failed_only: Option<bool>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryItem {
+    pub checked_at: DateTime<Utc>,
+    pub ok: bool,
+    pub latency_ms: Option<i32>,
+    /// 내용: the result of a success, 실패 이유 문구 of a failure (never the raw error).
+    pub text: String,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryPage {
+    pub items: Vec<HistoryItem>,
+    pub page: u64,
+    pub page_size: u64,
+    pub total: u64,
+}
+
+pub const HISTORY_PAGE_SIZE: u64 = 10;
+
+/// SCR-04 최근 확인 기록: newest first, ten per page, optionally failures only.
+#[vespera::route(get, path = "/{id}/history", tags = ["monitors"], error_status = [404])]
+pub async fn history(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Query(q): Query<HistoryQuery>,
+) -> ApiResult<HistoryPage> {
+    monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let mut query = check_result::Entity::find().filter(check_result::Column::MonitorId.eq(id));
+    if q.failed_only == Some(true) {
+        query = query.filter(check_result::Column::Ok.eq(false));
+    }
+    let pages = query
+        .order_by_desc(check_result::Column::CheckedAt)
+        .order_by_desc(check_result::Column::Id)
+        .paginate(&state.db, HISTORY_PAGE_SIZE);
+    let total = pages.num_items().await?;
+    let page = q.page.unwrap_or(1).max(1);
+    let items = pages
+        .fetch_page(page - 1)
+        .await?
+        .into_iter()
+        .map(|r| HistoryItem {
+            text: r.summary.unwrap_or_else(|| {
+                if r.ok {
+                    r.message.unwrap_or_default()
+                } else {
+                    FAILED.to_string()
+                }
+            }),
+            checked_at: r.checked_at.with_timezone(&Utc),
+            ok: r.ok,
+            latency_ms: r.latency_ms,
+        })
+        .collect();
+    Ok(Json(HistoryPage {
+        items,
+        page,
+        page_size: HISTORY_PAGE_SIZE,
+        total,
+    }))
+}
+
+#[derive(Debug, Deserialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyQuery {
+    /// 7, 30 or 90 (1 to 90). Default 30.
+    pub days: Option<i64>,
+    /// The install's UTC offset in minutes for local days, e.g. 540 for Asia/Seoul. Default 0.
+    pub offset_minutes: Option<i32>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DailyView {
+    /// Oldest first, ending today.
+    pub days: Vec<Day>,
+    /// "90일 가용률 99.96%".
+    pub uptime: Option<f64>,
+    /// "장애 2번, 합계 18분".
+    pub incident_count: u32,
+    pub incident_seconds: i64,
+    /// 기록 시작일: the first check ever recorded.
+    pub first_checked_at: Option<DateTime<Utc>>,
+}
+
+/// SCR-04 for 7 days and more (04-5): one bar per local day and the daily average response time.
+#[vespera::route(get, path = "/{id}/daily", tags = ["monitors"], error_status = [404])]
+pub async fn daily(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Query(q): Query<DailyQuery>,
+) -> ApiResult<DailyView> {
+    monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let days = q.days.unwrap_or(30).clamp(1, 90);
+    let offset = chrono::FixedOffset::east_opt(q.offset_minutes.unwrap_or(0).clamp(-840, 840) * 60)
+        .ok_or_else(|| ApiError::invalid("시간대가 맞지 않습니다"))?;
+    let now = Utc::now();
+    let from = now - Duration::days(days + 1);
+    let checks: Vec<CheckRow> = check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(id))
+        .filter(check_result::Column::CheckedAt.gte(from.fixed_offset()))
+        .order_by_asc(check_result::Column::CheckedAt)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .map(|r| CheckRow {
+            checked_at: r.checked_at.with_timezone(&Utc),
+            ok: r.ok,
+            latency_ms: r.latency_ms,
+            in_maintenance: r.in_maintenance,
+        })
+        .collect();
+    let spans: Vec<Span> = incident::Entity::find()
+        .filter(incident::Column::MonitorId.eq(id))
+        .filter(
+            sea_orm::Condition::any()
+                .add(incident::Column::ResolvedAt.is_null())
+                .add(incident::Column::ResolvedAt.gte(from.fixed_offset())),
+        )
+        .order_by_asc(incident::Column::StartedAt)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .map(|i| Span {
+            started_at: i.started_at.with_timezone(&Utc),
+            resolved_at: i.resolved_at.map(|t| t.with_timezone(&Utc)),
+        })
+        .collect();
+    let day_list = stats::daily(&checks, &spans, offset, days, now);
+    // Outages that touch the shown days ("장애 2번").
+    let window_start = day_list
+        .first()
+        .and_then(|d| chrono::NaiveDate::parse_from_str(&d.date, "%Y-%m-%d").ok())
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .and_then(|t| t.and_local_timezone(offset).single())
+        .map_or(from, |t| t.with_timezone(&Utc));
+    let in_range = spans
+        .iter()
+        .filter(|s| s.resolved_at.unwrap_or(now) > window_start)
+        .count();
+    let range_start = now - Duration::days(days);
+    let in_window: Vec<CheckRow> = checks
+        .into_iter()
+        .filter(|c| c.checked_at >= range_start)
+        .collect();
+    let first_checked_at = check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(id))
+        .order_by_asc(check_result::Column::CheckedAt)
+        .one(&state.db)
+        .await?
+        .map(|r| r.checked_at.with_timezone(&Utc));
+    Ok(Json(DailyView {
+        uptime: stats::overall_uptime(&in_window),
+        incident_count: u32::try_from(in_range).unwrap_or(u32::MAX),
+        incident_seconds: day_list.iter().map(|d| d.incident_seconds).sum(),
+        days: day_list,
+        first_checked_at,
+    }))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteImpact {
+    pub checks: u64,
+    pub incidents: u64,
+    pub status_pages: u64,
+}
+
+/// SCR-04-6: what deleting the monitor removes with it.
+#[vespera::route(get, path = "/{id}/impact", tags = ["monitors"], error_status = [404])]
+pub async fn impact(State(state): State<AppState>, Path(id): Path<i32>) -> ApiResult<DeleteImpact> {
+    monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    Ok(Json(DeleteImpact {
+        checks: check_result::Entity::find()
+            .filter(check_result::Column::MonitorId.eq(id))
+            .count(&state.db)
+            .await?,
+        incidents: incident::Entity::find()
+            .filter(incident::Column::MonitorId.eq(id))
+            .count(&state.db)
+            .await?,
+        status_pages: status_page_monitor::Entity::find()
+            .filter(status_page_monitor::Column::MonitorId.eq(id))
+            .count(&state.db)
+            .await?,
     }))
 }
 

@@ -1,6 +1,7 @@
 //! Query helpers shared by routes (kept out of src/routes so vespera does not mount them).
 
 pub mod settings;
+pub mod stats;
 pub mod update;
 
 use std::collections::HashMap;

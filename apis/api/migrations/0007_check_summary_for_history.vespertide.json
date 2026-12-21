@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "What screens show for this check (SCR-04 최근 확인 기록 내용): 실패 이유 문구 for a failure, the result for a success. message keeps the raw detail. null on rows written before this column.",
+        "name": "summary",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "check_result",
+      "type": "add_column"
+    }
+  ],
+  "comment": "check summary for history",
+  "created_at": "2026-12-21T07:06:55Z",
+  "id": "3ffe0957-1f6d-482d-acb4-be060715c5c5",
+  "version": 7
+}
