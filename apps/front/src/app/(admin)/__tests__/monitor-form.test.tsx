@@ -37,6 +37,7 @@ const { MonitorForm } = await import('@/components/monitor-form/MonitorForm')
 const { blankValues } = await import('@/lib/monitor-form')
 const { SelectField } = await import('@/components/common/SelectField')
 const { TextAreaField } = await import('@/components/common/TextAreaField')
+const { resultNote } = await import('@/components/monitor-form/result-note')
 const { TestResultBox } =
   await import('@/components/monitor-form/TestResultBox')
 
@@ -66,6 +67,7 @@ const filled: [string, string][] = [
 const initial = {
   errors: {},
   message: null,
+  peek: null,
   test: null,
   values: blankValues('http', []),
   version: 0,
@@ -83,7 +85,16 @@ beforeEach(() => {
 describe('monitorAction (SCR-05)', () => {
   it('keeps every value and says what to fix (05-6)', async () => {
     const state = await monitorAction(
-      { ...initial, test: { at: '', ok: true, text: '성공' } },
+      {
+        ...initial,
+        test: {
+          at: '',
+          lead: null,
+          ok: true,
+          text: '성공',
+          verb: '접속' as const,
+        },
+      },
       form([
         ['kind', 'http'],
         ['name', ''],
@@ -102,7 +113,16 @@ describe('monitorAction (SCR-05)', () => {
     expect(state.test).not.toBeNull()
     expect(post).not.toHaveBeenCalled()
     const tried = await monitorAction(
-      { ...initial, test: { at: '', ok: true, text: '성공' } },
+      {
+        ...initial,
+        test: {
+          at: '',
+          lead: null,
+          ok: true,
+          text: '성공',
+          verb: '접속' as const,
+        },
+      },
       form([...filled.slice(0, 2), ['intent', 'test']]),
     )
     expect(tried.test).toBeNull()
@@ -125,8 +145,10 @@ describe('monitorAction (SCR-05)', () => {
     expect(post.mock.calls[0][0]).toBe('/api/monitors/test')
     expect(ok.test).toEqual({
       at: '2026-12-21T05:05:41Z',
+      lead: null,
       ok: true,
       text: '성공 · 응답 코드 200 · 127ms · 인증서 만료 152일 남음',
+      verb: '접속',
     })
     post.mockResolvedValueOnce({
       data: { latencyMs: 0, ok: true, testedAt: '2026-12-21T05:05:41Z' },
@@ -298,8 +320,9 @@ describe('/monitors/new', () => {
       (container.querySelector('input[name=customerId]') as HTMLInputElement)
         .value,
     ).toBe('1')
-    // Ping has no address on the web form part and no 고급 설정 yet.
-    expect(container.querySelector('input[name=target]')).toBeNull()
+    // Ping asks for 서버 주소 in its own card (05-5-3), and has no 고급 설정.
+    expect(container.querySelector('input[name=target]')).not.toBeNull()
+    expect(container.textContent).toContain('보낼 횟수')
     expect(container.textContent).not.toContain('고급 설정')
   })
 })
@@ -484,7 +507,13 @@ describe('form parts', () => {
   it('draws a failed test red', () => {
     const { container } = render(
       <TestResultBox
-        test={{ at: '', ok: false, text: '실패 · 연결 거부' }}
+        test={{
+          at: '',
+          lead: null,
+          ok: false,
+          text: '실패 · 연결 거부',
+          verb: '접속',
+        }}
         time="14:05:41"
       />,
     )
@@ -512,5 +541,446 @@ describe('form parts', () => {
       render(<TextAreaField helper="2000자까지" label="설명" />).container
         .textContent,
     ).toContain('2000자까지')
+  })
+})
+
+describe('지금 시험 by kind (05-3 ~ 05-5-3)', () => {
+  const base: [string, string][] = [
+    ['customerId', '1'],
+    ['name', '대상'],
+    ['intervalSeconds', '60'],
+    ['timeoutSeconds', '30'],
+    ['failureThreshold', '3'],
+    ['recoveryThreshold', '2'],
+    ['intent', 'test'],
+  ]
+  const at = '2026-12-21T05:05:41Z'
+  async function tryKind(fields: [string, string][], data: object) {
+    post.mockResolvedValueOnce({ data: { testedAt: at, ...data } })
+    return (await monitorAction(initial, form([...base, ...fields]))).test
+  }
+
+  it('DNS: the first answer, how many came, and 조회', async () => {
+    const dns: [string, string][] = [
+      ['kind', 'dns'],
+      ['target', 'devfive.kr'],
+      ['dnsResolver', '1.1.1.1'],
+    ]
+    expect(
+      await tryKind(dns, {
+        latencyMs: 35,
+        observed: ['211.45.12.30'],
+        ok: true,
+      }),
+    ).toEqual({
+      at,
+      lead: 'A 레코드 1개를 받았습니다.',
+      ok: true,
+      text: '성공 · 211.45.12.30 · 35ms',
+      verb: '조회',
+    })
+    const mx = await tryKind([...dns, ['dnsRecordType', 'mx']], {
+      latencyMs: 12,
+      observed: ['10 a.mx.', '20 b.mx.', '30 c.mx.'],
+      ok: true,
+    })
+    expect(mx?.text).toBe('성공 · 10 a.mx. 외 2개 · 12ms')
+    expect(mx?.lead).toBe('MX 레코드 3개를 받았습니다.')
+    expect((await tryKind(dns, { ok: true }))?.text).toBe('성공')
+  })
+
+  it('포트: 연결됨 and where it connected, without a time line', async () => {
+    expect(
+      await tryKind(
+        [
+          ['kind', 'port'],
+          ['target', 'mail.devfive.kr'],
+          ['port', '587'],
+        ],
+        { latencyMs: 21, ok: true },
+      ),
+    ).toEqual({
+      at,
+      lead: 'mail.devfive.kr:587에 연결했습니다. 데이터는 보내지 않습니다.',
+      ok: true,
+      text: '성공 · 연결됨 · 21ms',
+      verb: null,
+    })
+  })
+
+  it('Ping: 응답 n/m, also when nothing answered', async () => {
+    const ping: [string, string][] = [
+      ['kind', 'ping'],
+      ['target', '10.0.0.12'],
+      ['pingCount', '3'],
+    ]
+    expect(
+      await tryKind(ping, { latencyMs: 2, ok: true, replies: 1, sent: 1 }),
+    ).toMatchObject({
+      lead: '10.0.0.12 서버가 응답했습니다.',
+      text: '성공 · 응답 1/1 · 2ms',
+      verb: null,
+    })
+    expect(
+      (
+        await tryKind(ping, {
+          ok: false,
+          replies: 0,
+          sent: 3,
+          summary: '응답 없음',
+        })
+      )?.text,
+    ).toBe('실패 · 응답 없음 · 응답 0/3')
+    expect(
+      (await tryKind(ping, { ok: false, sent: 2, summary: '응답 없음' }))?.text,
+    ).toBe('실패 · 응답 없음 · 응답 0/2')
+    expect(await tryKind(ping, { ok: false })).toMatchObject({
+      lead: null,
+      text: '실패 · 접속 실패',
+    })
+  })
+
+  it('JSON: the value found, said by 비교 방법', async () => {
+    const json: [string, string][] = [
+      ['kind', 'json'],
+      ['target', 'https://api.golden5.kr/health'],
+      ['jsonPath', 'status.indicator'],
+      ['jsonExpected', 'none'],
+    ]
+    expect(
+      await tryKind(json, {
+        latencyMs: 141,
+        observed: ['none'],
+        ok: true,
+        statusCode: 200,
+      }),
+    ).toEqual({
+      at,
+      lead: '꺼낸 값이 기대값과 같습니다 (none).',
+      ok: true,
+      text: '성공 · 응답 코드 200 · 141ms',
+      verb: '접속',
+    })
+    const leads = {
+      contains: '꺼낸 값에 기대값이 들어 있습니다 (none).',
+      ne: '꺼낸 값이 기대값과 다릅니다 (none).',
+    }
+    for (const [op, lead] of Object.entries(leads))
+      expect(
+        (
+          await tryKind([...json, ['jsonOperator', op]], {
+            observed: ['none'],
+            ok: true,
+          })
+        )?.lead,
+      ).toBe(lead)
+    const numbers: [string, string][] = [
+      ...json.slice(0, 3),
+      ['jsonExpected', '3'],
+    ]
+    expect(
+      (
+        await tryKind([...numbers, ['jsonOperator', 'gt']], {
+          observed: ['5'],
+          ok: true,
+        })
+      )?.lead,
+    ).toBe('꺼낸 값이 기대값보다 큽니다 (5).')
+    expect(
+      (await tryKind([...numbers, ['jsonOperator', 'lt']], { ok: true }))?.lead,
+    ).toBe('꺼낸 값이 기대값보다 작습니다 ().')
+    expect(
+      (
+        await tryKind([...json, ['jsonOperator', 'between']], {
+          observed: ['x'],
+          ok: true,
+        })
+      )?.lead,
+    ).toBe('꺼낸 값이 기대값과 같습니다 (x).')
+  })
+
+  it('웹 with 응답 글자 확인: what was found joins the headline (05-2-2)', async () => {
+    expect(
+      (
+        await tryKind(
+          [
+            ['kind', 'http'],
+            ['target', 'https://studio.braillify.kr/login'],
+            ['keyword', '로그인'],
+          ],
+          {
+            latencyMs: 310,
+            message: '‘로그인’ 글자를 찾았습니다',
+            ok: true,
+            statusCode: 200,
+          },
+        )
+      )?.text,
+    ).toBe('성공 · 응답 코드 200 · 310ms · ‘로그인’ 글자를 찾았습니다')
+  })
+})
+
+describe('응답 보기 (05-3)', () => {
+  const json: [string, string][] = [
+    ['kind', 'json'],
+    ['customerId', '1'],
+    ['target', 'https://api.golden5.kr/health'],
+    ['intervalSeconds', '60'],
+    ['timeoutSeconds', '30'],
+    ['intent', 'peek'],
+  ]
+
+  it('needs only the address, and keeps the last 시험 결과', async () => {
+    const tested = {
+      ...initial,
+      test: {
+        at: '',
+        lead: null,
+        ok: true,
+        text: '성공',
+        verb: '접속' as const,
+      },
+    }
+    post.mockResolvedValueOnce({
+      data: { bodyPreview: '{\n  "status": "up"\n}', ok: true, testedAt: '' },
+    })
+    const shown = await monitorAction(tested, form(json))
+    expect(shown.errors).toEqual({})
+    expect(shown.peek).toBe('{\n  "status": "up"\n}')
+    expect(shown.test).toBe(tested.test)
+    post.mockResolvedValueOnce({ data: { ok: false, testedAt: '' } })
+    expect((await monitorAction(initial, form(json))).peek).toBe('')
+    const noAddress = await monitorAction(
+      { ...initial, peek: 'before' },
+      form(json.filter(([k]) => k !== 'target')),
+    )
+    expect(Object.keys(noAddress.errors)).toEqual(['target'])
+    expect(noAddress.peek).toBe('before')
+  })
+
+  it('shows the body under 값 위치, or that it was empty', () => {
+    const values = { ...blankValues('json', []), target: 'https://a.kr' }
+    const props = {
+      cancelHref: '/',
+      channels: [],
+      customerId: 1,
+      tagSuggestions: [],
+      timezone: 'Asia/Seoul',
+    }
+    const { container } = render(
+      <MonitorForm
+        initial={{ ...initial, peek: '{"a":1}', values }}
+        {...props}
+      />,
+    )
+    expect(container.querySelector('pre')?.textContent).toBe('{"a":1}')
+    expect(container.textContent).toContain('받은 응답 (앞 4KB)')
+    expect(container.querySelector('button[value=peek]')?.textContent).toBe(
+      '응답 보기',
+    )
+    const empty = render(
+      <MonitorForm initial={{ ...initial, peek: '', values }} {...props} />,
+    ).container
+    expect(empty.querySelector('pre')?.textContent).toBe('(빈 응답)')
+  })
+})
+
+describe('API refusals on the form', () => {
+  it('places snake_case paths and keeps English off the screen', async () => {
+    post.mockResolvedValueOnce({
+      error: {
+        errors: [
+          { message: 'greater than 300', path: 'timeout_seconds' },
+          { message: 'DNS 서버는 IP 주소로 입력합니다', path: 'dns_resolver' },
+        ],
+      },
+    })
+    const placed = await monitorAction(initial, form(filled))
+    expect(placed.errors).toEqual({
+      dnsResolver: 'DNS 서버는 IP 주소로 입력합니다',
+      timeoutSeconds: '이 값을 다시 확인해 주세요',
+    })
+    expect(placed.message).toBeNull()
+    post.mockResolvedValueOnce({ error: { message: 'unexpected EOF' } })
+    expect((await monitorAction(initial, form(filled))).message).toBe(
+      '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+    )
+  })
+})
+
+describe('배치 작업 (05-4)', () => {
+  const props = {
+    cancelHref: '/',
+    channels: [],
+    customerId: 1,
+    tagSuggestions: [],
+    timezone: 'Asia/Seoul',
+  }
+  const job = { ...initial, values: blankValues('heartbeat', []) }
+  const marks = (container: HTMLElement) =>
+    [...container.querySelectorAll('main *, div')]
+      .filter(
+        (e) =>
+          /^(지금|마지막 신호|다음 예상|유예 끝)/.test(e.textContent ?? '') &&
+          e.children.length === 2,
+      )
+      .map((e) => e.textContent)
+
+  it('has no 지금 시험 and says where the 신호 주소 comes from', () => {
+    const { container } = render(<MonitorForm initial={job} {...props} />)
+    expect(container.querySelector('button[value=test]')).toBeNull()
+    expect(container.textContent).toContain(
+      '신호 주소는 저장하면 만들어집니다.',
+    )
+    expect(container.textContent).not.toContain('확인 방법')
+    expect(
+      (
+        container.querySelector(
+          'input[name=failureThreshold]',
+        ) as HTMLInputElement
+      ).value,
+    ).toBe('1')
+    const editing = render(
+      <MonitorForm id={9} initial={job} {...props} />,
+    ).container
+    expect(editing.textContent).not.toContain(
+      '신호 주소는 저장하면 만들어집니다.',
+    )
+  })
+
+  it('draws the window from now and follows the selects', () => {
+    // 14:05:41 KST: 하루 later is 내일 14:05, plus 5분 of grace.
+    const { container } = render(<MonitorForm initial={job} {...props} />)
+    expect(marks(container)).toEqual([
+      '지금14:05',
+      '다음 예상내일 14:05',
+      '유예 끝내일 14:10',
+    ])
+    fireEvent.change(
+      container.querySelector('[name=intervalSeconds]') as HTMLSelectElement,
+      {
+        target: { value: '3600' },
+      },
+    )
+    fireEvent.change(
+      container.querySelector('[name=timeoutSeconds]') as HTMLSelectElement,
+      {
+        target: { value: '86400' },
+      },
+    )
+    expect(marks(container)).toEqual([
+      '지금14:05',
+      '다음 예상15:05',
+      '유예 끝내일 15:05',
+    ])
+  })
+
+  it('counts from the last signal when editing (05-7)', () => {
+    const { container } = render(
+      <MonitorForm
+        id={9}
+        initial={job}
+        lastSignalAt="2026-12-20T18:12:00Z"
+        {...props}
+      />,
+    )
+    expect(marks(container)).toEqual([
+      // 03:12 today (KST), so the next one is tomorrow's.
+      '마지막 신호03:12',
+      '다음 예상내일 03:12',
+      '유예 끝내일 03:17',
+    ])
+  })
+})
+
+describe('resultNote', () => {
+  const line = { at: '', ok: true, text: '' }
+  it('joins what was seen with when it ran', () => {
+    expect(resultNote({ ...line, lead: null, verb: '접속' }, '14:05:41')).toBe(
+      '14:05:41에 한 번 접속해 본 결과입니다. 아직 저장되지 않았습니다.',
+    )
+    expect(
+      resultNote(
+        { ...line, lead: 'A 레코드 1개를 받았습니다.', verb: '조회' },
+        '14:05:41',
+      ),
+    ).toBe(
+      'A 레코드 1개를 받았습니다. 14:05:41에 한 번 조회해 본 결과이며 아직 저장되지 않았습니다.',
+    )
+    expect(
+      resultNote(
+        { ...line, lead: '10.0.0.12 서버가 응답했습니다.', verb: null },
+        '',
+      ),
+    ).toBe('10.0.0.12 서버가 응답했습니다. 아직 저장되지 않았습니다.')
+    expect(resultNote({ ...line, lead: null, verb: null }, '')).toBe(
+      '아직 저장되지 않았습니다.',
+    )
+  })
+})
+
+describe('kind cards', () => {
+  const props = {
+    cancelHref: '/',
+    channels: [],
+    customerId: 1,
+    tagSuggestions: [],
+    timezone: 'Asia/Seoul',
+  }
+  const names = (container: HTMLElement) =>
+    [...container.querySelectorAll('[name]')]
+      .map((e) => e.getAttribute('name'))
+      .filter(
+        (n) =>
+          !['kind', 'customerId', 'tags', 'channelIds', 'intent'].includes(
+            n ?? '',
+          ),
+      )
+
+  it('포트 연결 asks for the server and the port (05-5-2)', () => {
+    const { container } = render(
+      <MonitorForm
+        initial={{
+          ...initial,
+          errors: { port: '포트는 1~65535 사이의 숫자로 넣어 주세요' },
+          values: blankValues('port', []),
+        }}
+        {...props}
+      />,
+    )
+    expect(container.textContent).toContain('포트 연결')
+    expect(names(container).slice(0, 3)).toEqual(['name', 'target', 'port'])
+    expect(container.textContent).toContain(
+      '포트는 1~65535 사이의 숫자로 넣어 주세요',
+    )
+  })
+
+  it('DNS 조회 starts with 1.1.1.1 and A (05-5)', () => {
+    const { container } = render(
+      <MonitorForm
+        initial={{ ...initial, values: blankValues('dns', []) }}
+        {...props}
+      />,
+    )
+    expect(names(container).slice(0, 5)).toEqual([
+      'name',
+      'target',
+      'dnsRecordType',
+      'dnsResolver',
+      'dnsExpected',
+    ])
+    expect(
+      (container.querySelector('[name=dnsResolver]') as HTMLInputElement).value,
+    ).toBe('1.1.1.1')
+    expect(
+      [...container.querySelectorAll('[name=dnsRecordType] option')].map(
+        (o) => o.textContent,
+      ),
+    ).toEqual(['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS'])
+    expect(
+      container
+        .querySelector('[name=dnsExpected]')
+        ?.getAttribute('placeholder'),
+    ).toBe('비우면 결과가 하나라도 있으면 성공')
   })
 })

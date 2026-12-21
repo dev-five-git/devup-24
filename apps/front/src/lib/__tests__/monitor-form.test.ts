@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test'
 import {
   blankValues,
   headersOf,
+  isIp,
   parseHeaders,
   readValues,
   secondsLabel,
@@ -115,8 +116,43 @@ describe('monitor form values', () => {
         name: 'x',
         target: 'https://a.kr',
       }),
-    ).toEqual({ jsonPath: '꺼낼 값의 경로를 넣어 주세요' })
+    ).toEqual({
+      jsonExpected: '기대값을 넣어 주세요',
+      jsonPath: '꺼낼 값의 경로를 넣어 주세요',
+    })
+    const json = {
+      ...blankValues('json', []),
+      jsonExpected: 'none',
+      jsonPath: 'status',
+      name: 'x',
+      target: 'https://a.kr',
+    }
+    expect(validate({ ...json, jsonOperator: 'gt' })).toEqual({
+      jsonExpected: '크다·작다는 숫자로 넣어 주세요',
+    })
+    expect(
+      validate({ ...json, jsonExpected: '3', jsonOperator: 'lt' }),
+    ).toEqual({})
+    expect(validate({ ...json, jsonOperator: 'contains' })).toEqual({})
+    const dns = { ...blankValues('dns', []), name: 'x', target: 'devfive.kr' }
+    expect(dns.dnsResolver).toBe('1.1.1.1')
+    expect(validate(dns)).toEqual({})
+    expect(validate({ ...dns, dnsResolver: '' })).toEqual({
+      dnsResolver: 'DNS 서버를 넣어 주세요',
+    })
+    expect(validate({ ...dns, dnsResolver: 'dns.google' })).toEqual({
+      dnsResolver: 'IP 주소로 넣어 주세요 (예: 1.1.1.1)',
+    })
     expect(validate({ ...blankValues('heartbeat', []), name: 'x' })).toEqual({})
+  })
+
+  it('knows an IP address for DNS 서버', () => {
+    expect(isIp('1.1.1.1')).toBe(true)
+    expect(isIp('256.1.1.1')).toBe(false)
+    expect(isIp('1.1.1')).toBe(false)
+    expect(isIp('2606:4700::1111')).toBe(true)
+    expect(isIp('2606::4700::1')).toBe(false)
+    expect(isIp('dns.google')).toBe(false)
   })
 
   it('turns header lines and 인증 into headers', () => {
@@ -208,5 +244,19 @@ describe('monitor form values', () => {
       587,
     )
     expect(toInput(blankValues('heartbeat', []), 1).target).toBeNull()
+    expect(
+      toInput({ ...blankValues('ping', []), pingCount: '3' }, 1),
+    ).toMatchObject({
+      jsonOperator: undefined,
+      pingCount: 3,
+    })
+    expect(
+      toInput({ ...blankValues('json', []), jsonOperator: 'ne' }, 1),
+    ).toMatchObject({ jsonOperator: 'ne', pingCount: null })
+    // A batch job: a missed window is an outage at once (05-4).
+    expect(toInput(blankValues('heartbeat', []), 1)).toMatchObject({
+      failureThreshold: 1,
+      recoveryThreshold: 1,
+    })
   })
 })

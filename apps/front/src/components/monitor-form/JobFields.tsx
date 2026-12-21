@@ -1,0 +1,134 @@
+'use client'
+
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { type ChangeEvent, useState } from 'react'
+
+import { SelectField } from '@/components/common/SelectField'
+import { clock, dayClock } from '@/components/monitor/format'
+import { GRACES, JOB_INTERVALS, type MonitorValues } from '@/lib/monitor-form'
+
+import { FormCard } from './FormCard'
+
+/** "03:12" today, "내일 03:12", "11/04 03:12": when a signal is due on the 신호 주기 line. */
+function due(at: Date, timeZone: string, now: Date): string {
+  const text = dayClock(at.toISOString(), timeZone, now)
+  return text.startsWith('오늘 ') ? text.slice(3) : text
+}
+
+/**
+ * 신호 주기 (SCR-05-4 11:12442): how often the job runs and how long to wait past it. The line
+ * below counts from the last signal (from now for a new job) and follows the selects.
+ */
+export function JobFields({
+  values,
+  timezone,
+  now,
+  lastSignalAt,
+}: {
+  values: MonitorValues
+  timezone: string
+  now: Date
+  /** Editing (05-7): the last signal; a new job counts from now. */
+  lastSignalAt?: string | null
+}) {
+  const [every, setEvery] = useState(Number(values.intervalSeconds))
+  const [grace, setGrace] = useState(Number(values.timeoutSeconds))
+  const from = lastSignalAt ? new Date(lastSignalAt) : now
+  const next = new Date(from.getTime() + every * 1000)
+  const end = new Date(next.getTime() + grace * 1000)
+  const marks = [
+    {
+      label: lastSignalAt ? '마지막 신호' : '지금',
+      value: clock(from.toISOString(), timezone),
+      w: '380px',
+    },
+    { label: '다음 예상', value: due(next, timezone, now), w: '200px' },
+    { label: '유예 끝', value: due(end, timezone, now), w: undefined },
+  ]
+  function pickInterval(event: ChangeEvent<HTMLSelectElement>) {
+    setEvery(Number(event.currentTarget.value))
+  }
+  function pickGrace(event: ChangeEvent<HTMLSelectElement>) {
+    setGrace(Number(event.currentTarget.value))
+  }
+  return (
+    <FormCard
+      description="작업이 얼마나 자주 도는지와, 늦어지면 얼마나 더 기다릴지 정합니다."
+      title="신호 주기"
+    >
+      {/* A missed window is an outage at once, and one signal ends it. */}
+      <input name="failureThreshold" type="hidden" value="1" />
+      <input name="recoveryThreshold" type="hidden" value="1" />
+      <Flex gap="16px">
+        <SelectField
+          defaultValue={values.intervalSeconds}
+          helper="1분 ~ 30일"
+          label="예상 주기"
+          name="intervalSeconds"
+          onChange={pickInterval}
+          options={JOB_INTERVALS}
+        />
+        <SelectField
+          defaultValue={values.timeoutSeconds}
+          helper="기본 5분"
+          label="유예 시간"
+          name="timeoutSeconds"
+          onChange={pickGrace}
+          options={GRACES}
+        />
+      </Flex>
+      <VStack bg="$subtle" borderRadius="8px" gap="8px" p="16px">
+        <Flex>
+          {marks.map((m) => (
+            <VStack
+              key={m.label}
+              flex={m.w ? undefined : '1'}
+              gap="2px"
+              w={m.w}
+            >
+              <Text color="$sub" typography="devup24Caption12Medium">
+                {m.label}
+              </Text>
+              <Text color="$title" typography="devup24Body14SemiBold">
+                {m.value}
+              </Text>
+            </VStack>
+          ))}
+        </Flex>
+        <Flex aria-hidden h="12px">
+          <Box bg="$primary" borderRadius="6px 0 0 6px" h="12px" w="380px" />
+          <Box bg="$statusPendingBar" h="12px" w="200px" />
+          <Box
+            bg="$statusDownBar"
+            borderRadius="0 6px 6px 0"
+            flex="1"
+            h="12px"
+          />
+        </Flex>
+        <Flex>
+          <Text
+            color="$textDefault"
+            typography="devup24Caption12Medium"
+            w="380px"
+          >
+            예상 주기
+          </Text>
+          <Text
+            color="$textDefault"
+            typography="devup24Caption12Medium"
+            w="200px"
+          >
+            유예 시간
+          </Text>
+          <Text
+            color="$textDefault"
+            flex="1"
+            typography="devup24Caption12Medium"
+          >
+            이 뒤에도 신호가 없으면 실패
+          </Text>
+        </Flex>
+      </VStack>
+    </FormCard>
+  )
+}

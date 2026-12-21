@@ -7,6 +7,13 @@ export interface TestLine {
   text: string
   /** When the check ran (ISO). */
   at: string
+  /**
+   * What the check saw, before the 아직 저장되지 않았습니다 line: "꺼낸 값이 기대값과 같습니다
+   * (none).", "A 레코드 1개를 받았습니다." (05-3, 05-5).
+   */
+  lead: string | null
+  /** Whether the line says when it ran: 접속 (web, JSON) or 조회 (DNS); none for port and Ping. */
+  verb: '접속' | '조회' | null
 }
 
 export interface MonitorFormState {
@@ -15,6 +22,8 @@ export interface MonitorFormState {
   /** A refusal not tied to one field, shown above the form. */
   message: string | null
   test: TestLine | null
+  /** The body [응답 보기] brought back (05-3), laid out; null until it is pressed. */
+  peek: string | null
   /**
    * Counts answers. The form is drawn anew for each, because a select keeps the default
    * it was first drawn with when React resets the form after an action (05-6 keeps values).

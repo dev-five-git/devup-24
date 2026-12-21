@@ -3,6 +3,8 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 import type { TestLine } from '@/app/(admin)/monitors/form-state'
 import { Icon } from '@/components/common/Icon'
 
+import { resultNote } from './result-note'
+
 /**
  * 시험 결과 (SCR-05-2 4:4311): one connection made with what is typed — green on success,
  * red with 실패 이유 on failure — and that nothing is saved yet.
@@ -38,8 +40,12 @@ export function TestResultBox({
         >
           {`시험 결과 · ${test.text}`}
         </Text>
-        <Text color="$textDefault" typography="devup24Body14Regular">
-          {`${time}에 한 번 접속해 본 결과입니다. 아직 저장되지 않았습니다.`}
+        <Text
+          color="$textDefault"
+          typography="devup24Body14Regular"
+          wordBreak="keep-all"
+        >
+          {resultNote(test, time)}
         </Text>
       </VStack>
     </Flex>

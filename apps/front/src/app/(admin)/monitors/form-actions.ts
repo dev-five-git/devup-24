@@ -19,10 +19,13 @@ interface ApiProblem {
   errors?: { message: string; path?: string }[]
 }
 
-/** Fields the API names in its 422 answer (garde paths are the camelCase field names). */
+/** Fields the API names in its 422 answer, by camelCase name (garde paths are snake_case). */
 const API_FIELDS: Partial<Record<string, keyof MonitorValues>> = {
   acceptedStatusCodes: 'acceptedStatusCodes',
   dnsExpected: 'dnsExpected',
+  dnsResolver: 'dnsResolver',
+  intervalSeconds: 'intervalSeconds',
+  jsonExpected: 'jsonExpected',
   jsonPath: 'jsonPath',
   name: 'name',
   port: 'port',
@@ -30,54 +33,141 @@ const API_FIELDS: Partial<Record<string, keyof MonitorValues>> = {
   timeoutSeconds: 'timeoutSeconds',
 }
 
+const camel = (path: string) =>
+  path.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())
+
+const SAVE_FAILED = '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+
+/**
+ * Only Korean reaches the screen: the API's own refusals are Korean, but a field check of the
+ * validation library says "greater than 300"; that becomes a plain ask to look at the field.
+ */
+const shown = (message: string, fallback: string) =>
+  /[가-힣]/.test(message) ? message : fallback
+
 function problem(error: unknown): {
   errors: FieldErrors
   message: string | null
 } {
   const p = (error ?? {}) as ApiProblem
   const errors: FieldErrors = {}
+  const fieldOf = (path?: string) =>
+    path ? API_FIELDS[camel(path)] : undefined
   for (const e of p.errors ?? []) {
-    const field = e.path ? API_FIELDS[e.path] : undefined
-    if (field) errors[field] = e.message
+    const field = fieldOf(e.path)
+    if (field) errors[field] = shown(e.message, '이 값을 다시 확인해 주세요')
   }
-  const unplaced = (p.errors ?? []).find((e) => !(e.path && API_FIELDS[e.path]))
+  const unplaced = (p.errors ?? []).find((e) => !fieldOf(e.path))
+  const message = p.message ?? unplaced?.message
   return {
     errors,
-    message:
-      p.message ??
-      unplaced?.message ??
-      (Object.keys(errors).length
+    message: message
+      ? shown(message, SAVE_FAILED)
+      : Object.keys(errors).length
         ? null
-        : '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'),
+        : SAVE_FAILED,
   }
 }
 
-function testLine(r: {
+interface TestAnswer {
   ok: boolean
   statusCode?: number | null
   latencyMs?: number | null
+  message?: string | null
   summary?: string | null
   certExpiresAt?: string | null
+  observed?: string[]
+  replies?: number | null
+  sent?: number | null
   testedAt: string
-}): TestLine {
-  const parts = r.ok
-    ? [
-        '성공',
-        r.statusCode ? `응답 코드 ${r.statusCode}` : null,
-        r.latencyMs == null
-          ? null
-          : r.latencyMs < 1
-            ? '1ms 미만'
-            : `${r.latencyMs}ms`,
-        r.certExpiresAt
-          ? `인증서 만료 ${Math.ceil((new Date(r.certExpiresAt).getTime() - new Date(r.testedAt).getTime()) / 86_400_000)}일 남음`
-          : null,
-      ]
-    : ['실패', r.summary ?? '접속 실패']
-  return {
+}
+
+/** 꺼낸 값 sentence of 05-3, by 비교 방법; the value stays in brackets, never before a particle. */
+const JSON_LEADS: Record<string, string> = {
+  contains: '꺼낸 값에 기대값이 들어 있습니다',
+  eq: '꺼낸 값이 기대값과 같습니다',
+  gt: '꺼낸 값이 기대값보다 큽니다',
+  lt: '꺼낸 값이 기대값보다 작습니다',
+  ne: '꺼낸 값이 기대값과 다릅니다',
+}
+
+function latency(ms: number | null | undefined): string | null {
+  if (ms == null) return null
+  return ms < 1 ? '1ms 미만' : `${ms}ms`
+}
+
+/**
+ * 시험 결과 by kind (05-2 4:4311, 05-2-2 14:12153, 05-3 11:11817, 05-5 11:12756, 05-5-2
+ * 11:13070, 05-5-3 11:13338): the headline, then what the check saw.
+ */
+function testLine(v: MonitorValues, r: TestAnswer): TestLine {
+  const verb =
+    v.kind === 'dns'
+      ? '조회'
+      : v.kind === 'port' || v.kind === 'ping'
+        ? null
+        : '접속'
+  const line = (text: (string | null | undefined)[], lead: string | null) => ({
     at: r.testedAt,
+    lead,
     ok: r.ok,
-    text: parts.filter(Boolean).join(' · '),
+    text: text.filter(Boolean).join(' · '),
+    verb: verb as TestLine['verb'],
+  })
+  const observed = r.observed ?? []
+  if (!r.ok) {
+    const replies =
+      v.kind === 'ping' && r.sent ? `응답 ${r.replies ?? 0}/${r.sent}` : null
+    return line(['실패', r.summary ?? '접속 실패', replies], null)
+  }
+  switch (v.kind) {
+    case 'dns': {
+      const first = observed[0]
+      const more = observed.length > 1 ? ` 외 ${observed.length - 1}개` : ''
+      return line(
+        ['성공', first ? `${first}${more}` : null, latency(r.latencyMs)],
+        `${v.dnsRecordType.toUpperCase()} 레코드 ${observed.length}개를 받았습니다.`,
+      )
+    }
+    case 'port':
+      return line(
+        ['성공', '연결됨', latency(r.latencyMs)],
+        `${v.target}:${v.port}에 연결했습니다. 데이터는 보내지 않습니다.`,
+      )
+    case 'ping':
+      return line(
+        ['성공', `응답 ${r.replies}/${r.sent}`, latency(r.latencyMs)],
+        `${v.target} 서버가 응답했습니다.`,
+      )
+    case 'json':
+      return line(
+        [
+          '성공',
+          r.statusCode ? `응답 코드 ${r.statusCode}` : null,
+          latency(r.latencyMs),
+        ],
+        `${JSON_LEADS[v.jsonOperator] ?? JSON_LEADS.eq} (${observed[0] ?? ''}).`,
+      )
+    default: {
+      const days = r.certExpiresAt
+        ? Math.ceil(
+            (new Date(r.certExpiresAt).getTime() -
+              new Date(r.testedAt).getTime()) /
+              86_400_000,
+          )
+        : null
+      return line(
+        [
+          '성공',
+          r.statusCode ? `응답 코드 ${r.statusCode}` : null,
+          latency(r.latencyMs),
+          days === null ? null : `인증서 만료 ${days}일 남음`,
+          // 응답 글자 확인 on: what the check found (‘로그인’ 글자를 찾았습니다).
+          v.keyword ? r.message : null,
+        ],
+        null,
+      )
+    }
   }
 }
 
@@ -92,12 +182,20 @@ export async function monitorAction(
 ): Promise<MonitorFormState> {
   const values = readValues(data)
   const version = prev.version + 1
-  const testing = data.get('intent') === 'test'
-  const errors = validate(values)
+  const intent = data.get('intent')
+  const testing = intent === 'test' || intent === 'peek'
+  // [응답 보기] only needs the address: the path is what the person is looking for.
+  const errors =
+    intent === 'peek'
+      ? Object.fromEntries(
+          Object.entries(validate(values)).filter(([k]) => k === 'target'),
+        )
+      : validate(values)
   if (Object.keys(errors).length)
     return {
       errors,
       message: null,
+      peek: prev.peek,
       test: testing ? null : prev.test,
       values,
       version,
@@ -107,11 +205,20 @@ export async function monitorAction(
   if (testing) {
     const result = await api.post('/api/monitors/test', { body })
     if (!result.data)
-      return { ...problem(result.error), test: null, values, version }
+      return {
+        ...problem(result.error),
+        peek: prev.peek,
+        test: null,
+        values,
+        version,
+      }
     return {
       errors: {},
       message: null,
-      test: testLine(result.data),
+      ...(intent === 'peek'
+        ? // [응답 보기] shows the body only; the last 시험 결과 stays as it was.
+          { peek: result.data.bodyPreview ?? '', test: prev.test }
+        : { peek: prev.peek, test: testLine(values, result.data) }),
       values,
       version,
     }
@@ -122,7 +229,13 @@ export async function monitorAction(
       ? await api.put('/api/monitors/{id}', { body, params: { id } })
       : await api.post('/api/monitors', { body })
   if (!result.data)
-    return { ...problem(result.error), test: prev.test, values, version }
+    return {
+      ...problem(result.error),
+      peek: prev.peek,
+      test: prev.test,
+      values,
+      version,
+    }
   revalidatePath('/', 'layout')
   redirect(
     id > 0

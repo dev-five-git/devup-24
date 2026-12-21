@@ -15,9 +15,15 @@ import { useClearableErrors } from '@/lib/useClearableErrors'
 import { AdvancedFields } from './AdvancedFields'
 import { type ChannelChoice, ChannelFields } from './ChannelFields'
 import { CheckFields } from './CheckFields'
+import { DnsFields } from './DnsFields'
 import { ErrorSummary } from './ErrorSummary'
 import { FormCard } from './FormCard'
+import { JobFields } from './JobFields'
+import { JobNote } from './JobNote'
+import { JsonFields } from './JsonFields'
 import { KeywordFields } from './KeywordFields'
+import { PingFields } from './PingFields'
+import { PortFields } from './PortFields'
 import { TagsInput } from './TagsInput'
 import { TestResultBox } from './TestResultBox'
 
@@ -31,6 +37,8 @@ export interface MonitorFormProps {
   timezone: string
   /** Where 취소 goes: the dashboard, or 감시 상세 when editing. */
   cancelHref: string
+  /** Editing a batch job (05-7): its last signal, where 신호 주기 counts from. */
+  lastSignalAt?: string | null
 }
 
 /**
@@ -46,12 +54,16 @@ export function MonitorForm({
   tagSuggestions,
   timezone,
   cancelHref,
+  lastSignalAt,
 }: MonitorFormProps) {
   const [state, formAction, pending] = useActionState(monitorAction, initial)
   const [errors, clearOnInput] = useClearableErrors(state.errors, state)
   const [intent, setIntent] = useState<'test' | 'save'>('save')
+  // Drawn once: the 신호 주기 line counts from the moment the form opened.
+  const [openedAt] = useState(() => new Date())
   const v = state.values
   const web = v.kind === 'http' || v.kind === 'json'
+  const job = v.kind === 'heartbeat'
   const count = Object.keys(state.errors).length
 
   function test() {
@@ -118,7 +130,30 @@ export function MonitorForm({
         )}
       </FormCard>
       {v.kind === 'http' && <KeywordFields errors={errors} values={v} />}
-      <CheckFields errors={errors} values={v} />
+      {v.kind === 'json' && (
+        <JsonFields
+          errors={errors}
+          pending={pending}
+          preview={state.peek}
+          values={v}
+        />
+      )}
+      {v.kind === 'port' && <PortFields errors={errors} values={v} />}
+      {v.kind === 'ping' && <PingFields errors={errors} values={v} />}
+      {v.kind === 'dns' && <DnsFields errors={errors} values={v} />}
+      {job ? (
+        <>
+          <JobFields
+            lastSignalAt={lastSignalAt}
+            now={openedAt}
+            timezone={timezone}
+            values={v}
+          />
+          {id === undefined && <JobNote />}
+        </>
+      ) : (
+        <CheckFields errors={errors} values={v} />
+      )}
       <ChannelFields channels={channels} checked={v.channelIds} />
       <VStack
         bg="$surface"
@@ -145,17 +180,20 @@ export function MonitorForm({
         <Button href={cancelHref} variant="ghost">
           취소
         </Button>
-        <Button
-          disabled={pending}
-          icon="play"
-          name="intent"
-          onClick={test}
-          type="submit"
-          value="test"
-          variant="secondary"
-        >
-          {pending && intent === 'test' ? '시험하는 중…' : '지금 시험'}
-        </Button>
+        {/* A batch job is checked by its own signal; there is nothing to try (11:12442). */}
+        {!job && (
+          <Button
+            disabled={pending}
+            icon="play"
+            name="intent"
+            onClick={test}
+            type="submit"
+            value="test"
+            variant="secondary"
+          >
+            {pending && intent === 'test' ? '시험하는 중…' : '지금 시험'}
+          </Button>
+        )}
         <Button
           disabled={pending}
           name="intent"

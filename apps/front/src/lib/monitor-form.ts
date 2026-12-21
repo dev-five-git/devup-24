@@ -3,6 +3,7 @@ import type { MonitorKind } from '@/components/dashboard/labels'
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'head'
 export type DnsRecordType = 'a' | 'aaaa' | 'cname' | 'mx' | 'ns' | 'txt'
 export type KeywordRule = 'present' | 'absent'
+export type JsonOperator = 'eq' | 'ne' | 'contains' | 'gt' | 'lt'
 
 /** A choice of a select: value as sent, label as shown. */
 export interface Choice {
@@ -65,6 +66,25 @@ export const REDIRECTS: Choice[] = [
   { label: '10번', value: '10' },
   { label: '20번', value: '20' },
 ]
+/** 비교 방법 (05-3 11:11817): 같음 · 다름 · 포함 · 크다 · 작다. */
+export const JSON_OPERATORS: Choice[] = [
+  { label: '같음', value: 'eq' },
+  { label: '다름', value: 'ne' },
+  { label: '포함', value: 'contains' },
+  { label: '크다', value: 'gt' },
+  { label: '작다', value: 'lt' },
+]
+/** 레코드 종류 (05-5 11:12756): A · AAAA · CNAME · MX · TXT · NS. */
+export const DNS_TYPES: Choice[] = [
+  'A',
+  'AAAA',
+  'CNAME',
+  'MX',
+  'TXT',
+  'NS',
+].map((t) => ({ label: t, value: t.toLowerCase() }))
+/** 보낼 횟수 (05-5-3 11:13338): 1 ~ 5번. */
+export const PING_COUNTS: Choice[] = COUNTS.slice(0, 5)
 /** 인증서 만료 알림. */
 export const CERT_DAYS = [30, 14, 7, 1]
 
@@ -98,10 +118,12 @@ export interface MonitorValues {
   keywordRule: string
   keywordCaseSensitive: boolean
   jsonPath: string
+  jsonOperator: string
   jsonExpected: string
   dnsRecordType: string
   dnsResolver: string
   dnsExpected: string
+  pingCount: string
 }
 
 /** A new monitor of `kind`: the defaults drawn in 05-2 (60초, 30초, 3번, 2번, 끔). */
@@ -121,12 +143,15 @@ export function blankValues(
     description: '',
     dnsExpected: '',
     dnsRecordType: 'a',
-    dnsResolver: '',
-    failureThreshold: '3',
+    // DNS 서버 is required (no 선택 on 05-5 11:12756); the drawing starts with 1.1.1.1.
+    dnsResolver: kind === 'dns' ? '1.1.1.1' : '',
+    // A batch job's missed window is an outage at once, and one signal ends it.
+    failureThreshold: job ? '1' : '3',
     httpMethod: 'get',
     ignoreTlsErrors: false,
     intervalSeconds: job ? '86400' : '60',
     jsonExpected: '',
+    jsonOperator: 'eq',
     jsonPath: '',
     keyword: '',
     keywordCaseSensitive: false,
@@ -134,8 +159,9 @@ export function blankValues(
     kind,
     maxRedirects: '10',
     name: '',
+    pingCount: '1',
     port: '',
-    recoveryThreshold: '2',
+    recoveryThreshold: job ? '1' : '2',
     renotifyMinutes: '',
     requestBody: '',
     requestHeaders: '',
@@ -167,6 +193,7 @@ export function readValues(data: FormData): MonitorValues {
     ignoreTlsErrors: data.get('ignoreTlsErrors') === 'on',
     intervalSeconds: text(data, 'intervalSeconds'),
     jsonExpected: text(data, 'jsonExpected'),
+    jsonOperator: text(data, 'jsonOperator') || 'eq',
     jsonPath: text(data, 'jsonPath'),
     keyword: text(data, 'keyword'),
     keywordCaseSensitive: data.get('keywordCaseSensitive') === 'on',
@@ -174,6 +201,7 @@ export function readValues(data: FormData): MonitorValues {
     kind,
     maxRedirects: text(data, 'maxRedirects'),
     name: text(data, 'name'),
+    pingCount: text(data, 'pingCount') || '1',
     port: text(data, 'port'),
     recoveryThreshold: text(data, 'recoveryThreshold'),
     renotifyMinutes: text(data, 'renotifyMinutes'),
@@ -226,6 +254,18 @@ export function headersOf(v: MonitorValues): Record<string, string> {
 
 const URL_KINDS: MonitorKind[] = ['http', 'json']
 
+/** IPv4 (1.1.1.1) or IPv6 (2606:4700::1111) — the API asks the DNS server by its address. */
+export function isIp(text: string): boolean {
+  const v4 = text.split('.')
+  if (v4.length === 4)
+    return v4.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255)
+  return (
+    /^[0-9a-f:]+$/i.test(text) &&
+    text.includes(':') &&
+    (text.match(/::/g) ?? []).length <= 1
+  )
+}
+
 /**
  * The checks a person can fix on the form, in the order of the fields (05-6 11:12133);
  * the API checks again.
@@ -240,6 +280,11 @@ export function validate(v: MonitorValues): FieldErrors {
   } else if (v.kind !== 'heartbeat' && !v.target) {
     e.target = v.kind === 'dns' ? '도메인을 넣어 주세요' : '주소를 넣어 주세요'
   }
+  if (v.kind === 'dns') {
+    if (!v.dnsResolver) e.dnsResolver = 'DNS 서버를 넣어 주세요'
+    else if (!isIp(v.dnsResolver))
+      e.dnsResolver = 'IP 주소로 넣어 주세요 (예: 1.1.1.1)'
+  }
   if (v.kind === 'port') {
     const port = Number(v.port)
     if (!Number.isInteger(port) || port < 1 || port > 65_535)
@@ -252,6 +297,14 @@ export function validate(v: MonitorValues): FieldErrors {
     e.requestHeaders = "한 줄에 하나씩 '이름: 값'으로 넣어 주세요"
   if (v.kind === 'json' && !v.jsonPath)
     e.jsonPath = '꺼낼 값의 경로를 넣어 주세요'
+  if (v.kind === 'json') {
+    if (!v.jsonExpected) e.jsonExpected = '기대값을 넣어 주세요'
+    else if (
+      (v.jsonOperator === 'gt' || v.jsonOperator === 'lt') &&
+      !Number.isFinite(Number(v.jsonExpected))
+    )
+      e.jsonExpected = '크다·작다는 숫자로 넣어 주세요'
+  }
   return e
 }
 
@@ -273,6 +326,8 @@ export function toInput(v: MonitorValues, customerId: number) {
     ignoreTlsErrors: web && v.ignoreTlsErrors,
     intervalSeconds: Number(v.intervalSeconds),
     jsonExpected: v.kind === 'json' ? v.jsonExpected || null : null,
+    jsonOperator:
+      v.kind === 'json' ? (v.jsonOperator as JsonOperator) : undefined,
     jsonPath: v.kind === 'json' ? v.jsonPath : null,
     keyword: v.kind === 'http' ? v.keyword || null : null,
     keywordCaseSensitive: v.kind === 'http' && v.keywordCaseSensitive,
@@ -283,6 +338,7 @@ export function toInput(v: MonitorValues, customerId: number) {
     kind: v.kind,
     maxRedirects: web ? Number(v.maxRedirects) : null,
     name: v.name,
+    pingCount: v.kind === 'ping' ? Number(v.pingCount) : null,
     port: v.kind === 'port' ? Number(v.port) : null,
     recoveryThreshold: Number(v.recoveryThreshold),
     renotifyMinutes: v.renotifyMinutes ? Number(v.renotifyMinutes) : null,

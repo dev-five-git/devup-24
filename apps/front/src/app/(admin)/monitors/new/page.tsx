@@ -43,6 +43,7 @@ export default async function NewMonitorPage({
             initial={{
               errors: {},
               message: null,
+              peek: null,
               test: null,
               values: blankValues(kind, data.defaultChannelIds),
               version: 0,
