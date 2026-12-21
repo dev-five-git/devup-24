@@ -6,6 +6,7 @@ import { Toggle } from '@/components/common/Toggle'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
 import { latencyLabel } from '@/components/dashboard/rowText'
+import { withBase } from '@/lib/base-path'
 
 import { checkTime, dayTime, duration } from './format'
 
@@ -114,7 +115,7 @@ export function CheckHistory({
         </Text>
         <AutoSubmit>
           <Flex
-            action={`/monitors/${monitorId}`}
+            action={withBase(`/monitors/${monitorId}`)}
             alignItems="center"
             as="form"
             gap="8px"

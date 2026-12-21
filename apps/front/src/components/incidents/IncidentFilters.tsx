@@ -2,6 +2,7 @@ import { Box, Flex, Text } from '@devup-ui/react'
 
 import { Select } from '@/components/common/Select'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
+import { withBase } from '@/lib/base-path'
 import {
   INCIDENT_PERIODS,
   INCIDENT_STATES,
@@ -27,7 +28,7 @@ export function IncidentFilters({
         key={[filter.period, filter.monitor, filter.state].join('\n')}
       >
         <Flex
-          action="/incidents"
+          action={withBase('/incidents')}
           alignItems="center"
           aria-label="장애 이력 조건"
           as="form"
