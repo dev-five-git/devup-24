@@ -19,6 +19,10 @@ pub struct Model {
     pub status: Option<String>,
     /// What screens show for this check (SCR-04 최근 확인 기록 내용): 실패 이유 문구 for a failure, the result for a success. message keeps the raw detail. null on rows written before this column.
     pub summary: Option<String>,
+    /// Batch-job signals: the msg the job sent with its push (SCR-04-3 받은 신호 메시지, e.g. 백업 완료), at most 200 characters.
+    pub note: Option<String>,
+    /// Batch-job signals: how long the job ran, from the push's ping (seconds; SCR-04-3 소요 시간).
+    pub duration_seconds: Option<i32>,
     #[sea_orm(belongs_to, from = "monitor_id", to = "id")]
     pub monitor: HasOne<super::monitor::Entity>,
 }

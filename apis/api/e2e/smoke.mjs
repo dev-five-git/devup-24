@@ -274,6 +274,49 @@ r = await call('GET', '/api/push/' + 'f'.repeat(64), undefined, {
   noCookie: true,
 })
 check('unknown push token 404', r.status === 404, r.json)
+// 04-3: the job's msg and ping; a second call within a second is recorded once.
+await sleep(1100)
+const signalQuery =
+  '?status=up&msg=' + encodeURIComponent('백업 완료') + '&ping=720'
+r = await call('GET', hb + signalQuery, undefined, { noCookie: true })
+check('push with msg and ping accepted', r.status === 200 && r.json.ok, r.json)
+r = await call('POST', hb + '?msg=dup', undefined, { noCookie: true })
+check('push within a second answers ok', r.status === 200 && r.json.ok, r.json)
+r = await call('POST', '/api/monitors', {
+  ...baseInput,
+  name: 'batch reports failure',
+  kind: 'heartbeat',
+  intervalSeconds: 300,
+  timeoutSeconds: 60,
+  failureThreshold: 3,
+})
+const m4 = r.json?.id
+const hb4 = r.json?.heartbeatPath
+r = await call(
+  'GET',
+  hb4 + '?status=down&msg=' + encodeURIComponent('디스크 부족'),
+  undefined,
+  { noCookie: true },
+)
+check('push with status=down accepted', r.status === 200 && r.json.ok, r.json)
+r = await call('GET', '/api/monitors/' + m4)
+check(
+  'status=down is an outage at once, whatever the threshold',
+  r.json?.status === 'down' &&
+    r.json?.openIncident?.cause === '작업이 실패를 알림' &&
+    r.json?.lastSignal?.ok === false &&
+    r.json?.lastSignal?.note === '디스크 부족',
+  r.json && { s: r.json.status, i: r.json.openIncident, l: r.json.lastSignal },
+)
+r = await call('GET', '/api/monitors/' + m4 + '/history')
+check(
+  'reported failure reads its reason and the job message',
+  r.json?.items?.[0]?.text === '작업이 실패를 알림 · 디스크 부족',
+  r.json?.items?.[0],
+)
+// Out of the way of the list, count and incident checks below.
+r = await call('DELETE', '/api/monitors/' + m4)
+check('remove the failing batch job again', r.status < 300, r.status)
 
 await sleep(24000)
 r = await call('GET', '/api/monitors?customerId=' + customerId)
@@ -309,6 +352,41 @@ check(
     byName['devfive.kr']?.lastSignalAt === null,
   byName['batch']?.lastSignalAt,
 )
+r = await call('GET', '/api/monitors/' + m3)
+check(
+  'detail carries the last signal (04-3 마지막 신호)',
+  r.json?.lastSignal?.ok === true &&
+    r.json.lastSignal.note === '백업 완료' &&
+    r.json.lastSignal.durationSeconds === 720,
+  r.json?.lastSignal,
+)
+r = await call('GET', '/api/monitors/' + m3 + '/history')
+check(
+  '받은 신호 lists the pushes once each, newest first',
+  r.json?.total === 2 &&
+    r.json.items[0].text === '백업 완료' &&
+    r.json.items[0].durationSeconds === 720 &&
+    r.json.items[1].text === '-',
+  r.json && { total: r.json.total, items: r.json.items },
+)
+r = await call('POST', '/api/monitors/' + m3 + '/heartbeat-token')
+const hbNew = r.json?.heartbeatPath
+check(
+  'heartbeat token rotates',
+  r.status === 200 &&
+    /^\/api\/push\/[0-9a-f]{64}$/.test(hbNew || '') &&
+    hbNew !== hb,
+  hbNew,
+)
+r = await call('GET', hb, undefined, { noCookie: true })
+check('old push address stops at once', r.status === 404, r.json)
+r = await call('GET', hbNew, undefined, { noCookie: true })
+check('new push address works', r.status === 200 && r.json.ok, r.json)
+r = await call(
+  'POST',
+  '/api/monitors/' + byName['devfive.kr']?.id + '/heartbeat-token',
+)
+check('only batch jobs have a push token', r.status === 404, r.json)
 check(
   'check record keeps the raw refusal detail',
   (byName['closed port']?.recent.at(-1)?.message ?? '').startsWith(

@@ -5,4 +5,4 @@ pub mod probe;
 mod runner;
 pub mod state;
 
-pub use runner::{EngineHandle, start};
+pub use runner::{EngineHandle, Signal, start};

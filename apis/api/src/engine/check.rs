@@ -43,6 +43,10 @@ pub struct Outcome {
     pub cert_expires_at: Option<DateTime<Utc>>,
     /// Issuer of the server certificate (organization, else common name).
     pub cert_issuer: Option<String>,
+    /// Batch-job signals: the msg sent with the push.
+    pub note: Option<String>,
+    /// Batch-job signals: how long the job ran (ping, seconds).
+    pub duration_seconds: Option<i32>,
 }
 
 impl Outcome {
@@ -132,6 +136,10 @@ fn classify_text(text: &str) -> Option<&'static str> {
 
 /// Message stored on check_result rows created by a batch-job push.
 pub const HEARTBEAT_RECEIVED: &str = "신호를 받았습니다";
+/// Message stored on check_result rows created by a push with status=down.
+pub const HEARTBEAT_FAILED: &str = "실패 신호를 받았습니다";
+/// 실패 이유 문구 of a job that reported its own failure (status=down).
+pub const JOB_FAILED: &str = "작업이 실패를 알림";
 
 /// Everything a check needs, independent of the DB row (also built from unsaved input for "지금 시험").
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -297,6 +305,7 @@ impl Checker {
             summary: None,
             cert_expires_at,
             cert_issuer,
+            ..Outcome::default()
         };
         if !accepted.iter().any(|r| r.contains(&status)) {
             let text = format!("응답 코드 {status}");

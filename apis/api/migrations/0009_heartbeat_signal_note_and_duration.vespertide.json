@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "Batch-job signals: how long the job ran, from the push's ping (seconds; SCR-04-3 소요 시간).",
+        "name": "duration_seconds",
+        "nullable": true,
+        "type": "integer"
+      },
+      "fill_with": null,
+      "table": "check_result",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "Batch-job signals: the msg the job sent with its push (SCR-04-3 받은 신호 메시지, e.g. 백업 완료), at most 200 characters.",
+        "name": "note",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "check_result",
+      "type": "add_column"
+    }
+  ],
+  "comment": "heartbeat signal note and duration",
+  "created_at": "2026-12-21T07:49:09Z",
+  "id": "34bef097-9f3b-4562-a951-d7d5c5c2783a",
+  "version": 9
+}

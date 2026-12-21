@@ -17,8 +17,8 @@ use vespera::axum::extract::{Path, Query, State};
 use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
-use crate::engine::check::FAILED;
 use crate::engine::check::{CheckSpec, KeywordRule, parse_accepted};
+use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
@@ -460,6 +460,19 @@ pub struct Uptime {
     pub avg_latency_24h: Option<i32>,
 }
 
+/// The latest push of a batch job (SCR-04-3 마지막 신호).
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct LastSignal {
+    pub at: DateTime<Utc>,
+    /// false for a push with status=down.
+    pub ok: bool,
+    /// 소요 시간 from the push's ping.
+    pub duration_seconds: Option<i32>,
+    /// The job's msg, e.g. 백업 완료.
+    pub note: Option<String>,
+}
+
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenIncident {
@@ -511,6 +524,8 @@ pub struct MonitorDetail {
     pub heartbeat_path: Option<String>,
     pub uptime: Uptime,
     pub open_incident: Option<OpenIncident>,
+    /// Batch jobs only.
+    pub last_signal: Option<LastSignal>,
 }
 
 async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
@@ -542,6 +557,22 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
             started_at: i.started_at.with_timezone(&Utc),
             cause: i.cause,
         });
+    let last_signal = if m.kind == MonitorKind::Heartbeat {
+        check_result::Entity::find()
+            .filter(check_result::Column::MonitorId.eq(id))
+            .filter(check_result::Column::Message.is_in([HEARTBEAT_RECEIVED, HEARTBEAT_FAILED]))
+            .order_by_desc(check_result::Column::CheckedAt)
+            .one(&state.db)
+            .await?
+            .map(|r| LastSignal {
+                at: r.checked_at.with_timezone(&Utc),
+                ok: r.ok,
+                duration_seconds: r.duration_seconds,
+                note: r.note,
+            })
+    } else {
+        None
+    };
     let latencies: Vec<i32> = check_result::Entity::find()
         .select_only()
         .column(check_result::Column::LatencyMs)
@@ -610,6 +641,7 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
         channel_ids,
         uptime,
         open_incident: open,
+        last_signal,
     })
 }
 
@@ -618,6 +650,23 @@ pub async fn get_one(
     State(state): State<AppState>,
     Path(id): Path<i32>,
 ) -> ApiResult<MonitorDetail> {
+    Ok(Json(detail(&state, id).await?))
+}
+
+/// [신호 주소 다시 만들기] (04-3): a new push token; the old address stops working at once.
+#[vespera::route(post, path = "/{id}/heartbeat-token", tags = ["monitors"], error_status = [404])]
+pub async fn rotate_heartbeat_token(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<MonitorDetail> {
+    let m = monitor::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .filter(|m| m.kind == MonitorKind::Heartbeat)
+        .ok_or_else(|| ApiError::not_found("배치 작업"))?;
+    let mut am: monitor::ActiveModel = m.into();
+    am.heartbeat_token = Set(Some(auth::random_token()));
+    am.update(&state.db).await?;
     Ok(Json(detail(&state, id).await?))
 }
 
@@ -958,8 +1007,11 @@ pub struct HistoryItem {
     pub checked_at: DateTime<Utc>,
     pub ok: bool,
     pub latency_ms: Option<i32>,
-    /// 내용: the result of a success, 실패 이유 문구 of a failure (never the raw error).
+    /// 내용: the result of a success, 실패 이유 문구 of a failure (never the raw error). Batch
+    /// jobs: the job's msg, "-" without one; a failure leads with its 실패 이유 문구.
     pub text: String,
+    /// Batch jobs: how long the job ran (소요 시간), from the push's ping.
+    pub duration_seconds: Option<i32>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -980,13 +1032,21 @@ pub async fn history(
     Path(id): Path<i32>,
     Query(q): Query<HistoryQuery>,
 ) -> ApiResult<HistoryPage> {
-    monitor::Entity::find_by_id(id)
+    let m = monitor::Entity::find_by_id(id)
         .one(&state.db)
         .await?
         .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let job = m.kind == MonitorKind::Heartbeat;
     let mut query = check_result::Entity::find().filter(check_result::Column::MonitorId.eq(id));
     if q.failed_only == Some(true) {
         query = query.filter(check_result::Column::Ok.eq(false));
+    } else if job {
+        // 받은 신호 (04-3): the pushes and the missed windows, not every quiet re-check.
+        query = query.filter(
+            sea_orm::Condition::any()
+                .add(check_result::Column::Message.eq(HEARTBEAT_RECEIVED))
+                .add(check_result::Column::Ok.eq(false)),
+        );
     }
     let pages = query
         .order_by_desc(check_result::Column::CheckedAt)
@@ -999,16 +1059,11 @@ pub async fn history(
         .await?
         .into_iter()
         .map(|r| HistoryItem {
-            text: r.summary.unwrap_or_else(|| {
-                if r.ok {
-                    r.message.unwrap_or_default()
-                } else {
-                    FAILED.to_string()
-                }
-            }),
+            text: history_text(job, &r),
             checked_at: r.checked_at.with_timezone(&Utc),
             ok: r.ok,
             latency_ms: r.latency_ms,
+            duration_seconds: r.duration_seconds,
         })
         .collect();
     Ok(Json(HistoryPage {
@@ -1017,6 +1072,25 @@ pub async fn history(
         page_size: HISTORY_PAGE_SIZE,
         total,
     }))
+}
+
+/// 내용 of 최근 확인 기록, or 메시지 of 받은 신호 for a batch job.
+fn history_text(job: bool, r: &check_result::Model) -> String {
+    let reason = || {
+        r.summary.clone().unwrap_or_else(|| {
+            if r.ok {
+                r.message.clone().unwrap_or_default()
+            } else {
+                FAILED.to_string()
+            }
+        })
+    };
+    match (job, r.ok, &r.note) {
+        (true, true, Some(note)) => note.clone(),
+        (true, true, None) => "-".to_string(),
+        (true, false, Some(note)) => format!("{} · {note}", reason()),
+        _ => reason(),
+    }
 }
 
 #[derive(Debug, Deserialize, Schema)]

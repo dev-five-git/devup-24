@@ -14,7 +14,7 @@ use sea_orm::{
 use serde::Serialize;
 use vespera::Schema;
 
-use crate::engine::check::HEARTBEAT_RECEIVED;
+use crate::engine::check::{HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
 use crate::models::monitor::MonitorStatus;
 use crate::models::{check_result, monitor_tag, tag};
 use sea_orm::ActiveEnum;
@@ -104,6 +104,20 @@ pub async fn last_signal_at<C: ConnectionTrait>(
         .filter(check_result::Column::MonitorId.eq(monitor_id))
         .filter(check_result::Column::Ok.eq(true))
         .filter(check_result::Column::Message.eq(HEARTBEAT_RECEIVED))
+        .order_by_desc(check_result::Column::CheckedAt)
+        .one(db)
+        .await?
+        .map(|r| r.checked_at.with_timezone(&Utc)))
+}
+
+/// When the batch job last pushed, success or reported failure (1-second duplicate guard).
+pub async fn last_push_at<C: ConnectionTrait>(
+    db: &C,
+    monitor_id: i32,
+) -> Result<Option<DateTime<Utc>>, DbErr> {
+    Ok(check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(monitor_id))
+        .filter(check_result::Column::Message.is_in([HEARTBEAT_RECEIVED, HEARTBEAT_FAILED]))
         .order_by_desc(check_result::Column::CheckedAt)
         .one(db)
         .await?

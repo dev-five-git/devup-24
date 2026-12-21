@@ -13,7 +13,9 @@ use serde::Serialize;
 use tokio::sync::{broadcast, mpsc};
 use tokio::task::JoinHandle;
 
-use super::check::{CheckSpec, Checker, FAILED, HEARTBEAT_RECEIVED, Outcome};
+use super::check::{
+    CheckSpec, Checker, FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, JOB_FAILED, Outcome,
+};
 use super::probe::{self, Outage};
 use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state, renotify_due};
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
@@ -24,6 +26,14 @@ use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::settings::{self, RETENTION_KEY, Retention};
 
 const MIN_INTERVAL_SECS: u64 = 20;
+
+/// One push from a batch job (SCR-04-3): status=up|down, msg and ping (seconds the job ran).
+#[derive(Debug, Clone, Default)]
+pub struct Signal {
+    pub ok: bool,
+    pub note: Option<String>,
+    pub duration_seconds: Option<i32>,
+}
 const DEFAULT_CERT_ALERT_DAYS: [i32; 3] = [30, 14, 7];
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -101,14 +111,37 @@ impl EngineHandle {
         self.shared.checker.run(spec, None).await
     }
 
-    /// Records a push from a batch job and applies it like a successful check.
-    pub async fn heartbeat(&self, m: &monitor::Model) -> Result<(), sea_orm::DbErr> {
+    /// Records a push from a batch job. A success applies like a successful check; a job that
+    /// reports its own failure (status=down) is an outage at once, whatever the failure threshold.
+    pub async fn heartbeat(
+        &self,
+        m: &monitor::Model,
+        signal: Signal,
+    ) -> Result<(), sea_orm::DbErr> {
         let outcome = Outcome {
-            ok: true,
-            message: Some(HEARTBEAT_RECEIVED.to_string()),
+            ok: signal.ok,
+            message: Some(
+                if signal.ok {
+                    HEARTBEAT_RECEIVED
+                } else {
+                    HEARTBEAT_FAILED
+                }
+                .to_string(),
+            ),
+            summary: (!signal.ok).then(|| JOB_FAILED.to_string()),
+            note: signal.note,
+            duration_seconds: signal.duration_seconds,
             ..Outcome::default()
         };
-        apply(&self.shared, m, &outcome).await
+        if signal.ok {
+            apply(&self.shared, m, &outcome).await
+        } else {
+            let now_down = monitor::Model {
+                failure_threshold: 1,
+                ..m.clone()
+            };
+            apply(&self.shared, &now_down, &outcome).await
+        }
     }
 
     pub fn notifier(&self) -> &Notifier {
@@ -311,6 +344,8 @@ async fn apply(
         in_maintenance: Set(m.status == MonitorStatus::Maintenance),
         status: Set(Some(next.status.to_value())),
         summary: Set(outcome.headline()),
+        note: Set(outcome.note.clone()),
+        duration_seconds: Set(outcome.duration_seconds),
         ..Default::default()
     }
     .insert(&txn)

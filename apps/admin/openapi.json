@@ -1540,6 +1540,48 @@
         }
       }
     },
+    "/api/monitors/{id}/heartbeat-token": {
+      "post": {
+        "operationId": "rotate_heartbeat_token",
+        "tags": [
+          "monitors"
+        ],
+        "summary": "[신호 주소 다시 만들기] (04-3): a new push token; the old address stops working at once.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitorDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/monitors/{id}/history": {
       "get": {
         "operationId": "history",
@@ -1877,6 +1919,42 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "up (default) or down: down records an outage at once.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "msg",
+            "in": "query",
+            "description": "Shown in 받은 신호 메시지; cut to 200 characters.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "ping",
+            "in": "query",
+            "description": "Seconds the job ran (소요 시간).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {
@@ -1914,6 +1992,42 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "up (default) or down: down records an outage at once.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "msg",
+            "in": "query",
+            "description": "Shown in 받은 신호 메시지; cut to 200 characters.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "ping",
+            "in": "query",
+            "description": "Seconds the job ran (소요 시간).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         ],
@@ -3791,6 +3905,14 @@
             "type": "string",
             "format": "date-time"
           },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Batch jobs: how long the job ran (소요 시간), from the push's ping."
+          },
           "latencyMs": {
             "type": [
               "integer",
@@ -3803,14 +3925,15 @@
           },
           "text": {
             "type": "string",
-            "description": "내용: the result of a success, 실패 이유 문구 of a failure (never the raw error)."
+            "description": "내용: the result of a success, 실패 이유 문구 of a failure (never the raw error). Batch\njobs: the job's msg, \"-\" without one; a failure leads with its 실패 이유 문구."
           }
         },
         "required": [
           "checkedAt",
           "ok",
           "latencyMs",
-          "text"
+          "text",
+          "durationSeconds"
         ]
       },
       "HistoryPage": {
@@ -4017,6 +4140,41 @@
         "enum": [
           "ko",
           "en"
+        ]
+      },
+      "LastSignal": {
+        "type": "object",
+        "description": "The latest push of a batch job (SCR-04-3 마지막 신호).",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "소요 시간 from the push's ping."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The job's msg, e.g. 백업 완료."
+          },
+          "ok": {
+            "type": "boolean",
+            "description": "false for a push with status=down."
+          }
+        },
+        "required": [
+          "at",
+          "ok",
+          "durationSeconds",
+          "note"
         ]
       },
       "ListQuery": {
@@ -4242,6 +4400,17 @@
             ],
             "format": "int32"
           },
+          "lastSignal": {
+            "description": "Batch jobs only.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastSignal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "maxRedirects": {
             "type": [
               "integer",
@@ -4353,7 +4522,8 @@
           "channelIds",
           "heartbeatPath",
           "uptime",
-          "openIncident"
+          "openIncident",
+          "lastSignal"
         ]
       },
       "MonitorEventKind": {
@@ -5129,6 +5299,38 @@
         "required": [
           "ok",
           "paused"
+        ]
+      },
+      "PushQuery": {
+        "type": "object",
+        "description": "What a batch job may send along (SCR-04-3 명령 예시: ?status=up&msg=백업 완료&ping=720).",
+        "properties": {
+          "msg": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown in 받은 신호 메시지; cut to 200 characters."
+          },
+          "ping": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Seconds the job ran (소요 시간)."
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "up (default) or down: down records an outage at once."
+          }
+        },
+        "required": [
+          "status",
+          "msg",
+          "ping"
         ]
       },
       "RecentCheck": {
