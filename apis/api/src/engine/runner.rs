@@ -410,6 +410,7 @@ async fn apply(
     am.last_latency_ms = Set(outcome.latency_ms);
     if outcome.cert_expires_at.is_some() {
         am.cert_expires_at = Set(outcome.cert_expires_at.map(|t| t.fixed_offset()));
+        am.cert_issuer = Set(outcome.cert_issuer.clone());
     }
     am.cert_alerted_days = Set(cert_alerted_days);
     am.update(&txn).await?;

@@ -273,6 +273,12 @@
       "name": "updated_at",
       "type": "timestamptz",
       "nullable": true
+    },
+    {
+      "name": "cert_issuer",
+      "type": "text",
+      "nullable": true,
+      "comment": "Who issued the current certificate (organization, else common name), e.g. Let's Encrypt (SCR-04 인증서 만료 card)."
     }
   ]
 }

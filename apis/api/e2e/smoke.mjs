@@ -324,8 +324,12 @@ check(
 )
 r = await call('GET', '/api/monitors/' + m1)
 check(
-  'detail with uptime windows',
-  r.status === 200 && r.json.uptime.h24 === 100 && r.json.certExpiresAt,
+  'detail with uptime windows and the certificate issuer',
+  r.status === 200 &&
+    r.json.uptime.h24 === 100 &&
+    r.json.certExpiresAt &&
+    typeof r.json.certIssuer === 'string' &&
+    r.json.certIssuer.length > 0,
   r.json && r.json.uptime,
 )
 r = await call('GET', '/api/monitors/' + m1 + '/checks?hours=48')

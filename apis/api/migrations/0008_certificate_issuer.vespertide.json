@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "Who issued the current certificate (organization, else common name), e.g. Let's Encrypt (SCR-04 인증서 만료 card).",
+        "name": "cert_issuer",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    }
+  ],
+  "comment": "certificate issuer",
+  "created_at": "2026-12-21T07:11:34Z",
+  "id": "3f152cad-0aeb-42a5-9ebe-bbdc34ea710b",
+  "version": 8
+}

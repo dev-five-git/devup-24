@@ -3286,6 +3286,13 @@
             "type": "number",
             "format": "double",
             "description": "1.0 or 0.0 for a single check; the success ratio for a bucket."
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What screens show (실패 이유 문구 for a failure); never the raw error."
           }
         },
         "required": [
@@ -3293,7 +3300,8 @@
           "okRatio",
           "latencyMs",
           "count",
-          "message"
+          "message",
+          "summary"
         ]
       },
       "ChecksQuery": {
@@ -4104,6 +4112,13 @@
               "format": "int32"
             }
           },
+          "certIssuer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "\"Let's Encrypt\"."
+          },
           "channelIds": {
             "type": "array",
             "items": {
@@ -4332,6 +4347,7 @@
           "lastCheckedAt",
           "lastLatencyMs",
           "certExpiresAt",
+          "certIssuer",
           "createdAt",
           "tags",
           "channelIds",

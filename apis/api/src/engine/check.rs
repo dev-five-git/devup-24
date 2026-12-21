@@ -41,6 +41,8 @@ pub struct Outcome {
     /// Short Korean wording for events, incidents and alerts when the detail is too raw.
     pub summary: Option<String>,
     pub cert_expires_at: Option<DateTime<Utc>>,
+    /// Issuer of the server certificate (organization, else common name).
+    pub cert_issuer: Option<String>,
 }
 
 impl Outcome {
@@ -279,11 +281,13 @@ impl Checker {
         };
         let latency = elapsed_ms(started);
         let status = resp.status().as_u16();
-        let cert_expires_at = resp
+        let peer = resp
             .extensions()
             .get::<reqwest::tls::TlsInfo>()
             .and_then(|info| info.peer_certificate())
-            .and_then(cert_not_after);
+            .map(<[u8]>::to_vec);
+        let cert_expires_at = peer.as_deref().and_then(cert_not_after);
+        let cert_issuer = peer.as_deref().and_then(cert_issuer);
 
         let base = Outcome {
             ok: false,
@@ -292,6 +296,7 @@ impl Checker {
             message: None,
             summary: None,
             cert_expires_at,
+            cert_issuer,
         };
         if !accepted.iter().any(|r| r.contains(&status)) {
             let text = format!("응답 코드 {status}");
@@ -372,6 +377,17 @@ fn describe_reqwest_error(e: &reqwest::Error, timeout_seconds: i32) -> Outcome {
         Some(summary) => Outcome::fail_as(summary, detail),
         None => Outcome::fail(detail),
     }
+}
+
+/// "Let's Encrypt": the issuer's organization, else its common name.
+fn cert_issuer(der: &[u8]) -> Option<String> {
+    let (_, cert) = x509_parser::parse_x509_certificate(der).ok()?;
+    let issuer = cert.issuer();
+    issuer
+        .iter_organization()
+        .chain(issuer.iter_common_name())
+        .find_map(|a| a.as_str().ok())
+        .map(str::to_string)
 }
 
 fn cert_not_after(der: &[u8]) -> Option<DateTime<Utc>> {

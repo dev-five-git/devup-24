@@ -158,6 +158,8 @@ pub struct Model {
     #[sea_orm(default_value = "NOW()")]
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: Option<DateTimeWithTimeZone>,
+    /// Who issued the current certificate (organization, else common name), e.g. Let's Encrypt (SCR-04 인증서 만료 card).
+    pub cert_issuer: Option<String>,
     #[sea_orm(belongs_to, from = "customer_id", to = "id")]
     pub customer: HasOne<super::customer::Entity>,
     #[sea_orm(has_many)]

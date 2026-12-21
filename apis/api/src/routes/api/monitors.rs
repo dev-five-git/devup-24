@@ -502,6 +502,8 @@ pub struct MonitorDetail {
     pub last_checked_at: Option<DateTime<Utc>>,
     pub last_latency_ms: Option<i32>,
     pub cert_expires_at: Option<DateTime<Utc>>,
+    /// "Let's Encrypt".
+    pub cert_issuer: Option<String>,
     pub created_at: DateTime<Utc>,
     pub tags: Vec<String>,
     pub channel_ids: Vec<i32>,
@@ -602,6 +604,7 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
         last_checked_at: m.last_checked_at.map(|t| t.with_timezone(&Utc)),
         last_latency_ms: m.last_latency_ms,
         cert_expires_at: m.cert_expires_at.map(|t| t.with_timezone(&Utc)),
+        cert_issuer: m.cert_issuer,
         created_at: m.created_at.with_timezone(&Utc),
         tags,
         channel_ids,
@@ -851,6 +854,8 @@ pub struct CheckPoint {
     pub latency_ms: Option<i32>,
     pub count: i32,
     pub message: Option<String>,
+    /// What screens show (실패 이유 문구 for a failure); never the raw error.
+    pub summary: Option<String>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -885,6 +890,7 @@ pub fn bucket_hourly(rows: &[(DateTime<Utc>, bool, Option<i32>)]) -> Vec<CheckPo
                     .then(|| i32::try_from(lat_sum / i64::from(lat_n)).unwrap_or(i32::MAX)),
                 count: n,
                 message: None,
+                summary: None,
             })
         })
         .collect()
@@ -922,6 +928,7 @@ pub async fn checks(
                     latency_ms: r.latency_ms,
                     count: 1,
                     message: r.message,
+                    summary: r.summary,
                 })
                 .collect(),
         }));
