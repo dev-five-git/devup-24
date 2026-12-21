@@ -35,6 +35,9 @@ afterEach(() => {
 mock.module('@/lib/session', () => ({ forwardSessionCookie }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound')
+  },
   redirect,
   usePathname: () => '/',
   useRouter: () => ({ refresh: () => undefined }),

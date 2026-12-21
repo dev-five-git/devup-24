@@ -11,10 +11,16 @@ export const HELP_URL = 'https://github.com/dev-five-git/devup-24#readme'
 export interface AdminHeaderProps {
   title: string
   username: string
+  /** 실시간 badge beside the title (dashboard); detail screens are drawn without it (04 4:3905). */
+  live?: boolean
 }
 
 /** Admin / Header (Figma 4:1119): page title, live badge, language, help, account. */
-export function AdminHeader({ title, username }: AdminHeaderProps) {
+export function AdminHeader({
+  title,
+  username,
+  live = true,
+}: AdminHeaderProps) {
   return (
     <Flex
       alignItems="center"
@@ -49,7 +55,7 @@ export function AdminHeader({ title, username }: AdminHeaderProps) {
         >
           {title}
         </Text>
-        <LiveBadge />
+        {live && <LiveBadge />}
       </Flex>
       <Box display={['block', null, null, null, 'none']}>
         <AccountMenu username={username} variant="icon" />

@@ -12,6 +12,8 @@ import { render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/dashboard/__tests__/fixtures'
 
+import { stableIds } from '../../../../test-preload'
+
 const get = mock()
 const redirect = mock((url: string) => {
   throw new Error(`redirect:${url}`)
@@ -20,6 +22,9 @@ const redirect = mock((url: string) => {
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ get }) }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound')
+  },
   redirect,
   usePathname: () => '/',
   useRouter: () => ({ refresh: () => undefined }),
@@ -141,7 +146,7 @@ describe('DashboardPage', () => {
     expect(container.querySelectorAll('tbody tr')).toHaveLength(
       4 + events.length,
     )
-    expect(container).toMatchSnapshot()
+    expect(stableIds(container)).toMatchSnapshot()
   })
 
   it('shows the getting started guide before any monitor exists (SCR-03-2)', async () => {
@@ -263,5 +268,16 @@ describe('DashboardPage', () => {
     )
     expect(names).toHaveLength(1)
     expect(names[0].textContent).toContain('Golden5 API')
+  })
+
+  it('says 삭제했습니다 after 04-6 sent it back here', async () => {
+    serve(api)
+    const { container } = render(
+      await DashboardPage({ searchParams: Promise.resolve({ deleted: '1' }) }),
+    )
+    const said = [...container.querySelectorAll('output')].map(
+      (o) => o.textContent,
+    )
+    expect(said).toContain('삭제했습니다')
   })
 })

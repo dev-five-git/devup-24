@@ -36,6 +36,7 @@ export function zonedParts(timeZone: string, date: Date) {
     hourCycle: 'h23',
     minute: 'numeric',
     month: 'numeric',
+    second: 'numeric',
     timeZone,
     year: 'numeric',
   }).formatToParts(date)
@@ -46,6 +47,7 @@ export function zonedParts(timeZone: string, date: Date) {
     hour: part('hour'),
     minute: part('minute'),
     month: part('month'),
+    second: part('second'),
     year: part('year'),
   }
 }

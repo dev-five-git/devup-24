@@ -1,0 +1,125 @@
+import { Flex, Text, VStack } from '@devup-ui/react'
+
+import { togglePause } from '@/app/(admin)/monitors/[id]/actions'
+import { Button } from '@/components/common/Button'
+import { Icon, type IconName } from '@/components/common/Icon'
+import {
+  type MonitorStatus,
+  StatusBadge,
+} from '@/components/common/StatusBadge'
+import { TextLink } from '@/components/common/TextLink'
+import { KIND_LABEL, type MonitorKind } from '@/components/dashboard/labels'
+import { subtitle } from '@/components/dashboard/rowText'
+
+import { DeleteMonitor } from './DeleteMonitor'
+
+const KIND_ICON: Record<MonitorKind, IconName> = {
+  dns: 'globe-simple',
+  heartbeat: 'heartbeat',
+  http: 'globe-simple',
+  json: 'code',
+  ping: 'broadcast',
+  port: 'plugs-connected',
+}
+
+export interface MonitorHeadingProps {
+  monitor: {
+    id: number
+    name: string
+    kind: MonitorKind
+    status: MonitorStatus
+    target: string | null
+    port?: number | null
+    dnsRecordType?: 'a' | 'aaaa' | 'cname' | 'mx' | 'ns' | 'txt' | null
+    intervalSeconds: number
+    tags: string[]
+  }
+  impact: { checks: number; incidents: number; statusPages: number }
+  timezone: string
+  now: Date
+}
+
+/**
+ * 감시 상세 heading (SCR-04 4:3905): back to 대시보드, name and status, the actions
+ * (일시 정지 or 다시 켜기, 수정, 복제, 삭제) and what is watched.
+ */
+export function MonitorHeading({
+  monitor: m,
+  impact,
+  timezone,
+  now,
+}: MonitorHeadingProps) {
+  const paused = m.status === 'paused'
+  const meta: { icon: IconName; text: string }[] = [
+    { icon: KIND_ICON[m.kind], text: KIND_LABEL[m.kind] },
+    ...(m.kind === 'heartbeat'
+      ? []
+      : [{ icon: 'link-simple' as const, text: subtitle(m, timezone, now) }]),
+    { icon: 'clock', text: `확인 주기 ${m.intervalSeconds}초` },
+    ...(m.tags.length
+      ? [{ icon: 'tag' as const, text: `태그 ${m.tags.join(', ')}` }]
+      : []),
+  ]
+  return (
+    <VStack gap="8px">
+      <Flex alignItems="center" h="32px">
+        <TextLink href="/" icon="caret-left" iconPosition="start" size="md">
+          대시보드
+        </TextLink>
+      </Flex>
+      <Flex alignItems="center" flexWrap="wrap" gap="12px">
+        <Text
+          as="h2"
+          color="$title"
+          m="0"
+          typography="devup24Heading24Bold"
+          wordBreak="keep-all"
+        >
+          {m.name}
+        </Text>
+        <StatusBadge status={m.status} />
+        <Flex flex="1" />
+        <form action={togglePause}>
+          <input name="id" type="hidden" value={m.id} />
+          <input name="paused" type="hidden" value={String(paused)} />
+          <Button
+            icon={paused ? 'play' : 'pause'}
+            type="submit"
+            variant="secondary"
+          >
+            {paused ? '다시 켜기' : '일시 정지'}
+          </Button>
+        </form>
+        <Button
+          href={`/monitors/${m.id}/edit`}
+          icon="pencil-simple"
+          variant="secondary"
+        >
+          수정
+        </Button>
+        <Button
+          href={`/monitors/new?copy=${m.id}`}
+          icon="copy"
+          variant="secondary"
+        >
+          복제
+        </Button>
+        <DeleteMonitor id={m.id} impact={impact} name={m.name} />
+      </Flex>
+      <Flex alignItems="center" flexWrap="wrap" gap="16px">
+        {meta.map((item) => (
+          <Flex key={item.icon} alignItems="center" gap="6px">
+            <Icon bg="$sub" name={item.icon} size="16px" />
+            <Text
+              color="$textDefault"
+              typography="devup24Body14Regular"
+              wordBreak="keep-all"
+            >
+              {item.text}
+            </Text>
+          </Flex>
+        ))}
+      </Flex>
+    </VStack>
+  )
+}

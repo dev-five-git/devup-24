@@ -8,6 +8,8 @@ interface CommonProps {
   icon?: IconName
   /** Hit area: sm 24px (component), md 32px (screens), touch 44px on mobile and 32px on PC. */
   size?: 'sm' | 'md' | 'touch'
+  /** start: the icon leads ("‹ 대시보드" back links); end (default): it follows. */
+  iconPosition?: 'start' | 'end'
 }
 
 export type TextLinkProps = CommonProps &
@@ -27,10 +29,13 @@ export function TextLink({
   children,
   icon,
   size = 'sm',
+  iconPosition = 'end',
   ...rest
 }: TextLinkProps) {
+  const lead = icon && iconPosition === 'start'
   const content = (
     <>
+      {lead && <Icon bg="currentColor" name={icon} size="16px" />}
       <Text
         overflowWrap="break-word"
         textUnderlineOffset="4px"
@@ -40,7 +45,7 @@ export function TextLink({
       >
         {children}
       </Text>
-      {icon && <Icon bg="currentColor" name={icon} size="16px" />}
+      {icon && !lead && <Icon bg="currentColor" name={icon} size="16px" />}
     </>
   )
   if (rest.href !== undefined) {

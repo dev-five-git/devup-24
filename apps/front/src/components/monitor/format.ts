@@ -1,0 +1,79 @@
+import { zonedParts } from '@/lib/timezone'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** "14:00:12" today, "11/05 14:00:12" on another day (최근 확인 기록 시각). */
+export function checkTime(iso: string, timeZone: string, now: Date): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  const today = zonedParts(timeZone, now)
+  const clock = `${pad(at.hour)}:${pad(at.minute)}:${pad(at.second)}`
+  const sameDay =
+    at.year === today.year && at.month === today.month && at.day === today.day
+  return sameDay ? clock : `${pad(at.month)}/${pad(at.day)} ${clock}`
+}
+
+/** "11/03 09:12" (최근 장애 시작·끝). */
+export function dayTime(iso: string, timeZone: string): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  return `${pad(at.month)}/${pad(at.day)} ${pad(at.hour)}:${pad(at.minute)}`
+}
+
+/** "09:12" in the install's time zone. */
+export function clock(iso: string, timeZone: string): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  return `${pad(at.hour)}:${pad(at.minute)}`
+}
+
+/** "2026-11-20" in the install's time zone. */
+export function isoDate(iso: string, timeZone: string): string {
+  const at = zonedParts(timeZone, new Date(iso))
+  return `${at.year}-${pad(at.month)}-${pad(at.day)}`
+}
+
+/** "3분", "1시간 20분", "1분 미만" (지속 시간). */
+export function duration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 1) return '1분 미만'
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${minutes}분`
+  return rest === 0 ? `${hours}시간` : `${hours}시간 ${rest}분`
+}
+
+/** "12분째", "2시간 39분째": the outage is in its Nth minute, so the first minute is 1분째. */
+export function outageAge(seconds: number): string {
+  const minutes = Math.max(1, Math.ceil(seconds / 60))
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${minutes}분째`
+  return rest === 0 ? `${hours}시간째` : `${hours}시간 ${rest}분째`
+}
+
+/** "11월 3일" from "2026-11-03". */
+export function monthDay(date: string): string {
+  const [, month, day] = date.split('-').map(Number)
+  return `${month}월 ${day}일`
+}
+
+/** "11/3" from "2026-11-03" (axis). */
+export function shortDate(date: string): string {
+  const [, month, day] = date.split('-').map(Number)
+  return `${month}/${day}`
+}
+
+/** Whole days until the certificate expires; negative once expired. */
+export function daysLeft(iso: string, now: Date): number {
+  return Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000)
+}
+
+const STEPS = [
+  25, 50, 100, 150, 200, 250, 500, 1000, 1500, 2000, 2500, 5000, 10_000,
+]
+
+/** Top of the response-time axis: four round steps (100ms, 200ms…) above the highest value. */
+export function axisTop(values: number[]): number {
+  const max = Math.max(0, ...values)
+  const step =
+    STEPS.find((s) => s * 4 > max) ?? Math.ceil(max / 40_000) * 10_000
+  return step * 4
+}

@@ -1,0 +1,108 @@
+import { VStack } from '@devup-ui/react'
+import { notFound } from 'next/navigation'
+
+import { FlashToast } from '@/components/common/FlashToast'
+import { AdminHeader } from '@/components/layout/AdminHeader'
+import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
+import { CheckHistory } from '@/components/monitor/CheckHistory'
+import { MonitorHeading } from '@/components/monitor/MonitorHeading'
+import { MonitorStats } from '@/components/monitor/MonitorStats'
+import { OutageBanner } from '@/components/monitor/OutageBanner'
+import { RecentIncidents } from '@/components/monitor/RecentIncidents'
+import { ResponseCard } from '@/components/monitor/ResponseCard'
+import { loadMonitor, type MonitorQuery } from '@/lib/monitor'
+
+interface MonitorPageProps {
+  params: Promise<{ id: string }>
+  searchParams?: Promise<MonitorQuery>
+}
+
+/**
+ * SCR-04 감시 상세 (Figma 4:3905, 명세 11:11605) with its states: 장애 진행 중 (04-2 11:9205),
+ * 첫 확인 기다림 (04-4 11:9624), 90일 보기 (04-5 11:10875) and 삭제 확인 (04-6 11:10009).
+ */
+export default async function MonitorPage({
+  params,
+  searchParams,
+}: MonitorPageProps) {
+  const [{ id }, query] = await Promise.all([params, searchParams])
+  const monitorId = Number(id)
+  const data = Number.isInteger(monitorId)
+    ? await loadMonitor(monitorId, query ?? {})
+    : null
+  if (!data) notFound()
+  const m = data.detail
+  const https =
+    (m.kind === 'http' || m.kind === 'json') &&
+    (m.target ?? '').startsWith('https://')
+  const waiting = !m.lastCheckedAt
+  return (
+    <>
+      <AdminHeader live={false} title="감시 상세" username={data.username} />
+      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+        <MonitorHeading
+          impact={data.impact}
+          monitor={m}
+          now={data.now}
+          timezone={data.timezone}
+        />
+        <ConnectionBanner />
+        {m.openIncident && (
+          <OutageBanner
+            incident={m.openIncident}
+            monitorId={m.id}
+            now={data.now}
+            statusPages={data.impact.statusPages}
+            timezone={data.timezone}
+          />
+        )}
+        <MonitorStats
+          avgLatency24h={m.uptime.avgLatency24h ?? null}
+          cert={
+            https
+              ? {
+                  alertDays: m.certExpiryAlertDays,
+                  expiresAt: m.certExpiresAt ?? null,
+                  issuer: m.certIssuer ?? null,
+                }
+              : null
+          }
+          down={m.status === 'down'}
+          lastLatencyMs={m.lastLatencyMs ?? null}
+          now={data.now}
+          timezone={data.timezone}
+          uptime24h={m.uptime.h24 ?? null}
+          uptime30d={m.uptime.d30 ?? null}
+        />
+        <ResponseCard
+          daily={data.daily}
+          monitorId={m.id}
+          now={data.now}
+          period={data.period}
+          raw={data.raw}
+          timezone={data.timezone}
+          waiting={waiting}
+        />
+        <CheckHistory
+          failedOnly={data.failedOnly}
+          history={data.history}
+          monitorId={m.id}
+          now={data.now}
+          period={data.period === '24h' ? undefined : data.period}
+          timezone={data.timezone}
+        />
+        <RecentIncidents
+          incidents={data.incidents}
+          timezone={data.timezone}
+          waiting={waiting}
+        />
+      </VStack>
+      {data.created && (
+        <FlashToast
+          param="created"
+          text="저장했습니다. 첫 확인을 하고 있습니다."
+        />
+      )}
+    </>
+  )
+}

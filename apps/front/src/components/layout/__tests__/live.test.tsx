@@ -15,6 +15,9 @@ import { FakeEventSource } from '../../../../test-preload'
 const refresh = mock()
 // Same exports as every other next/navigation mock (Bun patches a mocked module in place).
 mock.module('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound')
+  },
   redirect: mock(),
   usePathname: () => '/',
   useRouter: () => ({ refresh }),

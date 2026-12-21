@@ -11,6 +11,9 @@ const redirect = mock((url: string) => {
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ post, put }) }))
 // Same exports as every other next/navigation mock (Bun patches a mocked module in place).
 mock.module('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound')
+  },
   redirect,
   usePathname: () => '/',
   useRouter: () => ({ refresh: () => undefined }),

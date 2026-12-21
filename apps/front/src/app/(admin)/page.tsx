@@ -1,5 +1,6 @@
 import { Box, VStack } from '@devup-ui/react'
 
+import { FlashToast } from '@/components/common/FlashToast'
 import { DeliveryBanner } from '@/components/dashboard/DeliveryBanner'
 import {
   allTags,
@@ -23,7 +24,8 @@ import { loadDashboard } from '@/lib/dashboard'
 import { bulkAction } from './bulk'
 
 interface DashboardProps {
-  searchParams?: Promise<MonitorFilter>
+  /** deleted=1: back from 04-6 감시 대상 삭제. */
+  searchParams?: Promise<MonitorFilter & { deleted?: string }>
 }
 
 /**
@@ -32,7 +34,7 @@ interface DashboardProps {
  */
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [data, filter] = await Promise.all([loadDashboard(), searchParams])
-  const active = filter ?? {}
+  const { deleted, ...active } = filter ?? {}
   return (
     <>
       <AdminHeader title="대시보드" username={data.username} />
@@ -92,6 +94,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           </>
         )}
       </VStack>
+      {deleted === '1' && <FlashToast param="deleted" text="삭제했습니다" />}
     </>
   )
 }

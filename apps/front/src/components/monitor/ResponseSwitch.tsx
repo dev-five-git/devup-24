@@ -1,0 +1,110 @@
+'use client'
+
+import { Center, Flex, Text } from '@devup-ui/react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { type MouseEvent, type ReactNode, useTransition } from 'react'
+
+import { ChartPanel } from './ChartPanel'
+import { type Period, PERIODS } from './periods'
+
+export interface ResponseSwitchProps {
+  monitorId: number
+  period: Period
+  /** The graph of `period`, rendered on the server. */
+  children: ReactNode
+}
+
+function hrefFor(id: number, period: Period): string {
+  return period === '24h'
+    ? `/monitors/${id}`
+    : `/monitors/${id}?period=${period}`
+}
+
+/**
+ * Title and 기간 tabs of 응답 시간 (SCR-04 4:3905): links, so each period has its own address; while the
+ * picked period loads, the grey face stands in for the graph (명세 11:11605).
+ */
+export function ResponseSwitch({
+  monitorId,
+  period,
+  children,
+}: ResponseSwitchProps) {
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+
+  function pick(event: MouseEvent<HTMLAnchorElement>) {
+    // Let the browser handle new tabs and windows.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+      return
+    event.preventDefault()
+    const href = event.currentTarget.getAttribute('href') ?? ''
+    startTransition(() => router.push(href, { scroll: false }))
+  }
+
+  return (
+    <>
+      <Flex alignItems="center">
+        <Text
+          as="h3"
+          color="$title"
+          flex="1"
+          m="0"
+          typography="devup24Heading16SemiBold"
+        >
+          응답 시간
+        </Text>
+        <Flex
+          aria-label="기간"
+          as="nav"
+          bg="$muted"
+          borderRadius="8px"
+          gap="2px"
+          p="2px"
+        >
+          {PERIODS.map((p) => (
+            <Center
+              key={p.value}
+              _focusVisible={{
+                outline: '2px solid $ring',
+                outlineOffset: '2px',
+              }}
+              as={Link}
+              borderRadius="6px"
+              color="$sub"
+              h="32px"
+              props={{
+                'aria-current': p.value === period ? 'page' : undefined,
+                href: hrefFor(monitorId, p.value),
+                onClick: pick,
+                scroll: false,
+              }}
+              px="14px"
+              selectors={{
+                '&:hover:not([aria-current=page])': { color: '$title' },
+                '&[aria-current=page]': {
+                  bg: '$surface',
+                  boxShadow: '0 1px 2px 0 #00000014',
+                  color: '$title',
+                },
+              }}
+              textDecoration="none"
+            >
+              <Text
+                typography={
+                  p.value === period
+                    ? 'devup24Body14SemiBold'
+                    : 'devup24Body14Medium'
+                }
+                whiteSpace="pre"
+              >
+                {p.label}
+              </Text>
+            </Center>
+          ))}
+        </Flex>
+      </Flex>
+      {pending ? <ChartPanel /> : children}
+    </>
+  )
+}

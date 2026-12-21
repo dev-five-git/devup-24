@@ -20,11 +20,31 @@ export const cookieJar = {
 }
 mock.module('next/headers', () => ({ cookies: async () => cookieJar }))
 
+type LinkProps = ComponentProps<'a'> & { scroll?: boolean }
 mock.module('next/link', () => ({
-  default: ({ children, ...props }: ComponentProps<'a'>) => (
-    <a {...props}>{children}</a>
-  ),
+  // scroll is next/link's own option, not an attribute of the anchor.
+  default: ({ children, ...props }: LinkProps) => {
+    const anchor: LinkProps = { ...props }
+    delete anchor.scroll
+    return <a {...anchor}>{children}</a>
+  },
 }))
+
+/**
+ * React numbers useId values (_r_2q_) with one counter for the whole test run, so a snapshot
+ * would change whenever an earlier test file renders more components. Snapshots name them in
+ * order of appearance instead.
+ */
+export function stableIds(element: Element): HTMLElement {
+  const names = new Map<string, string>()
+  const html = element.outerHTML.replace(/_r_[0-9a-z]+_/g, (id) => {
+    if (!names.has(id)) names.set(id, `id-${names.size + 1}`)
+    return names.get(id) as string
+  })
+  const template = document.createElement('template')
+  template.innerHTML = html
+  return template.content.firstElementChild as HTMLElement
+}
 
 /** happy-dom has no EventSource. Tests drive this one through FakeEventSource.instances. */
 export class FakeEventSource {

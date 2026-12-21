@@ -1,0 +1,33 @@
+'use server'
+
+import { refresh } from 'next/cache'
+import { redirect } from 'next/navigation'
+
+import { serverApi } from '@/lib/api'
+
+function idOf(formData: FormData): number | null {
+  const id = Number(formData.get('id'))
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
+/** [일시 정지] / [다시 켜기] on 감시 상세. */
+export async function togglePause(formData: FormData): Promise<void> {
+  const id = idOf(formData)
+  if (id === null) return
+  const api = await serverApi()
+  const path =
+    formData.get('paused') === 'true'
+      ? '/api/monitors/{id}/resume'
+      : '/api/monitors/{id}/pause'
+  await api.post(path, { params: { id } })
+  refresh()
+}
+
+/** 04-6 [삭제]: then the dashboard with "삭제했습니다". */
+export async function deleteMonitor(formData: FormData): Promise<void> {
+  const id = idOf(formData)
+  if (id === null) return
+  const api = await serverApi()
+  await api.delete('/api/monitors/{id}', { params: { id } })
+  redirect('/?deleted=1')
+}

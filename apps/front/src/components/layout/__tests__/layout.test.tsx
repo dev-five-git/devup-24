@@ -1,9 +1,14 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 
+import { stableIds } from '../../../../test-preload'
+
 let pathname = '/'
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound')
+  },
   redirect: mock(),
   usePathname: () => pathname,
   useRouter: () => ({ refresh: () => undefined }),
@@ -85,7 +90,7 @@ describe('AdminHeader', () => {
         .querySelector('button[aria-label="계정 admin"]')
         ?.getAttribute('aria-haspopup'),
     ).toBe('menu')
-    expect(container).toMatchSnapshot()
+    expect(stableIds(container)).toMatchSnapshot()
   })
 })
 
@@ -193,7 +198,7 @@ describe('AccountMenu', () => {
     expect(list.textContent).toBe('admin관리자비밀번호 바꾸기로그아웃')
     expect(document.activeElement).toBe(items()[0])
     expect(items()[1].closest('form')).not.toBeNull()
-    expect(list).toMatchSnapshot()
+    expect(stableIds(list)).toMatchSnapshot()
   })
 
   it('moves with ↑↓ Home End and closes on Esc back to the button', async () => {

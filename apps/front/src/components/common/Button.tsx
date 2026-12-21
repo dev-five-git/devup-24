@@ -22,6 +22,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   href?: string
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
   external?: boolean
+  /** Secondary in red text and icon, for destructive actions (SCR-04 [삭제]). */
+  tone?: 'danger'
 }
 
 /** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. With href it is a link. */
@@ -33,6 +35,7 @@ export function Button({
   touch = false,
   href,
   external = false,
+  tone,
   children,
   type = 'button',
   ...props
@@ -72,12 +75,14 @@ export function Button({
       border={variant === 'secondary' ? 'solid 1px $strong' : 'none'}
       borderRadius="8px"
       color={
-        {
-          primary: '#FFF',
-          secondary: '$title',
-          ghost: '$textDefault',
-          danger: '#FFF',
-        }[variant]
+        tone === 'danger'
+          ? '$danger'
+          : {
+              primary: '#FFF',
+              secondary: '$title',
+              ghost: '$textDefault',
+              danger: '#FFF',
+            }[variant]
       }
       cursor="pointer"
       gap={
@@ -126,9 +131,11 @@ export function Button({
             props.disabled
               ? '$disabled'
               : (iconColor ??
-                (variant === 'primary' || variant === 'danger'
-                  ? '#FFF'
-                  : '$sub'))
+                (tone === 'danger'
+                  ? '$danger'
+                  : variant === 'primary' || variant === 'danger'
+                    ? '#FFF'
+                    : '$sub'))
           }
           name={icon}
           size="16px"

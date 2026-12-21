@@ -35,11 +35,12 @@ describe('gmtLabel', () => {
 
 describe('zonedParts', () => {
   it('reads the wall clock of the zone', () => {
-    expect(zonedParts('Asia/Seoul', new Date('2026-12-31T15:30:00Z'))).toEqual({
+    expect(zonedParts('Asia/Seoul', new Date('2026-12-31T15:30:09Z'))).toEqual({
       day: 1,
       hour: 0,
       minute: 30,
       month: 1,
+      second: 9,
       year: 2027,
     })
   })

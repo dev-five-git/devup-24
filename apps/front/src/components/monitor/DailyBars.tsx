@@ -1,0 +1,152 @@
+'use client'
+
+import { Box, Flex, Text } from '@devup-ui/react'
+import { type KeyboardEvent, type PointerEvent, useState } from 'react'
+
+import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+
+export interface DayBar {
+  date: string
+  /** "11월 3일 · 가용률 99.79%". */
+  title: string
+  /** "장애 3분 (09:12~09:15)", or null on a quiet day. */
+  detail: string | null
+  tone: 'up' | 'incident' | 'empty'
+}
+
+/**
+ * 하루 막대 (SCR-04-5 11:10875): one bar a day, orange on days with an outage. Pointing or the
+ * arrow keys pick a day and show its balloon (명세 11:11605).
+ */
+export function DailyBars({
+  bars,
+  first,
+  label,
+}: {
+  bars: DayBar[]
+  /** "8월 9일": the left end of the axis; the right end reads 오늘. */
+  first: string
+  label: string
+}) {
+  const [active, setActive] = useState<number | null>(null)
+  const shown = active === null ? undefined : bars[active]
+
+  function key(event: KeyboardEvent<HTMLDivElement>) {
+    const last = bars.length - 1
+    const current = active ?? last
+    const next: Record<string, number> = {
+      ArrowLeft: Math.max(0, current - 1),
+      ArrowRight: Math.min(last, current + 1),
+      End: last,
+      Home: 0,
+    }
+    if (event.key in next) {
+      event.preventDefault()
+      setActive(next[event.key])
+    } else if (event.key === 'Escape') setActive(null)
+  }
+
+  function clear() {
+    setActive(null)
+  }
+
+  function pick(event: PointerEvent<HTMLDivElement>) {
+    const index = (event.target as HTMLElement).dataset.index
+    if (index !== undefined) setActive(Number(index))
+  }
+
+  return (
+    <Box pos="relative">
+      <Flex
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+        aria-label={label}
+        aria-roledescription="막대 그래프"
+        borderRadius="4px"
+        gap={bars.length > 30 ? '2px' : '4px'}
+        h="24px"
+        onBlur={clear}
+        onKeyDown={key}
+        onPointerLeave={clear}
+        onPointerMove={pick}
+        role="application"
+        tabIndex={0}
+      >
+        {bars.map((bar, i) => (
+          <Box
+            key={bar.date}
+            bg={
+              {
+                empty: '$statusEmptyBar',
+                incident: '$statusPendingBar',
+                up: '$statusUpBar',
+              }[bar.tone]
+            }
+            borderRadius="2px"
+            data-index={i}
+            flex="1"
+            outline={active === i ? 'solid 2px $primary' : undefined}
+            outlineOffset="1px"
+          />
+        ))}
+      </Flex>
+      {shown && active !== null && (
+        <Box
+          bg="$inverse"
+          borderRadius="8px"
+          bottom="calc(100% + 8px)"
+          left={`${((active + 0.5) / bars.length) * 100}%`}
+          pointerEvents="none"
+          pos="absolute"
+          px="12px"
+          py="8px"
+          transform={
+            active / bars.length > 0.8
+              ? 'translateX(-100%)'
+              : active / bars.length < 0.2
+                ? undefined
+                : 'translateX(-50%)'
+          }
+          zIndex="1"
+        >
+          <Text
+            color="$surface"
+            display="block"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+          >
+            {shown.title}
+          </Text>
+          {shown.detail && (
+            <Text
+              color="$sub"
+              display="block"
+              typography="devup24Caption12Regular"
+              whiteSpace="pre"
+            >
+              {shown.detail}
+            </Text>
+          )}
+        </Box>
+      )}
+      <Flex justifyContent="space-between" mt="8px">
+        <Text
+          color="$sub"
+          typography="devup24Caption12Regular"
+          whiteSpace="pre"
+        >
+          {first}
+        </Text>
+        <Text
+          color="$sub"
+          typography="devup24Caption12Regular"
+          whiteSpace="pre"
+        >
+          오늘
+        </Text>
+      </Flex>
+      <VisuallyHidden as="output">
+        {shown ? [shown.title, shown.detail].filter(Boolean).join(' ') : ''}
+      </VisuallyHidden>
+    </Box>
+  )
+}
