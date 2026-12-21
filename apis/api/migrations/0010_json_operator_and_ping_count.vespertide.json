@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "SCR-05-3 비교 방법: eq, ne, contains, gt or lt (none means eq). Text, not an enum, so adding it never rebuilds the SQLite table.",
+        "name": "json_operator",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "SCR-05-5-3 보낼 횟수: pings sent per check (1~5); any reply passes. None means 1.",
+        "name": "ping_count",
+        "nullable": true,
+        "type": "integer"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    }
+  ],
+  "comment": "json operator and ping count",
+  "created_at": "2026-12-21T09:00:45Z",
+  "id": "72364b4a-3b9a-42ea-9f61-579ca65e1fab",
+  "version": 10
+}

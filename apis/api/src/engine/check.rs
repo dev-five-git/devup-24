@@ -31,6 +31,46 @@ impl KeywordRule {
     }
 }
 
+/// 05-3 비교 방법 of a JSON monitor (stored as text in monitor.json_operator).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize, vespera::Schema)]
+#[serde(rename_all = "camelCase")]
+pub enum JsonOperator {
+    /// 같음
+    Eq,
+    /// 다름
+    Ne,
+    /// 포함
+    Contains,
+    /// 크다 (numbers)
+    Gt,
+    /// 작다 (numbers)
+    Lt,
+}
+
+impl JsonOperator {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Eq => "eq",
+            Self::Ne => "ne",
+            Self::Contains => "contains",
+            Self::Gt => "gt",
+            Self::Lt => "lt",
+        }
+    }
+
+    /// Reads the stored text; anything unknown (or none) compares as 같음.
+    pub fn parse(stored: Option<&str>) -> Option<Self> {
+        Some(match stored? {
+            "ne" => Self::Ne,
+            "contains" => Self::Contains,
+            "gt" => Self::Gt,
+            "lt" => Self::Lt,
+            "eq" => Self::Eq,
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Outcome {
     pub ok: bool,
@@ -47,6 +87,10 @@ pub struct Outcome {
     pub note: Option<String>,
     /// Batch-job signals: how long the job ran (ping, seconds).
     pub duration_seconds: Option<i32>,
+    /// What the check saw, for 지금 시험: the JSON value, or the DNS answers.
+    pub observed: Vec<String>,
+    /// Ping: replies received and pings sent.
+    pub replies: Option<(i32, i32)>,
 }
 
 impl Outcome {
@@ -161,9 +205,11 @@ pub struct CheckSpec {
     pub keyword_case_sensitive: bool,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
+    pub json_operator: Option<JsonOperator>,
     pub dns_record_type: Option<DnsRecordType>,
     pub dns_resolver: Option<String>,
     pub dns_expected: Option<String>,
+    pub ping_count: Option<i32>,
     pub created_at: DateTime<Utc>,
 }
 
@@ -189,9 +235,11 @@ impl From<&monitor::Model> for CheckSpec {
             keyword_case_sensitive: m.keyword_case_sensitive == Some(true),
             json_path: m.json_path.clone(),
             json_expected: m.json_expected.clone(),
+            json_operator: JsonOperator::parse(m.json_operator.as_deref()),
             dns_record_type: m.dns_record_type.clone(),
             dns_resolver: m.dns_resolver.clone(),
             dns_expected: m.dns_expected.clone(),
+            ping_count: m.ping_count,
             created_at: m.created_at.with_timezone(&Utc),
         }
     }
@@ -336,14 +384,26 @@ impl Checker {
                 };
             }
         };
-        let verdict = match keyword {
-            Some(k) => keyword_verdict(
-                &body,
-                k,
-                m.keyword_rule.as_ref().unwrap_or(&KeywordRule::Present),
-                m.keyword_case_sensitive,
+        let (verdict, observed) = match keyword {
+            Some(k) => (
+                keyword_verdict(
+                    &body,
+                    k,
+                    m.keyword_rule.as_ref().unwrap_or(&KeywordRule::Present),
+                    m.keyword_case_sensitive,
+                ),
+                None,
             ),
-            None => json_verdict(&body, m.json_path.as_deref(), m.json_expected.as_deref()),
+            None => json_verdict(
+                &body,
+                m.json_path.as_deref(),
+                m.json_operator.as_ref().unwrap_or(&JsonOperator::Eq),
+                m.json_expected.as_deref(),
+            ),
+        };
+        let base = Outcome {
+            observed: observed.into_iter().collect(),
+            ..base
         };
         // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
         // 실제 값 degraded (기대 none)), so the failure text doubles as the summary.
@@ -454,28 +514,56 @@ pub fn keyword_verdict(
     }
 }
 
-/// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text.
-/// Returns Ok(message) when the check passes and Err(message) otherwise.
+/// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text (05-3
+/// 비교 방법). Returns the verdict, Ok(message) when the check passes, and the value found.
 pub fn json_verdict(
     body: &str,
     path: Option<&str>,
+    operator: &JsonOperator,
     expected: Option<&str>,
-) -> Result<String, String> {
-    let root: Value =
-        serde_json::from_str(body).map_err(|_| "응답이 JSON이 아닙니다".to_string())?;
-    let Some(path) = path.map(str::trim).filter(|p| !p.is_empty()) else {
-        return Ok("JSON 응답 확인".to_string());
+) -> (Result<String, String>, Option<String>) {
+    let Ok(root) = serde_json::from_str::<Value>(body) else {
+        return (Err("응답이 JSON이 아닙니다".to_string()), None);
     };
-    let value = json_path(&root, path).ok_or_else(|| format!("{path} 값이 없습니다"))?;
+    let Some(path) = path.map(str::trim).filter(|p| !p.is_empty()) else {
+        return (Ok("JSON 응답 확인".to_string()), None);
+    };
+    let Some(value) = json_path(&root, path) else {
+        return (Err(format!("{path} 값이 없습니다")), None);
+    };
     let actual = match value {
         Value::String(s) => s.clone(),
         other => other.to_string(),
     };
-    match expected.map(str::trim) {
-        Some(exp) if !exp.is_empty() && actual != exp => {
-            Err(format!("실제 값 {actual} (기대 {exp})"))
+    let verdict = match expected.map(str::trim).filter(|e| !e.is_empty()) {
+        Some(exp) => json_compare(&actual, operator, exp).map(|()| format!("{path} = {actual}")),
+        None => Ok(format!("{path} = {actual}")),
+    };
+    (verdict, Some(actual))
+}
+
+/// Compares the value found with 기대값. The failure text is the 실패 이유 shown on screens:
+/// 실제 값 degraded (기대 none), with the rule after 기대 for the other comparisons.
+pub fn json_compare(actual: &str, operator: &JsonOperator, expected: &str) -> Result<(), String> {
+    let (passes, rule) = match operator {
+        JsonOperator::Eq => (actual == expected, String::new()),
+        JsonOperator::Ne => (actual != expected, " 아님".to_string()),
+        JsonOperator::Contains => (actual.contains(expected), " 포함".to_string()),
+        JsonOperator::Gt | JsonOperator::Lt => {
+            let (Ok(a), Ok(e)) = (actual.parse::<f64>(), expected.parse::<f64>()) else {
+                return Err(format!("실제 값 {actual} (숫자가 아님)"));
+            };
+            if *operator == JsonOperator::Gt {
+                (a > e, " 초과".to_string())
+            } else {
+                (a < e, " 미만".to_string())
+            }
         }
-        _ => Ok(format!("{path} = {actual}")),
+    };
+    if passes {
+        Ok(())
+    } else {
+        Err(format!("실제 값 {actual} (기대 {expected}{rule})"))
     }
 }
 
@@ -572,16 +660,46 @@ async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
             }
         },
     };
+    let sent = m.ping_count.unwrap_or(1).clamp(1, 5);
+    let deadline = Instant::now() + timeout;
     let payload = [0u8; 56];
-    match tokio::time::timeout(timeout, surge_ping::ping(ip, &payload)).await {
-        Ok(Ok((_, rtt))) => Outcome {
-            ok: true,
-            latency_ms: Some(i32::try_from(rtt.as_millis()).unwrap_or(i32::MAX)),
-            message: Some("Ping 응답".to_string()),
-            ..Outcome::default()
-        },
-        Ok(Err(e)) => Outcome::fail(format!("Ping 실패: {e}")),
-        Err(_) => Outcome::fail_as(NO_ANSWER, "시간 제한 안에 Ping 응답이 없습니다"),
+    let mut rtts = Vec::new();
+    let mut last_error = None;
+    for _ in 0..sent {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break;
+        }
+        match tokio::time::timeout(left, surge_ping::ping(ip, &payload)).await {
+            Ok(Ok((_, rtt))) => rtts.push(rtt),
+            Ok(Err(e)) => last_error = Some(e.to_string()),
+            Err(_) => break,
+        }
+    }
+    ping_outcome(&rtts, sent, last_error)
+}
+
+/// 05-5-3: any reply passes; the latency is the replies' average and the line reads 응답 1/1.
+pub fn ping_outcome(rtts: &[Duration], sent: i32, last_error: Option<String>) -> Outcome {
+    let replies = Some((i32::try_from(rtts.len()).unwrap_or(sent), sent));
+    if rtts.is_empty() {
+        let detail = match last_error {
+            Some(e) => format!("Ping 실패: {e}"),
+            None => "시간 제한 안에 Ping 응답이 없습니다".to_string(),
+        };
+        return Outcome {
+            replies,
+            ..Outcome::fail_as(NO_ANSWER, detail)
+        };
+    }
+    let total: Duration = rtts.iter().sum();
+    let average = total / u32::try_from(rtts.len()).unwrap_or(1);
+    Outcome {
+        ok: true,
+        latency_ms: Some(i32::try_from(average.as_millis()).unwrap_or(i32::MAX)),
+        message: Some(format!("Ping 응답 {}/{sent}", rtts.len())),
+        replies,
+        ..Outcome::default()
     }
 }
 
@@ -632,6 +750,7 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
             ok: true,
             latency_ms: latency,
             message: Some(msg),
+            observed: answers,
             ..Outcome::default()
         },
         Err((summary, detail)) => Outcome {
@@ -639,6 +758,7 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
             latency_ms: latency,
             message: Some(detail),
             summary: Some(summary.to_string()),
+            observed: answers,
             ..Outcome::default()
         },
     }
@@ -788,13 +908,95 @@ mod tests {
     #[test]
     fn json_verdict_compares_text_forms() {
         let body = r#"{"status":"up","count":3,"ok":true}"#;
-        assert!(json_verdict(body, Some("$.status"), Some("up")).is_ok());
-        assert!(json_verdict(body, Some("$.count"), Some("3")).is_ok());
-        assert!(json_verdict(body, Some("$.ok"), Some("true")).is_ok());
-        assert!(json_verdict(body, Some("$.status"), Some("down")).is_err());
-        assert!(json_verdict(body, Some("$.nope"), None).is_err());
-        assert!(json_verdict("<html>", Some("$.status"), None).is_err());
-        assert!(json_verdict(body, None, None).is_ok());
+        let eq = |path, exp| json_verdict(body, Some(path), &JsonOperator::Eq, exp).0;
+        assert!(eq("$.status", Some("up")).is_ok());
+        assert!(eq("$.count", Some("3")).is_ok());
+        assert!(eq("$.ok", Some("true")).is_ok());
+        assert_eq!(
+            eq("$.status", Some("down")),
+            Err("실제 값 up (기대 down)".to_string())
+        );
+        assert!(eq("$.nope", None).is_err());
+        assert!(
+            json_verdict("<html>", Some("$.status"), &JsonOperator::Eq, None)
+                .0
+                .is_err()
+        );
+        assert!(json_verdict(body, None, &JsonOperator::Eq, None).0.is_ok());
+        // The value found comes back for the 지금 시험 line (05-3).
+        assert_eq!(
+            json_verdict(body, Some("status"), &JsonOperator::Eq, Some("down")).1,
+            Some("up".to_string())
+        );
+        assert_eq!(
+            json_verdict(body, Some("nope"), &JsonOperator::Eq, None).1,
+            None
+        );
+    }
+
+    #[test]
+    fn json_operator_round_trips_through_its_stored_text() {
+        for op in [
+            JsonOperator::Eq,
+            JsonOperator::Ne,
+            JsonOperator::Contains,
+            JsonOperator::Gt,
+            JsonOperator::Lt,
+        ] {
+            assert_eq!(JsonOperator::parse(Some(op.as_str())), Some(op));
+        }
+        assert_eq!(JsonOperator::parse(Some("between")), None);
+        assert_eq!(JsonOperator::parse(None), None);
+    }
+
+    #[test]
+    fn json_compare_follows_the_chosen_rule() {
+        assert!(json_compare("up", &JsonOperator::Ne, "down").is_ok());
+        assert_eq!(
+            json_compare("up", &JsonOperator::Ne, "up"),
+            Err("실제 값 up (기대 up 아님)".to_string())
+        );
+        assert!(json_compare("all good", &JsonOperator::Contains, "good").is_ok());
+        assert_eq!(
+            json_compare("bad", &JsonOperator::Contains, "good"),
+            Err("실제 값 bad (기대 good 포함)".to_string())
+        );
+        assert!(json_compare("10", &JsonOperator::Gt, "3").is_ok());
+        assert_eq!(
+            json_compare("2", &JsonOperator::Gt, "3"),
+            Err("실제 값 2 (기대 3 초과)".to_string())
+        );
+        assert!(json_compare("2.5", &JsonOperator::Lt, "3").is_ok());
+        assert_eq!(
+            json_compare("4", &JsonOperator::Lt, "3"),
+            Err("실제 값 4 (기대 3 미만)".to_string())
+        );
+        assert_eq!(
+            json_compare("up", &JsonOperator::Lt, "3"),
+            Err("실제 값 up (숫자가 아님)".to_string())
+        );
+    }
+
+    #[test]
+    fn ping_passes_on_any_reply_and_counts_them() {
+        let ok = ping_outcome(
+            &[Duration::from_millis(2), Duration::from_millis(4)],
+            3,
+            Some("timeout".into()),
+        );
+        assert!(ok.ok);
+        assert_eq!(ok.replies, Some((2, 3)));
+        assert_eq!(ok.latency_ms, Some(3));
+        assert_eq!(ok.message.as_deref(), Some("Ping 응답 2/3"));
+        let none = ping_outcome(&[], 2, None);
+        assert!(!none.ok);
+        assert_eq!(none.replies, Some((0, 2)));
+        assert_eq!(none.headline().as_deref(), Some(NO_ANSWER));
+        let refused = ping_outcome(&[], 1, Some("permission denied".into()));
+        assert_eq!(
+            refused.message.as_deref(),
+            Some("Ping 실패: permission denied")
+        );
     }
 
     #[test]
@@ -824,9 +1026,11 @@ mod tests {
             keyword_case_sensitive: false,
             json_path: None,
             json_expected: None,
+            json_operator: None,
             dns_record_type: None,
             dns_resolver: None,
             dns_expected: None,
+            ping_count: None,
             created_at: Utc::now(),
         }
     }
@@ -877,7 +1081,7 @@ mod tests {
     fn json_and_dns_failures_use_the_listed_wording() {
         let body = r#"{"status":"degraded"}"#;
         assert_eq!(
-            json_verdict(body, Some("$.status"), Some("none")),
+            json_verdict(body, Some("$.status"), &JsonOperator::Eq, Some("none")).0,
             Err("실제 값 degraded (기대 none)".to_string())
         );
         assert_eq!(

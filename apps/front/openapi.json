@@ -4126,6 +4126,17 @@
           "all"
         ]
       },
+      "JsonOperator": {
+        "type": "string",
+        "description": "05-3 비교 방법 of a JSON monitor (stored as text in monitor.json_operator).",
+        "enum": [
+          "eq",
+          "ne",
+          "contains",
+          "gt",
+          "lt"
+        ]
+      },
       "KeywordRule": {
         "type": "string",
         "description": "Keyword condition of a web monitor (stored as monitor.keyword_absent).",
@@ -4358,6 +4369,17 @@
               "null"
             ]
           },
+          "jsonOperator": {
+            "description": "JSON only: eq (같음) when not set.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonOperator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "jsonPath": {
             "type": [
               "string",
@@ -4430,6 +4452,14 @@
                 "type": "null"
               }
             ]
+          },
+          "pingCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Ping only: 1 when not set."
           },
           "port": {
             "type": [
@@ -4508,9 +4538,11 @@
           "keywordCaseSensitive",
           "jsonPath",
           "jsonExpected",
+          "jsonOperator",
           "dnsRecordType",
           "dnsResolver",
           "dnsExpected",
+          "pingCount",
           "description",
           "status",
           "lastCheckedAt",
@@ -4629,6 +4661,17 @@
               "null"
             ]
           },
+          "jsonOperator": {
+            "description": "SCR-05-3 비교 방법. Default eq (같음); gt/lt compare numbers.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonOperator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "jsonPath": {
             "type": [
               "string",
@@ -4674,6 +4717,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "pingCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "SCR-05-5-3 보낼 횟수, 1~5. Default 1.",
+            "minimum": 1,
+            "maximum": 5
           },
           "port": {
             "type": [
@@ -5919,8 +5972,30 @@
             ],
             "description": "Raw detail, kept for 상세 확인 기록 only."
           },
+          "observed": {
+            "type": "array",
+            "description": "What the check saw, for the result line: the JSON value, or the DNS answers.",
+            "items": {
+              "type": "string"
+            }
+          },
           "ok": {
             "type": "boolean"
+          },
+          "replies": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Ping only: replies received and pings sent (응답 1/1)."
+          },
+          "sent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
           },
           "statusCode": {
             "type": [
@@ -5948,6 +6023,9 @@
           "message",
           "summary",
           "certExpiresAt",
+          "observed",
+          "replies",
+          "sent",
           "testedAt"
         ]
       },

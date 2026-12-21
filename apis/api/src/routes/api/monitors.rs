@@ -17,7 +17,7 @@ use vespera::axum::extract::{Path, Query, State};
 use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
-use crate::engine::check::{CheckSpec, KeywordRule, parse_accepted};
+use crate::engine::check::{CheckSpec, JsonOperator, KeywordRule, parse_accepted};
 use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
@@ -85,12 +85,18 @@ pub struct MonitorInput {
     pub json_path: Option<String>,
     #[garde(length(max = 1000))]
     pub json_expected: Option<String>,
+    /// SCR-05-3 비교 방법. Default eq (같음); gt/lt compare numbers.
+    #[garde(skip)]
+    pub json_operator: Option<JsonOperator>,
     #[garde(skip)]
     pub dns_record_type: Option<DnsRecordType>,
     #[garde(length(max = 255))]
     pub dns_resolver: Option<String>,
     #[garde(length(max = 1000))]
     pub dns_expected: Option<String>,
+    /// SCR-05-5-3 보낼 횟수, 1~5. Default 1.
+    #[garde(range(min = 1, max = 5))]
+    pub ping_count: Option<i32>,
     #[garde(length(max = 2000))]
     pub description: Option<String>,
     #[serde(default)]
@@ -147,6 +153,12 @@ pub fn validate_input(i: &MonitorInput) -> Result<(), ApiError> {
             if i.kind == MonitorKind::Json && non_empty(&i.keyword).is_some() {
                 return Err(ApiError::invalid("응답 글자 확인은 웹 감시에서만 씁니다"));
             }
+            if i.kind == MonitorKind::Json
+                && matches!(i.json_operator, Some(JsonOperator::Gt | JsonOperator::Lt))
+                && non_empty(&i.json_expected).is_none_or(|e| e.parse::<f64>().is_err())
+            {
+                return Err(ApiError::invalid("크다·작다는 숫자 기대값과 비교합니다"));
+            }
         }
         MonitorKind::Port => {
             target.ok_or_else(|| ApiError::invalid("호스트를 입력해 주세요"))?;
@@ -189,9 +201,11 @@ impl From<&MonitorInput> for CheckSpec {
             keyword_case_sensitive: i.keyword_case_sensitive,
             json_path: non_empty(&i.json_path),
             json_expected: non_empty(&i.json_expected),
+            json_operator: json_operator_of(i),
             dns_record_type: i.dns_record_type.clone(),
             dns_resolver: non_empty(&i.dns_resolver),
             dns_expected: non_empty(&i.dns_expected),
+            ping_count: ping_count_of(i),
             created_at: Utc::now(),
         }
     }
@@ -204,6 +218,20 @@ fn keyword_of(i: &MonitorInput) -> Option<String> {
     } else {
         None
     }
+}
+
+/// The comparison applies to JSON monitors only; other kinds store none.
+fn json_operator_of(i: &MonitorInput) -> Option<JsonOperator> {
+    (i.kind == MonitorKind::Json)
+        .then(|| i.json_operator.clone())
+        .flatten()
+}
+
+/// The count applies to Ping monitors only; other kinds store none.
+fn ping_count_of(i: &MonitorInput) -> Option<i32> {
+    (i.kind == MonitorKind::Ping)
+        .then_some(i.ping_count)
+        .flatten()
 }
 
 fn headers_json(h: &Option<BTreeMap<String, String>>) -> Option<Value> {
@@ -247,9 +275,11 @@ fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput) {
         .map(|d| serde_json::json!(d)));
     am.json_path = Set(non_empty(&i.json_path));
     am.json_expected = Set(non_empty(&i.json_expected));
+    am.json_operator = Set(json_operator_of(i).map(|o| o.as_str().to_string()));
     am.dns_record_type = Set(i.dns_record_type.clone());
     am.dns_resolver = Set(non_empty(&i.dns_resolver));
     am.dns_expected = Set(non_empty(&i.dns_expected));
+    am.ping_count = Set(ping_count_of(i));
     am.description = Set(non_empty(&i.description));
 }
 
@@ -507,9 +537,13 @@ pub struct MonitorDetail {
     pub keyword_case_sensitive: bool,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
+    /// JSON only: eq (같음) when not set.
+    pub json_operator: Option<JsonOperator>,
     pub dns_record_type: Option<DnsRecordType>,
     pub dns_resolver: Option<String>,
     pub dns_expected: Option<String>,
+    /// Ping only: 1 when not set.
+    pub ping_count: Option<i32>,
     pub description: Option<String>,
     pub status: MonitorStatus,
     pub last_checked_at: Option<DateTime<Utc>>,
@@ -627,9 +661,11 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
         keyword: m.keyword,
         json_path: m.json_path,
         json_expected: m.json_expected,
+        json_operator: JsonOperator::parse(m.json_operator.as_deref()),
         dns_record_type: m.dns_record_type,
         dns_resolver: m.dns_resolver,
         dns_expected: m.dns_expected,
+        ping_count: m.ping_count,
         description: m.description,
         status: m.status,
         last_checked_at: m.last_checked_at.map(|t| t.with_timezone(&Utc)),
@@ -864,6 +900,11 @@ pub struct TestResult {
     /// What the screen shows (05 시험 결과): the result or 실패 이유 문구.
     pub summary: Option<String>,
     pub cert_expires_at: Option<DateTime<Utc>>,
+    /// What the check saw, for the result line: the JSON value, or the DNS answers.
+    pub observed: Vec<String>,
+    /// Ping only: replies received and pings sent (응답 1/1).
+    pub replies: Option<i32>,
+    pub sent: Option<i32>,
     pub tested_at: DateTime<Utc>,
 }
 
@@ -887,6 +928,9 @@ pub async fn test(
         summary: o.headline(),
         message: o.message,
         cert_expires_at: o.cert_expires_at,
+        observed: o.observed,
+        replies: o.replies.map(|(got, _)| got),
+        sent: o.replies.map(|(_, sent)| sent),
         tested_at: Utc::now(),
     }))
 }
@@ -1258,9 +1302,11 @@ mod tests {
             keyword_case_sensitive: false,
             json_path: None,
             json_expected: None,
+            json_operator: None,
             dns_record_type: None,
             dns_resolver: None,
             dns_expected: None,
+            ping_count: None,
             description: None,
             tag_names: vec![],
             channel_ids: vec![],

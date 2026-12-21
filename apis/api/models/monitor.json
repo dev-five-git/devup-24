@@ -199,6 +199,12 @@
       "nullable": true
     },
     {
+      "name": "json_operator",
+      "comment": "SCR-05-3 비교 방법: eq, ne, contains, gt or lt (none means eq). Text, not an enum, so adding it never rebuilds the SQLite table.",
+      "type": "text",
+      "nullable": true
+    },
+    {
       "name": "dns_record_type",
       "type": {
         "kind": "enum",
@@ -225,6 +231,12 @@
     {
       "name": "dns_expected",
       "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "ping_count",
+      "comment": "SCR-05-5-3 보낼 횟수: pings sent per check (1~5); any reply passes. None means 1.",
+      "type": "integer",
       "nullable": true
     },
     {

@@ -143,9 +143,13 @@ pub struct Model {
     pub keyword_case_sensitive: Option<bool>,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
+    /// SCR-05-3 비교 방법: eq, ne, contains, gt or lt (none means eq). Text, not an enum, so adding it never rebuilds the SQLite table.
+    pub json_operator: Option<String>,
     pub dns_record_type: Option<DnsRecordType>,
     pub dns_resolver: Option<String>,
     pub dns_expected: Option<String>,
+    /// SCR-05-5-3 보낼 횟수: pings sent per check (1~5); any reply passes. None means 1.
+    pub ping_count: Option<i32>,
     /// Push token for batch-job (heartbeat) monitors.
     #[sea_orm(unique)]
     pub heartbeat_token: Option<String>,
