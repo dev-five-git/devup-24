@@ -30,7 +30,13 @@ export function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-export function SidebarNav({ openIncidents }: { openIncidents: number }) {
+export interface SidebarNavProps {
+  openIncidents: number
+  /** Drawer of Mobile 360 (11:8604): 44px items across the drawer. */
+  touch?: boolean
+}
+
+export function SidebarNav({ openIncidents, touch = false }: SidebarNavProps) {
   const pathname = usePathname()
   return (
     <VStack aria-label="관리 메뉴" as="nav" gap="2px" px="16px" py="8px">
@@ -53,6 +59,7 @@ export function SidebarNav({ openIncidents }: { openIncidents: number }) {
               href={entry.href}
               icon={entry.icon}
               label={entry.label}
+              touch={touch}
             />
           ))}
         </VStack>

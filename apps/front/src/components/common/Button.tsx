@@ -13,7 +13,7 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   icon?: IconName
   /** Icon colour when the drawn state differs from the variant (e.g. Copy Field "복사됨"). */
   iconColor?: string
-  /** 48px tall on mobile, 40px from the PC breakpoint (SCR-02 Mobile 360). */
+  /** At least 44px tall on mobile (48px md, 44px sm), the drawn height from the PC breakpoint (SCR-02 Mobile 360). */
   touch?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
@@ -73,7 +73,9 @@ export function Button({
       gap={{ md: '8px', sm: '6px' }[size]}
       h={
         touch
-          ? ['48px', null, null, null, '40px']
+          ? size === 'md'
+            ? ['48px', null, null, null, '40px']
+            : ['44px', null, null, null, '32px']
           : { md: '40px', sm: '32px' }[size]
       }
       props={href ? { href } : { type }}

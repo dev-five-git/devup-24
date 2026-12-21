@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { render } from 'bun-test-env-dom'
+import { fireEvent, render } from 'bun-test-env-dom'
 
 let pathname = '/'
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
@@ -12,6 +12,8 @@ mock.module('next/navigation', () => ({
 const { isCurrent, SidebarNav } = await import('../SidebarNav')
 const { AdminSidebar } = await import('../AdminSidebar')
 const { AdminHeader, HELP_URL } = await import('../AdminHeader')
+const { AdminDrawer } = await import('../AdminDrawer')
+const { ADMIN_MENU_ID } = await import('../menu')
 
 describe('isCurrent', () => {
   it('keeps 대시보드 selected on monitor screens', () => {
@@ -74,6 +76,62 @@ describe('AdminHeader', () => {
     expect(help?.getAttribute('href')).toBe(HELP_URL)
     expect(help?.getAttribute('rel')).toBe('noreferrer')
     expect(container.textContent).toContain('admin')
+    // Mobile 360: menu button and the account icon, named for screen readers.
+    const menu = container.querySelector('button[aria-label="메뉴 열기"]')
+    expect(menu?.getAttribute('aria-controls')).toBe(ADMIN_MENU_ID)
+    expect(menu?.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(container.textContent).toContain('계정 admin')
     expect(container).toMatchSnapshot()
+  })
+})
+
+describe('AdminDrawer', () => {
+  const drawer = () => {
+    pathname = '/'
+    const view = render(
+      <>
+        <AdminHeader title="대시보드" username="admin" />
+        <AdminDrawer openIncidents={1} />
+      </>,
+    )
+    const dialog = view.container.querySelector('dialog') as HTMLDialogElement
+    const open = () =>
+      fireEvent.click(
+        view.container.querySelector(
+          'button[aria-label="메뉴 열기"]',
+        ) as HTMLButtonElement,
+      )
+    return { dialog, open, view }
+  }
+
+  it('holds the logo, the 44px menu, close and version', () => {
+    const { dialog } = drawer()
+    expect(dialog.id).toBe(ADMIN_MENU_ID)
+    expect(dialog.getAttribute('aria-label')).toBe('관리 메뉴')
+    expect(dialog.querySelector('img')?.getAttribute('alt')).toBe('Devup24')
+    const close = dialog.querySelector('button[aria-label="메뉴 닫기"]')
+    expect(close?.getAttribute('type')).toBe('submit')
+    expect(close?.closest('form')?.getAttribute('method')).toBe('dialog')
+    expect(
+      [...dialog.querySelectorAll('nav a')].map((a) => a.textContent),
+    ).toEqual(['대시보드', '장애 이력1', '상태 페이지', '알림 채널', '설정'])
+    expect(dialog.textContent).toContain('v0.1.0')
+    expect(dialog).toMatchSnapshot()
+  })
+
+  it('opens from the menu button as a modal and closes outside or on a link', () => {
+    const { dialog, open } = drawer()
+    expect(dialog.open).toBe(false)
+    open()
+    expect(dialog.open).toBe(true)
+    // A press inside the drawer keeps it open.
+    fireEvent.click(dialog.querySelector('nav') as HTMLElement)
+    expect(dialog.open).toBe(true)
+    // The backdrop belongs to the dialog element itself.
+    fireEvent.click(dialog)
+    expect(dialog.open).toBe(false)
+    open()
+    fireEvent.click(dialog.querySelector('a[href="/channels"]') as HTMLElement)
+    expect(dialog.open).toBe(false)
   })
 })

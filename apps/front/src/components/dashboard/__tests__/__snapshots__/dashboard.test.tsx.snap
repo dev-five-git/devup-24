@@ -2,7 +2,7 @@
 
 exports[`StatusCounts outlines 장애 only while something is down 1`] = `
 "<div>
-  <section aria-label="상태별 개수" class="display-0-flex--0 gap-0-16px--255 width-0-100_pc_--255">
+  <section aria-label="상태별 개수" class="display-0-flex--0 display-0-none--255 display-4-flex--255 gap-0-16px--255 width-0-100_pc_--255">
     <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 flex-0-1--255 gap-0-8px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
       <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
         <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/heartbeat.svg);">
@@ -69,7 +69,7 @@ exports[`StatusCounts outlines 장애 only while something is down 1`] = `
 
 exports[`RecentBars pads to 30 slots and reports failures to screen readers 1`] = `
 "<div>
-  <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255">
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
     <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
       최근 5회 중 3회 실패
     </span>
@@ -123,15 +123,15 @@ exports[`RecentBars pads to 30 slots and reports failures to screen readers 1`] 
     </div>
     <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
     </div>
-    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
     </div>
-    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
     </div>
-    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
     </div>
-    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
     </div>
-    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
     </div>
   </div>
 </div>"
@@ -248,69 +248,69 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
             </div>
           </td>
           <td class="padding-0-0--255">
-            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
               <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                 최근 30회 중 3회 실패
               </span>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusDownBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
               </div>
             </div>
           </td>
@@ -380,69 +380,69 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
             </div>
           </td>
           <td class="padding-0-0--255">
-            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
               <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                 최근 30회 중 0회 실패
               </span>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
             </div>
           </td>
@@ -517,7 +517,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
             </div>
           </td>
           <td class="padding-0-0--255">
-            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
               <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                 최근 0회 중 0회 실패
               </span>
@@ -649,7 +649,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
             </div>
           </td>
           <td class="padding-0-0--255">
-            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255">
+            <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
               <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                 최근 5회 중 0회 실패
               </span>
@@ -703,15 +703,15 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
               </div>
               <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
-              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 width-0-4px--255 background-0-_dl_statusUpBar--255">
+              <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
               </div>
             </div>
           </td>
@@ -1118,4 +1118,156 @@ exports[`RecentEvents shows today as a time and other days with the date 1`] = `
     </table>
   </section>
 </div>"
+`;
+
+exports[`MobileStatusCounts shows four cards worst first and outlines 장애 while anything is down 1`] = `
+"<div>
+  <section aria-label="상태별 개수" class="display-0-grid--0 gap-0-8px--255 grid-template-columns-0-repeat_lp_2_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-13px--255 padding-left-0-13px--255 padding-bottom-0-11px--255 padding-top-0-11px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          장애
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
+        1
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          확인 중
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        0
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          일시 정지
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        2
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          정상
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        3
+      </span>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`MonitorCards lists one card per monitor, each opening the monitor 1`] = `
+"<a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/1">
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
+      <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+        Golden5 API
+      </span>
+      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+        https://api.golden5.kr/health
+      </span>
+    </div>
+    <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusDownBg--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+      </div>
+      <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusDownFg--255">
+        장애
+      </span>
+    </div>
+  </div>
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 justify-content-0-space-between--255">
+    <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+      최근 30회 중 3회 실패
+    </span>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+  </div>
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-4px--255">
+    <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+      24시간 가용률
+    </span>
+    <span class="typo-devup24Caption12SemiBold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
+      97.50%
+    </span>
+    <div class="display-0-flex--0 flex-0-1--255">
+    </div>
+  </div>
+</a>"
 `;

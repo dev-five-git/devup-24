@@ -1,4 +1,4 @@
-import { VStack } from '@devup-ui/react'
+import { Box, VStack } from '@devup-ui/react'
 
 import {
   allTags,
@@ -6,6 +6,8 @@ import {
   type MonitorFilter,
 } from '@/components/dashboard/filter'
 import { GettingStarted } from '@/components/dashboard/GettingStarted'
+import { MobileStatusCounts } from '@/components/dashboard/MobileStatusCounts'
+import { MonitorCards } from '@/components/dashboard/MonitorCards'
 import { MonitorTable } from '@/components/dashboard/MonitorTable'
 import { MonitorToolbar } from '@/components/dashboard/MonitorToolbar'
 import { RecentEvents } from '@/components/dashboard/RecentEvents'
@@ -21,33 +23,54 @@ interface DashboardProps {
   searchParams?: Promise<MonitorFilter>
 }
 
-/** SCR-03 대시보드 (Figma 4:1983). */
+/**
+ * SCR-03 대시보드 (Figma 4:1983). Mobile 360 (11:8097) shows the four-card summary and monitor
+ * cards; search, filters, selection and 최근 이벤트 are PC only (명세 11:11591).
+ */
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [data, filter] = await Promise.all([loadDashboard(), searchParams])
   const active = filter ?? {}
   return (
     <>
       <AdminHeader title="대시보드" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="32px" px="32px">
+      <VStack
+        as="main"
+        gap={['16px', null, null, null, '24px']}
+        pb={['24px', null, null, null, '40px']}
+        pt={['16px', null, null, null, '32px']}
+        px={['16px', null, null, null, '32px']}
+      >
         <ConnectionBanner />
         <StatusCounts counts={data.counts} />
+        <Box display={['block', null, null, null, 'none']}>
+          <MobileStatusCounts counts={data.counts} />
+        </Box>
         {data.monitors.length === 0 ? (
           <GettingStarted />
         ) : (
           <>
-            <MonitorToolbar filter={active} tags={allTags(data.monitors)} />
-            <SelectionScope action={bulkAction}>
-              <MonitorTable
+            <VStack display={['none', null, null, null, 'flex']} gap="24px">
+              <MonitorToolbar filter={active} tags={allTags(data.monitors)} />
+              <SelectionScope action={bulkAction}>
+                <MonitorTable
+                  now={data.servedAt}
+                  rows={filterMonitors(data.monitors, active)}
+                  timezone={data.timezone}
+                />
+              </SelectionScope>
+              <RecentEvents
+                events={data.events}
                 now={data.servedAt}
-                rows={filterMonitors(data.monitors, active)}
                 timezone={data.timezone}
               />
-            </SelectionScope>
-            <RecentEvents
-              events={data.events}
-              now={data.servedAt}
-              timezone={data.timezone}
-            />
+            </VStack>
+            <Box display={['block', null, null, null, 'none']}>
+              <MonitorCards
+                now={data.servedAt}
+                rows={data.monitors}
+                timezone={data.timezone}
+              />
+            </Box>
           </>
         )}
       </VStack>

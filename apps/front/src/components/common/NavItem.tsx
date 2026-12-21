@@ -9,6 +9,8 @@ export interface NavItemProps {
   label: string
   current?: boolean
   count?: number
+  /** 44px tall and as wide as the menu (drawer of Mobile 360, 11:8604). */
+  touch?: boolean
 }
 
 /** Nav Item (Figma 4:816). Selected = aria-current="page"; hover and focus-visible. */
@@ -18,6 +20,7 @@ export function NavItem({
   label,
   current = false,
   count,
+  touch = false,
 }: NavItemProps) {
   return (
     <Flex
@@ -27,7 +30,7 @@ export function NavItem({
       borderRadius="8px"
       color="$textDefault"
       gap="12px"
-      h="40px"
+      h={touch ? '44px' : '40px'}
       props={{ href, 'aria-current': current ? 'page' : undefined }}
       px="12px"
       selectors={{
@@ -35,7 +38,7 @@ export function NavItem({
         '&[aria-current=page]': { bg: '$primarySubtle', color: '$primary' },
       }}
       textDecoration="none"
-      w="208px"
+      w={touch ? '100%' : '208px'}
     >
       <Icon bg={current ? '$primary' : '$sub'} name={icon} size="20px" />
       <Text

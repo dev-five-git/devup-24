@@ -33,10 +33,16 @@ const CARDS: {
   },
 ]
 
-/** 상태별 개수 (Figma 4:2096). The 장애 card is outlined while anything is down. */
+/** 상태별 개수 (Figma 4:2096), PC. The 장애 card is outlined while anything is down. */
 export function StatusCounts({ counts }: { counts: Counts }) {
   return (
-    <Flex aria-label="상태별 개수" as="section" gap="16px" w="100%">
+    <Flex
+      aria-label="상태별 개수"
+      as="section"
+      display={['none', null, null, null, 'flex']}
+      gap="16px"
+      w="100%"
+    >
       {CARDS.map((card) => {
         const alert = card.key === 'down' && counts.down > 0
         return (

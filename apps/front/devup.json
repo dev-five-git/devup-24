@@ -216,6 +216,25 @@
         "lineHeight": "28px",
         "letterSpacing": "-0.01em"
       },
+      "devup24PageTitle": [
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "0em"
+        },
+        null,
+        null,
+        null,
+        {
+          "fontFamily": "Pretendard",
+          "fontWeight": 600,
+          "fontSize": "20px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.01em"
+        }
+      ],
       "devup24Heading24Bold": {
         "fontFamily": "Pretendard",
         "fontWeight": 700,

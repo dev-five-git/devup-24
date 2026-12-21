@@ -13,11 +13,13 @@ import { AutoSubmit } from '../AutoSubmit'
 import { allTags, filterMonitors, isFiltering, withoutSearch } from '../filter'
 import { GettingStarted } from '../GettingStarted'
 import { EVENT, KIND_LABEL, uptimeLabel } from '../labels'
+import { MobileStatusCounts } from '../MobileStatusCounts'
 import { RecentBars, SLOTS } from '../RecentBars'
 import { latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
 
+const { byStatus, MonitorCards } = await import('../MonitorCards')
 const { MonitorTable } = await import('../MonitorTable')
 const { MonitorToolbar } = await import('../MonitorToolbar')
 const { RecentEvents } = await import('../RecentEvents')
@@ -381,5 +383,74 @@ describe('RecentEvents', () => {
     )
     expect(container.querySelector('h2')?.textContent).toBe('최근 이벤트')
     expect(container).toMatchSnapshot()
+  })
+})
+
+describe('MobileStatusCounts', () => {
+  it('shows four cards worst first and outlines 장애 while anything is down', () => {
+    const counts = { down: 1, paused: 2, pending: 0, total: 6, up: 3 }
+    const { container } = render(<MobileStatusCounts counts={counts} />)
+    const cards = [...container.querySelectorAll('section > div')]
+    expect(cards.map((card) => card.textContent)).toEqual([
+      '장애1',
+      '확인 중0',
+      '일시 정지2',
+      '정상3',
+    ])
+    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
+      '상태별 개수',
+    )
+    expect(container).toMatchSnapshot()
+  })
+})
+
+describe('MonitorCards', () => {
+  it('puts 장애 first, then 확인 중, 일시 정지 and 정상', () => {
+    expect(byStatus(monitors).map((m) => m.status)).toEqual([
+      'down',
+      'pending',
+      'paused',
+      'up',
+    ])
+    const maintenance = {
+      ...monitors[1],
+      id: 9,
+      status: 'maintenance' as const,
+    }
+    expect(byStatus([monitors[1], maintenance]).map((m) => m.id)).toEqual([
+      9, 2,
+    ])
+  })
+
+  it('lists one card per monitor, each opening the monitor', () => {
+    const { container } = render(
+      <MonitorCards now={NOW} rows={monitors} timezone="Asia/Seoul" />,
+    )
+    expect(container.querySelector('h2')?.textContent).toBe('감시 대상')
+    expect(
+      container.querySelector('section')?.getAttribute('aria-labelledby'),
+    ).toBe(container.querySelector('h2')?.id)
+    const links = [...container.querySelectorAll('li > a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/monitors/1',
+      '/monitors/3',
+      '/monitors/4',
+      '/monitors/2',
+    ])
+    expect(links.map((a) => a.textContent)).toEqual([
+      'Golden5 APIhttps://api.golden5.kr/health장애최근 30회 중 3회 실패24시간 가용률97.50%',
+      '야간 정산 배치아직 신호 없음확인 중최근 0회 중 0회 실패24시간 가용률-',
+      '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%응답12ms',
+      'Braillify Studiohttps://studio.braillify.kr정상최근 30회 중 0회 실패24시간 가용률100%응답182ms',
+    ])
+    expect(container.textContent).toStartWith('감시 대상4')
+    expect(links[0]).toMatchSnapshot()
+  })
+
+  it('spreads 6px bars across the card', () => {
+    const card = render(<RecentBars recent={failing} wide />).container
+    const table = render(<RecentBars recent={failing} />).container
+    expect(card.innerHTML).not.toBe(table.innerHTML)
+    expect(card.querySelectorAll('[aria-hidden]')).toHaveLength(SLOTS)
   })
 })

@@ -2,13 +2,14 @@ import { Flex, VStack } from '@devup-ui/react'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { AdminDrawer } from '@/components/layout/AdminDrawer'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
 import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
 
 export const dynamic = 'force-dynamic'
 
-/** Signed-in admin screens: sidebar and the page column. */
+/** Signed-in admin screens: sidebar (PC) or menu drawer (Mobile 360) and the page column. */
 export default async function AdminLayout({
   children,
 }: {
@@ -24,10 +25,12 @@ export default async function AdminLayout({
     api.get('/api/incidents', { query: { state: 'open' } }),
     api.get('/api/settings'),
   ])
+  const openIncidents = open.data?.length ?? 0
   return (
     <LiveStatus timezone={settings.data?.timezone ?? 'Asia/Seoul'}>
       <Flex bg="$canvas" minH="100dvh">
-        <AdminSidebar openIncidents={open.data?.length ?? 0} />
+        <AdminSidebar openIncidents={openIncidents} />
+        <AdminDrawer openIncidents={openIncidents} />
         <VStack flex="1" minW="0">
           {children}
         </VStack>

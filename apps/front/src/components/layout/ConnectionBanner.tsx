@@ -19,13 +19,15 @@ export function ConnectionBanner() {
       bg="$subtle"
       border="solid 1px $strong"
       borderRadius="8px"
-      gap="12px"
+      columnGap="12px"
+      flexWrap="wrap"
       px="16px"
       py="12px"
+      rowGap="8px"
       w="100%"
     >
       <Icon bg="$sub" name="wifi-slash" size="20px" />
-      <VStack flex="1" gap="2px">
+      <VStack flex="1 1 200px" gap="2px">
         <Text
           color="$title"
           typography="devup24Body14SemiBold"
@@ -46,6 +48,7 @@ export function ConnectionBanner() {
         icon="arrow-clockwise"
         onClick={reconnect}
         size="sm"
+        touch
         variant="secondary"
       >
         {connecting ? '연결하는 중…' : '지금 다시 연결'}

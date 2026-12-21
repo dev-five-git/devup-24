@@ -3,13 +3,14 @@ import { Box, Flex, Image, Text, VStack } from '@devup-ui/react'
 import { version } from '../../../package.json'
 import { SidebarNav } from './SidebarNav'
 
-/** Admin / Sidebar (Figma 4:1026). */
+/** Admin / Sidebar (Figma 4:1026). PC only: Mobile 360 opens the same menu from AdminDrawer. */
 export function AdminSidebar({ openIncidents }: { openIncidents: number }) {
   return (
     <VStack
       as="aside"
       bg="$surface"
       borderRight="solid 1px $borderDefault"
+      display={['none', null, null, null, 'flex']}
       flexShrink="0"
       minH="100dvh"
       pos="sticky"

@@ -4,6 +4,7 @@ import { render } from 'bun-test-env-dom'
 import { Button } from '../Button'
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
+import { IconButton } from '../IconButton'
 import { Select } from '../Select'
 import { StatusBadge } from '../StatusBadge'
 import { TextField } from '../TextField'
@@ -171,6 +172,45 @@ describe('NavItem', () => {
     const link = container.querySelector('a')
     expect(link?.hasAttribute('aria-current')).toBe(false)
     expect(link?.textContent).toBe('장애 이력2')
+  })
+
+  it('grows to 44px across the drawer when touch', () => {
+    const drawn = render(
+      <NavItem href="/" icon="squares-four" label="대시보드" />,
+    ).container.querySelector('a')
+    const touch = render(
+      <NavItem href="/" icon="squares-four" label="대시보드" touch />,
+    ).container.querySelector('a')
+    expect(touch?.className).not.toBe(drawn?.className)
+    expect(touch?.textContent).toBe('대시보드')
+  })
+})
+
+describe('IconButton', () => {
+  it('is a named native button showing only the icon', () => {
+    let pressed = 0
+    function press() {
+      pressed += 1
+    }
+    const { container } = render(
+      <IconButton icon="list" label="메뉴 열기" onClick={press} />,
+    )
+    const button = container.querySelector('button') as HTMLButtonElement
+    expect(button.getAttribute('type')).toBe('button')
+    expect(button.getAttribute('aria-label')).toBe('메뉴 열기')
+    expect(button.textContent).toBe('')
+    button.click()
+    expect(pressed).toBe(1)
+    expect(container).toMatchSnapshot()
+  })
+
+  it('submits when asked (✕ of the drawer closes its form method="dialog")', () => {
+    const { container } = render(
+      <IconButton icon="x" iconColor="$sub" label="메뉴 닫기" type="submit" />,
+    )
+    expect(container.querySelector('button')?.getAttribute('type')).toBe(
+      'submit',
+    )
   })
 })
 

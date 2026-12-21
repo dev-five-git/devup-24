@@ -9,13 +9,23 @@ export interface RecentCheck {
 
 export const SLOTS = 30
 
+export interface RecentBarsProps {
+  recent: RecentCheck[]
+  /** Card of Mobile 360 (11:8155): 6px bars spread across the card. */
+  wide?: boolean
+}
+
 /** 최근 30회 확인: oldest on the left; empty slots until 30 checks exist. */
-export function RecentBars({ recent }: { recent: RecentCheck[] }) {
+export function RecentBars({ recent, wide = false }: RecentBarsProps) {
   const checks = recent.slice(-SLOTS)
   const empty = SLOTS - checks.length
   const failed = checks.filter((c) => !c.ok).length
   return (
-    <Flex alignItems="center" gap="2px">
+    <Flex
+      alignItems="center"
+      gap="2px"
+      justifyContent={wide ? 'space-between' : undefined}
+    >
       <VisuallyHidden>{`최근 ${checks.length}회 중 ${failed}회 실패`}</VisuallyHidden>
       {Array.from({ length: empty }, (_, i) => (
         <Box
@@ -24,7 +34,7 @@ export function RecentBars({ recent }: { recent: RecentCheck[] }) {
           bg="$statusEmptyBar"
           borderRadius="1px"
           h="24px"
-          w="4px"
+          w={wide ? '6px' : '4px'}
         />
       ))}
       {checks.map((check) => (
@@ -34,7 +44,7 @@ export function RecentBars({ recent }: { recent: RecentCheck[] }) {
           bg={check.ok ? '$statusUpBar' : '$statusDownBar'}
           borderRadius="1px"
           h="24px"
-          w="4px"
+          w={wide ? '6px' : '4px'}
         />
       ))}
     </Flex>

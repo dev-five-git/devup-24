@@ -1,4 +1,12 @@
-import { beforeEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  spyOn,
+} from 'bun:test'
 import { render } from 'bun-test-env-dom'
 import { act } from 'react'
 
@@ -10,6 +18,20 @@ const redirect = mock((url: string) => {
 })
 
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ get, post }) }))
+
+// Dialog methods are stubbed per test and put back afterwards: a stub left on the prototype
+// would break every later test file that opens a dialog (AdminDrawer).
+const dialogStubs: { mockRestore: () => void }[] = []
+function stubDialog(method: 'showModal' | 'close') {
+  const stub = spyOn(HTMLDialogElement.prototype, method).mockImplementation(
+    () => undefined,
+  )
+  dialogStubs.push(stub)
+  return stub
+}
+afterEach(() => {
+  for (const stub of dialogStubs.splice(0)) stub.mockRestore()
+})
 mock.module('@/lib/session', () => ({ forwardSessionCookie }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
@@ -178,10 +200,8 @@ describe('LoginForm', () => {
   })
 
   it('opens the reset guide with the typed username', async () => {
-    const showModal = mock()
-    const close = mock()
-    HTMLDialogElement.prototype.showModal = showModal
-    HTMLDialogElement.prototype.close = close
+    const showModal = stubDialog('showModal')
+    const close = stubDialog('close')
     const { container } = render(
       <LoginForm resetCommand="devup24 reset-password" />,
     )
@@ -204,8 +224,7 @@ describe('LoginForm', () => {
 
 describe('LoginLocked', () => {
   it('shows SCR-02-3 with the reset guide for the user', async () => {
-    const showModal = mock()
-    HTMLDialogElement.prototype.showModal = showModal
+    const showModal = stubDialog('showModal')
     const { container } = render(
       <LoginLocked
         minutes={13}
