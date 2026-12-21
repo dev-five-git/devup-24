@@ -42,6 +42,10 @@ pub struct Model {
     #[sea_orm(belongs_to, from = "status_page_id", to = "id")]
     pub status_page: HasOne<super::status_page::Entity>,
     #[sea_orm(has_many)]
+    pub status_notice_monitors: HasMany<super::status_notice_monitor::Entity>,
+    #[sea_orm(has_many, via = "status_notice_monitor")]
+    pub monitors_via_status_notice_monitor: HasMany<super::monitor::Entity>,
+    #[sea_orm(has_many)]
     pub status_notice_updates: HasMany<super::status_notice_update::Entity>,
 }
 

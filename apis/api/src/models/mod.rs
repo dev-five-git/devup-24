@@ -11,6 +11,7 @@ pub mod monitor_tag;
 pub mod notification_channel;
 pub mod notification_log;
 pub mod status_notice;
+pub mod status_notice_monitor;
 pub mod status_notice_update;
 pub mod status_page;
 pub mod status_page_monitor;

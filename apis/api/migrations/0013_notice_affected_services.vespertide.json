@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_notice"
+          },
+          "index": true,
+          "name": "status_notice_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "status_notice_monitor",
+      "type": "create_table"
+    }
+  ],
+  "comment": "notice affected services",
+  "created_at": "2026-12-21T11:57:17Z",
+  "id": "0e54e12c-1c1a-4994-a1a9-d722bb40dd0a",
+  "version": 13
+}

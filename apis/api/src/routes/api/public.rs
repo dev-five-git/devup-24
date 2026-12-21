@@ -348,13 +348,19 @@ pub async fn page_notices<C: ConnectionTrait>(
             .map(|i| (i.id, i.monitor_id))
             .collect()
     };
+    // 영향: the services chosen for the notice (08-4) under their names on this page; a notice
+    // from before that choice existed names its outage's service.
     let affected = |n: &NoticeItem| -> Vec<String> {
-        n.incident_id
-            .and_then(|i| incident_monitor.get(&i))
-            .and_then(|m| shown.get(m))
-            .cloned()
-            .into_iter()
-            .collect()
+        let ids: Vec<i32> = if n.affected.is_empty() {
+            n.incident_id
+                .and_then(|i| incident_monitor.get(&i))
+                .copied()
+                .into_iter()
+                .collect()
+        } else {
+            n.affected.clone()
+        };
+        ids.iter().filter_map(|m| shown.get(m)).cloned().collect()
     };
     let cutoff = now - Duration::days(DAYS);
     let (active, past): (Vec<_>, Vec<_>) = all.into_iter().partition(|n| n.resolved_at.is_none());

@@ -17,7 +17,10 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::status_notice::{self, NoticeState};
 use crate::models::status_notice_update::{self, NoticeUpdateState};
-use crate::models::{customer, monitor, status_page, status_page_monitor, uploaded_file};
+use crate::models::{
+    customer, incident, monitor, status_notice_monitor, status_page, status_page_monitor,
+    uploaded_file,
+};
 use crate::routes::api::monitors::Deleted;
 use crate::routes::api::public::{
     DayBar, PublicNotice, PublicQuery, PublicState, day_offset, histories, overall, page_notices,
@@ -519,6 +522,8 @@ pub struct NoticeItem {
     pub resolved_at: Option<DateTime<Utc>>,
     /// The outage it was posted for, if any (06-2 공지 올리기).
     pub incident_id: Option<i32>,
+    /// 영향받는 서비스 (08-4): monitor ids.
+    pub affected: Vec<i32>,
     /// Newest first.
     pub updates: Vec<NoticeUpdateItem>,
 }
@@ -561,6 +566,13 @@ pub async fn notices_for<C: ConnectionTrait>(
             created_at: n.created_at.with_timezone(&Utc),
             resolved_at: n.resolved_at.map(|t| t.with_timezone(&Utc)),
             incident_id: n.incident_id,
+            affected: status_notice_monitor::Entity::find()
+                .filter(status_notice_monitor::Column::StatusNoticeId.eq(n.id))
+                .all(db)
+                .await?
+                .into_iter()
+                .map(|a| a.monitor_id)
+                .collect(),
             updates,
         });
     }
@@ -586,11 +598,42 @@ pub struct NoticeInput {
     pub title: String,
     #[garde(skip)]
     pub state: NoticeState,
-    #[garde(length(chars, min = 1, max = 5000))]
+    /// 내용, up to 2,000 characters (08-4 11:20143).
+    #[garde(length(chars, min = 1, max = 2000))]
     pub body: String,
     /// The outage it is posted for (04 상태 페이지에 공지 올리기, 06-2 공지 올리기).
     #[garde(skip)]
     pub incident_id: Option<i32>,
+    /// 영향받는 서비스: monitor ids. Empty with an outage: the outage's service.
+    #[serde(default)]
+    #[garde(length(max = 200))]
+    pub affected: Vec<i32>,
+}
+
+/// Sets a notice's 영향받는 서비스 to `ids` (each once).
+pub async fn set_affected<C: ConnectionTrait>(
+    db: &C,
+    notice_id: i32,
+    ids: &[i32],
+) -> Result<(), ApiError> {
+    status_notice_monitor::Entity::delete_many()
+        .filter(status_notice_monitor::Column::StatusNoticeId.eq(notice_id))
+        .exec(db)
+        .await?;
+    let mut seen = std::collections::BTreeSet::new();
+    for id in ids.iter().filter(|id| seen.insert(**id)) {
+        monitor::Entity::find_by_id(*id)
+            .one(db)
+            .await?
+            .ok_or_else(|| ApiError::invalid("영향받는 서비스를 찾을 수 없습니다"))?;
+        status_notice_monitor::ActiveModel {
+            status_notice_id: Set(notice_id),
+            monitor_id: Set(*id),
+        }
+        .insert(db)
+        .await?;
+    }
+    Ok(())
 }
 
 pub fn to_update_state(s: &NoticeState) -> NoticeUpdateState {
@@ -626,6 +669,19 @@ pub async fn create_notice(
     }
     .insert(&txn)
     .await?;
+    let affected = if input.affected.is_empty() {
+        match input.incident_id {
+            Some(i) => incident::Entity::find_by_id(i)
+                .one(&txn)
+                .await?
+                .map(|x| vec![x.monitor_id])
+                .unwrap_or_default(),
+            None => vec![],
+        }
+    } else {
+        input.affected.clone()
+    };
+    set_affected(&txn, n.id, &affected).await?;
     status_notice_update::ActiveModel {
         status_notice_id: Set(n.id),
         state: Set(to_update_state(&input.state)),

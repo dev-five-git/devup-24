@@ -735,6 +735,64 @@ r = await call('GET', '/api/status-pages/' + pageId + '/preview', undefined, {
   noCookie: true,
 })
 check('preview needs a session', r.status === 401, r.status)
+r = await call('POST', '/api/status-pages/' + pageId + '/notices', {
+  title: '홈페이지 점검 안내',
+  state: 'investigating',
+  body: '확인하고 있습니다.',
+  affected: [m1, m1],
+})
+const second = r.json?.id
+check(
+  '08-4 notice keeps its 영향받는 서비스 once each',
+  r.status === 200 && r.json.affected.length === 1 && r.json.affected[0] === m1,
+  r.json && r.json.affected,
+)
+r = await call('GET', '/api/public/status/devfive', undefined, {
+  noCookie: true,
+})
+check(
+  'public notice names its 영향 by the page names',
+  r.json?.activeNotices?.find((n) => n.id === second)?.affected?.[0] ===
+    '홈페이지',
+  r.json?.activeNotices?.map((n) => n.affected),
+)
+r = await call('PUT', '/api/notices/' + second, {
+  title: '홈페이지 점검',
+  affected: [m1, m2],
+})
+check(
+  '08-5 notice title and 영향 change',
+  r.status === 200 &&
+    r.json.title === '홈페이지 점검' &&
+    r.json.affected.length === 2,
+  r.json,
+)
+r = await call('POST', '/api/notices/' + second + '/updates', {
+  state: 'resolved',
+  body: '끝났습니다.',
+})
+const lastUpdate = r.json?.updates?.[0]?.id
+r = await call('PUT', '/api/notices/' + second + '/updates/' + lastUpdate, {
+  state: 'monitoring',
+  body: '조치 중입니다.',
+})
+check(
+  '08-5 editing the newest 기록 moves the notice with it',
+  r.status === 200 &&
+    r.json.state === 'monitoring' &&
+    r.json.resolvedAt === null &&
+    r.json.updates[0].body === '조치 중입니다.',
+  r.json && { state: r.json.state, resolvedAt: r.json.resolvedAt },
+)
+r = await call('PUT', '/api/notices/' + second + '/updates/' + lastUpdate, {
+  state: 'monitoring',
+  body: '가'.repeat(2001),
+})
+check('기록 is up to 2,000 characters', r.status === 422, r.status)
+r = await call('DELETE', '/api/notices/' + second)
+check('08-5 공지 삭제', r.status === 200, r.json)
+r = await call('DELETE', '/api/notices/' + second)
+check('a deleted notice is gone', r.status === 404, r.status)
 r = await call('GET', '/api/public/status/nope', undefined, { noCookie: true })
 check('unknown public page 404', r.status === 404, r.json)
 

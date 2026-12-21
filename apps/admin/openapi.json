@@ -1992,6 +1992,138 @@
         }
       }
     },
+    "/api/notices/{id}": {
+      "put": {
+        "operationId": "edit_notice",
+        "tags": [
+          "status-pages"
+        ],
+        "summary": "08-5: 제목 and 영향받는 서비스 of a notice.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeEditInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_notice",
+        "tags": [
+          "status-pages"
+        ],
+        "summary": "08-5 [공지 삭제]: the notice and its 기록 leave the public page.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notices/{id}/updates": {
       "post": {
         "operationId": "add_update",
@@ -2001,6 +2133,107 @@
         "parameters": [
           {
             "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeUpdateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notices/{id}/updates/{update_id}": {
+      "put": {
+        "operationId": "edit_update",
+        "tags": [
+          "status-pages"
+        ],
+        "summary": "08-5 기록 [수정]: its 단계 and 내용; the notice follows its newest 기록.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "update_id",
             "in": "path",
             "required": true,
             "schema": {
@@ -5574,13 +5807,47 @@
           }
         }
       },
+      "NoticeEditInput": {
+        "type": "object",
+        "properties": {
+          "affected": {
+            "type": "array",
+            "description": "영향받는 서비스: monitor ids.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "maxItems": 200
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "title",
+          "affected"
+        ]
+      },
       "NoticeInput": {
         "type": "object",
         "properties": {
+          "affected": {
+            "type": "array",
+            "description": "영향받는 서비스: monitor ids. Empty with an outage: the outage's service.",
+            "default": [],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "maxItems": 200
+          },
           "body": {
             "type": "string",
+            "description": "내용, up to 2,000 characters (08-4 11:20143).",
             "minLength": 1,
-            "maxLength": 5000
+            "maxLength": 2000
           },
           "incidentId": {
             "type": [
@@ -5608,6 +5875,14 @@
       "NoticeItem": {
         "type": "object",
         "properties": {
+          "affected": {
+            "type": "array",
+            "description": "영향받는 서비스 (08-4): monitor ids.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -5657,6 +5932,7 @@
           "createdAt",
           "resolvedAt",
           "incidentId",
+          "affected",
           "updates"
         ]
       },
@@ -5692,7 +5968,7 @@
           "body": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 5000
+            "maxLength": 2000
           },
           "state": {
             "$ref": "#/components/schemas/NoticeState"

@@ -183,6 +183,10 @@ pub struct Model {
     #[sea_orm(has_many)]
     pub monitor_events: HasMany<super::monitor_event::Entity>,
     #[sea_orm(has_many)]
+    pub status_notice_monitors: HasMany<super::status_notice_monitor::Entity>,
+    #[sea_orm(has_many, via = "status_notice_monitor")]
+    pub status_notices_via_status_notice_monitor: HasMany<super::status_notice::Entity>,
+    #[sea_orm(has_many)]
     pub notification_logs: HasMany<super::notification_log::Entity>,
     #[sea_orm(has_many)]
     pub check_results: HasMany<super::check_result::Entity>,
