@@ -186,6 +186,7 @@ export default async function MonitorPage({
           text="저장했습니다. 첫 확인을 하고 있습니다."
         />
       )}
+      {data.saved && <FlashToast param="saved" text="저장했습니다" />}
     </>
   )
 }

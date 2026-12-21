@@ -195,6 +195,14 @@ describe('MonitorPage (SCR-04)', () => {
     ).toContain('저장했습니다. 첫 확인을 하고 있습니다.')
   })
 
+  it('says it saved after 감시 대상 수정 (05-7)', async () => {
+    serve(api())
+    const { container } = render(await page('4', { saved: '1' }))
+    expect(
+      [...container.querySelectorAll('output')].map((o) => o.textContent),
+    ).toContain('저장했습니다')
+  })
+
   it('draws 7일 from one entry a day', async () => {
     serve(
       api({

@@ -9,6 +9,7 @@ import {
   secondsLabel,
   toInput,
   validate,
+  valuesOf,
 } from '../monitor-form'
 
 const form = (fields: [string, string][]) => {
@@ -258,5 +259,72 @@ describe('monitor form values', () => {
       failureThreshold: 1,
       recoveryThreshold: 1,
     })
+  })
+
+  it('opens a saved monitor for 수정 (05-7)', () => {
+    const saved = {
+      certExpiryAlertDays: [7],
+      channelIds: [1, 2],
+      failureThreshold: 4,
+      ignoreTlsErrors: true,
+      intervalSeconds: 120,
+      keywordCaseSensitive: true,
+      kind: 'http' as const,
+      name: '블로그',
+      recoveryThreshold: 1,
+      requestHeaders: {
+        Authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode('admin:비번')))}`,
+        'X-Key': '1',
+      },
+      tags: ['운영'],
+      timeoutSeconds: 15,
+    }
+    const v = valuesOf(saved)
+    expect(v).toMatchObject({
+      acceptedStatusCodes: '200~299',
+      authKind: 'basic',
+      authPassword: '비번',
+      authUser: 'admin',
+      certAlertDays: ['7'],
+      channelIds: ['1', '2'],
+      description: '',
+      failureThreshold: '4',
+      httpMethod: 'get',
+      intervalSeconds: '120',
+      maxRedirects: '10',
+      pingCount: '1',
+      port: '',
+      renotifyMinutes: '',
+      requestHeaders: 'X-Key: 1',
+      target: '',
+    })
+    // Saving it again sends the same Authorization header.
+    expect(headersOf(v).Authorization).toBe(saved.requestHeaders.Authorization)
+    const full = valuesOf({
+      ...saved,
+      acceptedStatusCodes: '200',
+      dnsResolver: '8.8.8.8',
+      maxRedirects: 0,
+      pingCount: 3,
+      port: 587,
+      renotifyMinutes: 60,
+      requestHeaders: { Authorization: 'Basic !!!' },
+    })
+    expect(full).toMatchObject({
+      acceptedStatusCodes: '200',
+      authKind: 'none',
+      dnsResolver: '8.8.8.8',
+      maxRedirects: '0',
+      pingCount: '3',
+      port: '587',
+      renotifyMinutes: '60',
+      // Not a readable 기본 인증: kept as a header line rather than lost.
+      requestHeaders: 'Authorization: Basic !!!',
+    })
+    const noColon = valuesOf({
+      ...saved,
+      requestHeaders: { Authorization: `Basic ${btoa('admin')}` },
+    })
+    expect(noColon.authKind).toBe('none')
   })
 })

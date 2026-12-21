@@ -349,3 +349,114 @@ export function toInput(v: MonitorValues, customerId: number) {
     timeoutSeconds: Number(v.timeoutSeconds),
   }
 }
+
+/** The saved monitor as the API returns it — what 05-7 수정 opens with. */
+export interface SavedMonitor {
+  kind: MonitorKind
+  name: string
+  tags: string[]
+  target?: string | null
+  port?: number | null
+  intervalSeconds: number
+  timeoutSeconds: number
+  failureThreshold: number
+  recoveryThreshold: number
+  renotifyMinutes?: number | null
+  channelIds: number[]
+  description?: string | null
+  httpMethod?: string | null
+  acceptedStatusCodes?: string | null
+  maxRedirects?: number | null
+  requestHeaders: Record<string, string>
+  requestBody?: string | null
+  ignoreTlsErrors: boolean
+  certExpiryAlertDays: number[]
+  keyword?: string | null
+  keywordRule?: string | null
+  keywordCaseSensitive: boolean
+  jsonPath?: string | null
+  jsonOperator?: string | null
+  jsonExpected?: string | null
+  dnsRecordType?: string | null
+  dnsResolver?: string | null
+  dnsExpected?: string | null
+  pingCount?: number | null
+}
+
+/** "Basic YWRtaW46cHc=" → admin, pw; null when it is not a readable 기본 인증. */
+function basicOf(header: string): { user: string; password: string } | null {
+  try {
+    const bytes = Uint8Array.from(atob(header.slice(6)), (c) => c.charCodeAt(0))
+    const pair = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    const at = pair.indexOf(':')
+    return at < 0
+      ? null
+      : { password: pair.slice(at + 1), user: pair.slice(0, at) }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A saved monitor back into form values (05-7 11:23071). The Authorization header returns to
+ * 인증 (Bearer or 기본 인증) so it is not shown twice; any other header stays a line.
+ */
+export function valuesOf(m: SavedMonitor): MonitorValues {
+  const blank = blankValues(m.kind, [])
+  const headers = { ...m.requestHeaders }
+  const auth = headers.Authorization ?? ''
+  let authKind = 'none'
+  let authToken = ''
+  let authUser = ''
+  let authPassword = ''
+  const basic = auth.startsWith('Basic ') ? basicOf(auth) : null
+  if (auth.startsWith('Bearer ')) {
+    authKind = 'bearer'
+    authToken = auth.slice(7)
+    delete headers.Authorization
+  } else if (basic) {
+    authKind = 'basic'
+    authUser = basic.user
+    authPassword = basic.password
+    delete headers.Authorization
+  }
+  const text = (v: string | null | undefined, fallback = '') => v ?? fallback
+  return {
+    ...blank,
+    acceptedStatusCodes: text(m.acceptedStatusCodes, blank.acceptedStatusCodes),
+    authKind,
+    authPassword,
+    authToken,
+    authUser,
+    certAlertDays: m.certExpiryAlertDays.map(String),
+    channelIds: m.channelIds.map(String),
+    description: text(m.description),
+    dnsExpected: text(m.dnsExpected),
+    dnsRecordType: text(m.dnsRecordType, blank.dnsRecordType),
+    dnsResolver: text(m.dnsResolver, blank.dnsResolver),
+    failureThreshold: String(m.failureThreshold),
+    httpMethod: text(m.httpMethod, blank.httpMethod),
+    ignoreTlsErrors: m.ignoreTlsErrors,
+    intervalSeconds: String(m.intervalSeconds),
+    jsonExpected: text(m.jsonExpected),
+    jsonOperator: text(m.jsonOperator, blank.jsonOperator),
+    jsonPath: text(m.jsonPath),
+    keyword: text(m.keyword),
+    keywordCaseSensitive: m.keywordCaseSensitive,
+    keywordRule: text(m.keywordRule, blank.keywordRule),
+    maxRedirects:
+      m.maxRedirects == null ? blank.maxRedirects : String(m.maxRedirects),
+    name: m.name,
+    pingCount: m.pingCount == null ? blank.pingCount : String(m.pingCount),
+    port: m.port == null ? '' : String(m.port),
+    recoveryThreshold: String(m.recoveryThreshold),
+    renotifyMinutes: m.renotifyMinutes == null ? '' : String(m.renotifyMinutes),
+    requestBody: text(m.requestBody),
+    requestHeaders: Object.entries(headers)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join('\n'),
+    tags: m.tags,
+    target: text(m.target),
+    timeoutSeconds: String(m.timeoutSeconds),
+  }
+}

@@ -23,22 +23,25 @@ export function JobFields({
   values,
   timezone,
   now,
-  lastSignalAt,
+  countFrom,
 }: {
   values: MonitorValues
   timezone: string
   now: Date
-  /** Editing (05-7): the last signal; a new job counts from now. */
-  lastSignalAt?: string | null
+  /**
+   * Editing (05-7): where the window starts — the last signal, or when watching began if none
+   * came yet (the engine counts from there too). A new job counts from now.
+   */
+  countFrom?: { at: string; label: string }
 }) {
   const [every, setEvery] = useState(Number(values.intervalSeconds))
   const [grace, setGrace] = useState(Number(values.timeoutSeconds))
-  const from = lastSignalAt ? new Date(lastSignalAt) : now
+  const from = countFrom ? new Date(countFrom.at) : now
   const next = new Date(from.getTime() + every * 1000)
   const end = new Date(next.getTime() + grace * 1000)
   const marks = [
     {
-      label: lastSignalAt ? '마지막 신호' : '지금',
+      label: countFrom?.label ?? '지금',
       value: clock(from.toISOString(), timezone),
       w: '380px',
     },

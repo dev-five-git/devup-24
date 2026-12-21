@@ -37,6 +37,7 @@ const { MonitorForm } = await import('@/components/monitor-form/MonitorForm')
 const { blankValues } = await import('@/lib/monitor-form')
 const { SelectField } = await import('@/components/common/SelectField')
 const { TextAreaField } = await import('@/components/common/TextAreaField')
+const { default: EditMonitorPage } = await import('../monitors/[id]/edit/page')
 const { resultNote } = await import('@/components/monitor-form/result-note')
 const { TestResultBox } =
   await import('@/components/monitor-form/TestResultBox')
@@ -878,9 +879,9 @@ describe('배치 작업 (05-4)', () => {
   it('counts from the last signal when editing (05-7)', () => {
     const { container } = render(
       <MonitorForm
+        countFrom={{ at: '2026-12-20T18:12:00Z', label: '마지막 신호' }}
         id={9}
         initial={job}
-        lastSignalAt="2026-12-20T18:12:00Z"
         {...props}
       />,
     )
@@ -982,5 +983,92 @@ describe('kind cards', () => {
         .querySelector('[name=dnsExpected]')
         ?.getAttribute('placeholder'),
     ).toBe('비우면 결과가 하나라도 있으면 성공')
+  })
+})
+
+describe('/monitors/:id/edit (05-7)', () => {
+  const saved = {
+    acceptedStatusCodes: '200~299',
+    certExpiryAlertDays: [14],
+    channelIds: [2],
+    createdAt: '2026-12-01T00:00:00Z',
+    customerId: 3,
+    failureThreshold: 3,
+    id: 7,
+    ignoreTlsErrors: false,
+    intervalSeconds: 60,
+    keywordCaseSensitive: false,
+    kind: 'http',
+    name: 'Braillify Studio',
+    recoveryThreshold: 2,
+    requestHeaders: { Authorization: 'Bearer abc', 'X-Key': '1' },
+    tags: ['운영'],
+    target: 'https://studio.braillify.kr',
+    timeoutSeconds: 30,
+  }
+  const api = (monitor: unknown) => ({
+    '/api/auth/me': { username: 'admin' },
+    '/api/channels': [{ id: 2, isDefault: false, name: '운영팀 메일' }],
+    '/api/customers': [{ id: 1 }],
+    '/api/monitors': [],
+    '/api/monitors/{id}': monitor,
+    '/api/settings': { timezone: 'Asia/Seoul' },
+  })
+
+  it('opens the add form filled in, the kind fixed', async () => {
+    serve(api(saved))
+    const { container } = render(
+      await EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+    )
+    expect(container.querySelector('h1')?.textContent).toBe('감시 대상 수정')
+    expect(container.querySelector('main h2')?.textContent).toBe(
+      'Braillify Studio 수정',
+    )
+    expect(container.textContent).toContain('종류: 웹')
+    expect(container.querySelector('a[href*="change="]')).toBeNull()
+    expect(
+      container.querySelector('a[href="/monitors/7"]')?.textContent,
+    ).toContain('감시 상세')
+    const value = (name: string) =>
+      (container.querySelector(`[name=${name}]`) as HTMLInputElement).value
+    expect(value('id')).toBe('7')
+    expect(value('customerId')).toBe('3')
+    expect(value('target')).toBe('https://studio.braillify.kr')
+    expect(value('authKind')).toBe('bearer')
+    expect(value('authToken')).toBe('abc')
+    expect(value('requestHeaders')).toBe('X-Key: 1')
+    expect(
+      (container.querySelector('input[name=channelIds]') as HTMLInputElement)
+        .checked,
+    ).toBe(true)
+  })
+
+  it('counts a batch job from its last signal, or from when watching began', async () => {
+    const job = {
+      ...saved,
+      intervalSeconds: 86_400,
+      kind: 'heartbeat',
+      requestHeaders: {},
+      target: null,
+      timeoutSeconds: 3600,
+    }
+    serve(api({ ...job, lastSignal: { at: '2026-12-20T18:12:00Z', ok: true } }))
+    const signalled = render(
+      await EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+    ).container
+    expect(signalled.textContent).toContain('마지막 신호03:12')
+    expect(signalled.textContent).not.toContain('신호 주소는 저장하면')
+    serve(api(job))
+    const quiet = render(
+      await EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+    ).container
+    expect(quiet.textContent).toContain('감시 시작09:00')
+  })
+
+  it('is not found for a missing monitor', async () => {
+    serve(api(undefined))
+    await expect(
+      EditMonitorPage({ params: Promise.resolve({ id: '99' }) }),
+    ).rejects.toThrow('notFound')
   })
 })

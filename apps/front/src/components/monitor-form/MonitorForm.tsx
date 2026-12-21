@@ -37,8 +37,8 @@ export interface MonitorFormProps {
   timezone: string
   /** Where 취소 goes: the dashboard, or 감시 상세 when editing. */
   cancelHref: string
-  /** Editing a batch job (05-7): its last signal, where 신호 주기 counts from. */
-  lastSignalAt?: string | null
+  /** Editing a batch job (05-7): where 신호 주기 counts from. */
+  countFrom?: { at: string; label: string }
 }
 
 /**
@@ -54,7 +54,7 @@ export function MonitorForm({
   tagSuggestions,
   timezone,
   cancelHref,
-  lastSignalAt,
+  countFrom,
 }: MonitorFormProps) {
   const [state, formAction, pending] = useActionState(monitorAction, initial)
   const [errors, clearOnInput] = useClearableErrors(state.errors, state)
@@ -144,7 +144,7 @@ export function MonitorForm({
       {job ? (
         <>
           <JobFields
-            lastSignalAt={lastSignalAt}
+            countFrom={countFrom}
             now={openedAt}
             timezone={timezone}
             values={v}
