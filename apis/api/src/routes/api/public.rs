@@ -10,11 +10,17 @@ use serde::Serialize;
 use vespera::Schema;
 use vespera::axum::Json;
 use vespera::axum::extract::{Path, State};
+use vespera::axum::http::{HeaderValue, header};
+use vespera::axum::response::{IntoResponse, Response};
+
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorStatus};
-use crate::models::{status_page, status_page_monitor};
+use crate::models::{status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::status_pages::{NoticeItem, notices_for};
+use crate::services::settings;
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
@@ -55,6 +61,13 @@ pub struct PublicStatusPage {
     pub title: String,
     pub description: Option<String>,
     pub logo_url: Option<String>,
+    pub logo_alt: Option<String>,
+    /// 아래쪽 글.
+    pub footer: Option<String>,
+    /// ko or en.
+    pub language: String,
+    /// The zone times are shown in: the page's, else the install's.
+    pub timezone: String,
     pub overall: PublicState,
     pub updated_at: DateTime<Utc>,
     pub monitors: Vec<PublicMonitor>,
@@ -220,10 +233,17 @@ pub async fn status_page(
     let all = notices_for(&state.db, page.id, None).await?;
     let cutoff = now - Duration::days(14);
     let (active, past): (Vec<_>, Vec<_>) = all.into_iter().partition(|n| n.resolved_at.is_none());
+    let general: settings::General = settings::get(&state.db, settings::GENERAL_KEY)
+        .await?
+        .unwrap_or_default();
     Ok(Json(PublicStatusPage {
         title: page.title,
         description: page.description,
         logo_url: page.logo_url,
+        logo_alt: page.logo_alt,
+        footer: page.footer,
+        language: page.language.unwrap_or_else(|| "ko".to_string()),
+        timezone: page.timezone.unwrap_or(general.timezone),
         overall: overall(&states),
         updated_at: now,
         monitors: out,
@@ -233,6 +253,39 @@ pub async fn status_page(
             .filter(|n| n.resolved_at.is_some_and(|r| r >= cutoff))
             .collect(),
     }))
+}
+
+/// The public page's logo. An SVG never runs as a page here: no scripts, no sniffing.
+#[vespera::route(get, path = "/files/{id}", tags = ["public"], error_status = [404])]
+pub async fn file(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> Result<Response, ApiError> {
+    let f = uploaded_file::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("파일"))?;
+    let bytes = STANDARD.decode(f.data).map_err(ApiError::internal)?;
+    let mut res = bytes.into_response();
+    let headers = res.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_str(&f.mime)
+            .unwrap_or(HeaderValue::from_static("application/octet-stream")),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static("default-src 'none'; style-src 'unsafe-inline'; sandbox"),
+    );
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("public, max-age=86400"),
+    );
+    Ok(res)
 }
 
 #[cfg(test)]

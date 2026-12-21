@@ -14,3 +14,4 @@ pub mod setup;
 pub mod status_pages;
 pub mod stream;
 pub mod system;
+pub mod uploads;

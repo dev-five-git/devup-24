@@ -558,6 +558,73 @@ r = await call('POST', '/api/status-pages', {
   title: 'x',
 })
 check('slug validated', r.status === 422, r.json)
+r = await call('POST', '/api/status-pages', {
+  customerId,
+  slug: 'devfive',
+  title: 'again',
+})
+check(
+  'a used slug is refused in its words',
+  r.status === 409 && r.json.message === '이미 쓰고 있는 주소 이름입니다',
+  r.json,
+)
+r = await call('POST', '/api/uploads', {
+  name: 'devfive-logo.svg',
+  mime: 'image/svg+xml',
+  data: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>').toString(
+    'base64',
+  ),
+})
+const logo = r.json
+check(
+  'logo uploaded',
+  r.status === 200 && logo.url.startsWith('/api/public/files/'),
+  r.json,
+)
+const page = {
+  customerId,
+  slug: 'devfive',
+  title: '데브파이브 서비스 상태',
+  // The same two monitors as when it was made: the closed port keeps it 일부 장애.
+  monitors: [
+    { monitorId: m1, displayName: '홈페이지', groupName: '웹' },
+    { monitorId: m2 },
+  ],
+  logoUrl: logo?.url,
+}
+r = await call('PUT', '/api/status-pages/' + pageId, page)
+check('a logo needs its alternative text', r.status === 422, r.json)
+r = await call('PUT', '/api/status-pages/' + pageId, {
+  ...page,
+  logoAlt: '데브파이브 로고',
+  footer: '문의: support@devfive.kr',
+  language: 'ko',
+})
+check(
+  'status page keeps its logo, footer and language',
+  r.status === 200 &&
+    r.json.logoAlt === '데브파이브 로고' &&
+    r.json.footer &&
+    r.json.language === 'ko',
+  r.json,
+)
+const file = await fetch(base + logo?.url)
+check(
+  'the logo is served publicly and never runs as a page',
+  file.status === 200 &&
+    file.headers.get('content-type') === 'image/svg+xml' &&
+    (file.headers.get('content-security-policy') ?? '').includes('sandbox'),
+  file.status,
+)
+r = await call('GET', '/api/status-pages')
+check(
+  'status pages say their state',
+  r.status === 200 &&
+    ['operational', 'degraded', 'outage', 'maintenance'].includes(
+      r.json[0]?.overall,
+    ),
+  r.json,
+)
 r = await call('POST', '/api/status-pages/' + pageId + '/notices', {
   title: '시험 포트 장애',
   state: 'investigating',

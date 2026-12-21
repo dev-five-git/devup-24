@@ -57,6 +57,7 @@ name = "api"
 version = "0.1.0"
 dependencies = [
  "argon2",
+ "base64 0.22.1",
  "chrono",
  "garde",
  "getrandom 0.4.3",

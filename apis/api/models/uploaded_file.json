@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "uploaded_file",
+  "description": "Files people upload (SCR-08-2 상태 페이지 로고), kept in the database so SQLite and PostgreSQL installs work alike; served at /api/public/files/{id}.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "name",
+      "comment": "The file name as uploaded (devfive-logo.svg), for the edit screen.",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "mime",
+      "comment": "image/png or image/svg+xml.",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "size",
+      "comment": "Bytes, at most 1MB.",
+      "type": "integer",
+      "nullable": false
+    },
+    {
+      "name": "data",
+      "comment": "The bytes, base64.",
+      "type": "text",
+      "nullable": false
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

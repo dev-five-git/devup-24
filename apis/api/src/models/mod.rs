@@ -16,3 +16,4 @@ pub mod status_page;
 pub mod status_page_monitor;
 pub mod system_event;
 pub mod tag;
+pub mod uploaded_file;

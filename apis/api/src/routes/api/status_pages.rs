@@ -19,6 +19,7 @@ use crate::models::status_notice::{self, NoticeState};
 use crate::models::status_notice_update::{self, NoticeUpdateState};
 use crate::models::{customer, monitor, status_page, status_page_monitor};
 use crate::routes::api::monitors::Deleted;
+use crate::routes::api::public::{PublicState, overall, public_state};
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema)]
@@ -34,8 +35,8 @@ pub struct PageMonitor {
 pub struct StatusPageInput {
     #[garde(range(min = 1))]
     pub customer_id: i32,
-    /// Lowercase letters, digits and hyphens; served at /status/{slug}.
-    #[garde(length(chars, min = 2, max = 64))]
+    /// Lowercase letters, digits and hyphens, 3~40 (SCR-08-1); served at /status/{slug}.
+    #[garde(length(chars, min = 1, max = 64))]
     pub slug: String,
     #[garde(length(chars, min = 1, max = 100))]
     pub title: String,
@@ -43,6 +44,18 @@ pub struct StatusPageInput {
     pub description: Option<String>,
     #[garde(length(max = 2048))]
     pub logo_url: Option<String>,
+    /// 로고 대체 글: required once there is a logo (SCR-08-2).
+    #[garde(length(chars, max = 200))]
+    pub logo_alt: Option<String>,
+    /// 표시 언어: ko (default) or en.
+    #[garde(length(max = 8))]
+    pub language: Option<String>,
+    /// 시간대 of the public page, e.g. Asia/Seoul; none follows the install.
+    #[garde(length(max = 64))]
+    pub timezone: Option<String>,
+    /// 아래쪽 글 (선택).
+    #[garde(length(chars, max = 500))]
+    pub footer: Option<String>,
     #[serde(default = "yes")]
     #[garde(skip)]
     pub is_published: bool,
@@ -56,8 +69,15 @@ fn yes() -> bool {
     true
 }
 
+fn trimmed(s: &Option<String>) -> Option<String> {
+    s.as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(str::to_string)
+}
+
 pub fn valid_slug(s: &str) -> bool {
-    s.len() >= 2
+    (3..=40).contains(&s.len())
         && s.chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
         && !s.starts_with('-')
@@ -75,6 +95,8 @@ pub struct StatusPageItem {
     pub monitor_count: i64,
     pub active_notice_count: i64,
     pub path: String,
+    /// 지금 상태: the public page's top line (정상 · 일부 장애 · 점검 중).
+    pub overall: PublicState,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -86,6 +108,10 @@ pub struct StatusPageDetail {
     pub title: String,
     pub description: Option<String>,
     pub logo_url: Option<String>,
+    pub logo_alt: Option<String>,
+    pub language: String,
+    pub timezone: Option<String>,
+    pub footer: Option<String>,
     pub is_published: bool,
     pub monitors: Vec<PageMonitor>,
     pub path: String,
@@ -112,10 +138,25 @@ pub async fn list(
         .all(&state.db)
         .await?
     {
-        let monitor_count = status_page_monitor::Entity::find()
+        let shown: Vec<i32> = status_page_monitor::Entity::find()
             .filter(status_page_monitor::Column::StatusPageId.eq(p.id))
-            .count(&state.db)
-            .await? as i64;
+            .all(&state.db)
+            .await?
+            .into_iter()
+            .map(|l| l.monitor_id)
+            .collect();
+        let monitor_count = i64::try_from(shown.len()).unwrap_or(i64::MAX);
+        let states: Vec<PublicState> = if shown.is_empty() {
+            vec![]
+        } else {
+            monitor::Entity::find()
+                .filter(monitor::Column::Id.is_in(shown))
+                .all(&state.db)
+                .await?
+                .iter()
+                .map(|m| public_state(&m.status))
+                .collect()
+        };
         let active_notice_count = status_notice::Entity::find()
             .filter(status_notice::Column::StatusPageId.eq(p.id))
             .filter(status_notice::Column::ResolvedAt.is_null())
@@ -130,6 +171,7 @@ pub async fn list(
             is_published: p.is_published,
             monitor_count,
             active_notice_count,
+            overall: overall(&states),
         });
     }
     Ok(Json(out))
@@ -160,6 +202,10 @@ async fn detail<C: ConnectionTrait>(db: &C, id: i32) -> Result<StatusPageDetail,
         title: p.title,
         description: p.description,
         logo_url: p.logo_url,
+        logo_alt: p.logo_alt,
+        language: p.language.unwrap_or_else(|| "ko".to_string()),
+        timezone: p.timezone,
+        footer: p.footer,
         is_published: p.is_published,
         monitors,
     })
@@ -172,8 +218,26 @@ async fn check_input<C: ConnectionTrait>(
 ) -> Result<(), ApiError> {
     if !valid_slug(&input.slug) {
         return Err(ApiError::invalid(
-            "주소 이름은 영어 소문자, 숫자, -만 씁니다",
+            "주소 이름은 영문 소문자·숫자·하이픈 3~40자로 씁니다",
         ));
+    }
+    let has_logo = input.logo_url.as_deref().is_some_and(|u| !u.is_empty());
+    if has_logo
+        && input
+            .logo_alt
+            .as_deref()
+            .is_none_or(|a| a.trim().is_empty())
+    {
+        return Err(ApiError::invalid(
+            "로고를 올리면 로고 대체 글을 꼭 넣어야 합니다",
+        ));
+    }
+    if input
+        .language
+        .as_deref()
+        .is_some_and(|l| l != "ko" && l != "en")
+    {
+        return Err(ApiError::invalid("표시 언어는 한국어나 영어로 고릅니다"));
     }
     customer::Entity::find_by_id(input.customer_id)
         .one(db)
@@ -187,7 +251,7 @@ async fn check_input<C: ConnectionTrait>(
     {
         return Err(ApiError::conflict(
             "duplicate_slug",
-            "같은 주소 이름이 이미 있습니다",
+            "이미 쓰고 있는 주소 이름입니다",
         ));
     }
     if let Some(url) = &input.logo_url
@@ -260,6 +324,10 @@ pub async fn create(
         title: Set(input.title.trim().to_string()),
         description: Set(input.description.clone().filter(|d| !d.trim().is_empty())),
         logo_url: Set(input.logo_url.clone().filter(|d| !d.is_empty())),
+        logo_alt: Set(trimmed(&input.logo_alt)),
+        language: Set(input.language.clone()),
+        timezone: Set(trimmed(&input.timezone)),
+        footer: Set(trimmed(&input.footer)),
         is_published: Set(input.is_published),
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
@@ -300,6 +368,10 @@ pub async fn update(
     am.title = Set(input.title.trim().to_string());
     am.description = Set(input.description.clone().filter(|d| !d.trim().is_empty()));
     am.logo_url = Set(input.logo_url.clone().filter(|d| !d.is_empty()));
+    am.logo_alt = Set(trimmed(&input.logo_alt));
+    am.language = Set(input.language.clone());
+    am.timezone = Set(trimmed(&input.timezone));
+    am.footer = Set(trimmed(&input.footer));
     am.is_published = Set(input.is_published);
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
     am.update(&txn).await?;

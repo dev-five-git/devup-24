@@ -2069,6 +2069,41 @@
         }
       }
     },
+    "/api/public/files/{id}": {
+      "get": {
+        "operationId": "file",
+        "tags": [
+          "public"
+        ],
+        "summary": "The public page's logo. An SVG never runs as a page here: no scripts, no sniffing.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/status/{slug}": {
       "get": {
         "operationId": "status_page",
@@ -3347,6 +3382,77 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/uploads": {
+      "post": {
+        "operationId": "upload",
+        "tags": [
+          "uploads"
+        ],
+        "summary": "SCR-08-2 로고 올리기.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Uploaded"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -5714,6 +5820,23 @@
               "null"
             ]
           },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "아래쪽 글."
+          },
+          "language": {
+            "type": "string",
+            "description": "ko or en."
+          },
+          "logoAlt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "logoUrl": {
             "type": [
               "string",
@@ -5736,6 +5859,10 @@
               "$ref": "#/components/schemas/NoticeItem"
             }
           },
+          "timezone": {
+            "type": "string",
+            "description": "The zone times are shown in: the page's, else the install's."
+          },
           "title": {
             "type": "string"
           },
@@ -5748,6 +5875,10 @@
           "title",
           "description",
           "logoUrl",
+          "logoAlt",
+          "footer",
+          "language",
+          "timezone",
           "overall",
           "updatedAt",
           "monitors",
@@ -6198,12 +6329,27 @@
               "null"
             ]
           },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "id": {
             "type": "integer",
             "format": "int32"
           },
           "isPublished": {
             "type": "boolean"
+          },
+          "language": {
+            "type": "string"
+          },
+          "logoAlt": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "logoUrl": {
             "type": [
@@ -6223,6 +6369,12 @@
           "slug": {
             "type": "string"
           },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "title": {
             "type": "string"
           }
@@ -6234,6 +6386,10 @@
           "title",
           "description",
           "logoUrl",
+          "logoAlt",
+          "language",
+          "timezone",
+          "footer",
           "isPublished",
           "monitors",
           "path"
@@ -6254,9 +6410,32 @@
             ],
             "maxLength": 2000
           },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "아래쪽 글 (선택).",
+            "maxLength": 500
+          },
           "isPublished": {
             "type": "boolean",
             "default": true
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "표시 언어: ko (default) or en."
+          },
+          "logoAlt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "로고 대체 글: required once there is a logo (SCR-08-2).",
+            "maxLength": 200
           },
           "logoUrl": {
             "type": [
@@ -6275,9 +6454,16 @@
           },
           "slug": {
             "type": "string",
-            "description": "Lowercase letters, digits and hyphens; served at /status/{slug}.",
-            "minLength": 2,
+            "description": "Lowercase letters, digits and hyphens, 3~40 (SCR-08-1); served at /status/{slug}.",
+            "minLength": 1,
             "maxLength": 64
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "시간대 of the public page, e.g. Asia/Seoul; none follows the install."
           },
           "title": {
             "type": "string",
@@ -6313,6 +6499,14 @@
             "type": "integer",
             "format": "int64"
           },
+          "overall": {
+            "description": "지금 상태: the public page's top line (정상 · 일부 장애 · 점검 중).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicState"
+              }
+            ]
+          },
           "path": {
             "type": "string"
           },
@@ -6331,7 +6525,8 @@
           "isPublished",
           "monitorCount",
           "activeNoticeCount",
-          "path"
+          "path",
+          "overall"
         ]
       },
       "StreamQuery": {
@@ -6544,6 +6739,54 @@
           "error"
         ]
       },
+      "UploadInput": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "The file's bytes, base64."
+          },
+          "mime": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "name",
+          "mime",
+          "data"
+        ]
+      },
+      "Uploaded": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the public page loads it from."
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "name",
+          "size"
+        ]
+      },
       "Uptime": {
         "type": "object",
         "properties": {
@@ -6622,6 +6865,9 @@
     },
     {
       "name": "system"
+    },
+    {
+      "name": "uploads"
     }
   ]
 }

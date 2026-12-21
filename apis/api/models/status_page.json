@@ -52,6 +52,30 @@
       "nullable": true
     },
     {
+      "name": "logo_alt",
+      "comment": "SCR-08-2 로고 대체 글, read by screen readers; required once a logo is set.",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "language",
+      "comment": "SCR-08-2 표시 언어 of the public page: ko (default) or en.",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "timezone",
+      "comment": "SCR-08-2 시간대 of the public page; none uses the install's.",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "footer",
+      "comment": "SCR-08-2 아래쪽 글 (선택), e.g. 문의: support@devfive.kr.",
+      "type": "text",
+      "nullable": true
+    },
+    {
       "name": "is_published",
       "type": "boolean",
       "nullable": false,

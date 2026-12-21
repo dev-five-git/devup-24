@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "comment": "The file name as uploaded (devfive-logo.svg), for the edit screen.",
+          "name": "name",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "comment": "image/png or image/svg+xml.",
+          "name": "mime",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "comment": "Bytes, at most 1MB.",
+          "name": "size",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "comment": "The bytes, base64.",
+          "name": "data",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "uploaded_file",
+      "type": "create_table"
+    },
+    {
+      "column": {
+        "comment": "SCR-08-2 아래쪽 글 (선택), e.g. 문의: support@devfive.kr.",
+        "name": "footer",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "SCR-08-2 표시 언어 of the public page: ko (default) or en.",
+        "name": "language",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "SCR-08-2 로고 대체 글, read by screen readers; required once a logo is set.",
+        "name": "logo_alt",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "SCR-08-2 시간대 of the public page; none uses the install's.",
+        "name": "timezone",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    }
+  ],
+  "comment": "status page display and uploads",
+  "created_at": "2026-12-21T10:24:48Z",
+  "id": "e4141004-eeee-4c48-93b0-569cfd6d2de9",
+  "version": 12
+}

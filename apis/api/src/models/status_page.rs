@@ -14,6 +14,14 @@ pub struct Model {
     pub title: String,
     pub description: Option<String>,
     pub logo_url: Option<String>,
+    /// SCR-08-2 로고 대체 글, read by screen readers; required once a logo is set.
+    pub logo_alt: Option<String>,
+    /// SCR-08-2 표시 언어 of the public page: ko (default) or en.
+    pub language: Option<String>,
+    /// SCR-08-2 시간대 of the public page; none uses the install's.
+    pub timezone: Option<String>,
+    /// SCR-08-2 아래쪽 글 (선택), e.g. 문의: support@devfive.kr.
+    pub footer: Option<String>,
     #[sea_orm(default_value = true)]
     pub is_published: bool,
     #[sea_orm(default_value = "NOW()")]
