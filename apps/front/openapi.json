@@ -4548,8 +4548,8 @@
           },
           "newPassword": {
             "type": "string",
-            "description": "10 to 128 characters, different from the username.",
-            "minLength": 10,
+            "description": "10 to 128 characters, different from the username. The minimum is checked by\ncheck_password_policy so the error reads \"비밀번호는 10자 이상이어야 합니다\" (02-8 명세).",
+            "minLength": 1,
             "maxLength": 128
           }
         },
