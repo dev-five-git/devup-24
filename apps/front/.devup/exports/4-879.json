@@ -5,10 +5,88 @@
   "rootNodeId": "4:879",
   "output": "componentTsx",
   "nodes": {
+    "16:12654": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
+        "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
+        "borderRadius=\"999px\"",
+        "h=\"20px\"",
+        "pl={{ True: \"18px\", False: \"2px\" }[On]}",
+        "pr={{ True: \"2px\", False: \"18px\" }[On]}",
+        "py=\"2px\"",
+        "w=\"36px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box"
+      ]
+    },
+    "16:12656": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
+        "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
+        "borderRadius=\"999px\"",
+        "h=\"20px\"",
+        "pl={{ True: \"18px\", False: \"2px\" }[On]}",
+        "pr={{ True: \"2px\", False: \"18px\" }[On]}",
+        "py=\"2px\"",
+        "w=\"36px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box"
+      ]
+    },
+    "16:12658": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
+        "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
+        "borderRadius=\"999px\"",
+        "h=\"20px\"",
+        "pl={{ True: \"18px\", False: \"2px\" }[On]}",
+        "pr={{ True: \"2px\", False: \"18px\" }[On]}",
+        "py=\"2px\"",
+        "w=\"36px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box"
+      ]
+    },
+    "16:12660": {
+      "elementIndex": 0,
+      "tag": "Flex",
+      "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
+        "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
+        "borderRadius=\"999px\"",
+        "h=\"20px\"",
+        "pl={{ True: \"18px\", False: \"2px\" }[On]}",
+        "pr={{ True: \"2px\", False: \"18px\" }[On]}",
+        "py=\"2px\"",
+        "w=\"36px\""
+      ],
+      "sourceTags": [
+        "Flex",
+        "Box"
+      ]
+    },
     "4:875": {
       "elementIndex": 0,
       "tag": "Flex",
       "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
         "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
         "borderRadius=\"999px\"",
         "h=\"20px\"",
@@ -26,6 +104,8 @@
       "elementIndex": 0,
       "tag": "Flex",
       "attributes": [
+        "_disabled={{ \"bg\": { True: \"$disabled\", False: \"$default\" }[On] }}",
+        "_hover={{ \"bg\": { True: \"$primaryHover\", False: \"$sub\" }[On] }}",
         "bg={{ True: \"$primary\", False: \"$strong\" }[On]}",
         "borderRadius=\"999px\"",
         "h=\"20px\"",
@@ -46,8 +126,8 @@
   "interactionHints": [],
   "behaviorPlan": {
     "version": 2,
-    "artifactId": "wx_hWIyZn455yhsqlmUAjj7RMYrEMVAgVcET9689Ov0",
-    "snapshotFingerprint": "0ab907d73a7e99fbe75149a4e8f5d537f6903c2e24e3f4f6842fb32eb7c20a5f",
+    "artifactId": "wx_hWIyZQ95jsPNgeXre4q1VC_UUCDtWf560rq9DJ80",
+    "snapshotFingerprint": "07a9be3bb82dd6289117b75b58aceb7a975a215066487ec7678835659eaa0336",
     "scopeNodeIds": [
       "4:879"
     ],
@@ -57,8 +137,8 @@
     "aggregateBindingKeys": [],
     "coverageReceipt": {
       "payload": {
-        "artifactId": "wx_hWIyZn455yhsqlmUAjj7RMYrEMVAgVcET9689Ov0",
-        "snapshotFingerprint": "0ab907d73a7e99fbe75149a4e8f5d537f6903c2e24e3f4f6842fb32eb7c20a5f",
+        "artifactId": "wx_hWIyZQ95jsPNgeXre4q1VC_UUCDtWf560rq9DJ80",
+        "snapshotFingerprint": "07a9be3bb82dd6289117b75b58aceb7a975a215066487ec7678835659eaa0336",
         "scopeNodeIds": [
           "4:879"
         ],
@@ -67,7 +147,7 @@
         "candidates": [],
         "bindingKeys": []
       },
-      "signature": "490d7a9b1b618be94c9f4d359f7f170158b33c7b886a68a718e41192c87f426e"
+      "signature": "b74c9b84e28742a6e3aa69d60ba5072b02eb3aed53267ea9d6d2d55f2137c93c"
     },
     "dataBindings": [],
     "pageContracts": [],
@@ -77,12 +157,12 @@
     "pagination": {
       "pageIndex": 0,
       "complete": true,
-      "accumulatedNodes": 5,
+      "accumulatedNodes": 13,
       "cursorBudgetExceeded": false,
       "nextAction": null
     },
     "evidenceLimits": {
-      "nodesScanned": 5,
+      "nodesScanned": 13,
       "maxNodes": 8192,
       "maxCandidates": 128,
       "truncated": false
@@ -143,11 +223,35 @@
         "sourceMap": null,
         "sectionCoverage": {
           "nodeIds": [
+            "16:12654",
+            "16:12656",
+            "16:12658",
+            "16:12660",
             "4:875",
             "4:877"
           ],
           "assetUrls": [],
           "elementMappings": [
+            {
+              "nodeId": "16:12654",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "16:12656",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "16:12658",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
+            {
+              "nodeId": "16:12660",
+              "elementIndex": 0,
+              "tag": "Flex"
+            },
             {
               "nodeId": "4:875",
               "elementIndex": 0,
@@ -169,7 +273,7 @@
   "frameIds": [
     "4:879"
   ],
-  "artifactId": "wx_hWIyZn455yhsqlmUAjj7RMYrEMVAgVcET9689Ov0",
+  "artifactId": "wx_hWIyZQ95jsPNgeXre4q1VC_UUCDtWf560rq9DJ80",
   "generatedStyles": [
     {
       "tag": "Flex",
@@ -192,5 +296,5 @@
       }
     }
   ],
-  "generatedSource": "import { Box, Flex } from \"@devup-ui/react\";\n\nexport interface ToggleProps {\n  On: 'True' | 'False'\n}\n\nexport function Toggle({ On }: ToggleProps) {\n  return (\n    <Flex\n      bg={{\n        True: \"$primary\",\n        False: \"$strong\"\n      }[On]}\n      borderRadius=\"999px\"\n      h=\"20px\"\n      pl={{\n        True: \"18px\",\n        False: \"2px\"\n      }[On]}\n      pr={{\n        True: \"2px\",\n        False: \"18px\"\n      }[On]}\n      py=\"2px\"\n      w=\"36px\"\n    >\n      <Box\n        bg=\"#FFF\"\n        borderRadius=\"50%\"\n        boxSize=\"16px\"\n      />\n    </Flex>\n  )\n}"
+  "generatedSource": "import { Box, Flex } from \"@devup-ui/react\";\n\nexport interface ToggleProps {\n  On: 'True' | 'False'\n}\n\nexport function Toggle({ On }: ToggleProps) {\n  return (\n    <Flex\n      _disabled={{\n        \"bg\": {\n          True: \"$disabled\",\n          False: \"$default\"\n        }[On]\n      }}\n      _hover={{\n        \"bg\": {\n          True: \"$primaryHover\",\n          False: \"$sub\"\n        }[On]\n      }}\n      bg={{\n        True: \"$primary\",\n        False: \"$strong\"\n      }[On]}\n      borderRadius=\"999px\"\n      h=\"20px\"\n      pl={{\n        True: \"18px\",\n        False: \"2px\"\n      }[On]}\n      pr={{\n        True: \"2px\",\n        False: \"18px\"\n      }[On]}\n      py=\"2px\"\n      w=\"36px\"\n    >\n      <Box\n        bg=\"#FFF\"\n        borderRadius=\"50%\"\n        boxSize=\"16px\"\n      />\n    </Flex>\n  )\n}"
 }

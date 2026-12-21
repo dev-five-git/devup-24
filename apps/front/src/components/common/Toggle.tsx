@@ -6,7 +6,7 @@ export type ToggleProps = Omit<
   'color' | 'size' | 'type' | 'width'
 >
 
-/** Toggle (Figma 4:879). Native checkbox; give it a label via aria-label or <label>. */
+/** Toggle (Figma 4:879). Native checkbox; states: on, hover, focus-visible, disabled. Label it with aria-label or <label>. */
 export function Toggle(props: ToggleProps) {
   return (
     <Box
@@ -19,12 +19,13 @@ export function Toggle(props: ToggleProps) {
         pos: 'absolute',
         top: '2px',
       }}
-      _checked={{ bg: '$primary', _before: { left: '18px' } }}
-      _disabled={{ cursor: 'not-allowed' }}
-      _focusVisible={{
-        boxShadow: '0 0 0 2px #FFF, 0 0 0 4px #552AFF',
-        outline: 'none',
+      _checked={{
+        _before: { left: '18px' },
+        _disabled: { bg: '$disabled' },
+        bg: '$primary',
       }}
+      _disabled={{ bg: '$borderDefault', cursor: 'not-allowed' }}
+      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
       appearance="none"
       as="input"
       bg="$strong"
@@ -34,6 +35,10 @@ export function Toggle(props: ToggleProps) {
       h="20px"
       m="0"
       pos="relative"
+      selectors={{
+        '&:hover:not(:disabled)': { bg: '$sub' },
+        '&:checked:hover:not(:disabled)': { bg: '$primaryHover' },
+      }}
       type="checkbox"
       w="36px"
       {...props}

@@ -30,7 +30,7 @@
         "bg=\"#FFF\"",
         "boxSize=\"14px\"",
         "flexShrink=\"0\"",
-        "maskImage=\"url(/icons/icon-check-bold.svg)\"",
+        "maskImage=\"url(/icons/icon-check-bold-3.svg)\"",
         "maskPos=\"center\"",
         "maskRepeat=\"no-repeat\"",
         "maskSize=\"contain\""
@@ -67,6 +67,86 @@
   "responsive": null,
   "sourceIdentity": null,
   "instanceOverrides": [
+    {
+      "instanceNodeId": "16:12645",
+      "mainComponentId": "4:481",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I16:12645;4:480",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {},
+          "color": {
+            "b": 1,
+            "g": 1,
+            "r": 1
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"11.38px\"",
+        "h=\"8.31px\"",
+        "bg=\"#FFF\"",
+        "maskImage=\"url(/icons/icon-check-bold-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "16:12641",
+      "mainComponentId": "4:481",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I16:12641;4:480",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {},
+          "color": {
+            "b": 1,
+            "g": 1,
+            "r": 1
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"11.38px\"",
+        "h=\"8.31px\"",
+        "bg=\"#FFF\"",
+        "maskImage=\"url(/icons/icon-check-bold-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
     {
       "instanceNodeId": "4:868",
       "mainComponentId": "4:481",
@@ -123,102 +203,13 @@
     }
   ],
   "behaviorPlan": {
-    "version": 2,
-    "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
-    "snapshotFingerprint": "3a5d4613f52fa4f01f2f6870d779f852dc34a00cd13e4c6d9c840cbb077d8b9d",
-    "scopeNodeIds": [
-      "4:874"
-    ],
-    "candidateCount": 1,
-    "candidates": [
-      {
-        "id": "palette-state-review:4:868",
-        "kind": "palette-state-review",
-        "nodeId": "4:868",
-        "name": "Icon/check-bold",
-        "confidence": "heuristic",
-        "classification": "implementation-recommendation",
-        "evidence": {
-          "overrideFields": [
-            "fills"
-          ],
-          "mainComponentId": "4:481"
-        },
-        "intentBasis": "visual-inference",
-        "capturedPrototypeActions": [],
-        "figmaAnimationVerified": false,
-        "implemented": false,
-        "runtimeVerified": false,
-        "implementation": {
-          "review": [
-            "default",
-            "hover",
-            "active",
-            "focus-visible",
-            "disabled",
-            "border",
-            "text",
-            "icon"
-          ],
-          "source": "captured variant states and actual project theme tokens",
-          "rule": "a colour override must not inherit the master's unrelated colour family",
-          "derivation": "do not invent a matching shade suffix; record any chosen fallback policy separately from Figma evidence",
-          "verify": [
-            "default/hover/press/keyboard focus computed colours",
-            "disabled/pending",
-            "instance colour overrides"
-          ]
-        },
-        "guide": "devup://guide/usage#behavior-and-data-contracts"
-      }
-    ],
-    "aggregateCandidates": [
-      {
-        "id": "palette-state-review:4:868",
-        "kind": "palette-state-review",
-        "nodeId": "4:868"
-      }
-    ],
-    "aggregateBindingKeys": [],
-    "coverageReceipt": {
-      "payload": {
-        "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
-        "snapshotFingerprint": "3a5d4613f52fa4f01f2f6870d779f852dc34a00cd13e4c6d9c840cbb077d8b9d",
-        "scopeNodeIds": [
-          "4:874"
-        ],
-        "complete": true,
-        "pageCount": 1,
-        "candidates": [
-          {
-            "id": "palette-state-review:4:868",
-            "kind": "palette-state-review",
-            "nodeId": "4:868"
-          }
-        ],
-        "bindingKeys": []
-      },
-      "signature": "a12fffe27592038daab8a5a782718267d91703c76a35dcb12b46c3012e62d1c0"
-    },
-    "dataBindings": [],
-    "pageContracts": [],
+    "candidateCount": 3,
     "implemented": false,
-    "runtimeVerified": false,
-    "requiresReview": true,
-    "pagination": {
-      "pageIndex": 0,
-      "complete": true,
-      "accumulatedNodes": 9,
-      "cursorBudgetExceeded": false,
-      "nextAction": null
-    },
-    "evidenceLimits": {
-      "nodesScanned": 9,
-      "maxNodes": 8192,
-      "maxCandidates": 128,
-      "truncated": false
-    },
-    "guide": "devup://guide/usage#behavior-and-data-contracts"
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZ_-V29_EKhflo6zTvAlYQwQWwUrXnlIa0lyQ/outputs/Cy4kk7h0XsnLkJfG25M4Gg/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
   },
   "developmentContract": {
     "version": 7,
@@ -274,12 +265,18 @@
         "sourceMap": null,
         "sectionCoverage": {
           "nodeIds": [
+            "16:12639",
+            "16:12641",
+            "16:12643",
+            "16:12645",
+            "16:12648",
+            "16:12651",
             "4:866",
             "4:868",
             "4:871"
           ],
           "assetUrls": [
-            "/icons/icon-check-bold.svg"
+            "/icons/icon-check-bold-3.svg"
           ],
           "elementMappings": [
             {
@@ -308,7 +305,7 @@
   "frameIds": [
     "4:874"
   ],
-  "artifactId": "wx_hWIyZUYwFMcg0gUkK1uCdXDTwBOHMObwfYFsYBpA",
+  "artifactId": "wx_hWIyZ_-V29_EKhflo6zTvAlYQwQWwUrXnlIa0lyQ",
   "generatedStyles": [
     {
       "tag": "Flex",
@@ -358,7 +355,7 @@
         "bg": "bg=\"#FFF\"",
         "boxSize": "boxSize=\"14px\"",
         "flexShrink": "flexShrink=\"0\"",
-        "maskImage": "maskImage=\"url(/icons/icon-check-bold.svg)\""
+        "maskImage": "maskImage=\"url(/icons/icon-check-bold-3.svg)\""
       }
     },
     {
@@ -371,5 +368,5 @@
       }
     }
   ],
-  "generatedSource": "import { Box, Center, Flex, Text } from \"@devup-ui/react\";\n\nexport interface CheckboxProps {\n  Checked: 'True' | 'False'\n  Label?: string\n}\n\nexport function Checkbox({ Checked, Label = \"Slack #장애알림\" }: CheckboxProps) {\n  return (\n    <>\n      {Checked === \"False\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$surface\"\n            border=\"solid 1.5px $strong\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          />\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n      {Checked === \"True\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$primary\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          >\n            <Box\n              bg=\"#FFF\"\n              boxSize=\"14px\"\n              flexShrink=\"0\"\n              maskImage=\"url(/icons/icon-check-bold.svg)\"\n              maskPos=\"center\"\n              maskRepeat=\"no-repeat\"\n              maskSize=\"contain\"\n            />\n          </Center>\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n    </>\n  )\n}"
+  "generatedSource": "import { Box, Center, Flex, Text } from \"@devup-ui/react\";\n\nexport interface CheckboxProps {\n  Checked: 'True' | 'False'\n  Label?: string\n}\n\nexport function Checkbox({ Checked, Label = \"Slack #장애알림\" }: CheckboxProps) {\n  return (\n    <>\n      {Checked === \"False\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$surface\"\n            border=\"solid 1.5px $strong\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          />\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n      {Checked === \"True\" && (\n        <Flex\n          alignItems=\"center\"\n          gap=\"8px\"\n          h=\"40px\"\n        >\n          <Center\n            bg=\"$primary\"\n            borderRadius=\"4px\"\n            boxSize=\"20px\"\n          >\n            <Box\n              bg=\"#FFF\"\n              boxSize=\"14px\"\n              flexShrink=\"0\"\n              maskImage=\"url(/icons/icon-check-bold-3.svg)\"\n              maskPos=\"center\"\n              maskRepeat=\"no-repeat\"\n              maskSize=\"contain\"\n            />\n          </Center>\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Regular\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            {Label}\n          </Text>\n        </Flex>\n      )}\n    </>\n  )\n}"
 }

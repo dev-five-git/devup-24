@@ -10,24 +10,33 @@ export interface CheckboxProps extends Omit<
   label: ReactNode
 }
 
-/** Checkbox (Figma 4:874). Native checkbox; states: checked, focus-visible, disabled. */
+/** Checkbox (Figma 4:874). Native checkbox; states: checked, hover (whole label), focus-visible, disabled. */
 export function Checkbox({ label, ...props }: CheckboxProps) {
   return (
     <Flex
       alignItems="center"
       as="label"
+      color="$title"
       cursor="pointer"
       gap="8px"
       h="40px"
-      selectors={{ '&:has(input:disabled)': { cursor: 'not-allowed' } }}
+      selectors={{
+        '&:has(input:disabled)': { color: '$disabled', cursor: 'not-allowed' },
+        '&:hover input:not(:disabled):not(:checked)': {
+          border: 'solid 1.5px $primary',
+        },
+        '&:hover input:checked:not(:disabled)': { bg: '$primaryHover' },
+      }}
     >
       <Center boxSize="20px" flexShrink="0" pos="relative">
         <Box
-          _checked={{ bg: '$primary', border: 'none' }}
-          _focusVisible={{
-            boxShadow: '0 0 0 2px #FFF, 0 0 0 4px #552AFF',
-            outline: 'none',
+          _checked={{
+            _disabled: { bg: '$disabled' },
+            bg: '$primary',
+            border: 'none',
           }}
+          _disabled={{ bg: '$muted', border: 'solid 1.5px $borderDefault' }}
+          _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
           appearance="none"
           as="input"
           bg="$surface"
@@ -50,7 +59,6 @@ export function Checkbox({ label, ...props }: CheckboxProps) {
         </Center>
       </Center>
       <Text
-        color="$title"
         overflowWrap="break-word"
         typography="devup24Body14Regular"
         whiteSpace="pre"

@@ -21,10 +21,7 @@ export function NavItem({
 }: NavItemProps) {
   return (
     <Flex
-      _focusVisible={{
-        boxShadow: '0 0 0 2px #FFF, 0 0 0 4px #552AFF',
-        outline: 'none',
-      }}
+      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
       alignItems="center"
       as={Link}
       borderRadius="8px"

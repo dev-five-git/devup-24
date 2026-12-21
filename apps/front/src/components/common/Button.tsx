@@ -12,7 +12,7 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   icon?: IconName
 }
 
-/** Button (Figma 4:788). States: hover, focus-visible, disabled. */
+/** Button (Figma 4:788). States: hover, pressed (:active), focus-visible, disabled. */
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -35,8 +35,9 @@ export function Button({
         cursor: 'not-allowed',
       }}
       _focusVisible={{
-        boxShadow: '0 0 0 2px #FFF, 0 0 0 4px #552AFF',
-        outline: 'none',
+        bg: variant === 'ghost' ? '$surface' : undefined,
+        outline: '2px solid $ring',
+        outlineOffset: '2px',
       }}
       appearance="none"
       as="button"
@@ -45,7 +46,7 @@ export function Button({
           primary: '$primary',
           secondary: '$surface',
           ghost: 'transparent',
-          danger: '$danger',
+          danger: '$dangerBg',
         }[variant]
       }
       border={variant === 'secondary' ? 'solid 1px $strong' : 'none'}
@@ -64,12 +65,20 @@ export function Button({
       px={{ md: '20px', sm: '16px' }[size]}
       py="0"
       selectors={{
-        '&:hover:not(:disabled)': {
+        '&:hover:not(:disabled):not(:active)': {
           bg: {
             primary: '$primaryHover',
             secondary: '$subtle',
             ghost: '$muted',
-            danger: '$danger',
+            danger: '$dangerBgHover',
+          }[variant],
+        },
+        '&:active:not(:disabled)': {
+          bg: {
+            primary: '$primaryPressed',
+            secondary: '$muted',
+            ghost: '$pressed',
+            danger: '$dangerBgPressed',
           }[variant],
         },
       }}

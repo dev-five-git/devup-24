@@ -3,74 +3,1071 @@ import { Box, Center, Text } from "@devup-ui/react";
 export interface ButtonProps {
   ShowIcon?: boolean
   Size: 'MD' | 'SM'
+  State: 'Default' | 'Hover' | 'Focus' | 'Disabled' | 'Pressed'
   Variant: 'Primary' | 'Secondary' | 'Ghost' | 'Danger'
   Label?: string
+  text1?: string
 }
 
-export function Button({ ShowIcon = false, Size, Variant, Label = "버튼" }: ButtonProps) {
+export function Button({ ShowIcon = false, Size, State, Variant, Label = "버튼", text1 = "버튼" }: ButtonProps) {
   return (
-    <Center
-      _disabled={{
-        "bg": {
-          Primary: "$muted",
-          Secondary: "$muted",
-          Ghost: undefined,
-          Danger: "$muted"
-        }[Variant]
-      }}
-      _focus={{
-        "boxShadow": "0 0 0 2px #FFF, 0 0 0 4px #552AFF"
-      }}
-      _hover={{
-        "bg": {
-          Primary: "$primaryHover",
-          Secondary: "$subtle",
-          Ghost: "$muted",
-          Danger: undefined
-        }[Variant]
-      }}
-      appearance="none"
-      bg={{
-        Primary: "$primary",
-        Secondary: "$surface",
-        Ghost: "transparent",
-        Danger: "$danger"
-      }[Variant]}
-      border={Variant === "Secondary" ? "solid 1px $strong" : undefined}
-      borderRadius="8px"
-      h={{
-        MD: "40px",
-        SM: "32px"
-      }[Size]}
-      px={{
-        MD: "20px",
-        SM: "16px"
-      }[Size]}
-    >
-      {ShowIcon && (
-        <Box
-          boxSize="16px"
-          flexShrink="0"
-          visibility="hidden"
-        />
+    <>
+      {Size === "MD" && State === "Default" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBg"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
       )}
-      <Text
-        color={{
-          Primary: "#FFF",
-          Secondary: "$title",
-          Ghost: "$default",
-          Danger: "#FFF"
-        }[Variant]}
-        overflowWrap="break-word"
-        typography={({
-          MD: "devup24Body14SemiBold",
-          SM: "devup24Caption12SemiBold"
-        } as const)[Size]}
-        whiteSpace="pre"
-        wordBreak="keep-all"
-      >
-        {Label}
-      </Text>
-    </Center>
+      {Size === "MD" && State === "Default" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="transparent"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Default" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primary"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Default" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Disabled" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Disabled" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="transparent"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Disabled" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Disabled" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Focus" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBg"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="40px"
+          overflow="hidden"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Focus" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="40px"
+          overflow="hidden"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Focus" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primary"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="40px"
+          overflow="hidden"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Focus" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="40px"
+          overflow="hidden"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Hover" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBgHover"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Hover" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Hover" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primaryHover"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Hover" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$subtle"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Pressed" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBgPressed"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Pressed" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$pressed"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Pressed" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primaryPressed"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "MD" && State === "Pressed" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="40px"
+          px="20px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Default" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBg"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Default" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="transparent"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Default" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primary"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Default" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Disabled" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Disabled" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="transparent"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Disabled" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Disabled" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$disabled"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Focus" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBg"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="32px"
+          overflow="hidden"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Focus" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="32px"
+          overflow="hidden"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Focus" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primary"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="32px"
+          overflow="hidden"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Focus" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$surface"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          boxShadow="0 0 0 4px #552AFF, 0 0 0 2px #FFF"
+          h="32px"
+          overflow="hidden"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Hover" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBgHover"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Hover" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Hover" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primaryHover"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Hover" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$subtle"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          {ShowIcon && (
+            <Box
+              boxSize="16px"
+              flexShrink="0"
+              visibility="hidden"
+            />
+          )}
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {Label}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Pressed" && Variant === "Danger" && (
+        <Center
+          appearance="none"
+          bg="$dangerBgPressed"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Pressed" && Variant === "Ghost" && (
+        <Center
+          appearance="none"
+          bg="$pressed"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="$default"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Pressed" && Variant === "Primary" && (
+        <Center
+          appearance="none"
+          bg="$primaryPressed"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="#FFF"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+      {Size === "SM" && State === "Pressed" && Variant === "Secondary" && (
+        <Center
+          appearance="none"
+          bg="$muted"
+          border="solid 1px $strong"
+          borderRadius="8px"
+          h="32px"
+          px="16px"
+        >
+          <Box
+            boxSize="16px"
+            display="none"
+            flexShrink="0"
+            visibility="hidden"
+          />
+          <Text
+            color="$title"
+            overflowWrap="break-word"
+            typography="devup24Caption12SemiBold"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {text1}
+          </Text>
+        </Center>
+      )}
+    </>
   )
 }

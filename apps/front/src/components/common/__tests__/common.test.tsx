@@ -154,6 +154,15 @@ describe('StatusBadge and Icon', () => {
     expect(container.textContent).toBe('정상 운영')
   })
 
+  it('turns theme tokens into CSS variables and keeps raw colours', () => {
+    const token = render(<Icon bg="$sub" name="bell" />).container
+    expect(token.firstElementChild?.getAttribute('style')).toContain(
+      'var(--sub)',
+    )
+    const raw = render(<Icon bg="#FFF" name="bell" />).container
+    expect(raw.firstElementChild?.getAttribute('style')).toContain('#FFF')
+  })
+
   it('hides icons from assistive technology', () => {
     const { container } = render(<Icon className="x" name="bell" />)
     expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe(

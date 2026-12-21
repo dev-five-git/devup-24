@@ -57,7 +57,15 @@ export function StatusBadge({
     >
       <Icon bg={fg} name={ICON[status]} size="16px" />
       <Text
-        color={fg}
+        color={
+          {
+            up: '$statusUpFg',
+            down: '$statusDownFg',
+            pending: '$statusPendingFg',
+            maintenance: '$statusMaintenanceFg',
+            paused: '$statusPausedFg',
+          }[status]
+        }
         overflowWrap="break-word"
         typography="devup24Caption12SemiBold"
         whiteSpace="pre"

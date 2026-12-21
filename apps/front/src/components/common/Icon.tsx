@@ -84,6 +84,11 @@ export interface IconProps {
   className?: string
 }
 
+/** devup-ui resolves `$token` only in literal props; a token passed through props needs its CSS variable. */
+function themeColor(value: string): string {
+  return value.startsWith('$') ? `var(--${value.slice(1)})` : value
+}
+
 /** Icon/* components (Figma D2), exported as SVG masks under /icons. */
 export function Icon({
   name,
@@ -94,7 +99,7 @@ export function Icon({
   return (
     <Box
       aria-hidden
-      bg={bg}
+      bg={themeColor(bg)}
       boxSize={size}
       className={className}
       flexShrink="0"

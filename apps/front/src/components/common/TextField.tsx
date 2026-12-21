@@ -51,6 +51,7 @@ export function TextField({
       >
         <Box
           _disabled={{ color: '$disabled', cursor: 'not-allowed' }}
+          _placeholder={{ color: '$sub' }}
           appearance="none"
           aria-describedby={messageId}
           aria-invalid={error ? true : undefined}

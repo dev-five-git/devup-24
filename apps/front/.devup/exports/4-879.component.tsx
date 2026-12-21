@@ -7,6 +7,18 @@ export interface ToggleProps {
 export function Toggle({ On }: ToggleProps) {
   return (
     <Flex
+      _disabled={{
+        "bg": {
+          True: "$disabled",
+          False: "$default"
+        }[On]
+      }}
+      _hover={{
+        "bg": {
+          True: "$primaryHover",
+          False: "$sub"
+        }[On]
+      }}
       bg={{
         True: "$primary",
         False: "$strong"

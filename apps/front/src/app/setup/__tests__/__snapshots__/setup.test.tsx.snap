@@ -1,0 +1,94 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`SetupForm renders the SCR-01 fields 1`] = `
+"<div>
+  <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')" novalidate="" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-20px--255">
+      <span class="color-0-_dl_sub--255 overflow-wrap-0-break-word--255 typo-devup24Caption12Medium white-space-0-pre--255 word-break-0-keep-all--255">
+        모든 항목은 필수입니다.
+      </span>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="setupCode" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          설치 확인 코드
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input aria-describedby="setupCode-message" id="setupCode" autocomplete="one-time-code" inputmode="numeric" maxlength="8" placeholder="8자리 코드" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " value="" name="setupCode">
+        </div>
+        <div class="display-0-flex--0 align-items-0-center--255 ">
+          <span id="setupCode-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
+            서버를 처음 켤 때 실행 기록(로그)에 한 번 찍히는 8자리 코드입니다.
+          </span>
+        </div>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="username" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          관리자 아이디
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input id="username" autocomplete="username" maxlength="20" placeholder="영문·숫자 4~20자" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " value="" name="username">
+        </div>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="password" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          비밀번호
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input aria-describedby="password-message" id="password" autocomplete="new-password" maxlength="128" placeholder="10자 이상" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="password">
+        </div>
+        <div class="display-0-flex--0 align-items-0-center--255 ">
+          <span id="password-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
+            아이디와 다르게 10자 이상
+          </span>
+        </div>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="passwordConfirm" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          비밀번호 확인
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input id="passwordConfirm" autocomplete="new-password" maxlength="128" placeholder="한 번 더 입력" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="passwordConfirm">
+        </div>
+      </div>
+      <div class="display-0-flex--0 gap-0-16px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-8px--255 min-width-0-0--255">
+          <label for="language" class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            화면 언어
+          </label>
+          <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 100%;">
+            <select id="language" name="language" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-left-0-12px--255 padding-right-0-34px--255 typo-devup24Body14Regular ">
+              <option value="ko">
+                한국어
+              </option>
+            </select>
+            <div class="pointer-events-0-none--255 position-0-absolute--255 right-0-10px--255">
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-8px--255 min-width-0-0--255">
+          <label for="timezone" class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            시간대
+          </label>
+          <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255" style="--width-0-: 100%;">
+            <select id="timezone" name="timezone" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-left-0-12px--255 padding-right-0-34px--255 typo-devup24Body14Regular ">
+              <option value="Asia/Seoul">
+                Asia/Seoul (GMT+9)
+              </option>
+            </select>
+            <div class="pointer-events-0-none--255 position-0-absolute--255 right-0-10px--255">
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="submit" aria-busy="false" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+      <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+        시작하기
+      </span>
+    </button>
+  </form>
+</div>"
+`;
