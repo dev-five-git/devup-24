@@ -1,0 +1,778 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "11:1005",
+  "output": null,
+  "nodes": {},
+  "responsive": null,
+  "sourceIdentity": null,
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "11:1224",
+      "mainComponentId": "4:304",
+      "mainComponentSetId": null,
+      "mainComponentSetName": null,
+      "variantProperties": null,
+      "overriddenNodeId": "I11:1224;4:303",
+      "overriddenFields": [
+        "fills"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": [
+        {
+          "blendMode": "NORMAL",
+          "boundVariables": {
+            "color": {
+              "id": "VariableID:4:231",
+              "type": "VARIABLE_ALIAS"
+            }
+          },
+          "color": {
+            "b": 1,
+            "g": 0.16470588743686676,
+            "r": 0.3333333432674408
+          },
+          "opacity": 1,
+          "type": "SOLID",
+          "visible": true
+        }
+      ],
+      "resolution": "resolved",
+      "generatedProps": [
+        "w=\"6px\"",
+        "h=\"11px\"",
+        "bg=\"$link\"",
+        "maskImage=\"url(/icons/icon-caret-right-image.svg)\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\"",
+        "maskPos=\"center\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1189",
+      "mainComponentId": "4:135",
+      "mainComponentSetId": "4:159",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Theme": "Light"
+      },
+      "overriddenNodeId": "11:1189",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "로고",
+      "resolution": "resolved",
+      "generatedProps": [
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "11:1188",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1189",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1205",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1214",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1189;4:136",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1189;4:141",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 1,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZa004Qf2KfX0odJCC--Gq9-q-JNC9iuHxsAU/outputs/paJIjdkKD3LchhqJ-wLIVA/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {}
+  },
+  "frames": [
+    {
+      "nodeId": "11:1186",
+      "sourceEvidence": {
+        "sourceMap": null,
+        "outputs": {
+          "tsx": {
+            "sourceMap": null,
+            "sectionCoverage": {
+              "nodeIds": [
+                "11:1186",
+                "11:1187",
+                "11:1188",
+                "11:1201",
+                "11:1202",
+                "11:1206",
+                "11:1209",
+                "11:1218",
+                "11:1224",
+                "I11:1189;4:136",
+                "I11:1189;4:141"
+              ],
+              "assetUrls": [
+                "/icons/devup24-logo-symbol.svg",
+                "/icons/devup24-logo-wordmark.svg",
+                "/icons/icon-caret-down.svg",
+                "/icons/icon-caret-right.svg",
+                "/icons/icon-info.svg",
+                "/icons/icon-translate.svg"
+              ],
+              "elementMappings": [
+                {
+                  "nodeId": "11:1186",
+                  "elementIndex": 0,
+                  "tag": "VStack"
+                },
+                {
+                  "nodeId": "11:1187",
+                  "elementIndex": 1,
+                  "tag": "Box"
+                },
+                {
+                  "nodeId": "11:1188",
+                  "elementIndex": 2,
+                  "tag": "VStack"
+                },
+                {
+                  "nodeId": "I11:1189;4:136",
+                  "elementIndex": 4,
+                  "tag": "Image"
+                },
+                {
+                  "nodeId": "I11:1189;4:141",
+                  "elementIndex": 5,
+                  "tag": "Image"
+                },
+                {
+                  "nodeId": "11:1218",
+                  "elementIndex": 13,
+                  "tag": "Box"
+                },
+                {
+                  "nodeId": "11:1224",
+                  "elementIndex": 18,
+                  "tag": "Box"
+                },
+                {
+                  "nodeId": "11:1201",
+                  "elementIndex": 19,
+                  "tag": "Box"
+                },
+                {
+                  "nodeId": "11:1202",
+                  "elementIndex": 20,
+                  "tag": "Flex"
+                },
+                {
+                  "nodeId": "11:1206",
+                  "elementIndex": 24,
+                  "tag": "Box"
+                },
+                {
+                  "nodeId": "11:1209",
+                  "elementIndex": 26,
+                  "tag": "Box"
+                }
+              ],
+              "identityStrategy": "source-map-sidecar",
+              "runtimeVerified": false
+            }
+          }
+        }
+      },
+      "behaviorPlan": {
+        "version": 2,
+        "artifactId": "wx_hWIyZa004Qf2KfX0odJCC--Gq9-q-JNC9iuHxsAU",
+        "snapshotFingerprint": "d5f3792a2239e57c00998dcc29d6e6a2a9d27b91885f3edb26cdc3e84244d6a5",
+        "scopeNodeIds": [
+          "11:1186"
+        ],
+        "candidateCount": 3,
+        "candidates": [
+          {
+            "id": "palette-state-review:11:1224",
+            "kind": "palette-state-review",
+            "nodeId": "11:1224",
+            "name": "Icon/caret-right",
+            "confidence": "heuristic",
+            "classification": "implementation-recommendation",
+            "evidence": {
+              "overrideFields": [
+                "fills"
+              ],
+              "mainComponentId": "4:304"
+            },
+            "intentBasis": "visual-inference",
+            "capturedPrototypeActions": [],
+            "figmaAnimationVerified": false,
+            "implemented": false,
+            "runtimeVerified": false,
+            "implementation": {
+              "review": [
+                "default",
+                "hover",
+                "active",
+                "focus-visible",
+                "disabled",
+                "border",
+                "text",
+                "icon"
+              ],
+              "source": "captured variant states and actual project theme tokens",
+              "rule": "a colour override must not inherit the master's unrelated colour family",
+              "derivation": "do not invent a matching shade suffix; record any chosen fallback policy separately from Figma evidence",
+              "verify": [
+                "default/hover/press/keyboard focus computed colours",
+                "disabled/pending",
+                "instance colour overrides"
+              ]
+            },
+            "guide": "devup://guide/usage#behavior-and-data-contracts"
+          },
+          {
+            "id": "section-entrance:11:1188",
+            "kind": "section-entrance",
+            "nodeId": "11:1188",
+            "name": "카드",
+            "confidence": "heuristic",
+            "classification": "implementation-recommendation",
+            "evidence": {
+              "sectionHeight": 434.0,
+              "belowFirstContentSection": true
+            },
+            "intentBasis": "visual-inference",
+            "capturedPrototypeActions": [],
+            "figmaAnimationVerified": false,
+            "implemented": false,
+            "runtimeVerified": false,
+            "implementation": {
+              "pattern": "devup-ui-static-keyframes-reveal",
+              "scope": "selected major below-fold sections, not every text or control",
+              "implementation": "Reveal.tsx: Devup UI keyframes() with animationFillMode both, animationTimeline view() and animationRange entry 0% entry min(100%, 240px) on an inner wrapper; no animation library",
+              "serverMarkup": "the resting style is the visible content and the hidden start exists only in the keyframes; never prehide SSR content",
+              "fallback": "the shared controller marks data-reveal-state once for groups on a clock (data-reveal=timed) and where view timelines are unsupported; it never hides content already on screen",
+              "motion": "short upward translation and fade, complete once the block is in view",
+              "reducedMotion": "_motionReduce animation none",
+              "focus": "_focusWithin animation none",
+              "timing": "implementation choice, not captured Figma motion",
+              "rules": "devfive-frontend/references/animation.md",
+              "verify": [
+                "start/middle/end frames",
+                "trigger position",
+                "scroll re-entry",
+                "fast scroll",
+                "reload",
+                "back/forward",
+                "bfcache",
+                "client navigation",
+                "delayed and failed images",
+                "focus",
+                "reduced motion",
+                "reduced motion switched on mid-use",
+                "JavaScript disabled",
+                "stagger and progress timing"
+              ]
+            },
+            "guide": "devup://guide/usage#behavior-and-data-contracts"
+          },
+          {
+            "id": "section-entrance:11:1201",
+            "kind": "section-entrance",
+            "nodeId": "11:1201",
+            "name": "여백 아래",
+            "confidence": "heuristic",
+            "classification": "implementation-recommendation",
+            "evidence": {
+              "sectionHeight": 201.0,
+              "belowFirstContentSection": true
+            },
+            "intentBasis": "visual-inference",
+            "capturedPrototypeActions": [],
+            "figmaAnimationVerified": false,
+            "implemented": false,
+            "runtimeVerified": false,
+            "implementation": {
+              "pattern": "devup-ui-static-keyframes-reveal",
+              "scope": "selected major below-fold sections, not every text or control",
+              "implementation": "Reveal.tsx: Devup UI keyframes() with animationFillMode both, animationTimeline view() and animationRange entry 0% entry min(100%, 240px) on an inner wrapper; no animation library",
+              "serverMarkup": "the resting style is the visible content and the hidden start exists only in the keyframes; never prehide SSR content",
+              "fallback": "the shared controller marks data-reveal-state once for groups on a clock (data-reveal=timed) and where view timelines are unsupported; it never hides content already on screen",
+              "motion": "short upward translation and fade, complete once the block is in view",
+              "reducedMotion": "_motionReduce animation none",
+              "focus": "_focusWithin animation none",
+              "timing": "implementation choice, not captured Figma motion",
+              "rules": "devfive-frontend/references/animation.md",
+              "verify": [
+                "start/middle/end frames",
+                "trigger position",
+                "scroll re-entry",
+                "fast scroll",
+                "reload",
+                "back/forward",
+                "bfcache",
+                "client navigation",
+                "delayed and failed images",
+                "focus",
+                "reduced motion",
+                "reduced motion switched on mid-use",
+                "JavaScript disabled",
+                "stagger and progress timing"
+              ]
+            },
+            "guide": "devup://guide/usage#behavior-and-data-contracts"
+          }
+        ],
+        "aggregateCandidates": [
+          {
+            "id": "palette-state-review:11:1224",
+            "kind": "palette-state-review",
+            "nodeId": "11:1224"
+          },
+          {
+            "id": "section-entrance:11:1188",
+            "kind": "section-entrance",
+            "nodeId": "11:1188"
+          },
+          {
+            "id": "section-entrance:11:1201",
+            "kind": "section-entrance",
+            "nodeId": "11:1201"
+          }
+        ],
+        "aggregateBindingKeys": [],
+        "coverageReceipt": {
+          "payload": {
+            "artifactId": "wx_hWIyZa004Qf2KfX0odJCC--Gq9-q-JNC9iuHxsAU",
+            "snapshotFingerprint": "d5f3792a2239e57c00998dcc29d6e6a2a9d27b91885f3edb26cdc3e84244d6a5",
+            "scopeNodeIds": [
+              "11:1186"
+            ],
+            "complete": true,
+            "pageCount": 1,
+            "candidates": [
+              {
+                "id": "palette-state-review:11:1224",
+                "kind": "palette-state-review",
+                "nodeId": "11:1224"
+              },
+              {
+                "id": "section-entrance:11:1188",
+                "kind": "section-entrance",
+                "nodeId": "11:1188"
+              },
+              {
+                "id": "section-entrance:11:1201",
+                "kind": "section-entrance",
+                "nodeId": "11:1201"
+              }
+            ],
+            "bindingKeys": []
+          },
+          "signature": "b3313794fbf2a365ccc4b2aea1d624f3e9ecab8c1a2befe82b5f8e4d1d22b3d8"
+        },
+        "dataBindings": [],
+        "pageContracts": [],
+        "implemented": false,
+        "runtimeVerified": false,
+        "requiresReview": true,
+        "pagination": {
+          "pageIndex": 0,
+          "complete": true,
+          "accumulatedNodes": 40,
+          "cursorBudgetExceeded": false,
+          "nextAction": null
+        },
+        "evidenceLimits": {
+          "nodesScanned": 40,
+          "maxNodes": 8192,
+          "maxCandidates": 128,
+          "truncated": false
+        },
+        "guide": "devup://guide/usage#behavior-and-data-contracts",
+        "motionImplementations": {
+          "version": 1,
+          "bindings": [
+            {
+              "candidateId": "section-entrance:11:1188",
+              "binding": {
+                "kind": "section-entrance",
+                "target": null,
+                "value": null,
+                "precision": null,
+                "unit": null,
+                "prefix": null
+              },
+              "requiresBinding": true,
+              "implementedController": true,
+              "wired": false,
+              "runtimeVerified": false,
+              "requiredSelectors": [
+                "target"
+              ]
+            },
+            {
+              "candidateId": "section-entrance:11:1201",
+              "binding": {
+                "kind": "section-entrance",
+                "target": null,
+                "value": null,
+                "precision": null,
+                "unit": null,
+                "prefix": null
+              },
+              "requiresBinding": true,
+              "implementedController": true,
+              "wired": false,
+              "runtimeVerified": false,
+              "requiredSelectors": [
+                "target"
+              ]
+            }
+          ],
+          "integration": "Keep generated server TSX. Bind semantic selectors and validated API values; mount MotionController once in the persistent server layout with those bindings. Keep the original captured palette/indicator/progress markup. Selectors are required, never guessed from node IDs. A section entrance is static CSS: wrap the section's content group (not the painted section) in Reveal, or RevealGroup with RevealItem for staggered cards (sequence=\"sequential\" when the request asks for one unit after another) and RevealLine/RevealStep for a progress line, and bind section-entrance to [data-reveal].",
+          "files": {
+            "motionControllerTsx": "MotionController.tsx",
+            "motionRuntime": "motion-runtime.ts",
+            "revealTsx": "Reveal.tsx"
+          },
+          "entranceStyle": "devup-ui-static-keyframes",
+          "playback": "Continuous marquee/steps have no pause controls; set respectReducedMotion:false only for an explicit continuous-playback requirement.",
+          "effectReason": "One effect attaches page DOM observers and cancels them at unmount; layouts and data stay server-rendered.",
+          "implemented": true,
+          "wired": false,
+          "runtimeVerified": false
+        }
+      },
+      "generatedSource": "import { Box, Flex, Image, Text, VStack } from \"@devup-ui/react\";\n\nexport function Scr0235번틀려잠겼을때Pc1440() {\n  return (\n    <VStack alignItems=\"center\" bg=\"$canvas\" h=\"900px\" overflow=\"hidden\">\n      <Box flex=\"1\" w=\"1px\" />\n      <VStack\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"16px\"\n        gap=\"24px\"\n        p=\"40px\"\n        w=\"440px\"\n      >\n        <Flex alignItems=\"center\" alignSelf=\"flex-start\" gap=\"8px\">\n          <Image alt=\"Devup24 Logo / Symbol\" boxSize=\"32px\" flexShrink=\"0\" src=\"/icons/devup24-logo-symbol.svg\" />\n          <Image\n            alt=\"Devup24 Logo / Wordmark\"\n            flexShrink=\"0\"\n            h=\"18.4px\"\n            src=\"/icons/devup24-logo-wordmark.svg\"\n            w=\"112.8px\"\n          />\n        </Flex>\n        <VStack gap=\"8px\">\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            textWrap=\"pretty\"\n            typography=\"devup24Heading24Bold\"\n            wordBreak=\"keep-all\"\n          >\n            로그인이 잠겼습니다\n          </Text>\n          <Text\n            color=\"$sub\"\n            overflowWrap=\"break-word\"\n            textWrap=\"pretty\"\n            typography=\"devup24Body14Regular\"\n            wordBreak=\"keep-all\"\n          >\n            비밀번호를 5번 틀려 15분 동안 로그인을 막았습니다.\n          </Text>\n        </VStack>\n        <VStack\n          alignItems=\"center\"\n          bg=\"$subtle\"\n          borderRadius=\"12px\"\n          gap=\"4px\"\n          px=\"20px\"\n          py=\"16px\"\n        >\n          <Text\n            color=\"$sub\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Caption12Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            남은 시간\n          </Text>\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Number28Bold\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            13분\n          </Text>\n        </VStack>\n        <Flex\n          bg=\"$subtle\"\n          borderRadius=\"8px\"\n          gap=\"8px\"\n          px=\"16px\"\n          py=\"12px\"\n        >\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-info.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <VStack flex=\"1\" gap=\"4px\">\n            <Text\n              color=\"$textDefault\"\n              overflowWrap=\"break-word\"\n              textWrap=\"pretty\"\n              typography=\"devup24Body14Regular\"\n              wordBreak=\"keep-all\"\n            >\n              급하면 서버에서 비밀번호를 다시 정해 바로 로그인할 수 있습니다.\n            </Text>\n            <Flex alignItems=\"center\" gap=\"4px\" h=\"32px\">\n              <Text\n                color=\"$link\"\n                overflowWrap=\"break-word\"\n                typography=\"devup24Body14SemiBold\"\n                whiteSpace=\"pre\"\n                wordBreak=\"keep-all\"\n              >\n                방법 보기\n              </Text>\n              <Box\n                bg=\"$link\"\n                boxSize=\"16px\"\n                flexShrink=\"0\"\n                maskImage=\"url(/icons/icon-caret-right.svg)\"\n                maskPos=\"center\"\n                maskRepeat=\"no-repeat\"\n                maskSize=\"contain\"\n              />\n            </Flex>\n          </VStack>\n        </Flex>\n      </VStack>\n      <Box flex=\"1\" w=\"1px\" />\n      <Flex alignItems=\"center\" h=\"64px\" px=\"32px\" w=\"100%\">\n        <Text\n          color=\"$sub\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Caption12Regular\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          v0.1.0 · 오픈소스\n        </Text>\n        <Box flex=\"1\" h=\"1px\" />\n        <Flex\n          alignItems=\"center\"\n          bg=\"$surface\"\n          border=\"solid 1px $borderDefault\"\n          borderRadius=\"8px\"\n          gap=\"6px\"\n          h=\"36px\"\n          px=\"12px\"\n        >\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-translate.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            한국어\n          </Text>\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-caret-down.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n        </Flex>\n      </Flex>\n    </VStack>\n  );\n}\n",
+      "componentSource": null,
+      "instanceOverrides": [
+        {
+          "instanceNodeId": "11:1224",
+          "mainComponentId": "4:304",
+          "mainComponentSetId": null,
+          "mainComponentSetName": null,
+          "variantProperties": null,
+          "overriddenNodeId": "I11:1224;4:303",
+          "overriddenFields": [
+            "fills"
+          ],
+          "classification": "not-expressible",
+          "resolvedValue": [
+            {
+              "blendMode": "NORMAL",
+              "boundVariables": {
+                "color": {
+                  "id": "VariableID:4:231",
+                  "type": "VARIABLE_ALIAS"
+                }
+              },
+              "color": {
+                "b": 1,
+                "g": 0.16470588743686676,
+                "r": 0.3333333432674408
+              },
+              "opacity": 1,
+              "type": "SOLID",
+              "visible": true
+            }
+          ],
+          "resolution": "resolved",
+          "generatedProps": [
+            "w=\"6px\"",
+            "h=\"11px\"",
+            "bg=\"$link\"",
+            "maskImage=\"url(/icons/icon-caret-right-image.svg)\"",
+            "maskRepeat=\"no-repeat\"",
+            "maskSize=\"contain\"",
+            "maskPos=\"center\""
+          ],
+          "generatedPropsScope": "resolved-node",
+          "masterValue": null,
+          "masterResolution": "unresolved",
+          "differsFromMaster": null
+        },
+        {
+          "instanceNodeId": "11:1189",
+          "mainComponentId": "4:135",
+          "mainComponentSetId": "4:159",
+          "mainComponentSetName": null,
+          "variantProperties": {
+            "Theme": "Light"
+          },
+          "overriddenNodeId": "11:1189",
+          "overriddenFields": [
+            "name"
+          ],
+          "classification": "not-expressible",
+          "resolvedValue": "로고",
+          "resolution": "resolved",
+          "generatedProps": [
+            "alignSelf=\"flex-start\"",
+            "alignItems=\"center\"",
+            "gap=\"8px\""
+          ],
+          "generatedPropsScope": "resolved-node",
+          "masterValue": null,
+          "masterResolution": "unresolved",
+          "differsFromMaster": null
+        }
+      ],
+      "interactionHints": [
+        {
+          "nodeId": "11:1188",
+          "role": "link",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {},
+            "variantProperties": {},
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        },
+        {
+          "nodeId": "11:1189",
+          "role": "link",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {
+              "Theme": {
+                "boundVariables": {},
+                "type": "VARIANT",
+                "value": "Light"
+              }
+            },
+            "variantProperties": {
+              "Theme": "Light"
+            },
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        },
+        {
+          "nodeId": "11:1205",
+          "role": "button",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {},
+            "variantProperties": {},
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        },
+        {
+          "nodeId": "11:1214",
+          "role": "button",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {},
+            "variantProperties": {},
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        },
+        {
+          "nodeId": "I11:1189;4:136",
+          "role": "link",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {
+              "Theme": {
+                "boundVariables": {},
+                "type": "VARIANT",
+                "value": "Light"
+              }
+            },
+            "variantProperties": {
+              "Theme": "Light"
+            },
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        },
+        {
+          "nodeId": "I11:1189;4:141",
+          "role": "link",
+          "prototypeActions": [],
+          "states": {
+            "componentProperties": {
+              "Theme": {
+                "boundVariables": {},
+                "type": "VARIANT",
+                "value": "Light"
+              }
+            },
+            "variantProperties": {
+              "Theme": "Light"
+            },
+            "runtimeStateVerified": false,
+            "captureTruncated": false
+          },
+          "targetResolved": false
+        }
+      ],
+      "overlayAnchors": null,
+      "sourceIdentity": null
+    }
+  ],
+  "frameIds": [
+    "11:1186"
+  ],
+  "artifactId": "wx_hWIyZa004Qf2KfX0odJCC--Gq9-q-JNC9iuHxsAU",
+  "generatedStyles": null,
+  "generatedSource": null
+}

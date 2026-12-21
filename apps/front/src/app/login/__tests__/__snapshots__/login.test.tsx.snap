@@ -1,0 +1,99 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`LoginForm renders SCR-02 with keep-signed-in checked 1`] = `
+"<div>
+  <h1 class="color-0-_dl_title--255 margin-0-0--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Heading24Bold word-break-0-keep-all--255">
+    로그인
+  </h1>
+  <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')" id="login-form" novalidate="" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-16px--255">
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="username" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          아이디
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input id="username" autocomplete="username" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " value="" name="username">
+        </div>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-shrink-0-0--255 gap-0-8px--255 max-width-0-100_pc_--255 width-0---255" style="--width-0-: 100%;">
+        <label for="password" class="color-0-_dl_title--255 overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          비밀번호
+        </label>
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1px_s__dl_strong--255">
+          <input id="password" autocomplete="current-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="password">
+        </div>
+      </div>
+      <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+          <input class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 " type="checkbox" checked="" name="remember">
+          <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+            </div>
+          </div>
+        </div>
+        <span class="overflow-wrap-0-break-word--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+          로그인 유지 (7일)
+        </span>
+      </label>
+    </div>
+    <button type="submit" aria-busy="false" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+      <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+        로그인
+      </span>
+    </button>
+  </form>
+  <div class="display-0-flex--0 justify-content-0-center--255">
+    <button type="button" class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-4px--255 color-0-_dl_link--255 cursor-0-pointer--255 gap-0-4px--255 height-0---255 padding-0-0--255 " style="--height-0-: 44px,,,,32px;">
+      <span class="overflow-wrap-0-break-word--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+        비밀번호를 잊었나요?
+      </span>
+    </button>
+  </div>
+  <dialog aria-labelledby="forgot-title" class="background-0-_dl_surface--255 border-0-none--255 border-radius-0-16px--255 box-shadow-0-0_s_16px_s_48px_s_0_s__h_12121A33--255 max-width-0-calc_lp_100_pc__s_-_s_32px_rp_--255 padding-0-24px--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-520px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+        <h2 id="forgot-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
+          비밀번호를 잊었나요?
+        </h2>
+        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-36px--255 width-0-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+          </div>
+        </button>
+      </div>
+      <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-16px--255">
+        <span class="color-0-_dl_textDefault--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+          서버에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의 로그인은 모두 끊깁니다.
+        </span>
+        <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+          <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 overflow-x-0-auto--255 padding-right-0-12px--255 padding-left-0-12px--255">
+            <code class="color-0-_dl_title--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+              devup24 reset-password admin
+            </code>
+          </div>
+          <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/copy.svg);">
+            </div>
+            <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+              복사
+            </span>
+          </button>
+        </div>
+        <a href="https://github.com/dev-five-git/devup-24#비밀번호-다시-정하기" rel="noreferrer" target="_blank" class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_link--255 gap-0-4px--255 height-0-32px--255 text-decoration-0-none--255">
+          <span class="typo-devup24Body14SemiBold white-space-0-pre--255">
+            설치 문서: 비밀번호 다시 정하기
+          </span>
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--link); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/arrow-up-right.svg);">
+          </div>
+        </a>
+      </div>
+      <div class="display-0-flex--0 align-items-0-center--255 justify-content-0-flex-end--255">
+        <button type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 ">
+          <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+            닫기
+          </span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>"
+`;

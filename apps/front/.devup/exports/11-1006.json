@@ -1,0 +1,3073 @@
+{
+  "kind": "devup-export-record",
+  "schemaVersion": 2,
+  "fileKey": "cK9QRYSdAGpgumJd9j22u8",
+  "rootNodeId": "11:1005",
+  "output": "responsiveTsx",
+  "nodes": {
+    "11:1006": {
+      "elementIndex": 0,
+      "tag": "VStack",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$canvas\"",
+        "h={[ \"720px\", null, null, null, \"900px\" ]}",
+        "overflow=\"hidden\"",
+        "pt={[ \"32px\", null, null, null, \"initial\" ]}",
+        "px={[ \"16px\", null, null, null, \"initial\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1007": {
+      "elementIndex": 1,
+      "tag": "Box",
+      "attributes": [
+        "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flex=\"1\"",
+        "w=\"1px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1008": {
+      "elementIndex": 2,
+      "tag": "VStack",
+      "attributes": [
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"16px\"",
+        "gap=\"24px\"",
+        "p={[ \"24px\", null, null, null, \"40px\" ]}",
+        "w={[ \"100%\", null, null, null, \"440px\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1009": {
+      "elementIndex": 3,
+      "tag": "로고",
+      "attributes": [
+        "Theme=\"Light\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1021": {
+      "elementIndex": 15,
+      "tag": "Box",
+      "attributes": [
+        "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flex=\"1\"",
+        "w=\"1px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1022": {
+      "elementIndex": 16,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "h=\"64px\"",
+        "px={[ null, null, null, null, \"32px\" ]}",
+        "w=\"100%\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1023": {
+      "elementIndex": 17,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$sub\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Caption12Regular\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1024": {
+      "elementIndex": 18,
+      "tag": "Box",
+      "attributes": [
+        "flex=\"1\"",
+        "h=\"1px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1025": {
+      "elementIndex": 19,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"8px\"",
+        "gap=\"6px\"",
+        "h={[ \"44px\", null, null, null, \"36px\" ]}",
+        "px=\"12px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1026": {
+      "elementIndex": 21,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-translate.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1028": {
+      "elementIndex": 22,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$textDefault\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Body14Medium\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1029": {
+      "elementIndex": 24,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-caret-down.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1031": {
+      "elementIndex": 4,
+      "tag": "VStack",
+      "attributes": [],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1032": {
+      "elementIndex": 5,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$title\"",
+        "overflowWrap=\"break-word\"",
+        "textWrap=\"pretty\"",
+        "typography=\"devup24Heading24Bold\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1033": {
+      "elementIndex": 6,
+      "tag": "VStack",
+      "attributes": [
+        "gap=\"16px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1034": {
+      "elementIndex": 7,
+      "tag": "TextField",
+      "attributes": [
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1042": {
+      "elementIndex": 8,
+      "tag": "TextField",
+      "attributes": [
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1050": {
+      "elementIndex": 9,
+      "tag": "Checkbox",
+      "attributes": [
+        "Checked=\"True\"",
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1055": {
+      "elementIndex": 10,
+      "tag": "Button",
+      "attributes": [
+        "Size=\"MD\"",
+        "State=\"Default\"",
+        "Variant=\"Primary\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1059": {
+      "elementIndex": 11,
+      "tag": "Flex",
+      "attributes": [
+        "justifyContent=\"center\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1060": {
+      "elementIndex": 12,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "h={[ \"44px\", null, null, null, \"32px\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1061": {
+      "elementIndex": 13,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$link\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1062": {
+      "elementIndex": 0,
+      "tag": "VStack",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$canvas\"",
+        "h={[ \"720px\", null, null, null, \"900px\" ]}",
+        "overflow=\"hidden\"",
+        "pt={[ \"32px\", null, null, null, \"initial\" ]}",
+        "px={[ \"16px\", null, null, null, \"initial\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1063": {
+      "elementIndex": 2,
+      "tag": "VStack",
+      "attributes": [
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"16px\"",
+        "gap=\"24px\"",
+        "p={[ \"24px\", null, null, null, \"40px\" ]}",
+        "w={[ \"100%\", null, null, null, \"440px\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1064": {
+      "elementIndex": 3,
+      "tag": "로고",
+      "attributes": [
+        "Theme=\"Light\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1076": {
+      "elementIndex": 4,
+      "tag": "VStack",
+      "attributes": [],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1077": {
+      "elementIndex": 5,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$title\"",
+        "overflowWrap=\"break-word\"",
+        "textWrap=\"pretty\"",
+        "typography=\"devup24Heading24Bold\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1078": {
+      "elementIndex": 6,
+      "tag": "VStack",
+      "attributes": [
+        "gap=\"16px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1079": {
+      "elementIndex": 7,
+      "tag": "TextField",
+      "attributes": [
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1087": {
+      "elementIndex": 8,
+      "tag": "TextField",
+      "attributes": [
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1095": {
+      "elementIndex": 9,
+      "tag": "Checkbox",
+      "attributes": [
+        "Checked=\"True\"",
+        "State=\"Default\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1100": {
+      "elementIndex": 10,
+      "tag": "Button",
+      "attributes": [
+        "Size=\"MD\"",
+        "State=\"Default\"",
+        "Variant=\"Primary\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1104": {
+      "elementIndex": 11,
+      "tag": "Flex",
+      "attributes": [
+        "justifyContent=\"center\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1105": {
+      "elementIndex": 12,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "h={[ \"44px\", null, null, null, \"32px\" ]}"
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1106": {
+      "elementIndex": 13,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$link\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1107": {
+      "elementIndex": 14,
+      "tag": "Box",
+      "attributes": [
+        "display={[ null, null, null, null, \"none\" ]}",
+        "flex=\"1\"",
+        "w=\"1px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1108": {
+      "elementIndex": 16,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "h=\"64px\"",
+        "px={[ null, null, null, null, \"32px\" ]}",
+        "w=\"100%\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1109": {
+      "elementIndex": 17,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$sub\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Caption12Regular\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1110": {
+      "elementIndex": 18,
+      "tag": "Box",
+      "attributes": [
+        "flex=\"1\"",
+        "h=\"1px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1111": {
+      "elementIndex": 19,
+      "tag": "Flex",
+      "attributes": [
+        "alignItems=\"center\"",
+        "bg=\"$surface\"",
+        "border=\"solid 1px $borderDefault\"",
+        "borderRadius=\"8px\"",
+        "gap=\"6px\"",
+        "h={[ \"44px\", null, null, null, \"36px\" ]}",
+        "px=\"12px\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1112": {
+      "elementIndex": 20,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "display={[ null, null, null, null, \"none\" ]}",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-translate-2.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1114": {
+      "elementIndex": 22,
+      "tag": "Text",
+      "attributes": [
+        "color=\"$textDefault\"",
+        "overflowWrap=\"break-word\"",
+        "typography=\"devup24Body14Medium\"",
+        "whiteSpace=\"pre\"",
+        "wordBreak=\"keep-all\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    },
+    "11:1115": {
+      "elementIndex": 23,
+      "tag": "Box",
+      "attributes": [
+        "bg=\"$sub\"",
+        "boxSize=\"16px\"",
+        "display={[ null, null, null, null, \"none\" ]}",
+        "flexShrink=\"0\"",
+        "maskImage=\"url(/icons/icon-caret-down-2.svg)\"",
+        "maskPos=\"center\"",
+        "maskRepeat=\"no-repeat\"",
+        "maskSize=\"contain\""
+      ],
+      "sourceTags": [
+        "VStack",
+        "Box",
+        "VStack",
+        "로고",
+        "VStack",
+        "Text",
+        "VStack",
+        "TextField",
+        "TextField",
+        "Checkbox",
+        "Button",
+        "Flex",
+        "Flex",
+        "Text",
+        "Box",
+        "Box",
+        "Flex",
+        "Text",
+        "Box",
+        "Flex",
+        "Box",
+        "Box",
+        "Text",
+        "Box",
+        "Box"
+      ]
+    }
+  },
+  "responsive": null,
+  "sourceIdentity": {
+    "strategy": "source-map-sidecar",
+    "attributesWritten": false,
+    "sourceStructureVerified": true,
+    "runtimeVerified": false,
+    "responsive": [
+      {
+        "elementIndex": 0,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1006"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1062"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 1,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1007"
+          }
+        ],
+        "hiddenAt": [
+          360
+        ]
+      },
+      {
+        "elementIndex": 2,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1008"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1063"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 3,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1009"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1064"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 4,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1031"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1076"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 5,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1032"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1077"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 6,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1033"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1078"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 7,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1034"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1079"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 8,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1042"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1087"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 9,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1050"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1095"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 10,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1055"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1100"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 11,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1059"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1104"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 12,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1060"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1105"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 13,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1061"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1106"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 14,
+        "ids": [
+          {
+            "width": 360,
+            "nodeId": "11:1107"
+          }
+        ],
+        "hiddenAt": [
+          1440
+        ]
+      },
+      {
+        "elementIndex": 15,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1021"
+          }
+        ],
+        "hiddenAt": [
+          360
+        ]
+      },
+      {
+        "elementIndex": 16,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1022"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1108"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 17,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1023"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1109"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 18,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1024"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1110"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 19,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1025"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1111"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 20,
+        "ids": [
+          {
+            "width": 360,
+            "nodeId": "11:1112"
+          }
+        ],
+        "hiddenAt": [
+          1440
+        ]
+      },
+      {
+        "elementIndex": 21,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1026"
+          }
+        ],
+        "hiddenAt": [
+          360
+        ]
+      },
+      {
+        "elementIndex": 22,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1028"
+          },
+          {
+            "width": 360,
+            "nodeId": "11:1114"
+          }
+        ],
+        "hiddenAt": []
+      },
+      {
+        "elementIndex": 23,
+        "ids": [
+          {
+            "width": 360,
+            "nodeId": "11:1115"
+          }
+        ],
+        "hiddenAt": [
+          1440
+        ]
+      },
+      {
+        "elementIndex": 24,
+        "ids": [
+          {
+            "width": 1440,
+            "nodeId": "11:1029"
+          }
+        ],
+        "hiddenAt": [
+          360
+        ]
+      }
+    ]
+  },
+  "instanceOverrides": [
+    {
+      "instanceNodeId": "11:1055",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1055",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1055",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1055",
+      "overriddenFields": [
+        "primaryAxisSizingMode"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": null,
+      "resolution": "unresolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1055",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1055",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 358,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1050",
+      "mainComponentId": "4:866",
+      "mainComponentSetId": "4:874",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Checked": "True",
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1050",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1050",
+      "mainComponentId": "4:866",
+      "mainComponentSetId": "4:874",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Checked": "True",
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1050",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 125,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1042",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1042",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 68,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1042",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1042",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 358,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1034",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1034",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 68,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1034",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1034",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 358,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1009",
+      "mainComponentId": "4:135",
+      "mainComponentSetId": "4:159",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Theme": "Light"
+      },
+      "overriddenNodeId": "11:1009",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "로고",
+      "resolution": "resolved",
+      "generatedProps": [
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1100",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1100",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 48,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"48px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1100",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1100",
+      "overriddenFields": [
+        "primaryAxisSizingMode"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": null,
+      "resolution": "unresolved",
+      "generatedProps": [
+        "h=\"48px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1100",
+      "mainComponentId": "4:660",
+      "mainComponentSetId": "4:788",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Size": "MD",
+        "State": "Default",
+        "Variant": "Primary"
+      },
+      "overriddenNodeId": "11:1100",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 278,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"48px\"",
+        "justifyContent=\"center\"",
+        "alignItems=\"center\"",
+        "px=\"20px\"",
+        "appearance=\"none\"",
+        "bg=\"$primary\"",
+        "borderRadius=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1095",
+      "mainComponentId": "4:866",
+      "mainComponentSetId": "4:874",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Checked": "True",
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1095",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 40,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1095",
+      "mainComponentId": "4:866",
+      "mainComponentSetId": "4:874",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Checked": "True",
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1095",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 125,
+      "resolution": "resolved",
+      "generatedProps": [
+        "h=\"40px\"",
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1087",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1087",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 68,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1087",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1087",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 278,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1079",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1079",
+      "overriddenFields": [
+        "height"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 68,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1079",
+      "mainComponentId": "4:818",
+      "mainComponentSetId": "4:850",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "State": "Default"
+      },
+      "overriddenNodeId": "11:1079",
+      "overriddenFields": [
+        "width"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": 278,
+      "resolution": "resolved",
+      "generatedProps": [
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    },
+    {
+      "instanceNodeId": "11:1064",
+      "mainComponentId": "4:135",
+      "mainComponentSetId": "4:159",
+      "mainComponentSetName": null,
+      "variantProperties": {
+        "Theme": "Light"
+      },
+      "overriddenNodeId": "11:1064",
+      "overriddenFields": [
+        "name"
+      ],
+      "classification": "not-expressible",
+      "resolvedValue": "로고",
+      "resolution": "resolved",
+      "generatedProps": [
+        "alignSelf=\"flex-start\"",
+        "alignItems=\"center\"",
+        "gap=\"8px\""
+      ],
+      "generatedPropsScope": "resolved-node",
+      "masterValue": null,
+      "masterResolution": "unresolved",
+      "differsFromMaster": null
+    }
+  ],
+  "interactionHints": [
+    {
+      "nodeId": "11:1008",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1009",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1025",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1050",
+      "role": "checkbox",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Checked": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "True"
+          },
+          "Label#4:205": {
+            "type": "TEXT",
+            "value": "로그인 유지 (7일)"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          }
+        },
+        "variantProperties": {
+          "Checked": "True",
+          "State": "Default"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:874",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:874",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1055",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:397"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "로그인"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": false
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Primary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Primary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1063",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1064",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1095",
+      "role": "checkbox",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Checked": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "True"
+          },
+          "Label#4:205": {
+            "type": "TEXT",
+            "value": "로그인 유지 (7일)"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          }
+        },
+        "variantProperties": {
+          "Checked": "True",
+          "State": "Default"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:874",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:874",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1100",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Icon#4:132": {
+            "preferredValues": [],
+            "type": "INSTANCE_SWAP",
+            "value": "4:397"
+          },
+          "Label#4:66": {
+            "type": "TEXT",
+            "value": "로그인"
+          },
+          "Show Icon#4:99": {
+            "type": "BOOLEAN",
+            "value": false
+          },
+          "Size": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "MD"
+          },
+          "State": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Default"
+          },
+          "Variant": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Primary"
+          }
+        },
+        "variantProperties": {
+          "Size": "MD",
+          "State": "Default",
+          "Variant": "Primary"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false,
+        "fullInteractiveStateCapture": {
+          "state": "missing",
+          "sourceComponentSetId": "4:788",
+          "capturedVariantCount": 0,
+          "declaredVariantCount": null,
+          "captureInventoryOnly": true,
+          "isStyleError": false,
+          "runtimeStateVerified": false,
+          "evidenceLimit": "Declared variant capture only. A default page export or screenshot does not prove pseudo-state styling, semantic ownership or runtime behavior.",
+          "lookupRequired": {
+            "componentSetId": "4:788",
+            "output": "componentTsx",
+            "reason": "Owning local/library file is not proven by this snapshot. Resolve the component set owner before constructing an export URL."
+          }
+        }
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "11:1111",
+      "role": "button",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {},
+        "variantProperties": {},
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1009;4:136",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1009;4:141",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1064;4:136",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    },
+    {
+      "nodeId": "I11:1064;4:141",
+      "role": "link",
+      "prototypeActions": [],
+      "states": {
+        "componentProperties": {
+          "Theme": {
+            "boundVariables": {},
+            "type": "VARIANT",
+            "value": "Light"
+          }
+        },
+        "variantProperties": {
+          "Theme": "Light"
+        },
+        "runtimeStateVerified": false,
+        "captureTruncated": false
+      },
+      "targetResolved": false
+    }
+  ],
+  "behaviorPlan": {
+    "candidateCount": 0,
+    "implemented": false,
+    "detailsResource": {
+      "uri": "devup://artifact/wx_hWIyZcjyw7dH7ShWWnWcwmnrI4usI0jewYdSOMx0/outputs/ZeraKnRJW4yIX0fJMjRvFg/manifest",
+      "name": "behavior-plan.json",
+      "requiresFullDetailRead": true
+    }
+  },
+  "developmentContract": {
+    "version": 7,
+    "guide": "devup://guide/usage#behavior-and-data-contracts",
+    "alwaysApplies": true,
+    "requirements": [
+      "pure-tsx-sidecar-provenance",
+      "jsx-theme-tokens-and-axis-shorthands",
+      "single-responsive-tree-and-source-text-wrapping",
+      "persistent-server-layout",
+      "route-owned-page-body",
+      "devup-api-only",
+      "stop-affected-api-gaps",
+      "preserve-instance-sizing-and-paint",
+      "paired-e2e-and-native-figma-visuals",
+      "semantic-native-controls-and-complete-pseudo-states",
+      "field-focus-on-visual-container",
+      "variant-palette-consistency",
+      "single-source-url-content-selection",
+      "viewport-footer-shell",
+      "motion-candidates-and-safe-progressive-enhancement",
+      "default-entrance-and-transition-motion",
+      "devup-ui-static-keyframes-motion",
+      "one-shot-reveals-without-ssr-flash",
+      "motion-request-first",
+      "sequential-no-overlap",
+      "disclosure-height-and-focus",
+      "emphasis-reduced-motion",
+      "canonical-semantic-assets",
+      "landing-detail-api-db-single-source",
+      "user-approved-plan-before-implementation",
+      "runtime-evidence-before-completion",
+      "offer-devup-retro-in-final-report"
+    ],
+    "completionEvidence": [
+      "both-control-directions-and-history",
+      "all-widths-and-zoom-context",
+      "computed-style-and-animation-intermediate-state",
+      "animation-start-middle-end-frames",
+      "motion-trigger-reentry-history-and-image-failure",
+      "stagger-total-and-progress-sync-timing",
+      "mid-sequence-motion",
+      "changed-empty-and-failing-api",
+      "all-public-assets-and-persisted-url-references"
+    ],
+    "staticExportProvesApplicationBehavior": false
+  },
+  "overlayAnchors": null,
+  "sourceEvidence": {
+    "sourceMap": null,
+    "outputs": {}
+  },
+  "frames": [],
+  "frameIds": [
+    "11:1006",
+    "11:1062"
+  ],
+  "artifactId": "wx_hWIyZcjyw7dH7ShWWnWcwmnrI4usI0jewYdSOMx0",
+  "generatedStyles": [
+    {
+      "tag": "VStack",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$canvas\"",
+        "h": "h={[ \"720px\", null, null, null, \"900px\" ]}",
+        "overflow": "overflow=\"hidden\"",
+        "pt": "pt={[ \"32px\", null, null, null, \"initial\" ]}",
+        "px": "px={[ \"16px\", null, null, null, \"initial\" ]}"
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "display": "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flex": "flex=\"1\"",
+        "w": "w=\"1px\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"16px\"",
+        "gap": "gap=\"24px\"",
+        "p": "p={[ \"24px\", null, null, null, \"40px\" ]}",
+        "w": "w={[ \"100%\", null, null, null, \"440px\" ]}"
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$title\"",
+        "typography": "typography=\"devup24Heading24Bold\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "VStack",
+      "props": {
+        "gap": "gap=\"16px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "justifyContent": "justifyContent=\"center\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "h": "h={[ \"44px\", null, null, null, \"32px\" ]}"
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$link\"",
+        "typography": "typography=\"devup24Body14SemiBold\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "display": "display={[ null, null, null, null, \"none\" ]}",
+        "flex": "flex=\"1\"",
+        "w": "w=\"1px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "display": "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flex": "flex=\"1\"",
+        "w": "w=\"1px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "h": "h=\"64px\"",
+        "px": "px={[ null, null, null, null, \"32px\" ]}",
+        "w": "w=\"100%\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$sub\"",
+        "typography": "typography=\"devup24Caption12Regular\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "flex": "flex=\"1\"",
+        "h": "h=\"1px\""
+      }
+    },
+    {
+      "tag": "Flex",
+      "props": {
+        "alignItems": "alignItems=\"center\"",
+        "bg": "bg=\"$surface\"",
+        "border": "border=\"solid 1px $borderDefault\"",
+        "borderRadius": "borderRadius=\"8px\"",
+        "gap": "gap=\"6px\"",
+        "h": "h={[ \"44px\", null, null, null, \"36px\" ]}",
+        "px": "px=\"12px\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display={[ null, null, null, null, \"none\" ]}",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-translate-2.svg)\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-translate.svg)\""
+      }
+    },
+    {
+      "tag": "Text",
+      "props": {
+        "color": "color=\"$textDefault\"",
+        "typography": "typography=\"devup24Body14Medium\"",
+        "whiteSpace": "whiteSpace=\"pre\"",
+        "wordBreak": "wordBreak=\"keep-all\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display={[ null, null, null, null, \"none\" ]}",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-caret-down-2.svg)\""
+      }
+    },
+    {
+      "tag": "Box",
+      "props": {
+        "bg": "bg=\"$sub\"",
+        "boxSize": "boxSize=\"16px\"",
+        "display": "display={[ \"none\", null, null, null, \"block\" ]}",
+        "flexShrink": "flexShrink=\"0\"",
+        "maskImage": "maskImage=\"url(/icons/icon-caret-down.svg)\""
+      }
+    }
+  ],
+  "generatedSource": "import { Box, Flex, Text, VStack } from '@devup-ui/react'\nimport { Button } from '@/components/Button'\nimport { Checkbox } from '@/components/Checkbox'\nimport { TextField } from '@/components/TextField'\nimport { 로고 } from '@/components/로고'\n\nexport default function Login로그인Page() {\n  return (\n    <VStack\n      alignItems=\"center\"\n      bg=\"$canvas\"\n      h={[\n        \"720px\",\n        null,\n        null,\n        null,\n        \"900px\"\n      ]}\n      overflow=\"hidden\"\n      pt={[\n        \"32px\",\n        null,\n        null,\n        null,\n        \"initial\"\n      ]}\n      px={[\n        \"16px\",\n        null,\n        null,\n        null,\n        \"initial\"\n      ]}\n    >\n      <Box\n        display={[\n          \"none\",\n          null,\n          null,\n          null,\n          \"block\"\n        ]}\n        flex=\"1\"\n        w=\"1px\"\n      />\n      <VStack\n        bg=\"$surface\"\n        border=\"solid 1px $borderDefault\"\n        borderRadius=\"16px\"\n        gap=\"24px\"\n        p={[\n          \"24px\",\n          null,\n          null,\n          null,\n          \"40px\"\n        ]}\n        w={[\n          \"100%\",\n          null,\n          null,\n          null,\n          \"440px\"\n        ]}\n      >\n        <로고 Theme=\"Light\" />\n        <VStack>\n          <Text\n            color=\"$title\"\n            overflowWrap=\"break-word\"\n            textWrap=\"pretty\"\n            typography=\"devup24Heading24Bold\"\n            wordBreak=\"keep-all\"\n          >\n            로그인\n          </Text>\n        </VStack>\n        <VStack gap=\"16px\">\n          <TextField State=\"Default\" />\n          <TextField State=\"Default\" />\n          <Checkbox Checked=\"True\" State=\"Default\" />\n        </VStack>\n        <Button Size=\"MD\" State=\"Default\" Variant=\"Primary\" />\n        <Flex justifyContent=\"center\">\n          <Flex\n            alignItems=\"center\"\n            h={[\n              \"44px\",\n              null,\n              null,\n              null,\n              \"32px\"\n            ]}\n          >\n            <Text\n              color=\"$link\"\n              overflowWrap=\"break-word\"\n              typography=\"devup24Body14SemiBold\"\n              whiteSpace=\"pre\"\n              wordBreak=\"keep-all\"\n            >\n              비밀번호를 잊었나요?\n            </Text>\n          </Flex>\n        </Flex>\n      </VStack>\n      <Box\n        display={[\n          null,\n          null,\n          null,\n          null,\n          \"none\"\n        ]}\n        flex=\"1\"\n        w=\"1px\"\n      />\n      <Box\n        display={[\n          \"none\",\n          null,\n          null,\n          null,\n          \"block\"\n        ]}\n        flex=\"1\"\n        w=\"1px\"\n      />\n      <Flex\n        alignItems=\"center\"\n        h=\"64px\"\n        px={[\n          null,\n          null,\n          null,\n          null,\n          \"32px\"\n        ]}\n        w=\"100%\"\n      >\n        <Text\n          color=\"$sub\"\n          overflowWrap=\"break-word\"\n          typography=\"devup24Caption12Regular\"\n          whiteSpace=\"pre\"\n          wordBreak=\"keep-all\"\n        >\n          v0.1.0 · 오픈소스\n        </Text>\n        <Box flex=\"1\" h=\"1px\" />\n        <Flex\n          alignItems=\"center\"\n          bg=\"$surface\"\n          border=\"solid 1px $borderDefault\"\n          borderRadius=\"8px\"\n          gap=\"6px\"\n          h={[\n            \"44px\",\n            null,\n            null,\n            null,\n            \"36px\"\n          ]}\n          px=\"12px\"\n        >\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            display={[\n              null,\n              null,\n              null,\n              null,\n              \"none\"\n            ]}\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-translate-2.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            display={[\n              \"none\",\n              null,\n              null,\n              null,\n              \"block\"\n            ]}\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-translate.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Text\n            color=\"$textDefault\"\n            overflowWrap=\"break-word\"\n            typography=\"devup24Body14Medium\"\n            whiteSpace=\"pre\"\n            wordBreak=\"keep-all\"\n          >\n            한국어\n          </Text>\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            display={[\n              null,\n              null,\n              null,\n              null,\n              \"none\"\n            ]}\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-caret-down-2.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n          <Box\n            bg=\"$sub\"\n            boxSize=\"16px\"\n            display={[\n              \"none\",\n              null,\n              null,\n              null,\n              \"block\"\n            ]}\n            flexShrink=\"0\"\n            maskImage=\"url(/icons/icon-caret-down.svg)\"\n            maskPos=\"center\"\n            maskRepeat=\"no-repeat\"\n            maskSize=\"contain\"\n          />\n        </Flex>\n      </Flex>\n    </VStack>\n  )\n}\n"
+}

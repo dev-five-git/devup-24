@@ -1,18 +1,18 @@
 {
   "kind": "devup-screen-plan",
   "schemaVersion": 1,
-  "planId": "sp-4aaabaaaf01da4ea",
+  "planId": "sp-a5d5f23774bcb856",
   "status": "confirmed",
   "source": {
     "assetCandidates": [],
     "from": "devup_figma_explore",
-    "url": "figma-bridge://current?node-id=11:786",
-    "nodeId": "11:786",
-    "anchorName": "/setup - 처음 설정",
+    "url": "https://www.figma.com/design/cK9QRYSdAGpgumJd9j22u8?node-id=11-1005",
+    "nodeId": "11:1005",
+    "anchorName": "/login - 로그인",
     "anchorBreadcrumb": [
       "D3 화면 시안 v1 (1차 범위)",
       "관리 화면 (설치 주소 · 호스트 제안) - Devup24 관리",
-      "/setup - 처음 설정"
+      "/login - 로그인"
     ],
     "nodePage": null,
     "figmaTheme": {
@@ -33,6 +33,9 @@
             "borderDefault": "#e2e2e8",
             "canvas": "#f6f6f8",
             "danger": "#c21f2c",
+            "dangerBg": "#c21f2c",
+            "dangerBgHover": "#a01822",
+            "dangerBgPressed": "#7e121a",
             "disabled": "#9a9ca0",
             "gray0": "#ffffff",
             "gray100": "#eeeef2",
@@ -60,13 +63,17 @@
             "line": "#552aff",
             "link": "#552aff",
             "muted": "#eeeef2",
+            "pressed": "#e2e2e8",
             "primary": "#552aff",
             "primaryHover": "#4519e6",
+            "primaryPressed": "#3713b8",
             "primarySubtle": "#f4f1ff",
             "red400": "#f2707a",
             "red50": "#fdedee",
             "red500": "#e5323f",
             "red600": "#c21f2c",
+            "red700": "#a01822",
+            "red800": "#7e121a",
             "red900": "#3a1014",
             "ring": "#552aff",
             "secondary": "#2fe38f",
@@ -109,13 +116,18 @@
             "borderDefault": "#424145",
             "canvas": "#000000",
             "danger": "#f2707a",
+            "dangerBg": "#c21f2c",
+            "dangerBgHover": "#a01822",
+            "dangerBgPressed": "#7e121a",
             "disabled": "#3f3f4c",
             "inverse": "#fafafa",
             "line": "#7164ff",
             "link": "#b09dff",
             "muted": "#242328",
+            "pressed": "#424145",
             "primary": "#552aff",
             "primaryHover": "#4519e6",
+            "primaryPressed": "#3713b8",
             "primarySubtle": "#1a0b5e",
             "ring": "#b09dff",
             "secondary": "#2fe38f",
@@ -259,16 +271,18 @@
     "truncation": {
       "projection": false,
       "candidates": false,
-      "returned": 4,
-      "found": 4,
+      "returned": 6,
+      "found": 6,
       "atCeiling": false,
       "reason": "Nothing was cut: every screen candidate found is in this answer."
     },
     "componentWidthArtifacts": [
-      "wx_hWIyZxMI3uKuaBwcrztH7-Sf2NjntVHgMkks18v8",
-      "wx_hWIyZlGDgNcmhhbcpKl3hrNsA6okd6eCqZg7ag0E",
-      "wx_hWIyZlD4Vy0wuApz1N_5JegDnwI8Zk9XA3Aod-rI",
-      "wx_hWIyZEfEwtm9HAw0rHN4wq2M4311WlAMUSkrvVR4"
+      "wx_hWIyZ5hAldbD8E_W0RIOYO7dEYawaEUXrO2uuchQ",
+      "wx_hWIyZIpgOZYwCXQEdM7JS8EyM4mhrr7q7msMc4TU",
+      "wx_hWIyZvLK8JxvBkJmniNGIzh5QVu3J8QOUeCZiIZI",
+      "wx_hWIyZue26klyiotz6F3lkfLXVaBPEBoYzJPfzzB8",
+      "wx_hWIyZfF58f478c9hoL6-s7efV0TdT1Bo2opL9968",
+      "wx_hWIyZ1ass3gvbKwqaPyb1gMxTuqIPAqO2KC-N-K4"
     ],
     "componentWidthMismatches": []
   },
@@ -278,58 +292,73 @@
   "config": ".devup/screen-plan.config.json",
   "screens": [
     {
-      "id": "11:787",
-      "name": "SCR-01 처음 설정 · PC 1440",
+      "id": "11:1006",
+      "name": "SCR-02 로그인 · PC 1440",
       "kind": "page",
       "kindEvidence": null,
       "frames": [
         {
-          "nodeId": "11:787",
-          "name": "SCR-01 처음 설정 · PC 1440",
+          "nodeId": "11:1006",
+          "name": "SCR-02 로그인 · PC 1440",
           "width": 1440.0,
-          "height": 1000.0,
-          "section": "11:786",
-          "sectionName": "/setup - 처음 설정",
+          "height": 900.0,
+          "section": "11:1005",
+          "sectionName": "/login - 로그인",
+          "pageId": null,
+          "pageName": "D3 화면 시안 v1 (1차 범위)"
+        },
+        {
+          "nodeId": "11:1062",
+          "name": "SCR-02 로그인 · Mobile 360",
+          "width": 360.0,
+          "height": 720.0,
+          "section": "11:1005",
+          "sectionName": "/login - 로그인",
           "pageId": null,
           "pageName": "D3 화면 시안 v1 (1차 범위)"
         }
       ],
       "drawnWidths": [
-        1440
+        1440,
+        360
       ],
       "app": null,
       "appDir": null,
-      "groupingQuestion": null,
+      "groupingQuestion": "group:11:1006",
       "structureQuestions": [],
       "grouping": {
-        "mode": "decided",
-        "evidence": "single-frame"
+        "mode": "ask",
+        "question": "group:11:1006",
+        "recommended": "single",
+        "reason": "drawn at several widths in one section with matching names"
       },
-      "proposedRoute": "/setup",
-      "routeEvidence": "navigationTargets[11:787]",
-      "routeCandidates": [
-        "/setup"
-      ],
+      "proposedRoute": null,
+      "routeEvidence": "UNVERIFIED",
+      "routeCandidates": [],
       "existingFile": null,
       "sharedParts": [],
       "links": [],
-      "openDecisions": [],
+      "openDecisions": [
+        "one-page-or-separate",
+        "no-route-evidence",
+        "several-widths"
+      ],
       "notes": [],
       "componentSubstitutions": []
     },
     {
-      "id": "11:866",
-      "name": "SCR-01-2 입력이 틀렸을 때 · PC 1440",
+      "id": "11:1117",
+      "name": "SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
       "kind": "page",
       "kindEvidence": null,
       "frames": [
         {
-          "nodeId": "11:866",
-          "name": "SCR-01-2 입력이 틀렸을 때 · PC 1440",
+          "nodeId": "11:1117",
+          "name": "SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
           "width": 1440.0,
-          "height": 1000.0,
-          "section": "11:786",
-          "sectionName": "/setup - 처음 설정",
+          "height": 900.0,
+          "section": "11:1005",
+          "sectionName": "/login - 로그인",
           "pageId": null,
           "pageName": "D3 화면 시안 v1 (1차 범위)"
         }
@@ -358,18 +387,58 @@
       "componentSubstitutions": []
     },
     {
-      "id": "11:959",
-      "name": "SCR-01-3 코드를 5번 틀려 잠겼을 때 · PC 1440",
+      "id": "11:1186",
+      "name": "SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
       "kind": "page",
       "kindEvidence": null,
       "frames": [
         {
-          "nodeId": "11:959",
-          "name": "SCR-01-3 코드를 5번 틀려 잠겼을 때 · PC 1440",
+          "nodeId": "11:1186",
+          "name": "SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
           "width": 1440.0,
           "height": 900.0,
-          "section": "11:786",
-          "sectionName": "/setup - 처음 설정",
+          "section": "11:1005",
+          "sectionName": "/login - 로그인",
+          "pageId": null,
+          "pageName": "D3 화면 시안 v1 (1차 범위)"
+        }
+      ],
+      "drawnWidths": [
+        1440
+      ],
+      "app": null,
+      "appDir": null,
+      "groupingQuestion": null,
+      "structureQuestions": [],
+      "grouping": {
+        "mode": "decided",
+        "evidence": "single-frame"
+      },
+      "proposedRoute": null,
+      "routeEvidence": "UNVERIFIED",
+      "routeCandidates": [],
+      "existingFile": null,
+      "sharedParts": [],
+      "links": [],
+      "openDecisions": [
+        "no-route-evidence"
+      ],
+      "notes": [],
+      "componentSubstitutions": []
+    },
+    {
+      "id": "11:1226",
+      "name": "SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440",
+      "kind": "page",
+      "kindEvidence": null,
+      "frames": [
+        {
+          "nodeId": "11:1226",
+          "name": "SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440",
+          "width": 1440.0,
+          "height": 900.0,
+          "section": "11:1005",
+          "sectionName": "/login - 로그인",
           "pageId": null,
           "pageName": "D3 화면 시안 v1 (1차 범위)"
         }
@@ -401,55 +470,75 @@
   "heuristics": [],
   "excluded": [
     {
-      "nodeId": "11:995",
-      "name": "명세 · /setup 처음 설정",
+      "nodeId": "11:1314",
+      "name": "명세 · /login 로그인",
       "width": 360.0,
-      "section": "/setup - 처음 설정",
+      "section": "/login - 로그인",
       "pageId": null,
       "pageName": "D3 화면 시안 v1 (1차 범위)",
-      "reason": "frame \"명세 · /setup 처음 설정\" contains \"명세\"",
+      "reason": "frame \"명세 · /login 로그인\" contains \"명세\"",
       "decision": "excluded"
     }
   ],
   "outOfScope": [],
   "frameInventory": {
-    "total": 4,
+    "total": 6,
     "frames": [
       {
-        "nodeId": "11:787",
-        "name": "SCR-01 처음 설정 · PC 1440",
+        "nodeId": "11:1006",
+        "name": "SCR-02 로그인 · PC 1440",
         "width": 1440.0,
-        "section": "/setup - 처음 설정",
+        "section": "/login - 로그인",
         "pageId": null,
         "pageName": "D3 화면 시안 v1 (1차 범위)",
         "disposition": "page",
-        "route": "/setup"
+        "route": "/login"
       },
       {
-        "nodeId": "11:995",
-        "name": "명세 · /setup 처음 설정",
+        "nodeId": "11:1062",
+        "name": "SCR-02 로그인 · Mobile 360",
         "width": 360.0,
-        "section": "/setup - 처음 설정",
+        "section": "/login - 로그인",
+        "pageId": null,
+        "pageName": "D3 화면 시안 v1 (1차 범위)",
+        "disposition": "page",
+        "route": "/login"
+      },
+      {
+        "nodeId": "11:1314",
+        "name": "명세 · /login 로그인",
+        "width": 360.0,
+        "section": "/login - 로그인",
         "pageId": null,
         "pageName": "D3 화면 시안 v1 (1차 범위)",
         "disposition": "excluded",
         "route": null
       },
       {
-        "nodeId": "11:866",
-        "name": "SCR-01-2 입력이 틀렸을 때 · PC 1440",
+        "nodeId": "11:1117",
+        "name": "SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
         "width": 1440.0,
-        "section": "/setup - 처음 설정",
+        "section": "/login - 로그인",
         "pageId": null,
         "pageName": "D3 화면 시안 v1 (1차 범위)",
         "disposition": "state",
         "route": null
       },
       {
-        "nodeId": "11:959",
-        "name": "SCR-01-3 코드를 5번 틀려 잠겼을 때 · PC 1440",
+        "nodeId": "11:1186",
+        "name": "SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
         "width": 1440.0,
-        "section": "/setup - 처음 설정",
+        "section": "/login - 로그인",
+        "pageId": null,
+        "pageName": "D3 화면 시안 v1 (1차 범위)",
+        "disposition": "state",
+        "route": null
+      },
+      {
+        "nodeId": "11:1226",
+        "name": "SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440",
+        "width": 1440.0,
+        "section": "/login - 로그인",
         "pageId": null,
         "pageName": "D3 화면 시안 v1 (1차 범위)",
         "disposition": "state",
@@ -649,7 +738,7 @@
     {
       "id": "exclusions",
       "header": "Excluded areas",
-      "question": "These 1 frames were excluded as trash, archive, draft, copy or hidden, and will not be built: \"명세 · /setup 처음 설정\" (11:995): frame \"명세 · /setup 처음 설정\" contains \"명세\". Accept the exclusions?",
+      "question": "These 1 frames were excluded as trash, archive, draft, copy or hidden, and will not be built: \"명세 · /login 로그인\" (11:1314): frame \"명세 · /login 로그인\" contains \"명세\". Accept the exclusions?",
       "options": [
         {
           "label": "Accept the exclusions (Recommended)",
@@ -679,9 +768,9 @@
       ]
     },
     {
-      "id": "exclusion:11:995",
-      "header": "Excluded: 명세 · /setup 처음 설정",
-      "question": "\"명세 · /setup 처음 설정\" (11:995) was excluded: frame \"명세 · /setup 처음 설정\" contains \"명세\". Keep it out of the build?",
+      "id": "exclusion:11:1314",
+      "header": "Excluded: 명세 · /login 로그인",
+      "question": "\"명세 · /login 로그인\" (11:1314) was excluded: frame \"명세 · /login 로그인\" contains \"명세\". Keep it out of the build?",
       "options": [
         {
           "label": "Keep it excluded (Recommended)",
@@ -720,12 +809,12 @@
       ]
     },
     {
-      "id": "exclusion-route:11:995",
-      "header": "Route: 명세 · /setup 처음 설정",
-      "question": "Which URL should \"명세 · /setup 처음 설정\" (11:995) be served at?",
+      "id": "exclusion-route:11:1314",
+      "header": "Route: 명세 · /login 로그인",
+      "question": "Which URL should \"명세 · /login 로그인\" (11:1314) be served at?",
       "options": [
         {
-          "label": "/setup (Recommended)",
+          "label": "/login (Recommended)",
           "description": "Named after the layer."
         },
         {
@@ -738,9 +827,9 @@
       "kind": "route",
       "resolve": [
         {
-          "label": "/setup",
+          "label": "/login",
           "action": {
-            "route": "/setup"
+            "route": "/login"
           }
         },
         {
@@ -759,7 +848,7 @@
           }
         },
         {
-          "question": "exclusion:11:995",
+          "question": "exclusion:11:1314",
           "answer": "Build it",
           "action": {
             "build": true
@@ -823,7 +912,7 @@
       "question": "Which file should be the site's share image (Open Graph)? Nothing in the project or the linked Figma scope looks like one.",
       "options": [
         {
-          "label": "Use the top of \"SCR-01 처음 설정 · PC 1440\" (11:787) (Recommended)",
+          "label": "Use the top of \"SCR-02 로그인 · PC 1440\" (11:1006) (Recommended)",
           "description": "Export the first screen as PNG and crop it to 1200x630 for src/app/opengraph-image.png."
         },
         {
@@ -840,11 +929,11 @@
       "kind": "site",
       "resolve": [
         {
-          "label": "Use the top of \"SCR-01 처음 설정 · PC 1440\" (11:787)",
+          "label": "Use the top of \"SCR-02 로그인 · PC 1440\" (11:1006)",
           "action": {
             "ogImage": {
               "source": "figma-cover",
-              "nodeId": "11:787",
+              "nodeId": "11:1006",
               "format": "png",
               "path": "src/app/opengraph-image.png"
             }
@@ -1009,21 +1098,131 @@
       "field": "motion"
     },
     {
-      "id": "route:11:866",
-      "header": "Route: SCR-01-2 입력이 틀렸을 때 · P…",
-      "question": "Which URL should the Figma screen \"SCR-01-2 입력이 틀렸을 때 · PC 1440\" (11:866, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
+      "id": "group:11:1006",
+      "header": "Pages: SCR-02 로그인 · PC 1440",
+      "question": "These frames share the name \"SCR-02 로그인 · PC 1440\" and are drawn at several widths in one section with matching names: \"SCR-02 로그인 · PC 1440\" (11:1006, 1440px, section /login - 로그인); \"SCR-02 로그인 · Mobile 360\" (11:1062, 360px, section /login - 로그인). One responsive page, or separate pages? A custom answer may list one route per frame, e.g. \"/a, /b\".",
       "options": [
         {
-          "label": "/scr-01-2 (Recommended)",
-          "description": "Named after the layer. New page at src/app/scr-01-2/page.tsx."
+          "label": "One responsive page (Recommended)",
+          "description": "One URL; the widths become devup-ui responsive arrays (responsiveTsx)."
+        },
+        {
+          "label": "Separate pages",
+          "description": "Each frame is its own page and gets its own route, asked next."
+        }
+      ],
+      "multiple": false,
+      "custom": true,
+      "kind": "group",
+      "resolve": [
+        {
+          "label": "One responsive page",
+          "action": {
+            "group": "single"
+          }
+        },
+        {
+          "label": "Separate pages",
+          "action": {
+            "group": "separate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "split-route:11:1006",
+      "header": "Route: SCR-02 로그인 · PC 1440 1…",
+      "question": "As a separate page, which URL should \"SCR-02 로그인 · PC 1440\" (11:1006, 1440px) be served at?",
+      "options": [
+        {
+          "label": "/login/scr-02 (Recommended)",
+          "description": "Named after its Figma section and layer. New page at src/app/login/scr-02/page.tsx."
+        },
+        {
+          "label": "Skip this screen",
+          "description": "Leave this frame out of this build."
+        }
+      ],
+      "multiple": false,
+      "custom": true,
+      "kind": "route",
+      "resolve": [
+        {
+          "label": "/login/scr-02",
+          "action": {
+            "route": "/login/scr-02"
+          }
+        },
+        {
+          "label": "Skip this screen",
+          "action": {
+            "skip": true
+          }
+        }
+      ],
+      "when": [
+        {
+          "question": "group:11:1006",
+          "answer": "Separate pages",
+          "action": {
+            "group": "separate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "split-route:11:1062",
+      "header": "Route: SCR-02 로그인 · Mobile 36…",
+      "question": "As a separate page, which URL should \"SCR-02 로그인 · Mobile 360\" (11:1062, 360px) be served at?",
+      "options": [
+        {
+          "label": "/login/scr-02 (Recommended)",
+          "description": "Named after its Figma section and layer. New page at src/app/login/scr-02/page.tsx."
+        },
+        {
+          "label": "Skip this screen",
+          "description": "Leave this frame out of this build."
+        }
+      ],
+      "multiple": false,
+      "custom": true,
+      "kind": "route",
+      "resolve": [
+        {
+          "label": "/login/scr-02",
+          "action": {
+            "route": "/login/scr-02"
+          }
+        },
+        {
+          "label": "Skip this screen",
+          "action": {
+            "skip": true
+          }
+        }
+      ],
+      "when": [
+        {
+          "question": "group:11:1006",
+          "answer": "Separate pages",
+          "action": {
+            "group": "separate"
+          }
+        }
+      ]
+    },
+    {
+      "id": "route:11:1006",
+      "header": "Route: SCR-02 로그인 · PC 1440",
+      "question": "Which URL should the Figma screen \"SCR-02 로그인 · PC 1440\" (11:1006, drawn at 1440/360) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
+      "options": [
+        {
+          "label": "/scr-02 (Recommended)",
+          "description": "Named after the layer. New page at src/app/scr-02/page.tsx."
         },
         {
           "label": "/",
           "description": "Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it."
-        },
-        {
-          "label": "State on SCR-01 처음 설정 · PC 1440",
-          "description": "A different state of the page built from SCR-01 처음 설정 · PC 1440 (11:787); no URL of its own."
         },
         {
           "label": "Skip this screen",
@@ -1035,9 +1234,9 @@
       "kind": "route",
       "resolve": [
         {
-          "label": "/scr-01-2",
+          "label": "/scr-02",
           "action": {
-            "route": "/scr-01-2"
+            "route": "/scr-02"
           }
         },
         {
@@ -1047,9 +1246,64 @@
           }
         },
         {
-          "label": "State on SCR-01 처음 설정 · PC 1440",
+          "label": "Skip this screen",
           "action": {
-            "state": "11:787"
+            "skip": true
+          }
+        }
+      ],
+      "when": [
+        {
+          "question": "group:11:1006",
+          "answer": "One responsive page",
+          "action": {
+            "group": "single"
+          }
+        }
+      ]
+    },
+    {
+      "id": "route:11:1117",
+      "header": "Route: SCR-02-2 아이디나 비밀번호가 틀렸…",
+      "question": "Which URL should the Figma screen \"SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440\" (11:1117, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
+      "options": [
+        {
+          "label": "/scr-02-2 (Recommended)",
+          "description": "Named after the layer. New page at src/app/scr-02-2/page.tsx."
+        },
+        {
+          "label": "/",
+          "description": "Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it."
+        },
+        {
+          "label": "State on SCR-02 로그인 · PC 1440",
+          "description": "A different state of the page built from SCR-02 로그인 · PC 1440 (11:1006); no URL of its own."
+        },
+        {
+          "label": "Skip this screen",
+          "description": "Leave it out of this build."
+        }
+      ],
+      "multiple": false,
+      "custom": true,
+      "kind": "route",
+      "resolve": [
+        {
+          "label": "/scr-02-2",
+          "action": {
+            "route": "/scr-02-2"
+          }
+        },
+        {
+          "label": "/",
+          "action": {
+            "route": "/"
+          }
+        },
+        {
+          "label": "State on SCR-02 로그인 · PC 1440",
+          "action": {
+            "state": "11:1006"
           }
         },
         {
@@ -1061,21 +1315,21 @@
       ]
     },
     {
-      "id": "route:11:959",
-      "header": "Route: SCR-01-3 코드를 5번 틀려 잠겼을…",
-      "question": "Which URL should the Figma screen \"SCR-01-3 코드를 5번 틀려 잠겼을 때 · PC 1440\" (11:959, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
+      "id": "route:11:1186",
+      "header": "Route: SCR-02-3 5번 틀려 잠겼을 때 ·…",
+      "question": "Which URL should the Figma screen \"SCR-02-3 5번 틀려 잠겼을 때 · PC 1440\" (11:1186, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
       "options": [
         {
-          "label": "/scr-01-3 (Recommended)",
-          "description": "Named after the layer. New page at src/app/scr-01-3/page.tsx."
+          "label": "/scr-02-3 (Recommended)",
+          "description": "Named after the layer. New page at src/app/scr-02-3/page.tsx."
         },
         {
           "label": "/",
           "description": "Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it."
         },
         {
-          "label": "State on SCR-01-2 입력이 틀렸을 때 · PC 1440",
-          "description": "A different state of the page built from SCR-01-2 입력이 틀렸을 때 · PC 1440 (11:866); no URL of its own."
+          "label": "State on SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
+          "description": "A different state of the page built from SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440 (11:1117); no URL of its own."
         },
         {
           "label": "Skip this screen",
@@ -1087,9 +1341,9 @@
       "kind": "route",
       "resolve": [
         {
-          "label": "/scr-01-3",
+          "label": "/scr-02-3",
           "action": {
-            "route": "/scr-01-3"
+            "route": "/scr-02-3"
           }
         },
         {
@@ -1099,9 +1353,61 @@
           }
         },
         {
-          "label": "State on SCR-01-2 입력이 틀렸을 때 · PC 1440",
+          "label": "State on SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
           "action": {
-            "state": "11:866"
+            "state": "11:1117"
+          }
+        },
+        {
+          "label": "Skip this screen",
+          "action": {
+            "skip": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "route:11:1226",
+      "header": "Route: SCR-02-6 비밀번호를 잊었을 때 안…",
+      "question": "Which URL should the Figma screen \"SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440\" (11:1226, drawn at 1440) be served at? No existing page, nav link, navigationTargets entry or routeAliases entry names it.",
+      "options": [
+        {
+          "label": "/scr-02-6 (Recommended)",
+          "description": "Named after the layer. New page at src/app/scr-02-6/page.tsx."
+        },
+        {
+          "label": "/",
+          "description": "Existing route not claimed by another screen. Exists at src/app/page.tsx; the screen is merged into it."
+        },
+        {
+          "label": "State on SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
+          "description": "A different state of the page built from SCR-02-3 5번 틀려 잠겼을 때 · PC 1440 (11:1186); no URL of its own."
+        },
+        {
+          "label": "Skip this screen",
+          "description": "Leave it out of this build."
+        }
+      ],
+      "multiple": false,
+      "custom": true,
+      "kind": "route",
+      "resolve": [
+        {
+          "label": "/scr-02-6",
+          "action": {
+            "route": "/scr-02-6"
+          }
+        },
+        {
+          "label": "/",
+          "action": {
+            "route": "/"
+          }
+        },
+        {
+          "label": "State on SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
+          "action": {
+            "state": "11:1186"
           }
         },
         {
@@ -1115,23 +1421,22 @@
   ],
   "routeConflicts": [],
   "answers": {
-    "exclusion:11:995": "Keep it excluded",
-    "exclusions": "Accept the exclusions",
-    "route:11:866": "State on SCR-01 처음 설정 · PC 1440",
-    "route:11:959": "State on SCR-01-2 입력이 틀렸을 때 · PC 1440",
+    "route:11:1006": "/login",
+    "route:11:1117": "State on SCR-02 로그인 · PC 1440",
+    "route:11:1186": "State on SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
+    "route:11:1226": "State on SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
     "site:favicon": "Leave it for later",
-    "site:motion": "Predict from the design",
     "site:name": "Devup24",
-    "site:og": "Leave it for later",
-    "site:url": "No production URL yet"
+    "site:og": "Leave it for later"
   },
   "routes": [
     {
-      "url": "/setup",
-      "screen": "11:787",
-      "name": "SCR-01 처음 설정 · PC 1440",
+      "url": "/login",
+      "screen": "11:1006",
+      "name": "SCR-02 로그인 · PC 1440",
       "nodeIds": [
-        "11:787"
+        "11:1006",
+        "11:1062"
       ],
       "pages": [
         {
@@ -1140,23 +1445,24 @@
         }
       ],
       "drawnWidths": [
-        1440
+        1440,
+        360
       ],
       "implementation": "page",
       "hostScreen": null,
       "app": null,
-      "file": "src/app/setup/page.tsx",
+      "file": "src/app/login/page.tsx",
       "fileExists": false,
       "collisionPolicy": null,
       "data": null,
-      "routeEvidence": "navigationTargets[11:787]"
+      "routeEvidence": "UNVERIFIED"
     },
     {
       "url": null,
-      "screen": "11:866",
-      "name": "SCR-01-2 입력이 틀렸을 때 · PC 1440",
+      "screen": "11:1117",
+      "name": "SCR-02-2 아이디나 비밀번호가 틀렸을 때 · PC 1440",
       "nodeIds": [
-        "11:866"
+        "11:1117"
       ],
       "pages": [
         {
@@ -1168,21 +1474,21 @@
         1440
       ],
       "implementation": "state",
-      "hostScreen": "11:787",
+      "hostScreen": "11:1006",
       "app": null,
       "file": null,
       "fileExists": false,
       "collisionPolicy": null,
       "data": null,
       "routeEvidence": "UNVERIFIED",
-      "hostUrl": "/setup"
+      "hostUrl": "/login"
     },
     {
       "url": null,
-      "screen": "11:959",
-      "name": "SCR-01-3 코드를 5번 틀려 잠겼을 때 · PC 1440",
+      "screen": "11:1186",
+      "name": "SCR-02-3 5번 틀려 잠겼을 때 · PC 1440",
       "nodeIds": [
-        "11:959"
+        "11:1186"
       ],
       "pages": [
         {
@@ -1194,7 +1500,33 @@
         1440
       ],
       "implementation": "state",
-      "hostScreen": "11:866",
+      "hostScreen": "11:1117",
+      "app": null,
+      "file": null,
+      "fileExists": false,
+      "collisionPolicy": null,
+      "data": null,
+      "routeEvidence": "UNVERIFIED",
+      "hostUrl": null
+    },
+    {
+      "url": null,
+      "screen": "11:1226",
+      "name": "SCR-02-6 비밀번호를 잊었을 때 안내 · PC 1440",
+      "nodeIds": [
+        "11:1226"
+      ],
+      "pages": [
+        {
+          "id": null,
+          "name": "D3 화면 시안 v1 (1차 범위)"
+        }
+      ],
+      "drawnWidths": [
+        1440
+      ],
+      "implementation": "state",
+      "hostScreen": "11:1186",
       "app": null,
       "file": null,
       "fileExists": false,
@@ -1206,16 +1538,21 @@
   ],
   "assumptions": [],
   "componentWidthMismatches": [],
-  "maxQuestionsPerRound": 50,
-  "createdAt": "2026-12-21T02:56:28Z",
+  "maxQuestionsPerRound": 4,
+  "createdAt": "2026-12-21T03:40:34Z",
   "previousPlanIds": [
-    "sp-273bfd8ff146a025"
+    "sp-273bfd8ff146a025",
+    "sp-4aaabaaaf01da4ea"
   ],
   "mobileNavigation": null,
   "customAnswers": [
     {
       "question": "site:name",
       "answer": "Devup24"
+    },
+    {
+      "question": "route:11:1006",
+      "answer": "/login"
     }
   ],
   "heuristicsAccepted": true,
@@ -1231,10 +1568,10 @@
     "via": "user-message",
     "userAnswer": "확정, 키워드 넣어",
     "approvedUrls": [
-      "/setup"
+      "/login"
     ],
     "reviewedByUser": true,
-    "recordedAt": "2026-12-21T02:56:44Z"
+    "recordedAt": "2026-12-21T03:40:57Z"
   },
-  "confirmedAt": "2026-12-21T02:56:44Z"
+  "confirmedAt": "2026-12-21T03:40:57Z"
 }

@@ -1,5 +1,7 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
+import { RemainingTime } from '@/components/common/RemainingTime'
+
 import { CopyButton } from './CopyButton'
 
 /** Whole minutes left until `lockedUntil`, at least 1 while locked. */
@@ -44,33 +46,7 @@ export function SetupLocked({ minutes, command }: SetupLockedProps) {
           설치 확인 코드를 5번 틀려 10분 동안 입력을 막았습니다.
         </Text>
       </VStack>
-      <VStack
-        alignItems="center"
-        bg="$subtle"
-        borderRadius="12px"
-        gap="4px"
-        px="20px"
-        py="16px"
-      >
-        <Text
-          color="$sub"
-          overflowWrap="break-word"
-          typography="devup24Caption12Medium"
-          whiteSpace="pre"
-          wordBreak="keep-all"
-        >
-          남은 시간
-        </Text>
-        <Text
-          color="$title"
-          overflowWrap="break-word"
-          typography="devup24Number28Bold"
-          whiteSpace="pre"
-          wordBreak="keep-all"
-        >
-          {`${minutes}분`}
-        </Text>
-      </VStack>
+      <RemainingTime minutes={minutes} />
       <VStack gap="8px">
         <Text
           color="$textDefault"
