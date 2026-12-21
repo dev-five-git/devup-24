@@ -62,9 +62,27 @@ r = await call('POST', '/api/setup', {
 check('password must differ from username', r.status === 422, r.json)
 r = await call('POST', '/api/setup', {
   setupCode: code,
+  username: 'ops.team',
+  password: 'devup24-pass!',
+})
+check('username is letters and digits only', r.status === 422, r.json)
+r = await call('POST', '/api/setup', {
+  setupCode: code,
+  username: 'abc',
+  password: 'devup24-pass!',
+})
+check('username needs 4 characters', r.status === 422, r.text.slice(0, 200))
+r = await call('POST', '/api/setup', {
+  setupCode: code,
   username: 'admin',
   password: 'devup24-pass!',
-  customerName: '데브파이브(사내)',
+  timezone: 'Asia Seoul',
+})
+check('setup rejects a malformed time zone', r.status === 422, r.json)
+r = await call('POST', '/api/setup', {
+  setupCode: code,
+  username: 'admin',
+  password: 'devup24-pass!',
 })
 check(
   'setup completes with cookie',
@@ -84,9 +102,38 @@ r = await call('GET', '/api/customers')
 const customerId = r.json?.[0]?.id
 check(
   'default customer',
-  r.status === 200 && r.json.length === 1 && r.json[0].isDefault,
+  r.status === 200 &&
+    r.json.length === 1 &&
+    r.json[0].isDefault &&
+    r.json[0].name === '기본',
   r.json,
 )
+r = await call('GET', '/api/settings')
+check(
+  'setup stores language and time zone',
+  r.status === 200 &&
+    r.json.language === 'ko' &&
+    r.json.timezone === 'Asia/Seoul',
+  r.json,
+)
+r = await call('PUT', '/api/settings/general', {
+  language: 'ko',
+  timezone: 'Bad Zone',
+})
+check('general settings reject a malformed time zone', r.status === 422, r.json)
+r = await call('PUT', '/api/settings/general', {
+  language: 'en',
+  timezone: 'UTC',
+})
+check(
+  'general settings saved',
+  r.status === 200 && r.json.language === 'en' && r.json.timezone === 'UTC',
+  r.json,
+)
+await call('PUT', '/api/settings/general', {
+  language: 'ko',
+  timezone: 'Asia/Seoul',
+})
 
 r = await call('POST', '/api/channels', {
   customerId,

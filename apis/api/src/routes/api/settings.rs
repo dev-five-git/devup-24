@@ -1,4 +1,4 @@
-//! Install settings (SCR-13): e-mail server and data retention.
+//! Install settings (SCR-13): language, time zone, e-mail server and data retention.
 
 use garde::Validate;
 use serde::{Deserialize, Serialize};
@@ -11,7 +11,8 @@ use crate::error::{ApiError, ApiResult};
 use crate::notify::send_mail;
 use crate::routes::api::channels::SendResult;
 use crate::services::settings::{
-    self, RETENTION_KEY, Retention, SMTP_KEY, SmtpSecurity, SmtpSettings,
+    self, GENERAL_KEY, General, Language, RETENTION_KEY, Retention, SMTP_KEY, SmtpSecurity,
+    SmtpSettings, valid_timezone,
 };
 use crate::utils::AppState;
 
@@ -29,6 +30,9 @@ pub struct SmtpView {
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsView {
+    pub language: Language,
+    /// IANA time zone used to show times.
+    pub timezone: String,
     pub smtp: Option<SmtpView>,
     /// Check results older than this are deleted hourly.
     pub retention_days: i64,
@@ -39,7 +43,12 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
     let retention: Retention = settings::get(&state.db, RETENTION_KEY)
         .await?
         .unwrap_or_default();
+    let general: General = settings::get(&state.db, GENERAL_KEY)
+        .await?
+        .unwrap_or_default();
     Ok(SettingsView {
+        language: general.language,
+        timezone: general.timezone,
         smtp: smtp.map(|s| SmtpView {
             has_password: s.password.as_deref().is_some_and(|p| !p.is_empty()),
             host: s.host,
@@ -54,6 +63,37 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
 
 #[vespera::route(get, tags = ["settings"])]
 pub async fn get_all(State(state): State<AppState>) -> ApiResult<SettingsView> {
+    Ok(Json(view(&state).await?))
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct GeneralInput {
+    #[garde(skip)]
+    pub language: Language,
+    /// IANA time zone, e.g. "Asia/Seoul".
+    #[garde(length(chars, min = 1, max = 64))]
+    pub timezone: String,
+}
+
+#[vespera::route(put, path = "/general", tags = ["settings"], error_status = [422])]
+pub async fn put_general(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<GeneralInput>>,
+) -> ApiResult<SettingsView> {
+    let timezone = input.timezone.trim().to_string();
+    if !valid_timezone(&timezone) {
+        return Err(ApiError::invalid("시간대 형식이 틀렸습니다"));
+    }
+    settings::put(
+        &state.db,
+        GENERAL_KEY,
+        &General {
+            language: input.language,
+            timezone,
+        },
+    )
+    .await?;
     Ok(Json(view(&state).await?))
 }
 

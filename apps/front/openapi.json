@@ -1793,6 +1793,76 @@
         }
       }
     },
+    "/api/settings/general": {
+      "put": {
+        "operationId": "put_general",
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/retention": {
       "put": {
         "operationId": "put_retention",
@@ -3081,6 +3151,24 @@
           "limit"
         ]
       },
+      "GeneralInput": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone, e.g. \"Asia/Seoul\".",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "language",
+          "timezone"
+        ]
+      },
       "HttpMethod": {
         "type": "string",
         "enum": [
@@ -3220,6 +3308,14 @@
         "enum": [
           "present",
           "absent"
+        ]
+      },
+      "Language": {
+        "type": "string",
+        "description": "Screen language of the admin and status pages.",
+        "enum": [
+          "ko",
+          "en"
         ]
       },
       "ListQuery": {
@@ -4317,6 +4413,9 @@
       "SettingsView": {
         "type": "object",
         "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
           "retentionDays": {
             "type": "integer",
             "format": "int64",
@@ -4331,9 +4430,15 @@
                 "type": "null"
               }
             ]
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone used to show times."
           }
         },
         "required": [
+          "language",
+          "timezone",
           "smtp",
           "retentionDays"
         ]
@@ -4342,10 +4447,24 @@
         "type": "object",
         "properties": {
           "customerName": {
-            "type": "string",
-            "description": "The first customer, e.g. \"데브파이브(사내)\".",
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first customer, e.g. \"데브파이브(사내)\". Defaults to \"기본\" while customers are hidden.",
             "minLength": 1,
             "maxLength": 100
+          },
+          "language": {
+            "description": "Defaults to Korean.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "password": {
             "type": "string",
@@ -4359,17 +4478,26 @@
             "minLength": 8,
             "maxLength": 8
           },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "IANA time zone, defaults to \"Asia/Seoul\".",
+            "minLength": 1,
+            "maxLength": 64
+          },
           "username": {
             "type": "string",
-            "minLength": 3,
-            "maxLength": 50
+            "description": "Letters and digits, 4 to 20 characters.",
+            "minLength": 4,
+            "maxLength": 20
           }
         },
         "required": [
           "setupCode",
           "username",
-          "password",
-          "customerName"
+          "password"
         ]
       },
       "SetupStatus": {

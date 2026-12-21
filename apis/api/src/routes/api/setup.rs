@@ -1,4 +1,5 @@
-//! First-run setup (SCR-01): one-time code from the server log, first admin, default customer.
+//! First-run setup (SCR-01): one-time code from the server log, first admin, language,
+//! time zone and the default customer.
 
 use chrono::Utc;
 use garde::Validate;
@@ -14,6 +15,7 @@ use crate::auth::{self, MAX_FAILED_ATTEMPTS, SETUP_KEY};
 use crate::error::{ApiError, ApiResult};
 use crate::models::{admin_user, app_setting, customer};
 use crate::routes::api::auth::MeResponse;
+use crate::services::settings::{self, GENERAL_KEY, General, Language, valid_timezone};
 use crate::utils::AppState;
 
 #[derive(Debug, Serialize, Schema)]
@@ -28,15 +30,25 @@ pub struct SetupRequest {
     /// Eight-digit code printed in the server log.
     #[garde(length(chars, min = 8, max = 8))]
     pub setup_code: String,
-    #[garde(length(chars, min = 3, max = 50))]
+    /// Letters and digits, 4 to 20 characters.
+    #[garde(length(chars, min = 4, max = 20))]
     pub username: String,
     /// 10 to 128 characters, different from the username.
     #[garde(length(chars, min = 10, max = 128))]
     pub password: String,
-    /// The first customer, e.g. "데브파이브(사내)".
+    /// The first customer, e.g. "데브파이브(사내)". Defaults to "기본" while customers are hidden.
     #[garde(length(chars, min = 1, max = 100))]
-    pub customer_name: String,
+    pub customer_name: Option<String>,
+    /// Defaults to Korean.
+    #[garde(skip)]
+    pub language: Option<Language>,
+    /// IANA time zone, defaults to "Asia/Seoul".
+    #[garde(length(chars, min = 1, max = 64))]
+    pub timezone: Option<String>,
 }
+
+/// Name of the customer created at setup when none is given.
+pub const DEFAULT_CUSTOMER_NAME: &str = "기본";
 
 #[vespera::route(get, tags = ["setup"])]
 pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
@@ -46,10 +58,7 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
 }
 
 pub fn valid_username(name: &str) -> bool {
-    !name.is_empty()
-        && name
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+    !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric())
 }
 
 #[vespera::route(post, tags = ["setup"], error_status = [400, 409, 422, 423])]
@@ -65,11 +74,21 @@ pub async fn complete(
         ));
     }
     if !valid_username(&req.username) {
-        return Err(ApiError::invalid(
-            "아이디는 영문, 숫자, . _ - 만 쓸 수 있습니다",
-        ));
+        return Err(ApiError::invalid("아이디는 영문과 숫자만 쓸 수 있습니다"));
     }
     auth::check_password_policy(&req.username, &req.password)?;
+    let defaults = General::default();
+    let general = General {
+        language: req.language.unwrap_or(defaults.language),
+        timezone: req
+            .timezone
+            .as_deref()
+            .map(str::trim)
+            .map_or(defaults.timezone, str::to_string),
+    };
+    if !valid_timezone(&general.timezone) {
+        return Err(ApiError::invalid("시간대 형식이 틀렸습니다"));
+    }
     let Some(setting) = app_setting::Entity::find_by_id(SETUP_KEY.to_string())
         .one(&state.db)
         .await?
@@ -136,7 +155,13 @@ pub async fn complete(
     .await?;
     if customer::Entity::find().count(&txn).await? == 0 {
         customer::ActiveModel {
-            name: Set(req.customer_name.trim().to_string()),
+            name: Set(req
+                .customer_name
+                .as_deref()
+                .map(str::trim)
+                .filter(|n| !n.is_empty())
+                .unwrap_or(DEFAULT_CUSTOMER_NAME)
+                .to_string()),
             is_default: Set(true),
             created_at: Set(now),
             ..Default::default()
@@ -144,6 +169,7 @@ pub async fn complete(
         .insert(&txn)
         .await?;
     }
+    settings::put(&txn, GENERAL_KEY, &general).await?;
     app_setting::Entity::delete_by_id(SETUP_KEY.to_string())
         .exec(&txn)
         .await?;
@@ -173,9 +199,10 @@ mod tests {
     use super::valid_username;
 
     #[test]
-    fn usernames_are_ascii_identifiers() {
+    fn usernames_are_letters_and_digits() {
         assert!(valid_username("admin"));
-        assert!(valid_username("ops.team-1_a"));
+        assert!(valid_username("ops1"));
+        assert!(!valid_username("ops.team-1_a"));
         assert!(!valid_username("관리자"));
         assert!(!valid_username("a b"));
         assert!(!valid_username(""));
