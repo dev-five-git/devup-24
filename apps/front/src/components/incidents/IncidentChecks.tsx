@@ -1,0 +1,118 @@
+import { Box, Text } from '@devup-ui/react'
+
+import { latencyLabel } from '@/components/dashboard/rowText'
+import { type CheckLine, checkText, rowTime } from '@/lib/incident-text'
+
+import { DetailTable } from './DetailTable'
+import { ResultMark } from './ResultMark'
+
+export interface IncidentCheckRow extends CheckLine {
+  checkedAt: string
+  latencyMs?: number | null
+  skipped?: number | null
+}
+
+const COLUMNS = [
+  { label: '시각', w: '140px' },
+  { label: '결과', w: '120px' },
+  { label: '응답 시간', w: '120px' },
+  { label: '내용' },
+]
+
+/**
+ * 확인 기록 (SCR-06-2 11:14187): the last success before the outage, the failures that
+ * confirmed it, and the successes that ended it; the turning rows (→ 장애 시작, → 회복) are
+ * darker. A long outage shows how many checks lie between its two ends.
+ */
+export function IncidentChecks({
+  checks,
+  startedAt,
+  timezone,
+}: {
+  checks: IncidentCheckRow[]
+  startedAt: string
+  timezone: string
+}) {
+  return (
+    <DetailTable
+      columns={COLUMNS}
+      empty={
+        checks.length === 0 && (
+          <Text
+            color="$sub"
+            display="block"
+            px="24px"
+            py="20px"
+            textAlign="center"
+            typography="devup24Body14Regular"
+          >
+            남아 있는 확인 기록이 없습니다.
+          </Text>
+        )
+      }
+      title="확인 기록"
+    >
+      {checks.map((c) =>
+        c.skipped ? (
+          <Box
+            key={`gap-${c.checkedAt}`}
+            as="tr"
+            bg="$subtle"
+            borderTop="solid 1px $borderDefault"
+            h="44px"
+          >
+            <Box as="td" colSpan={COLUMNS.length} p="0" pl="24px">
+              <Text color="$sub" typography="devup24Body14Regular">
+                {`… 이 사이 확인 ${c.skipped}번은 생략했습니다`}
+              </Text>
+            </Box>
+          </Box>
+        ) : (
+          <Box
+            key={c.checkedAt}
+            as="tr"
+            borderTop="solid 1px $borderDefault"
+            h="44px"
+          >
+            <Box as="td" p="0" pl="24px">
+              <Text
+                color="$textDefault"
+                typography="devup24Body14Regular"
+                whiteSpace="pre"
+              >
+                {rowTime(c.checkedAt, startedAt, timezone)}
+              </Text>
+            </Box>
+            <Box as="td" p="0" pl="12px">
+              <ResultMark ok={c.ok} />
+            </Box>
+            <Box as="td" p="0" pl="12px">
+              <Text
+                color="$textDefault"
+                typography="devup24Body14Regular"
+                whiteSpace="pre"
+              >
+                {c.ok ? latencyLabel(c.latencyMs ?? null) : '-'}
+              </Text>
+            </Box>
+            <Box as="td" p="0" pl="12px" pr="24px">
+              <Text
+                color={
+                  c.phase === 'started' || c.phase === 'recovered'
+                    ? '$title'
+                    : '$textDefault'
+                }
+                overflow="hidden"
+                textOverflow="ellipsis"
+                typography="devup24Body14Regular"
+                whiteSpace="nowrap"
+              >
+                {checkText(c)}
+              </Text>
+            </Box>
+          </Box>
+        ),
+      )}
+    </DetailTable>
+  )
+}

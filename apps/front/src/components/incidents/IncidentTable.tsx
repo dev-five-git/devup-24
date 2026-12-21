@@ -29,12 +29,6 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '', w: '16px' },
 ]
 
-const cell = (i: number) => ({
-  p: '0',
-  pl: i === 0 ? '24px' : '12px',
-  pr: i === COLUMNS.length - 1 ? '24px' : '0',
-})
-
 /**
  * 장애 이력 표 (SCR-06 11:13639): newest first; an ongoing outage is tinted red and counts its
  * minutes like the banner (12분째). The whole row opens 장애 상세 (06-2).
@@ -63,10 +57,12 @@ export function IncidentTable({
               <Box
                 key={c.label || 'open'}
                 as="th"
+                p="0"
+                pl={i === 0 ? '24px' : '12px'}
+                pr={i === COLUMNS.length - 1 ? '24px' : '0'}
                 scope="col"
                 textAlign="left"
                 w={c.w}
-                {...cell(i)}
               >
                 {c.label ? (
                   <Text
@@ -109,10 +105,10 @@ export function IncidentTable({
                   },
                 }}
               >
-                <Box as="td" {...cell(0)}>
+                <Box as="td" p="0" pl="24px">
                   <IncidentBadge open={open} />
                 </Box>
-                <Box as="td" {...cell(1)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     as={Link}
                     color="$title"
@@ -136,7 +132,7 @@ export function IncidentTable({
                     {i.monitorName}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(2)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     color="$textDefault"
                     typography="devup24Body14Regular"
@@ -145,7 +141,7 @@ export function IncidentTable({
                     {dayTime(i.startedAt, timezone)}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(3)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     color="$textDefault"
                     typography="devup24Body14Regular"
@@ -154,7 +150,7 @@ export function IncidentTable({
                     {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '-'}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(4)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     color={open ? '$statusDownFg' : '$textDefault'}
                     typography={
@@ -167,7 +163,7 @@ export function IncidentTable({
                       : duration(i.durationSeconds)}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(5)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     color="$textDefault"
                     overflow="hidden"
@@ -179,7 +175,7 @@ export function IncidentTable({
                     {i.cause ?? '접속 실패'}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(6)}>
+                <Box as="td" p="0" pl="12px">
                   <Text
                     color="$textDefault"
                     typography="devup24Body14Regular"
@@ -188,7 +184,7 @@ export function IncidentTable({
                     {`${i.alertsSent}건`}
                   </Text>
                 </Box>
-                <Box as="td" {...cell(7)}>
+                <Box as="td" p="0" pl="12px" pr="24px">
                   <Flex>
                     <Icon bg="$sub" name="caret-right" size="16px" />
                   </Flex>
