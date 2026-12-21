@@ -17,7 +17,7 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{check_result, incident, monitor};
+use crate::models::{check_result, incident, monitor, status_page_monitor};
 use crate::notify::{FINAL_ATTEMPT, retry_offsets};
 use crate::utils::AppState;
 
@@ -320,9 +320,10 @@ pub fn incident_checks(
 #[serde(rename_all = "camelCase")]
 pub struct IncidentDetail {
     pub incident: IncidentItem,
-    pub deliveries: Vec<DeliveryItem>,
     /// 확인 기록 (SCR-06-2): from the last success before the outage to the one that ended it.
     pub checks: Vec<IncidentCheck>,
+    /// [상태 페이지 공지 보기]: the first status page that shows the monitor; none hides it.
+    pub status_page_id: Option<i32>,
 }
 
 /// The checks from the last success before `started` to `until` (oldest first).
@@ -354,11 +355,15 @@ async fn checks_around(
         .await
 }
 
-async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
-    let i = incident::Entity::find_by_id(id)
+async fn find(state: &AppState, id: i32) -> Result<incident::Model, ApiError> {
+    incident::Entity::find_by_id(id)
         .one(&state.db)
         .await?
-        .ok_or_else(|| ApiError::not_found("장애"))?;
+        .ok_or_else(|| ApiError::not_found("장애"))
+}
+
+async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
+    let i = find(state, id).await?;
     let m = monitor::Entity::find_by_id(i.monitor_id)
         .one(&state.db)
         .await?;
@@ -372,6 +377,28 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
         m.as_ref().map_or(1, |m| m.recovery_threshold),
     );
     let name = m.map(|m| m.name).unwrap_or_default();
+    let status_page_id = status_page_monitor::Entity::find()
+        .filter(status_page_monitor::Column::MonitorId.eq(i.monitor_id))
+        .order_by_asc(status_page_monitor::Column::StatusPageId)
+        .one(&state.db)
+        .await?
+        .map(|l| l.status_page_id);
+    let sent = alert_counts(&state.db, vec![id])
+        .await?
+        .get(&id)
+        .copied()
+        .unwrap_or(0);
+    Ok(IncidentDetail {
+        incident: item(i, name, sent),
+        checks,
+        status_page_id,
+    })
+}
+
+/// 보낸 알림 of one incident, oldest first (SCR-06-2); loaded on its own so a failure here
+/// leaves the rest of the page (06-4).
+async fn deliveries_of(state: &AppState, id: i32) -> Result<Vec<DeliveryItem>, ApiError> {
+    find(state, id).await?;
     let logs = notification_log::Entity::find()
         .filter(notification_log::Column::IncidentId.eq(id))
         .order_by_asc(notification_log::Column::SentAt)
@@ -389,35 +416,39 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
             .map(|c| (c.id, c))
             .collect()
     };
-    let sent = i64::try_from(logs.len()).unwrap_or(i64::MAX);
     let offsets = retry_offsets();
-    Ok(IncidentDetail {
-        incident: item(i, name, sent),
-        checks,
-        deliveries: logs
-            .into_iter()
-            .map(|l| {
-                let ch = l.channel_id.and_then(|c| channels.get(&c));
-                let attempt = l.attempt.unwrap_or(1);
-                DeliveryItem {
-                    channel_name: ch.map(|c| c.name.clone()),
-                    channel_kind: ch.map(|c| c.kind.clone()),
-                    event: l.event,
-                    success: l.success,
-                    reason: (!l.success)
-                        .then(|| delivery_reason(l.error.as_deref().unwrap_or_default())),
-                    error: l.error,
-                    attempt,
-                    retry_in_minutes: if l.success {
-                        None
-                    } else {
-                        retry_gap(attempt, offsets)
-                    },
-                    sent_at: l.sent_at.with_timezone(&Utc),
-                }
-            })
-            .collect(),
-    })
+    Ok(logs
+        .into_iter()
+        .map(|l| {
+            let ch = l.channel_id.and_then(|c| channels.get(&c));
+            let attempt = l.attempt.unwrap_or(1);
+            DeliveryItem {
+                channel_name: ch.map(|c| c.name.clone()),
+                channel_kind: ch.map(|c| c.kind.clone()),
+                event: l.event,
+                success: l.success,
+                reason: (!l.success)
+                    .then(|| delivery_reason(l.error.as_deref().unwrap_or_default())),
+                error: l.error,
+                attempt,
+                retry_in_minutes: if l.success {
+                    None
+                } else {
+                    retry_gap(attempt, offsets)
+                },
+                sent_at: l.sent_at.with_timezone(&Utc),
+            }
+        })
+        .collect())
+}
+
+/// SCR-06-2 보낸 알림.
+#[vespera::route(get, path = "/{id}/deliveries", tags = ["incidents"], error_status = [404])]
+pub async fn deliveries(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<Vec<DeliveryItem>> {
+    Ok(Json(deliveries_of(&state, id).await?))
 }
 
 #[vespera::route(get, path = "/{id}", tags = ["incidents"], error_status = [404])]
@@ -443,11 +474,7 @@ pub async fn note(
     Path(id): Path<i32>,
     Validated(Json(input)): Validated<Json<NoteInput>>,
 ) -> ApiResult<IncidentDetail> {
-    let i = incident::Entity::find_by_id(id)
-        .one(&state.db)
-        .await?
-        .ok_or_else(|| ApiError::not_found("장애"))?;
-    let mut am = i.into_active_model();
+    let mut am = find(&state, id).await?.into_active_model();
     am.note = Set(input
         .note
         .map(|n| n.trim().to_string())

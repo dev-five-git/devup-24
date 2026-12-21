@@ -481,11 +481,20 @@ check(
 )
 r = await call('GET', '/api/incidents/' + inc?.id)
 check(
+  'incident has its checks, from the failure that opened it',
+  r.status === 200 &&
+    r.json.checks.some((c) => c.phase === 'started') &&
+    r.json.incident.alertsSent >= 1,
+  r.json,
+)
+r = await call('GET', '/api/incidents/' + inc?.id + '/deliveries')
+check(
   'incident has delivery log',
   r.status === 200 &&
-    r.json.deliveries.length >= 1 &&
-    r.json.deliveries[0].channelName === 'Slack #장애알림',
-  r.json && r.json.deliveries,
+    r.json.length >= 1 &&
+    r.json[0].channelName === 'Slack #장애알림' &&
+    r.json[0].attempt === 1,
+  r.json,
 )
 r = await call('PUT', '/api/incidents/' + inc?.id + '/note', {
   note: '포트 9는 일부러 닫아 둔 시험 대상',
