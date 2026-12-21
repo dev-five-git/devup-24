@@ -550,6 +550,51 @@ describe('/channels (SCR-07)', () => {
     )
   })
 
+  it('shows a card a channel under 768, its actions in a sheet (명세 32:26393)', async () => {
+    serve({ ...api, '/api/channels/{id}/monitors': [] })
+    const container = await page()
+    // What the card shows: without its ⋯ and the sheet behind it.
+    const cards = [
+      ...container.querySelectorAll('ul[aria-label="알림 채널"] > li'),
+    ].map((li) => {
+      const card = li.cloneNode(true) as HTMLElement
+      for (const hidden of card.querySelectorAll('button, dialog'))
+        hidden.remove()
+      return card.textContent
+    })
+    expect(cards).toEqual([
+      'Slack #장애알림Slack기본연결된 감시7개최근 발송성공 · 14:03',
+      '개발팀 Slack #dev-alertSlack연결된 감시2개최근 발송실패 · 11/04 · 채널을 찾을 수 없음',
+      '운영팀 메일이메일연결된 감시0개최근 발송아직 보낸 적 없음',
+    ])
+    const pick = async (label: string) => {
+      const list = container.querySelector('ul[aria-label="알림 채널"]')
+      fireEvent.click(button(list as HTMLElement, '‘운영팀 메일’ 더 보기'))
+      expect(dialog().getAttribute('aria-label')).toBe('‘운영팀 메일’ 메뉴')
+      await act(async () => {
+        fireEvent.click(button(dialog(), label))
+      })
+    }
+    post.mockResolvedValueOnce({
+      data: {
+        message: '시험 메시지를 보냈습니다',
+        ok: true,
+        retryAfterSeconds: 10,
+      },
+    })
+    await pick('시험')
+    expect(post).toHaveBeenCalledWith('/api/channels/{id}/test', {
+      params: { id: 3 },
+    })
+    await pick('수정')
+    expect(dialog().querySelector('h2')?.textContent).toContain('메일')
+    fireEvent.click(button(dialog(), '닫기'))
+    await pick('삭제')
+    expect(dialog().querySelector('h2')?.textContent).toBe(
+      '‘운영팀 메일’ 채널을 삭제할까요?',
+    )
+  })
+
   it('lists the monitors of a channel', async () => {
     serve({
       ...api,

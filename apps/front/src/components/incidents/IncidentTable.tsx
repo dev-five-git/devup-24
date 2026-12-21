@@ -1,7 +1,8 @@
-import { Box, Flex, Text } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { ListCard } from '@/components/common/ListCard'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { dayTime, duration, ongoingFor } from '@/components/monitor/format'
@@ -43,168 +44,215 @@ export function IncidentTable({
   timezone: string
   now: Date
 }) {
+  const empty = incidents.length === 0
   return (
-    <Box
-      bg="$surface"
-      border="solid 1px $borderDefault"
-      borderRadius="12px"
-      overflow="hidden"
-    >
-      <TableScroll second="96">
-        <Box
-          as="table"
-          borderCollapse="collapse"
-          minW="900px"
-          tableLayout="fixed"
-          w="100%"
-        >
-          <VisuallyHidden as="caption">장애 이력</VisuallyHidden>
-          <Box as="thead" bg="$subtle">
-            <Box as="tr" h="36px">
-              {COLUMNS.map((c, i) => (
-                <Box
-                  key={c.label || 'open'}
-                  as="th"
-                  p="0"
-                  pl={i === 0 ? '24px' : '12px'}
-                  pr={i === COLUMNS.length - 1 ? '24px' : '0'}
-                  scope="col"
-                  textAlign="left"
-                  w={c.w}
-                >
-                  {c.label ? (
-                    <Text
-                      color="$sub"
-                      typography="devup24Caption12SemiBold"
-                      whiteSpace="pre"
+    <>
+      <Box
+        bg="$surface"
+        border="solid 1px $borderDefault"
+        borderRadius="12px"
+        display={empty ? 'block' : ['none', null, 'block']}
+        overflow="hidden"
+      >
+        <Box display={['none', null, 'block']}>
+          <TableScroll second="96">
+            <Box
+              as="table"
+              borderCollapse="collapse"
+              minW="900px"
+              tableLayout="fixed"
+              w="100%"
+            >
+              <VisuallyHidden as="caption">장애 이력</VisuallyHidden>
+              <Box as="thead" bg="$subtle">
+                <Box as="tr" h="36px">
+                  {COLUMNS.map((c, i) => (
+                    <Box
+                      key={c.label || 'open'}
+                      as="th"
+                      p="0"
+                      pl={i === 0 ? '24px' : '12px'}
+                      pr={i === COLUMNS.length - 1 ? '24px' : '0'}
+                      scope="col"
+                      textAlign="left"
+                      w={c.w}
                     >
-                      {c.label}
-                    </Text>
-                  ) : (
-                    <VisuallyHidden>자세히</VisuallyHidden>
-                  )}
-                </Box>
-              ))}
-            </Box>
-          </Box>
-          <Box as="tbody">
-            {incidents.length === 0 && (
-              <Box as="tr" borderTop="solid 1px $borderDefault">
-                <Box as="td" colSpan={COLUMNS.length} p="0">
-                  <NoIncidents />
+                      {c.label ? (
+                        <Text
+                          color="$sub"
+                          typography="devup24Caption12SemiBold"
+                          whiteSpace="pre"
+                        >
+                          {c.label}
+                        </Text>
+                      ) : (
+                        <VisuallyHidden>자세히</VisuallyHidden>
+                      )}
+                    </Box>
+                  ))}
                 </Box>
               </Box>
-            )}
-            {incidents.map((i) => {
-              const open = !i.resolvedAt
-              return (
-                <Box
-                  key={i.id}
-                  _hover={{ bg: open ? undefined : '$subtle' }}
-                  as="tr"
-                  bg={open ? '$statusDownBg' : undefined}
-                  borderTop="solid 1px $borderDefault"
-                  h="52px"
-                  pos="relative"
-                  selectors={{
-                    '&:focus-within': {
-                      outline: '2px solid $ring',
-                      outlineOffset: '-2px',
-                    },
-                  }}
-                >
-                  <Box as="td" p="0" pl="24px">
-                    <IncidentBadge open={open} />
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    <Text
-                      as={Link}
-                      color="$title"
-                      display="block"
-                      outline="none"
-                      overflow="hidden"
-                      props={{ href: `/incidents/${i.id}` }}
+              <Box as="tbody">
+                {incidents.map((i) => {
+                  const open = !i.resolvedAt
+                  return (
+                    <Box
+                      key={i.id}
+                      _hover={{ bg: open ? undefined : '$subtle' }}
+                      as="tr"
+                      bg={open ? '$statusDownBg' : undefined}
+                      borderTop="solid 1px $borderDefault"
+                      h="52px"
+                      pos="relative"
                       selectors={{
-                        // The name is the row's link; its box covers the whole row.
-                        '&::after': {
-                          content: '""',
-                          inset: '0',
-                          pos: 'absolute',
+                        '&:focus-within': {
+                          outline: '2px solid $ring',
+                          outlineOffset: '-2px',
                         },
                       }}
-                      textDecoration="none"
-                      textOverflow="ellipsis"
-                      typography="devup24Body14SemiBold"
-                      whiteSpace="nowrap"
                     >
-                      {i.monitorName}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    <Text
-                      color="$textDefault"
-                      typography="devup24Body14Regular"
-                      whiteSpace="pre"
-                    >
-                      {dayTime(i.startedAt, timezone)}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    <Text
-                      color="$textDefault"
-                      typography="devup24Body14Regular"
-                      whiteSpace="pre"
-                    >
-                      {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '-'}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    <Text
-                      color={open ? '$statusDownFg' : '$textDefault'}
-                      typography={
-                        open ? 'devup24Body14SemiBold' : 'devup24Body14Regular'
-                      }
-                      whiteSpace="pre"
-                    >
-                      {open
-                        ? ongoingFor(i.startedAt, now)
-                        : duration(i.durationSeconds)}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    {/* One line with … ; the whole reason on hover (06 검수 19:01). */}
-                    <Text
-                      color="$textDefault"
-                      display="block"
-                      overflow="hidden"
-                      textOverflow="ellipsis"
-                      title={i.cause ?? '접속 실패'}
-                      typography="devup24Body14Regular"
-                      whiteSpace="nowrap"
-                    >
-                      {i.cause ?? '접속 실패'}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    <Text
-                      color="$textDefault"
-                      typography="devup24Body14Regular"
-                      whiteSpace="pre"
-                    >
-                      {`${i.alertsSent}건`}
-                    </Text>
-                  </Box>
-                  <Box as="td" p="0" pl="12px" pr="24px">
-                    <Flex>
-                      <Icon bg="$sub" name="caret-right" size="16px" />
-                    </Flex>
-                  </Box>
-                </Box>
-              )
-            })}
-          </Box>
+                      <Box as="td" p="0" pl="24px">
+                        <IncidentBadge open={open} />
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        <Text
+                          as={Link}
+                          color="$title"
+                          display="block"
+                          outline="none"
+                          overflow="hidden"
+                          props={{ href: `/incidents/${i.id}` }}
+                          selectors={{
+                            // The name is the row's link; its box covers the whole row.
+                            '&::after': {
+                              content: '""',
+                              inset: '0',
+                              pos: 'absolute',
+                            },
+                          }}
+                          textDecoration="none"
+                          textOverflow="ellipsis"
+                          typography="devup24Body14SemiBold"
+                          whiteSpace="nowrap"
+                        >
+                          {i.monitorName}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        <Text
+                          color="$textDefault"
+                          typography="devup24Body14Regular"
+                          whiteSpace="pre"
+                        >
+                          {dayTime(i.startedAt, timezone)}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        <Text
+                          color="$textDefault"
+                          typography="devup24Body14Regular"
+                          whiteSpace="pre"
+                        >
+                          {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '-'}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        <Text
+                          color={open ? '$statusDownFg' : '$textDefault'}
+                          typography={
+                            open
+                              ? 'devup24Body14SemiBold'
+                              : 'devup24Body14Regular'
+                          }
+                          whiteSpace="pre"
+                        >
+                          {open
+                            ? ongoingFor(i.startedAt, now)
+                            : duration(i.durationSeconds)}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        {/* One line with … ; the whole reason on hover (06 검수 19:01). */}
+                        <Text
+                          color="$textDefault"
+                          display="block"
+                          overflow="hidden"
+                          textOverflow="ellipsis"
+                          title={i.cause ?? '접속 실패'}
+                          typography="devup24Body14Regular"
+                          whiteSpace="nowrap"
+                        >
+                          {i.cause ?? '접속 실패'}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px">
+                        <Text
+                          color="$textDefault"
+                          typography="devup24Body14Regular"
+                          whiteSpace="pre"
+                        >
+                          {`${i.alertsSent}건`}
+                        </Text>
+                      </Box>
+                      <Box as="td" p="0" pl="12px" pr="24px">
+                        <Flex>
+                          <Icon bg="$sub" name="caret-right" size="16px" />
+                        </Flex>
+                      </Box>
+                    </Box>
+                  )
+                })}
+              </Box>
+            </Box>
+          </TableScroll>
         </Box>
-      </TableScroll>
-    </Box>
+        {empty && (
+          <Box borderTop={['none', null, 'solid 1px $borderDefault']}>
+            <NoIncidents />
+          </Box>
+        )}
+      </Box>
+      {/* 768 미만 (명세 32:26393): a card an outage; the whole card opens 장애 상세. */}
+      {!empty && (
+        <VStack
+          aria-label="장애 이력"
+          as="ul"
+          display={['flex', null, 'none']}
+          gap="8px"
+          listStyle="none"
+          m="0"
+          p="0"
+        >
+          {incidents.map((i) => {
+            const open = !i.resolvedAt
+            return (
+              <Box key={i.id} as="li">
+                <ListCard
+                  badge={<IncidentBadge open={open} />}
+                  facts={[
+                    [
+                      '지속 시간',
+                      open
+                        ? ongoingFor(i.startedAt, now)
+                        : duration(i.durationSeconds),
+                    ],
+                    ['보낸 알림', `${i.alertsSent}건`],
+                    ['첫 실패 이유', i.cause ?? '접속 실패'],
+                  ]}
+                  href={`/incidents/${i.id}`}
+                  // An ongoing one says when it began, as the 장애 띠 does (00:28부터).
+                  sub={
+                    i.resolvedAt
+                      ? `${dayTime(i.startedAt, timezone)} ~ ${dayTime(i.resolvedAt, timezone)}`
+                      : `${dayTime(i.startedAt, timezone)}부터`
+                  }
+                  title={i.monitorName}
+                />
+              </Box>
+            )
+          })}
+        </VStack>
+      )}
+    </>
   )
 }

@@ -1,7 +1,9 @@
-import { Center, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { ListCard } from '@/components/common/ListCard'
+import { ResultMark } from '@/components/incidents/ResultMark'
 import { MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { eventTime } from '@/lib/timezone'
 
@@ -101,6 +103,97 @@ export function MobileRecentChecks({
       </Flex>
     )
   }
+  // 확인 기록 더 보기 / 신호 기록 더 보기: ten more each press, the page keeping its place.
+  const moreLink = (alone: boolean) =>
+    total > rows.length && (
+      <Center
+        _active={{ bg: '$pressed' }}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
+        _hover={{ bg: '$subtle' }}
+        as={Link}
+        bg={alone ? '$surface' : undefined}
+        border={alone ? 'solid 1px $borderDefault' : undefined}
+        borderRadius={alone ? '12px' : undefined}
+        borderTop="solid 1px $borderDefault"
+        gap="4px"
+        h="48px"
+        props={{
+          href: `/monitors/${monitorId}?more=${more + 1}`,
+          scroll: false,
+        }}
+        px="16px"
+        textDecoration="none"
+      >
+        <Text color="$link" typography="devup24Body14SemiBold">
+          {job ? '신호 기록 더 보기' : '확인 기록 더 보기'}
+        </Text>
+        <Icon bg="$link" name="caret-down" size="16px" />
+      </Center>
+    )
+  // 04-3 on the phone had no design: 신호 기록 as the list cards (명세 32:26393, 검수 02:23) —
+  // 1줄 시각 and 결과, 2줄 소요 시간, 3줄 내용.
+  function card(item: HistoryData['items'][number]) {
+    return (
+      <Box key={item.checkedAt} as="li">
+        <ListCard
+          badge={<ResultMark ok={item.ok} />}
+          note={item.text === '-' ? undefined : item.text}
+          sub={
+            item.durationSeconds == null
+              ? '소요 시간 -'
+              : `소요 ${duration(item.durationSeconds)}`
+          }
+          title={eventTime(item.checkedAt, timezone, now)}
+        />
+      </Box>
+    )
+  }
+  if (job)
+    return (
+      <VStack gap="12px">
+        <Text
+          as="h3"
+          color="$title"
+          m="0"
+          typography="devup24Heading16SemiBold"
+        >
+          신호 기록
+        </Text>
+        {rows.length === 0 ? (
+          <Text
+            bg="$surface"
+            border="solid 1px $borderDefault"
+            borderRadius="12px"
+            color="$sub"
+            px="16px"
+            py="16px"
+            textAlign="center"
+            typography="devup24Body14Regular"
+          >
+            아직 신호 기록이 없습니다.
+          </Text>
+        ) : (
+          <VStack
+            aria-label="신호 기록"
+            as="ul"
+            gap="8px"
+            listStyle="none"
+            m="0"
+            p="0"
+          >
+            {rows.slice(0, MOBILE_ROWS).map(card)}
+            {added.map((batch, page) => (
+              <Box key={page} as="li" data-motion="grow">
+                <VStack as="ul" gap="8px" listStyle="none" m="0" p="0">
+                  {batch.map(card)}
+                </VStack>
+              </Box>
+            ))}
+          </VStack>
+        )}
+        {moreLink(true)}
+      </VStack>
+    )
   return (
     <VStack
       bg="$surface"
@@ -116,7 +209,7 @@ export function MobileRecentChecks({
         py="14px"
         typography="devup24Heading16SemiBold"
       >
-        {job ? '신호 기록' : '최근 확인'}
+        최근 확인
       </Text>
       {rows.length === 0 && (
         <Text
@@ -127,7 +220,7 @@ export function MobileRecentChecks({
           textAlign="center"
           typography="devup24Body14Regular"
         >
-          {job ? '아직 신호 기록이 없습니다.' : '아직 확인 기록이 없습니다.'}
+          아직 확인 기록이 없습니다.
         </Text>
       )}
       {rows.slice(0, MOBILE_ROWS).map(row)}
@@ -136,28 +229,7 @@ export function MobileRecentChecks({
           {batch.map(row)}
         </VStack>
       ))}
-      {total > rows.length && (
-        <Center
-          _active={{ bg: '$pressed' }}
-          _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
-          _hover={{ bg: '$subtle' }}
-          as={Link}
-          borderTop="solid 1px $borderDefault"
-          gap="4px"
-          h="48px"
-          props={{
-            href: `/monitors/${monitorId}?more=${more + 1}`,
-            scroll: false,
-          }}
-          px="16px"
-          textDecoration="none"
-        >
-          <Text color="$link" typography="devup24Body14SemiBold">
-            {job ? '신호 기록 더 보기' : '확인 기록 더 보기'}
-          </Text>
-          <Icon bg="$link" name="caret-down" size="16px" />
-        </Center>
-      )}
+      {moreLink(false)}
     </VStack>
   )
 }

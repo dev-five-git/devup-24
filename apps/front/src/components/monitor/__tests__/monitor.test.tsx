@@ -1123,9 +1123,50 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     expect(list(1, 14).querySelector('a')).toBeNull()
     const job = list(0, 16, true)
     expect(job.querySelector('h3')?.textContent).toBe('신호 기록')
-    // A batch job's success shows its message, not a response time.
-    expect(job.textContent).toContain('14:13성공응답 코드 200')
+    // 04-3 on the phone (명세 32:26393): a card each — 시각 and 결과, 소요 시간, 내용.
+    const cards = [...job.querySelectorAll('ul[aria-label="신호 기록"] > li')]
+    expect(cards).toHaveLength(4)
+    expect(cards[1].textContent).toBe('14:13소요 시간 -성공응답 코드 200')
     expect(job.querySelector('a')?.textContent).toBe('신호 기록 더 보기')
+    // The ten a press adds come as one block that opens downward.
+    const jobMore = list(1, 16, true)
+    const added = jobMore.querySelector('[data-motion="grow"]')
+    expect(added?.querySelectorAll('li')).toHaveLength(10)
+  })
+
+  it('shows a batch job with no signals yet, and how long one ran', () => {
+    const empty = render(
+      <MobileRecentChecks
+        items={[]}
+        job
+        monitorId={8}
+        more={0}
+        now={NOW}
+        timezone={TZ}
+        total={0}
+      />,
+    ).container
+    expect(empty.textContent).toBe('신호 기록아직 신호 기록이 없습니다.')
+    const ran = render(
+      <MobileRecentChecks
+        items={[
+          {
+            checkedAt: NOW.toISOString(),
+            durationSeconds: 60,
+            latencyMs: null,
+            ok: true,
+            text: '-',
+          },
+        ]}
+        job
+        monitorId={8}
+        more={0}
+        now={NOW}
+        timezone={TZ}
+        total={1}
+      />,
+    ).container
+    expect(ran.querySelector('li')?.textContent).toBe('14:14소요 1분성공')
   })
 
   it('says how long a batch job ran when it sent no message (04-M)', () => {

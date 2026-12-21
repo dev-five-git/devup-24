@@ -1,5 +1,6 @@
 import { Box, Text } from '@devup-ui/react'
 
+import { ListCard } from '@/components/common/ListCard'
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { type DeliveryLine, deliveryText, rowTime } from '@/lib/incident-text'
 
@@ -56,7 +57,22 @@ export function IncidentDeliveries({
       </Text>
     ) : undefined
   return (
-    <DetailTable columns={COLUMNS} empty={empty} title="보낸 알림">
+    <DetailTable
+      cards={(deliveries ?? []).map((d, n) => (
+        // 1줄 채널 and 결과, 2줄 시각, 3줄 내용 (명세 32:26393).
+        <Box key={`${d.sentAt}-${n}`} as="li">
+          <ListCard
+            badge={<ResultMark ok={d.success} />}
+            note={deliveryText(d, monitorName, length)}
+            sub={rowTime(d.sentAt, startedAt, timezone)}
+            title={d.channelName ?? '지운 채널'}
+          />
+        </Box>
+      ))}
+      columns={COLUMNS}
+      empty={empty}
+      title="보낸 알림"
+    >
       {(deliveries ?? []).map((d, n) => (
         <Box
           key={`${d.sentAt}-${n}`}

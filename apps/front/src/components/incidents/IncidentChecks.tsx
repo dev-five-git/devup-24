@@ -1,5 +1,6 @@
 import { Box, Text } from '@devup-ui/react'
 
+import { ListCard } from '@/components/common/ListCard'
 import { latencyLabel } from '@/components/dashboard/rowText'
 import { type CheckLine, checkText, rowTime } from '@/lib/incident-text'
 
@@ -35,6 +36,25 @@ export function IncidentChecks({
 }) {
   return (
     <DetailTable
+      cards={checks.map((c) =>
+        c.skipped ? (
+          <Box key={`gap-${c.checkedAt}`} as="li" py="4px" textAlign="center">
+            <Text color="$sub" typography="devup24Caption12Medium">
+              {`이 사이 확인 ${c.skipped}번은 생략했습니다`}
+            </Text>
+          </Box>
+        ) : (
+          // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393).
+          <Box key={c.checkedAt} as="li">
+            <ListCard
+              badge={<ResultMark ok={c.ok} />}
+              note={checkText(c)}
+              sub={`응답 시간 ${c.ok ? latencyLabel(c.latencyMs ?? null) : '-'}`}
+              title={rowTime(c.checkedAt, startedAt, timezone)}
+            />
+          </Box>
+        ),
+      )}
       columns={COLUMNS}
       empty={
         checks.length === 0 && (

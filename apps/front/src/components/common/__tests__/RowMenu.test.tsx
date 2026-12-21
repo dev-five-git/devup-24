@@ -1,6 +1,8 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { act, fireEvent, render, screen } from 'bun-test-env-dom'
 
+import { ActionSheet } from '../ActionSheet'
+import { ListCard } from '../ListCard'
 import { type RowAction, RowMenu } from '../RowMenu'
 import { TableScroll } from '../TableScroll'
 
@@ -99,6 +101,45 @@ describe('RowMenu', () => {
     expect(link.getAttribute('href')).toBe('/channels?edit=1')
     fireEvent.click(link)
     expect(isOpen()).toBe(false)
+  })
+})
+
+describe('ActionSheet and ListCard (under 768)', () => {
+  it('opens the card actions from the bottom and closes outside or on a link', () => {
+    const onDelete = mock(() => {})
+    const { container } = render(
+      <ListCard
+        facts={[['서비스', '3개']]}
+        menu={
+          <ActionSheet actions={actions(undefined, onDelete)} label="Slack" />
+        }
+        sub="Slack"
+        title="Slack"
+      />,
+    )
+    const sheet = container.querySelector('dialog') as HTMLDialogElement
+    fireEvent.click(more())
+    expect(sheet.open).toBe(true)
+    fireEvent.click(screen.getByText('수정'))
+    expect(sheet.open).toBe(false)
+    fireEvent.click(more())
+    fireEvent.click(sheet.querySelector('div') as HTMLElement)
+    expect(sheet.open).toBe(true)
+    fireEvent.click(sheet)
+    expect(sheet.open).toBe(false)
+    fireEvent.click(more())
+    fireEvent.click(screen.getByText('삭제'))
+    expect(onDelete).toHaveBeenCalledTimes(1)
+    expect(sheet.open).toBe(false)
+  })
+
+  it('makes the whole card one link when it opens a screen', () => {
+    const { container } = render(
+      <ListCard href="/incidents/3" note="시간 초과 10초" title="결제 API" />,
+    )
+    const link = container.querySelector('a') as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('/incidents/3')
+    expect(link.textContent).toBe('결제 API시간 초과 10초')
   })
 })
 
