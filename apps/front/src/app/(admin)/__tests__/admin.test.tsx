@@ -11,7 +11,6 @@ import {
 import { render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/dashboard/__tests__/fixtures'
-import { AdminHeader, PAGE_TITLE_ID } from '@/components/layout/AdminHeader'
 
 import { stableIds } from '../../../../test-preload'
 
@@ -31,6 +30,10 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({ refresh: () => undefined }),
 }))
 
+// After the mocks: AdminHeader → AccountMenu → account.ts needs next/navigation, which only
+// exists mocked (a static import ran first and failed when this file ran alone, as on CI).
+const { AdminHeader, PAGE_TITLE_ID } =
+  await import('@/components/layout/AdminHeader')
 const { default: AdminLayout } = await import('../layout')
 const { default: DashboardPage } = await import('../page')
 const { loadDashboard } = await import('@/lib/dashboard')
