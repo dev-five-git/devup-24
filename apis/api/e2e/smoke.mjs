@@ -450,6 +450,32 @@ check('change password', r.status === 200 && r.json.ok, r.json)
 r = await call('GET', '/api/auth/me')
 check('current session kept after change', r.status === 200, r.json)
 
+async function loginCookie(remember) {
+  const res = await fetch(base + '/api/auth/login', {
+    body: JSON.stringify({
+      password: 'devup24-new-pass',
+      remember,
+      username: 'admin',
+    }),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  })
+  return res.headers.get('set-cookie') ?? ''
+}
+const remembered = await loginCookie(true)
+check(
+  'remember keeps the session 7 days',
+  remembered.includes('Max-Age=604800'),
+  remembered,
+)
+const browserOnly = await loginCookie(false)
+check(
+  'without remember the cookie ends with the browser',
+  browserOnly.startsWith('devup24_session=') &&
+    !browserOnly.includes('Max-Age'),
+  browserOnly,
+)
+
 const saved = cookie
 r = await call('POST', '/api/auth/logout')
 check('logout clears session', r.status === 200, r.json)
@@ -464,12 +490,20 @@ for (let i = 1; i <= 4; i++) {
     password: 'wrong',
   })
 }
-check('4th failure still 401', r.status === 401, r.json)
+check(
+  '4th failure still 401 with one try left',
+  r.status === 401 && r.json.attemptsLeft === 1,
+  r.json,
+)
 r = await call('POST', '/api/auth/login', {
   username: 'admin',
   password: 'wrong',
 })
-check('5th failure locks', r.status === 423, r.json)
+check(
+  '5th failure locks for 15 minutes',
+  r.status === 423 && r.json.retryAfterSeconds === 900,
+  r.json,
+)
 r = await call('POST', '/api/auth/login', {
   username: 'admin',
   password: 'devup24-pass!',

@@ -26,6 +26,8 @@ pub struct SetupStatus {
     pub locked_until: Option<DateTime<FixedOffset>>,
     /// Server command that prints a new setup code.
     pub setup_code_command: String,
+    /// Server command that prints a temporary password; append the username (SCR-02-6).
+    pub reset_password_command: String,
 }
 
 /// Minutes the code form stays locked after MAX_FAILED_ATTEMPTS wrong codes.
@@ -48,6 +50,14 @@ pub fn setup_code_command(in_container: bool) -> String {
         "docker exec devup24 devup24 setup-code".to_string()
     } else {
         "devup24 setup-code".to_string()
+    }
+}
+
+pub fn reset_password_command(in_container: bool) -> String {
+    if in_container {
+        "docker exec -it devup24 devup24 reset-password".to_string()
+    } else {
+        "devup24 reset-password".to_string()
     }
 }
 
@@ -88,6 +98,7 @@ pub const DEFAULT_CUSTOMER_NAME: &str = "기본";
 #[vespera::route(get, tags = ["setup"])]
 pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     let needs_setup = !auth::admin_exists(&state.db).await?;
+    let in_container = std::path::Path::new("/.dockerenv").exists();
     let locked = if needs_setup {
         app_setting::Entity::find_by_id(SETUP_KEY.to_string())
             .one(&state.db)
@@ -99,7 +110,8 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     Ok(Json(SetupStatus {
         needs_setup,
         locked_until: locked,
-        setup_code_command: setup_code_command(std::path::Path::new("/.dockerenv").exists()),
+        setup_code_command: setup_code_command(in_container),
+        reset_password_command: reset_password_command(in_container),
     }))
 }
 
@@ -232,11 +244,15 @@ pub async fn complete(
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
-    let token = auth::create_session(&state.db, admin.id, ua).await?;
+    let token = auth::create_session(&state.db, admin.id, ua, auth::SessionLength::Browser).await?;
     let mut out = HeaderMap::new();
     out.insert(
         header::SET_COOKIE,
-        auth::session_cookie(&token, state.config.secure_cookies),
+        auth::session_cookie(
+            &token,
+            state.config.secure_cookies,
+            auth::SessionLength::Browser,
+        ),
     );
     Ok((
         out,
@@ -249,7 +265,7 @@ pub async fn complete(
 
 #[cfg(test)]
 mod tests {
-    use super::{locked_until, setup_code_command, valid_username};
+    use super::{locked_until, reset_password_command, setup_code_command, valid_username};
     use chrono::{Duration, Utc};
 
     #[test]
@@ -270,6 +286,11 @@ mod tests {
             "docker exec devup24 devup24 setup-code"
         );
         assert_eq!(setup_code_command(false), "devup24 setup-code");
+        assert_eq!(
+            reset_password_command(true),
+            "docker exec -it devup24 devup24 reset-password"
+        );
+        assert_eq!(reset_password_command(false), "devup24 reset-password");
     }
 
     #[test]

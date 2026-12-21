@@ -15,6 +15,12 @@ pub struct ApiError {
     pub code: String,
     /// Korean message that can be shown to the user as is.
     pub message: String,
+    /// Tries left before a lock (wrong login or setup code).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub attempts_left: Option<i32>,
+    /// Seconds until a lock ends.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retry_after_seconds: Option<i64>,
 }
 
 pub type ApiResult<T> = Result<Json<T>, ApiError>;
@@ -25,7 +31,19 @@ impl ApiError {
             status: status.as_u16(),
             code: code.to_string(),
             message: message.into(),
+            attempts_left: None,
+            retry_after_seconds: None,
         }
+    }
+
+    pub fn with_attempts_left(mut self, left: i32) -> Self {
+        self.attempts_left = Some(left);
+        self
+    }
+
+    pub fn with_retry_after(mut self, seconds: i64) -> Self {
+        self.retry_after_seconds = Some(seconds.max(1));
+        self
     }
 
     pub fn invalid(message: impl Into<String>) -> Self {

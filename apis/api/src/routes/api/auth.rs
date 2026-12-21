@@ -10,7 +10,7 @@ use vespera::axum::extract::State;
 use vespera::axum::http::{HeaderMap, StatusCode, header};
 use vespera::axum::{Extension, Json};
 
-use crate::auth::{self, CurrentAdmin, LOCK_MINUTES, MAX_FAILED_ATTEMPTS};
+use crate::auth::{self, CurrentAdmin, LOCK_MINUTES, MAX_FAILED_ATTEMPTS, SessionLength};
 use crate::error::{ApiError, ApiResult};
 use crate::models::{admin_session, admin_user};
 use crate::utils::AppState;
@@ -29,6 +29,9 @@ pub struct LoginRequest {
     pub username: String,
     #[garde(length(chars, min = 1, max = 128))]
     pub password: String,
+    /// "로그인 유지 (7일)". Without it the session ends with the browser.
+    #[garde(skip)]
+    pub remember: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -37,25 +40,28 @@ pub struct Ack {
     pub ok: bool,
 }
 
+/// SCR-02-2 copy.
 fn wrong_credentials(left: i32) -> ApiError {
     ApiError::new(
         StatusCode::UNAUTHORIZED,
         "wrong_credentials",
         format!(
-            "아이디나 비밀번호가 맞지 않습니다. {left}번 더 틀리면 {LOCK_MINUTES}분 동안 잠깁니다"
+            "아이디 또는 비밀번호가 맞지 않습니다. 남은 시도 {left}번. {MAX_FAILED_ATTEMPTS}번 틀리면 {LOCK_MINUTES}분 동안 잠깁니다."
         ),
     )
+    .with_attempts_left(left)
 }
 
-fn locked(minutes: i64) -> ApiError {
+/// SCR-02-3 copy.
+fn locked(seconds: i64) -> ApiError {
     ApiError::new(
         StatusCode::LOCKED,
         "login_locked",
         format!(
-            "5번 틀려 잠겼습니다. {}분 뒤에 다시 시도해 주세요",
-            minutes.max(1)
+            "비밀번호를 {MAX_FAILED_ATTEMPTS}번 틀려 {LOCK_MINUTES}분 동안 로그인을 막았습니다."
         ),
     )
+    .with_retry_after(seconds)
 }
 
 #[vespera::route(post, path = "/login", tags = ["auth"], error_status = [401, 422, 423])]
@@ -76,7 +82,7 @@ pub async fn login(
     if let Some(until) = user.locked_until.map(|t| t.with_timezone(&Utc))
         && until > now
     {
-        return Err(locked((until - now).num_minutes() + 1));
+        return Err(locked((until - now).num_seconds()));
     }
     if !auth::verify_password(&req.password, &user.password_hash) {
         let failed = user.failed_login_count + 1;
@@ -85,7 +91,7 @@ pub async fn login(
             am.failed_login_count = Set(0);
             am.locked_until = Set(Some((now + Duration::minutes(LOCK_MINUTES)).fixed_offset()));
             am.update(&state.db).await?;
-            return Err(locked(LOCK_MINUTES));
+            return Err(locked(LOCK_MINUTES * 60));
         }
         am.failed_login_count = Set(failed);
         am.update(&state.db).await?;
@@ -102,11 +108,16 @@ pub async fn login(
         .get(header::USER_AGENT)
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
-    let token = auth::create_session(&state.db, id, ua).await?;
+    let length = if req.remember.unwrap_or(false) {
+        SessionLength::Remembered
+    } else {
+        SessionLength::Browser
+    };
+    let token = auth::create_session(&state.db, id, ua, length).await?;
     let mut out = HeaderMap::new();
     out.insert(
         header::SET_COOKIE,
-        auth::session_cookie(&token, state.config.secure_cookies),
+        auth::session_cookie(&token, state.config.secure_cookies, length),
     );
     Ok((out, Json(MeResponse { id, username })))
 }

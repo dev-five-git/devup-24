@@ -2722,6 +2722,11 @@
       "ApiError": {
         "type": "object",
         "properties": {
+          "attemptsLeft": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tries left before a lock (wrong login or setup code)."
+          },
           "code": {
             "type": "string",
             "description": "Stable machine-readable code, e.g. \"not_found\", \"invalid_input\"."
@@ -2729,6 +2734,11 @@
           "message": {
             "type": "string",
             "description": "Korean message that can be shown to the user as is."
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds until a lock ends."
           }
         },
         "required": [
@@ -3340,6 +3350,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "remember": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "\"로그인 유지 (7일)\". Without it the session ends with the browser."
           },
           "username": {
             "type": "string",
@@ -4514,6 +4531,10 @@
           "needsSetup": {
             "type": "boolean"
           },
+          "resetPasswordCommand": {
+            "type": "string",
+            "description": "Server command that prints a temporary password; append the username (SCR-02-6)."
+          },
           "setupCodeCommand": {
             "type": "string",
             "description": "Server command that prints a new setup code."
@@ -4522,7 +4543,8 @@
         "required": [
           "needsSetup",
           "lockedUntil",
-          "setupCodeCommand"
+          "setupCodeCommand",
+          "resetPasswordCommand"
         ]
       },
       "SmtpInput": {

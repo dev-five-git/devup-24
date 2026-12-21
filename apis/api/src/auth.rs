@@ -20,7 +20,32 @@ use crate::models::{admin_session, admin_user, app_setting};
 use crate::utils::AppState;
 
 pub const SESSION_COOKIE: &str = "devup24_session";
-pub const SESSION_DAYS: i64 = 30;
+/// "로그인 유지 (7일)" (SCR-02).
+pub const REMEMBER_DAYS: i64 = 7;
+/// Without "로그인 유지" the cookie ends with the browser; the server stops it after this.
+pub const BROWSER_SESSION_HOURS: i64 = 24;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SessionLength {
+    Remembered,
+    Browser,
+}
+
+impl SessionLength {
+    pub fn duration(self) -> Duration {
+        match self {
+            Self::Remembered => Duration::days(REMEMBER_DAYS),
+            Self::Browser => Duration::hours(BROWSER_SESSION_HOURS),
+        }
+    }
+
+    fn max_age(self) -> Option<i64> {
+        match self {
+            Self::Remembered => Some(REMEMBER_DAYS * 24 * 3600),
+            Self::Browser => None,
+        }
+    }
+}
 pub const MAX_FAILED_ATTEMPTS: i32 = 5;
 pub const LOCK_MINUTES: i64 = 15;
 pub const SETUP_KEY: &str = "setup";
@@ -116,12 +141,14 @@ pub fn session_token(headers: &HeaderMap) -> Option<String> {
         .filter(|v| v.len() == 64)
 }
 
-pub fn session_cookie(token: &str, secure: bool) -> HeaderValue {
+pub fn session_cookie(token: &str, secure: bool, length: SessionLength) -> HeaderValue {
     let secure = if secure { "; Secure" } else { "" };
-    let value = format!(
-        "{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={}{secure}",
-        SESSION_DAYS * 24 * 3600
-    );
+    let max_age = length
+        .max_age()
+        .map(|s| format!("; Max-Age={s}"))
+        .unwrap_or_default();
+    let value =
+        format!("{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax{max_age}{secure}");
     HeaderValue::from_str(&value).expect("cookie is ASCII")
 }
 
@@ -138,13 +165,14 @@ pub async fn create_session(
     db: &DatabaseConnection,
     admin_id: i32,
     user_agent: Option<String>,
+    length: SessionLength,
 ) -> Result<String, ApiError> {
     let token = random_token();
     let now = Utc::now();
     admin_session::ActiveModel {
         admin_user_id: Set(admin_id),
         token_hash: Set(sha256_hex(&token)),
-        expires_at: Set((now + Duration::days(SESSION_DAYS)).fixed_offset()),
+        expires_at: Set((now + length.duration()).fixed_offset()),
         last_seen_at: Set(now.fixed_offset()),
         user_agent: Set(user_agent),
         created_at: Set(now.fixed_offset()),
