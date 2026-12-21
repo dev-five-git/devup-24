@@ -2685,6 +2685,37 @@
         }
       }
     },
+    "/api/system/warnings": {
+      "get": {
+        "operationId": "warnings",
+        "tags": [
+          "system"
+        ],
+        "summary": "SCR-03-8: the two warnings above the dashboard.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemWarnings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "health",
@@ -3097,6 +3128,48 @@
           "sentAt"
         ]
       },
+      "DeliveryWarning": {
+        "type": "object",
+        "properties": {
+          "alertAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When that alert was raised."
+          },
+          "channelKind": {
+            "description": "The most recent of them.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationKind"
+              }
+            ]
+          },
+          "channelName": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Alerts whose three attempts all failed, on channels that have not sent since.",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "otherChannels": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "Other channels with such failures (\"Slack #장애알림 외 1곳\").",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "count",
+          "channelKind",
+          "channelName",
+          "otherChannels",
+          "alertAt"
+        ]
+      },
       "DnsRecordType": {
         "type": "string",
         "enum": [
@@ -3116,7 +3189,7 @@
             "format": "int64"
           },
           "kind": {
-            "$ref": "#/components/schemas/MonitorEventKind"
+            "$ref": "#/components/schemas/EventKind"
           },
           "message": {
             "type": [
@@ -3125,11 +3198,16 @@
             ]
           },
           "monitorId": {
-            "type": "integer",
-            "format": "int32"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "null for events of the monitoring server itself (감시 서버 연결 회복)."
           },
           "monitorName": {
-            "type": "string"
+            "type": "string",
+            "description": "The monitor's name, or \"감시 서버\" for events of the monitoring server itself."
           },
           "occurredAt": {
             "type": "string",
@@ -3143,6 +3221,20 @@
           "kind",
           "message",
           "occurredAt"
+        ]
+      },
+      "EventKind": {
+        "type": "string",
+        "description": "What happened: a monitor's events and Devup24's own (감시 서버 연결 회복).",
+        "enum": [
+          "down",
+          "up",
+          "paused",
+          "resumed",
+          "certExpiring",
+          "heartbeat",
+          "probeOutage",
+          "probeRecovered"
         ]
       },
       "EventsQuery": {
@@ -3168,6 +3260,31 @@
         "required": [
           "customerId",
           "limit"
+        ]
+      },
+      "FailedTarget": {
+        "type": "object",
+        "properties": {
+          "failedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "failedAt",
+          "reason"
         ]
       },
       "GeneralInput": {
@@ -4287,6 +4404,41 @@
           "newPassword"
         ]
       },
+      "ProbeWarning": {
+        "type": "object",
+        "properties": {
+          "failed": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "monitors": {
+            "type": "array",
+            "description": "[자세히] window: name, 실패 시각, 이유.",
+            "items": {
+              "$ref": "#/components/schemas/FailedTarget"
+            }
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the external monitors began failing together."
+          },
+          "total": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0,
+            "maximum": 4294967295
+          }
+        },
+        "required": [
+          "since",
+          "failed",
+          "total",
+          "monitors"
+        ]
+      },
       "PublicMonitor": {
         "type": "object",
         "properties": {
@@ -4876,6 +5028,44 @@
           "customerId"
         ]
       },
+      "SystemEventKind": {
+        "type": "string",
+        "enum": [
+          "probeOutage",
+          "probeRecovered"
+        ]
+      },
+      "SystemWarnings": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "description": "알림 N건을 보내지 못했습니다 (orange): null when every alert got through.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "probe": {
+            "description": "감시 서버의 인터넷 연결을 확인해 주세요 (red): null when the connection looks fine.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProbeWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "probe",
+          "delivery"
+        ]
+      },
       "TestResult": {
         "type": "object",
         "properties": {
@@ -4989,6 +5179,9 @@
     },
     {
       "name": "status-pages"
+    },
+    {
+      "name": "system"
     }
   ]
 }

@@ -1,4 +1,6 @@
 //! Alert delivery to Slack, JANDI and e-mail, with a notification_log row per attempt.
+//! A failed alert is sent again one and five minutes later (FR-025); the third failure is
+//! what the dashboard reports as 알림 발송 실패 (SCR-03-8).
 
 use chrono::{DateTime, FixedOffset, Utc};
 use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set};
@@ -12,10 +14,45 @@ use crate::services::settings::{self, SMTP_KEY, SmtpSecurity, SmtpSettings};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlertKind {
     Down,
-    Up { down_for: chrono::Duration },
-    Renotify { down_for: chrono::Duration },
-    CertExpiring { days_left: i64 },
+    Up {
+        down_for: chrono::Duration,
+    },
+    Renotify {
+        down_for: chrono::Duration,
+    },
+    CertExpiring {
+        days_left: i64,
+    },
     Test,
+    /// 감시 서버 인터넷 이상 (SCR-03-8): sent instead of one alert per failing target.
+    ProbeOutage {
+        since: DateTime<Utc>,
+        failed: usize,
+        total: usize,
+    },
+}
+
+/// The third attempt (first send, then one and five minutes later) is the last.
+pub const FINAL_ATTEMPT: i16 = 3;
+
+/// Seconds after the first attempt at which a failed alert is sent again: 1분 뒤, 5분 뒤.
+/// DEVUP24_NOTIFY_RETRY_SECONDS="60,300" (two numbers) shortens them for local testing.
+pub fn retry_offsets() -> [u64; 2] {
+    std::env::var("DEVUP24_NOTIFY_RETRY_SECONDS")
+        .ok()
+        .and_then(|v| parse_offsets(&v))
+        .unwrap_or([60, 300])
+}
+
+fn parse_offsets(v: &str) -> Option<[u64; 2]> {
+    let parts: Vec<u64> = v
+        .split(',')
+        .map(|s| s.trim().parse().ok())
+        .collect::<Option<Vec<u64>>>()?;
+    match parts[..] {
+        [a, b] if a <= b => Some([a, b]),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -54,6 +91,31 @@ impl Alert {
             AlertKind::Renotify { .. } => NotificationEvent::Renotify,
             AlertKind::CertExpiring { .. } => NotificationEvent::CertExpiring,
             AlertKind::Test => NotificationEvent::Test,
+            // The log has no event of its own for it (an enum value would rebuild the table on
+            // SQLite); system_kind tells the two apart.
+            AlertKind::ProbeOutage { .. } => NotificationEvent::Down,
+        }
+    }
+
+    /// notification_log.system_kind: set when the alert is about Devup24 itself.
+    fn system_kind(&self) -> Option<String> {
+        matches!(self.kind, AlertKind::ProbeOutage { .. }).then(|| "probe_outage".to_string())
+    }
+
+    /// 감시 서버 인터넷 이상: one warning, not tied to a monitor.
+    pub fn probe_outage(since: DateTime<Utc>, failed: usize, total: usize) -> Self {
+        Self {
+            kind: AlertKind::ProbeOutage {
+                since,
+                failed,
+                total,
+            },
+            monitor_id: None,
+            monitor_name: "감시 서버".to_string(),
+            target: None,
+            message: None,
+            incident_id: None,
+            at: Utc::now(),
         }
     }
 }
@@ -64,6 +126,11 @@ pub struct Text {
     pub title: String,
     pub lines: Vec<String>,
     pub color: &'static str,
+}
+
+fn kst_time(at: DateTime<Utc>) -> String {
+    let offset = FixedOffset::east_opt(9 * 3600).expect("valid offset");
+    at.with_timezone(&offset).format("%H:%M").to_string()
 }
 
 fn kst(at: DateTime<Utc>) -> String {
@@ -127,6 +194,21 @@ pub fn render(alert: &Alert) -> Text {
             lines.push("알림 채널 설정이 맞는지 확인하는 시험 알림입니다.".to_string());
             ("[시험] Devup24 알림".to_string(), "#552AFF")
         }
+        AlertKind::ProbeOutage {
+            since,
+            failed,
+            total,
+        } => {
+            lines.push(format!(
+                "{}부터 외부 대상 {total}개 중 {failed}개가 함께 실패했습니다.",
+                kst_time(*since)
+            ));
+            lines.push("대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.".to_string());
+            (
+                "[경고] 감시 서버의 인터넷 연결을 확인해 주세요".to_string(),
+                "#E5484D",
+            )
+        }
     };
     Text {
         title,
@@ -155,6 +237,8 @@ fn webhook_url(config: &Value) -> Result<&str, String> {
         .ok_or_else(|| "웹훅 주소가 없거나 https://로 시작하지 않습니다".to_string())
 }
 
+/// Cheap to clone: the HTTP client and the pool are shared.
+#[derive(Clone)]
 pub struct Notifier {
     http: reqwest::Client,
     db: DatabaseConnection,
@@ -296,6 +380,71 @@ impl Notifier {
         }
     }
 
+    /// One attempt, recorded with its number and the time the alert was raised.
+    async fn attempt(
+        &self,
+        channel: &notification_channel::Model,
+        alert: &Alert,
+        attempt: i16,
+    ) -> bool {
+        let result = self.send(channel, alert).await;
+        let ok = result.is_ok();
+        let log = notification_log::ActiveModel {
+            channel_id: Set(Some(channel.id)),
+            monitor_id: Set(alert.monitor_id),
+            incident_id: Set(alert.incident_id),
+            event: Set(alert.event()),
+            success: Set(ok),
+            error: Set(result.err()),
+            sent_at: Set(Utc::now().fixed_offset()),
+            attempt: Set(Some(attempt)),
+            alert_at: Set(Some(alert.at.fixed_offset())),
+            system_kind: Set(alert.system_kind()),
+            ..Default::default()
+        };
+        if let Err(e) = log.insert(&self.db).await {
+            eprintln!("[notify] log insert failed: {e}");
+        }
+        ok
+    }
+
+    /// Sends now; a failure is sent again 1 and 5 minutes later in the background.
+    async fn deliver(&self, channels: Vec<notification_channel::Model>, alert: &Alert) {
+        for channel in channels {
+            if self.attempt(&channel, alert, 1).await || alert.kind == AlertKind::Test {
+                continue;
+            }
+            let notifier = self.clone();
+            let alert = alert.clone();
+            tokio::spawn(async move { notifier.retry(&channel, &alert).await });
+        }
+    }
+
+    async fn retry(&self, channel: &notification_channel::Model, alert: &Alert) {
+        let mut waited = 0;
+        for (attempt, offset) in (2..=FINAL_ATTEMPT).zip(retry_offsets()) {
+            tokio::time::sleep(std::time::Duration::from_secs(offset - waited)).await;
+            waited = offset;
+            if self.attempt(channel, alert, attempt).await {
+                return;
+            }
+        }
+    }
+
+    async fn channels(&self, ids: Vec<i32>) -> Vec<notification_channel::Model> {
+        if ids.is_empty() {
+            return Vec::new();
+        }
+        notification_channel::Entity::find()
+            .filter(notification_channel::Column::Id.is_in(ids))
+            .all(&self.db)
+            .await
+            .unwrap_or_else(|e| {
+                eprintln!("[notify] channel load failed: {e}");
+                Vec::new()
+            })
+    }
+
     /// Sends to every channel linked to the monitor and records each attempt.
     pub async fn dispatch(&self, db: &DatabaseConnection, alert: &Alert) {
         let Some(monitor_id) = alert.monitor_id else {
@@ -312,37 +461,27 @@ impl Notifier {
                 return;
             }
         };
-        if links.is_empty() {
+        let ids = links.iter().map(|l| l.channel_id).collect();
+        self.deliver(self.channels(ids).await, alert).await;
+    }
+
+    /// Sends one alert to the channels of several monitors, once per channel (감시 서버 경고).
+    pub async fn dispatch_for_monitors(&self, monitor_ids: Vec<i32>, alert: &Alert) {
+        if monitor_ids.is_empty() {
             return;
         }
-        let ids: Vec<i32> = links.iter().map(|l| l.channel_id).collect();
-        let channels = match notification_channel::Entity::find()
-            .filter(notification_channel::Column::Id.is_in(ids))
-            .all(db)
+        let links = monitor_channel::Entity::find()
+            .filter(monitor_channel::Column::MonitorId.is_in(monitor_ids))
+            .all(&self.db)
             .await
-        {
-            Ok(c) => c,
-            Err(e) => {
-                eprintln!("[notify] channel load failed for monitor {monitor_id}: {e}");
-                return;
-            }
-        };
-        for channel in channels {
-            let result = self.send(&channel, alert).await;
-            let log = notification_log::ActiveModel {
-                channel_id: Set(Some(channel.id)),
-                monitor_id: Set(Some(monitor_id)),
-                incident_id: Set(alert.incident_id),
-                event: Set(alert.event()),
-                success: Set(result.is_ok()),
-                error: Set(result.err()),
-                sent_at: Set(Utc::now().fixed_offset()),
-                ..Default::default()
-            };
-            if let Err(e) = log.insert(db).await {
-                eprintln!("[notify] log insert failed: {e}");
-            }
-        }
+            .unwrap_or_else(|e| {
+                eprintln!("[notify] channel lookup failed: {e}");
+                Vec::new()
+            });
+        let mut ids: Vec<i32> = links.iter().map(|l| l.channel_id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        self.deliver(self.channels(ids).await, alert).await;
     }
 }
 
@@ -439,5 +578,35 @@ mod tests {
             webhook_url(&json!({"webhookUrl": "https://hooks.slack.com/a"})).unwrap(),
             "https://hooks.slack.com/a"
         );
+    }
+
+    #[test]
+    fn probe_warning_reads_like_the_banner() {
+        let since = chrono::Utc
+            .with_ymd_and_hms(2026, 12, 21, 4, 58, 0)
+            .unwrap();
+        let text = render(&Alert::probe_outage(since, 8, 9));
+        assert_eq!(text.title, "[경고] 감시 서버의 인터넷 연결을 확인해 주세요");
+        assert_eq!(
+            text.lines,
+            [
+                "13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다.",
+                "대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.",
+            ]
+        );
+        let alert = Alert::probe_outage(since, 8, 9);
+        assert_eq!(alert.event(), NotificationEvent::Down);
+        assert_eq!(alert.system_kind().as_deref(), Some("probe_outage"));
+        assert_eq!(alert.monitor_id, None);
+    }
+
+    #[test]
+    fn retries_come_one_and_five_minutes_later() {
+        assert_eq!(parse_offsets("60,300"), Some([60, 300]));
+        assert_eq!(parse_offsets(" 1 , 3 "), Some([1, 3]));
+        assert_eq!(parse_offsets("300,60"), None);
+        assert_eq!(parse_offsets("60"), None);
+        assert_eq!(parse_offsets("a,b"), None);
+        assert_eq!(FINAL_ATTEMPT, 3);
     }
 }

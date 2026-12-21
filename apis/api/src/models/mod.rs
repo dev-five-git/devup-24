@@ -14,4 +14,5 @@ pub mod status_notice;
 pub mod status_notice_update;
 pub mod status_page;
 pub mod status_page_monitor;
+pub mod system_event;
 pub mod tag;

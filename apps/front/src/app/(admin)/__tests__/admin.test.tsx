@@ -102,8 +102,10 @@ describe('loadDashboard', () => {
       servedAt: NOW,
       timezone: 'Asia/Seoul',
       username: '',
+      warnings: { delivery: null, probe: null },
     })
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })
+    expect(get).toHaveBeenCalledWith('/api/system/warnings')
   })
 })
 
@@ -145,6 +147,51 @@ describe('DashboardPage', () => {
         .querySelector('a[aria-label="검색어 지우기"]')
         ?.getAttribute('href'),
     ).toBe('/')
+  })
+
+  it('stacks 감시 서버 인터넷 이상 over 알림 발송 실패 (SCR-03-8)', async () => {
+    serve({
+      ...api,
+      '/api/system/warnings': {
+        delivery: {
+          alertAt: '2026-12-21T05:03:00Z',
+          channelKind: 'slack',
+          channelName: 'Slack #장애알림',
+          count: 1,
+          otherChannels: 0,
+        },
+        probe: {
+          failed: 2,
+          monitors: [
+            {
+              failedAt: '2026-12-21T04:58:00Z',
+              id: 1,
+              name: 'Golden5 API',
+              reason: '시간 초과 30초',
+            },
+            {
+              failedAt: '2026-12-21T04:58:20Z',
+              id: 2,
+              name: 'Braillify Studio',
+              reason: '연결 거부',
+            },
+          ],
+          since: '2026-12-21T04:58:00Z',
+          total: 2,
+        },
+      },
+    })
+    const { container } = render(await DashboardPage({}))
+    // Banners come first in <main>, in the 명세 order; the summary follows.
+    const first = [...container.querySelectorAll('main > *')].slice(0, 3)
+    expect(first[2].tagName).toBe('SECTION')
+    expect(first.slice(0, 2).map((b) => b.textContent)).toEqual([
+      '감시 서버의 인터넷 연결을 확인해 주세요13:58부터 외부 대상 2개 중 2개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.자세히함께 실패한 대상 2개감시 서버의 인터넷이 돌아오면 경고는 저절로 사라집니다.함께 실패한 대상이름실패 시각이유Golden5 API13:58시간 초과 30초Braillify Studio13:58연결 거부닫기',
+      '알림 1건을 보내지 못했습니다Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.알림 채널 확인',
+    ])
+    expect(
+      container.querySelector('main a[href="/channels"]')?.textContent,
+    ).toBe('알림 채널 확인')
   })
 
   it('applies the search filter from the address', async () => {

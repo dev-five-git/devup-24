@@ -25,6 +25,20 @@ pub struct Next {
     pub transition: Transition,
 }
 
+/// While this server's own connection is suspected (감시 서버 인터넷 이상), a monitor that
+/// would go down stays 확인 중 and raises nothing; it goes down at its next failure after.
+pub fn held_by_probe(next: Next) -> Next {
+    if next.transition == Transition::WentDown {
+        Next {
+            status: MonitorStatus::Pending,
+            transition: Transition::None,
+            ..next
+        }
+    } else {
+        next
+    }
+}
+
 pub fn next_state(
     status: &MonitorStatus,
     consecutive_failures: i32,
@@ -195,6 +209,22 @@ mod tests {
         assert_eq!(f.consecutive_successes, 0);
         let s2 = next_state(&f.status, f.consecutive_failures, 0, true, 3, 2);
         assert_eq!(s2.status, MonitorStatus::Down);
+    }
+
+    #[test]
+    fn a_suspected_server_outage_holds_monitors_in_pending() {
+        let down = next_state(&MonitorStatus::Pending, 2, 0, false, 3, 2);
+        assert_eq!(down.transition, Transition::WentDown);
+        let held = held_by_probe(down);
+        assert_eq!(held.status, MonitorStatus::Pending);
+        assert_eq!(held.transition, Transition::None);
+        assert_eq!(held.consecutive_failures, 3);
+        // The next failure after the warning ends goes down as usual.
+        let after = next_state(&held.status, held.consecutive_failures, 0, false, 3, 2);
+        assert_eq!(after.transition, Transition::WentDown);
+        // Recoveries and other steps pass through.
+        let up = next_state(&MonitorStatus::Down, 0, 1, true, 3, 2);
+        assert_eq!(held_by_probe(up.clone()), up);
     }
 
     #[test]

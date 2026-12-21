@@ -1,7 +1,7 @@
 //! Supervises one task per active monitor, persists results and fires alerts.
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
@@ -13,10 +13,12 @@ use serde::Serialize;
 use tokio::sync::{broadcast, mpsc};
 use tokio::task::JoinHandle;
 
-use super::check::{CheckSpec, Checker, HEARTBEAT_RECEIVED, Outcome};
-use super::state::{CertAlert, Transition, cert_alert, next_state, renotify_due};
+use super::check::{CheckSpec, Checker, FAILED, HEARTBEAT_RECEIVED, Outcome};
+use super::probe::{self, Outage};
+use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state, renotify_due};
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
+use crate::models::system_event::{self, SystemEventKind};
 use crate::models::{admin_session, check_result, incident, notification_log};
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::settings::{self, RETENTION_KEY, Retention};
@@ -54,6 +56,30 @@ struct Shared {
     checker: Checker,
     notifier: Notifier,
     events: broadcast::Sender<EngineEvent>,
+    probe: Mutex<ProbeState>,
+}
+
+/// 감시 서버 인터넷 이상 (SCR-03-8): the suspected outage and each failing monitor's streak.
+#[derive(Default)]
+struct ProbeState {
+    outage: Option<Outage>,
+    failures: HashMap<i32, Failure>,
+}
+
+/// A monitor's current failure streak as this process saw it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Failure {
+    /// When the first failed check of the streak finished.
+    pub since: DateTime<Utc>,
+    /// 실패 이유 문구 of the latest failed check.
+    pub reason: String,
+}
+
+enum ProbeChange {
+    None,
+    /// The outage and the monitors failing in it (their channels get the one warning).
+    Started(Outage, Vec<i32>),
+    Ended(Outage),
 }
 
 impl EngineHandle {
@@ -88,6 +114,17 @@ impl EngineHandle {
     pub fn notifier(&self) -> &Notifier {
         &self.shared.notifier
     }
+
+    /// The suspected outage of this server's connection, with each failing monitor's streak
+    /// (since when, 실패 이유 문구) for the dashboard warning and its [자세히] window.
+    pub fn probe_outage(&self) -> Option<(Outage, HashMap<i32, Failure>)> {
+        let state = self
+            .shared
+            .probe
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        state.outage.clone().map(|o| (o, state.failures.clone()))
+    }
 }
 
 pub fn start(db: DatabaseConnection) -> EngineHandle {
@@ -98,6 +135,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
         checker: Checker::default(),
         notifier: Notifier::new(db.clone()),
         events: events.clone(),
+        probe: Mutex::new(ProbeState::default()),
     });
     tokio::spawn(supervise(shared.clone(), rx));
     tokio::spawn(housekeeping(db));
@@ -240,7 +278,7 @@ async fn apply(
 ) -> Result<(), sea_orm::DbErr> {
     let now = Utc::now();
     let now_tz = now.fixed_offset();
-    let next = next_state(
+    let mut next = next_state(
         &m.status,
         m.consecutive_failures,
         m.consecutive_successes,
@@ -248,6 +286,11 @@ async fn apply(
         m.failure_threshold,
         m.recovery_threshold,
     );
+
+    let (held, probe_change) = probe_step(shared, m, &next, outcome, now).await?;
+    if held {
+        next = held_by_probe(next);
+    }
 
     let cert = match outcome.cert_expires_at {
         Some(exp) => cert_alert(exp, now, &alert_days(m), m.cert_alerted_days),
@@ -318,6 +361,7 @@ async fn apply(
         }
         Transition::None => {
             if next.status == MonitorStatus::Down
+                && !held
                 && let Some(inc) = open_incident
             {
                 let last = inc.last_notified_at.map(|t| t.with_timezone(&Utc));
@@ -380,7 +424,98 @@ async fn apply(
     for alert in &alerts {
         shared.notifier.dispatch(&shared.db, alert).await;
     }
+    match probe_change {
+        ProbeChange::Started(o, failing) => {
+            let alert = Alert::probe_outage(o.since, o.failed, o.total);
+            shared.notifier.dispatch_for_monitors(failing, &alert).await;
+        }
+        ProbeChange::Ended(o) => {
+            // 최근 이벤트: 감시 서버 연결 회복 · 지속 N분 (하린 2026-12-21).
+            system_event::ActiveModel {
+                customer_id: Set(m.customer_id),
+                kind: Set(SystemEventKind::ProbeRecovered),
+                message: Set(Some(lasted(now - o.since))),
+                occurred_at: Set(now_tz),
+                ..Default::default()
+            }
+            .insert(&shared.db)
+            .await?;
+        }
+        ProbeChange::None => {}
+    }
     Ok(())
+}
+
+/// Re-reads every monitor with this check applied and moves the 감시 서버 인터넷 이상 state.
+/// Returns whether this monitor is held (external and the outage is on) and what changed.
+async fn probe_step(
+    shared: &Shared,
+    m: &monitor::Model,
+    next: &super::state::Next,
+    outcome: &Outcome,
+    now: DateTime<Utc>,
+) -> Result<(bool, ProbeChange), sea_orm::DbErr> {
+    let monitors = monitor::Entity::find().all(&shared.db).await?;
+
+    let mut state = shared
+        .probe
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if outcome.ok {
+        state.failures.remove(&m.id);
+    } else {
+        let reason = outcome.headline().unwrap_or_else(|| FAILED.to_string());
+        // A streak already running when this process started is dated from the counters.
+        let since = if m.consecutive_failures == 0 {
+            now
+        } else {
+            probe::target_of(m).failing_since.unwrap_or(now)
+        };
+        state
+            .failures
+            .entry(m.id)
+            .and_modify(|f| f.reason.clone_from(&reason))
+            .or_insert(Failure { since, reason });
+    }
+
+    let mut targets = Vec::new();
+    let mut failing = Vec::new();
+    for row in monitors {
+        let row = if row.id == m.id {
+            monitor::Model {
+                status: next.status.clone(),
+                consecutive_failures: next.consecutive_failures,
+                consecutive_successes: next.consecutive_successes,
+                last_checked_at: Some(now.fixed_offset()),
+                ..m.clone()
+            }
+        } else {
+            row
+        };
+        if !probe::is_external(&row) {
+            continue;
+        }
+        let mut target = probe::target_of(&row);
+        if target.failing_since.is_some() {
+            if let Some(f) = state.failures.get(&row.id) {
+                target.failing_since = Some(f.since);
+            }
+            failing.push(row.id);
+        }
+        targets.push(target);
+    }
+
+    let after = match &state.outage {
+        Some(o) => probe::continues(&targets, o.since),
+        None => probe::starts(&targets),
+    };
+    let change = match (state.outage.take(), &after) {
+        (None, Some(o)) => ProbeChange::Started(o.clone(), failing),
+        (Some(old), None) => ProbeChange::Ended(old),
+        _ => ProbeChange::None,
+    };
+    state.outage = after;
+    Ok((state.outage.is_some() && probe::is_external(m), change))
 }
 
 /// "지속 4분", "지속 1시간 20분", "지속 1분 미만": how long an outage lasted (SCR-03 최근 이벤트).

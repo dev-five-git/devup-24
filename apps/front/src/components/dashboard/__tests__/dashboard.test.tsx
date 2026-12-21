@@ -6,10 +6,12 @@ import {
   it,
   mock,
   setSystemTime,
+  spyOn,
 } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 
 import { AutoSubmit } from '../AutoSubmit'
+import { DeliveryBanner } from '../DeliveryBanner'
 import {
   allTags,
   filterMonitors,
@@ -20,6 +22,8 @@ import {
 import { GettingStarted } from '../GettingStarted'
 import { EVENT, KIND_LABEL, uptimeLabel } from '../labels'
 import { MobileStatusCounts } from '../MobileStatusCounts'
+import { ProbeBanner } from '../ProbeBanner'
+import { ProbeDetails } from '../ProbeDetails'
 import { RecentBars, SLOTS } from '../RecentBars'
 import { latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
@@ -525,5 +529,134 @@ describe('MonitorCards', () => {
     const table = render(<RecentBars recent={failing} />).container
     expect(card.innerHTML).not.toBe(table.innerHTML)
     expect(card.querySelectorAll('[aria-hidden]')).toHaveLength(SLOTS)
+  })
+})
+
+describe('SCR-03-8 banners', () => {
+  const probe = {
+    failed: 8,
+    monitors: [
+      {
+        failedAt: '2026-12-21T04:58:00Z',
+        id: 1,
+        name: 'Golden5 API',
+        reason: '시간 초과 30초',
+      },
+    ],
+    since: '2026-12-21T04:58:00Z',
+    total: 9,
+  }
+
+  it('says when the shared failure began and how many failed', () => {
+    const { container } = render(
+      <ProbeBanner now={NOW} timezone="Asia/Seoul" warning={probe} />,
+    )
+    expect(container.textContent).toStartWith(
+      '감시 서버의 인터넷 연결을 확인해 주세요13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.자세히',
+    )
+    expect(container.firstElementChild).toMatchSnapshot()
+  })
+
+  it('opens and closes the failed targets window', () => {
+    const shown: string[] = []
+    // Restored in finally: a spy left on the prototype would leak into later tests.
+    const show = spyOn(HTMLDialogElement.prototype, 'showModal')
+    const hide = spyOn(HTMLDialogElement.prototype, 'close')
+    try {
+      const { container } = render(
+        <ProbeDetails
+          rows={[
+            {
+              failedAt: '13:58',
+              id: 1,
+              name: 'Golden5 API',
+              reason: '연결 거부',
+            },
+          ]}
+        />,
+      )
+      const dialog = container.querySelector('dialog') as HTMLDialogElement
+      expect(dialog.getAttribute('aria-labelledby')).toBe('probe-details-title')
+      expect(dialog.querySelector('h2')?.textContent).toBe(
+        '함께 실패한 대상 1개',
+      )
+      expect(
+        [...dialog.querySelectorAll('th')].map((th) => th.textContent),
+      ).toEqual(['이름', '실패 시각', '이유'])
+      expect(dialog.querySelector('tbody tr')?.textContent).toBe(
+        'Golden5 API13:58연결 거부',
+      )
+      fireEvent.click(container.querySelector('button') as HTMLButtonElement)
+      shown.push(dialog.open ? 'open' : 'closed')
+      expect(show).toHaveBeenCalledTimes(1)
+      fireEvent.click(
+        dialog.querySelector('button[aria-label="닫기"]') as HTMLElement,
+      )
+      const buttons = [...dialog.querySelectorAll('button')]
+      fireEvent.click(buttons.at(-1) as HTMLButtonElement)
+      expect(hide).toHaveBeenCalledTimes(2)
+    } finally {
+      show.mockRestore()
+      hide.mockRestore()
+    }
+    expect(shown).toEqual(['open'])
+  })
+
+  it('names the latest failed channel, the others and the time', () => {
+    const one = render(
+      <DeliveryBanner
+        now={NOW}
+        timezone="Asia/Seoul"
+        warning={{
+          alertAt: '2026-12-21T05:03:00Z',
+          channelName: 'Slack #장애알림',
+          count: 1,
+          otherChannels: 0,
+        }}
+      />,
+    ).container
+    expect(one.textContent).toBe(
+      '알림 1건을 보내지 못했습니다Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.알림 채널 확인',
+    )
+    expect(one.querySelector('a')?.getAttribute('href')).toBe('/channels')
+    expect(one.querySelector('button')).toBeNull()
+    const many = render(
+      <DeliveryBanner
+        now={NOW}
+        timezone="Asia/Seoul"
+        warning={{
+          alertAt: '2026-12-21T05:03:00Z',
+          channelName: 'Slack #장애알림',
+          count: 3,
+          otherChannels: 1,
+        }}
+      />,
+    ).container
+    expect(many.textContent).toStartWith(
+      '알림 3건을 보내지 못했습니다Slack #장애알림 외 1곳 · 14:03 · ',
+    )
+    expect(one.firstElementChild).toMatchSnapshot()
+  })
+
+  it('lists 감시 서버 연결 회복 in 최근 이벤트', () => {
+    const { container } = render(
+      <RecentEvents
+        events={[
+          {
+            id: 1,
+            kind: 'probeRecovered',
+            message: '지속 6분',
+            monitorName: '감시 서버',
+            occurredAt: '2026-12-21T05:04:00Z',
+          },
+        ]}
+        now={NOW}
+        timezone="Asia/Seoul"
+      />,
+    )
+    expect(container.querySelector('tbody tr')?.textContent).toBe(
+      '14:04감시 서버 연결 회복감시 서버지속 6분',
+    )
+    expect(EVENT.probeOutage.label).toBe('감시 서버 인터넷 이상')
   })
 })

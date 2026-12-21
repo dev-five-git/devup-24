@@ -1,5 +1,6 @@
 import { Box, VStack } from '@devup-ui/react'
 
+import { DeliveryBanner } from '@/components/dashboard/DeliveryBanner'
 import {
   allTags,
   filterMonitors,
@@ -10,6 +11,7 @@ import { MobileStatusCounts } from '@/components/dashboard/MobileStatusCounts'
 import { MonitorCards } from '@/components/dashboard/MonitorCards'
 import { MonitorTable } from '@/components/dashboard/MonitorTable'
 import { MonitorToolbar } from '@/components/dashboard/MonitorToolbar'
+import { ProbeBanner } from '@/components/dashboard/ProbeBanner'
 import { RecentEvents } from '@/components/dashboard/RecentEvents'
 import { SelectionScope } from '@/components/dashboard/SelectionScope'
 import { StatusCounts } from '@/components/dashboard/StatusCounts'
@@ -40,6 +42,20 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         pt={['16px', null, null, null, '32px']}
         px={['16px', null, null, null, '32px']}
       >
+        {data.warnings.probe && (
+          <ProbeBanner
+            now={data.servedAt}
+            timezone={data.timezone}
+            warning={data.warnings.probe}
+          />
+        )}
+        {data.warnings.delivery && (
+          <DeliveryBanner
+            now={data.servedAt}
+            timezone={data.timezone}
+            warning={data.warnings.delivery}
+          />
+        )}
         <ConnectionBanner />
         <StatusCounts counts={data.counts} filter={active} />
         <Box display={['block', null, null, null, 'none']}>

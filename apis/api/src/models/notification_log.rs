@@ -41,6 +41,12 @@ pub struct Model {
     pub error: Option<String>,
     #[sea_orm(default_value = "NOW()")]
     pub sent_at: DateTimeWithTimeZone,
+    /// 1 = first send, 2 = one minute later, 3 = five minutes later (FR-025). null on rows written before retries existed = 1.
+    pub attempt: Option<i16>,
+    /// When the alert was raised; the same on every attempt. null = sent_at (rows before retries).
+    pub alert_at: Option<DateTimeWithTimeZone>,
+    /// Set when the alert is about Devup24 itself rather than a monitor: 'probe_outage' (감시 서버 인터넷 이상, SCR-03-8; event is then 'down' and monitor_id null). A text column because adding an enum value rebuilds the table on SQLite.
+    pub system_kind: Option<String>,
     #[sea_orm(belongs_to, from = "channel_id", to = "id")]
     pub channel: HasOne<super::notification_channel::Entity>,
     #[sea_orm(belongs_to, from = "monitor_id", to = "id")]

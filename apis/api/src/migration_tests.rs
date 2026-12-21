@@ -3,7 +3,7 @@
 
 use sea_orm::{ConnectionTrait, Database, DatabaseConnection, Statement};
 
-const TABLES: [&str; 17] = [
+const TABLES: [&str; 18] = [
     "admin_session",
     "admin_user",
     "app_setting",
@@ -20,6 +20,7 @@ const TABLES: [&str; 17] = [
     "status_notice_update",
     "status_page",
     "status_page_monitor",
+    "system_event",
     "tag",
 ];
 

@@ -80,6 +80,24 @@
       "type": "timestamptz",
       "nullable": false,
       "default": "NOW()"
+    },
+    {
+      "name": "attempt",
+      "type": "small_int",
+      "nullable": true,
+      "comment": "1 = first send, 2 = one minute later, 3 = five minutes later (FR-025). null on rows written before retries existed = 1."
+    },
+    {
+      "name": "alert_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "When the alert was raised; the same on every attempt. null = sent_at (rows before retries)."
+    },
+    {
+      "name": "system_kind",
+      "type": "text",
+      "nullable": true,
+      "comment": "Set when the alert is about Devup24 itself rather than a monitor: 'probe_outage' (감시 서버 인터넷 이상, SCR-03-8; event is then 'down' and monitor_id null). A text column because adding an enum value rebuilds the table on SQLite."
     }
   ]
 }

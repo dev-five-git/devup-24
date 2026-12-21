@@ -4,7 +4,14 @@ import type { MonitorStatus } from '@/components/common/StatusBadge'
 export type MonitorKind =
   'http' | 'json' | 'ping' | 'port' | 'dns' | 'heartbeat'
 export type EventKind =
-  'down' | 'up' | 'paused' | 'resumed' | 'certExpiring' | 'heartbeat'
+  | 'down'
+  | 'up'
+  | 'paused'
+  | 'resumed'
+  | 'certExpiring'
+  | 'heartbeat'
+  | 'probeOutage'
+  | 'probeRecovered'
 
 /** Kind column of the monitor list (SCR-03). */
 export const KIND_LABEL: Record<MonitorKind, string> = {
@@ -32,6 +39,17 @@ export const EVENT: Record<
     color: '$statusPausedFg',
     icon: 'pause-circle-fill',
     label: '일시 정지',
+  },
+  /** Devup24's own events (감시 대상 column reads 감시 서버); the outage itself is the banner. */
+  probeOutage: {
+    color: '$statusDownFg',
+    icon: 'warning-circle-fill',
+    label: '감시 서버 인터넷 이상',
+  },
+  probeRecovered: {
+    color: '$statusUpFg',
+    icon: 'plugs-connected',
+    label: '감시 서버 연결 회복',
   },
   resumed: { color: '$statusUpFg', icon: 'play', label: '다시 켬' },
   up: { color: '$statusUpFg', icon: 'check-circle-fill', label: '회복' },

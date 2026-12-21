@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "system_event",
+  "description": "Events of Devup24 itself in the recent events feed (SCR-03 최근 이벤트), e.g. 감시 서버 연결 회복.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "big_int",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "system_event_kind",
+        "values": [
+          "probe_outage",
+          "probe_recovered"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "message",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "occurred_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()",
+      "index": true
+    }
+  ]
+}
