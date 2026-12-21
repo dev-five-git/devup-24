@@ -465,6 +465,12 @@ check(
     r.json.items[0].text === '연결 거부',
   r.json && r.json.items && r.json.items[0],
 )
+r = await call('GET', '/api/monitors/' + m2 + '/history?pageSize=14')
+check(
+  'history: Mobile 360 asks for 4 + 10 rows',
+  r.status === 200 && r.json.pageSize === 14,
+  r.json && r.json.pageSize,
+)
 r = await call('GET', '/api/monitors/' + m1 + '/history?failedOnly=true')
 check(
   'history: failures only',

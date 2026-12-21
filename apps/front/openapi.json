@@ -1828,6 +1828,20 @@
                 "null"
               ]
             }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Rows a page (1 to 100). Default 10; Mobile 360 asks for 4 + 10 a press of 더 보기 (04-M).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -4132,6 +4146,10 @@
           "event": {
             "$ref": "#/components/schemas/NotificationEvent"
           },
+          "gaveUp": {
+            "type": "boolean",
+            "description": "The last try failed too: 다시 보내기 2번 모두 실패."
+          },
           "reason": {
             "type": [
               "string",
@@ -4139,13 +4157,13 @@
             ],
             "description": "What the screen shows for a failed send: 응답 없음 (시간 초과), 응답 코드 500…."
           },
-          "retryInMinutes": {
+          "retryInSeconds": {
             "type": [
               "integer",
               "null"
             ],
             "format": "int64",
-            "description": "A failed send that is sent again: minutes until the next try (1분 뒤 다시 보냄)."
+            "description": "A failed send that is sent again: seconds until the next try, the wait the sender\nreally uses (60 → 1분 뒤 다시 보냄)."
           },
           "sentAt": {
             "type": "string",
@@ -4163,7 +4181,8 @@
           "error",
           "reason",
           "attempt",
-          "retryInMinutes",
+          "retryInSeconds",
+          "gaveUp",
           "sentAt"
         ]
       },
@@ -4444,11 +4463,21 @@
             "format": "uint64",
             "description": "From 1. Default 1.",
             "minimum": 0
+          },
+          "pageSize": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "description": "Rows a page (1 to 100). Default 10; Mobile 360 asks for 4 + 10 a press of 더 보기 (04-M).",
+            "minimum": 0
           }
         },
         "required": [
           "page",
-          "failedOnly"
+          "failedOnly",
+          "pageSize"
         ]
       },
       "HttpMethod": {
@@ -6886,12 +6915,12 @@
       "TestResult": {
         "type": "object",
         "properties": {
-          "bodyPreview": {
+          "body": {
             "type": [
               "string",
               "null"
             ],
-            "description": "JSON only: the start of the body, laid out, for [응답 보기] (05-3)."
+            "description": "JSON only: the body as received (first 256KB), for [응답 보기] (05-3)."
           },
           "certExpiresAt": {
             "type": [
@@ -6968,7 +6997,7 @@
           "observed",
           "replies",
           "sent",
-          "bodyPreview",
+          "body",
           "testedAt"
         ]
       },

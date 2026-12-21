@@ -91,28 +91,24 @@ pub struct Outcome {
     pub observed: Vec<String>,
     /// Ping: replies received and pings sent.
     pub replies: Option<(i32, i32)>,
-    /// JSON: the start of the body, laid out, for [응답 보기] (05-3).
-    pub body_preview: Option<String>,
+    /// JSON: the body as received (first BODY_BYTES), for [응답 보기] (05-3). The screen lays it
+    /// out, shows its first 4KB and reads 꺼낸 값 from it as the 값 위치 is typed.
+    pub body: Option<String>,
 }
 
-/// How much of a JSON body [응답 보기] shows.
-pub const PREVIEW_BYTES: usize = 4096;
+/// How much of a JSON body [응답 보기] gets: enough to read 꺼낸 값 from any usual answer.
+pub const BODY_BYTES: usize = 256 * 1024;
 
-/// The body laid out with two-space indents when it is JSON, cut at PREVIEW_BYTES on a
-/// character boundary.
-pub fn body_preview(body: &str) -> String {
-    let laid_out = serde_json::from_str::<Value>(body)
-        .ok()
-        .and_then(|v| serde_json::to_string_pretty(&v).ok())
-        .unwrap_or_else(|| body.to_string());
-    if laid_out.len() <= PREVIEW_BYTES {
-        return laid_out;
+/// The body for [응답 보기], cut at BODY_BYTES on a character boundary.
+pub fn body_for_screen(body: &str) -> String {
+    if body.len() <= BODY_BYTES {
+        return body.to_string();
     }
-    let mut end = PREVIEW_BYTES;
-    while !laid_out.is_char_boundary(end) {
+    let mut end = BODY_BYTES;
+    while !body.is_char_boundary(end) {
         end -= 1;
     }
-    format!("{}\n…", &laid_out[..end])
+    body[..end].to_string()
 }
 
 impl Outcome {
@@ -425,7 +421,7 @@ impl Checker {
         };
         let base = Outcome {
             observed: observed.into_iter().collect(),
-            body_preview: (m.kind == MonitorKind::Json).then(|| body_preview(&body)),
+            body: (m.kind == MonitorKind::Json).then(|| body_for_screen(&body)),
             ..base
         };
         // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
@@ -963,13 +959,12 @@ mod tests {
     }
 
     #[test]
-    fn body_preview_lays_out_json_and_cuts_long_bodies() {
-        assert_eq!(body_preview(r#"{"a":1}"#), "{\n  \"a\": 1\n}");
-        assert_eq!(body_preview("<html>"), "<html>");
-        let long = "가".repeat(PREVIEW_BYTES);
-        let cut = body_preview(&long);
-        assert!(cut.ends_with("\n…"));
-        assert!(cut.len() <= PREVIEW_BYTES + "\n…".len());
+    fn body_for_screen_cuts_on_a_character() {
+        assert_eq!(body_for_screen(r#"{"a":1}"#), r#"{"a":1}"#);
+        let long = "가".repeat(BODY_BYTES);
+        let cut = body_for_screen(&long);
+        assert!(cut.len() <= BODY_BYTES && cut.len() > BODY_BYTES - 3);
+        assert!(cut.chars().all(|c| c == '가'));
     }
 
     #[test]

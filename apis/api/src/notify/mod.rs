@@ -34,10 +34,10 @@ pub enum AlertKind {
     },
 }
 
-/// The third attempt (first send, then one and five minutes later) is the last.
+/// The third attempt (first send, again 1분 after it fails, again 5분 after that) is the last.
 pub const FINAL_ATTEMPT: i16 = 3;
 
-/// Seconds after the first attempt at which a failed alert is sent again: 1분 뒤, 5분 뒤.
+/// Seconds to wait after a failed send before the next: 1분 뒤, then 5분 뒤 (명세 11:14797).
 /// DEVUP24_NOTIFY_RETRY_SECONDS="60,300" (two numbers) shortens them for local testing.
 pub fn retry_offsets() -> [u64; 2] {
     std::env::var("DEVUP24_NOTIFY_RETRY_SECONDS")
@@ -52,7 +52,7 @@ fn parse_offsets(v: &str) -> Option<[u64; 2]> {
         .map(|s| s.trim().parse().ok())
         .collect::<Option<Vec<u64>>>()?;
     match parts[..] {
-        [a, b] if a <= b => Some([a, b]),
+        [a, b] => Some([a, b]),
         _ => None,
     }
 }
@@ -441,7 +441,7 @@ impl Notifier {
         ok
     }
 
-    /// Sends now; a failure is sent again 1 and 5 minutes later in the background.
+    /// Sends now; a failure is sent again 1분 later, and if that fails 5분 after it, in the background.
     async fn deliver(&self, channels: Vec<notification_channel::Model>, alert: &Alert) {
         for channel in channels {
             if self.attempt(&channel, alert, 1).await || alert.kind == AlertKind::Test {
@@ -454,10 +454,8 @@ impl Notifier {
     }
 
     async fn retry(&self, channel: &notification_channel::Model, alert: &Alert) {
-        let mut waited = 0;
-        for (attempt, offset) in (2..=FINAL_ATTEMPT).zip(retry_offsets()) {
-            tokio::time::sleep(std::time::Duration::from_secs(offset - waited)).await;
-            waited = offset;
+        for (attempt, gap) in (2..=FINAL_ATTEMPT).zip(retry_offsets()) {
+            tokio::time::sleep(std::time::Duration::from_secs(gap)).await;
             if self.attempt(channel, alert, attempt).await {
                 return;
             }
@@ -667,7 +665,7 @@ mod tests {
     fn retries_come_one_and_five_minutes_later() {
         assert_eq!(parse_offsets("60,300"), Some([60, 300]));
         assert_eq!(parse_offsets(" 1 , 3 "), Some([1, 3]));
-        assert_eq!(parse_offsets("300,60"), None);
+        assert_eq!(parse_offsets("300,60"), Some([300, 60]));
         assert_eq!(parse_offsets("60"), None);
         assert_eq!(parse_offsets("a,b"), None);
         assert_eq!(FINAL_ATTEMPT, 3);

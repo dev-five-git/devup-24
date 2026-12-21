@@ -926,8 +926,8 @@ pub struct TestResult {
     /// Ping only: replies received and pings sent (응답 1/1).
     pub replies: Option<i32>,
     pub sent: Option<i32>,
-    /// JSON only: the start of the body, laid out, for [응답 보기] (05-3).
-    pub body_preview: Option<String>,
+    /// JSON only: the body as received (first 256KB), for [응답 보기] (05-3).
+    pub body: Option<String>,
     pub tested_at: DateTime<Utc>,
 }
 
@@ -954,7 +954,7 @@ pub async fn test(
         observed: o.observed,
         replies: o.replies.map(|(got, _)| got),
         sent: o.replies.map(|(_, sent)| sent),
-        body_preview: o.body_preview,
+        body: o.body,
         tested_at: Utc::now(),
     }))
 }
@@ -1071,6 +1071,8 @@ pub struct HistoryQuery {
     pub page: Option<u64>,
     /// 실패만 보기.
     pub failed_only: Option<bool>,
+    /// Rows a page (1 to 100). Default 10; Mobile 360 asks for 4 + 10 a press of 더 보기 (04-M).
+    pub page_size: Option<u64>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -1109,6 +1111,7 @@ pub async fn history(
         .await?
         .ok_or_else(|| ApiError::not_found("감시 대상"))?;
     let job = m.kind == MonitorKind::Heartbeat;
+    let size = q.page_size.unwrap_or(HISTORY_PAGE_SIZE).clamp(1, 100);
     let mut query = check_result::Entity::find().filter(check_result::Column::MonitorId.eq(id));
     if q.failed_only == Some(true) {
         query = query.filter(check_result::Column::Ok.eq(false));
@@ -1123,7 +1126,7 @@ pub async fn history(
     let pages = query
         .order_by_desc(check_result::Column::CheckedAt)
         .order_by_desc(check_result::Column::Id)
-        .paginate(&state.db, HISTORY_PAGE_SIZE);
+        .paginate(&state.db, size);
     let total = pages.num_items().await?;
     let page = q.page.unwrap_or(1).max(1);
     let items = pages
@@ -1141,7 +1144,7 @@ pub async fn history(
     Ok(Json(HistoryPage {
         items,
         page,
-        page_size: HISTORY_PAGE_SIZE,
+        page_size: size,
         total,
     }))
 }

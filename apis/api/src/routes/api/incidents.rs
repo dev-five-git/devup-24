@@ -173,8 +173,11 @@ pub struct DeliveryItem {
     pub reason: Option<String>,
     /// 1 for the first send, 2 and 3 for 다시 보내기.
     pub attempt: i16,
-    /// A failed send that is sent again: minutes until the next try (1분 뒤 다시 보냄).
-    pub retry_in_minutes: Option<i64>,
+    /// A failed send that is sent again: seconds until the next try, the wait the sender
+    /// really uses (60 → 1분 뒤 다시 보냄).
+    pub retry_in_seconds: Option<i64>,
+    /// The last try failed too: 다시 보내기 2번 모두 실패.
+    pub gave_up: bool,
     pub sent_at: DateTime<Utc>,
 }
 
@@ -183,19 +186,14 @@ pub fn delivery_reason(error: &str) -> String {
     crate::notify::failure::describe(error).reason
 }
 
-/// Minutes until the try after `attempt` (1 → 1분, 2 → 4분 more); none after the last.
-pub fn retry_gap(attempt: i16, offsets: [u64; 2]) -> Option<i64> {
-    let at = |n: i16| -> u64 {
-        match n {
-            1 => 0,
-            2 => offsets[0],
-            _ => offsets[1],
-        }
+/// Seconds until the try after a failed `attempt` (1 → 60, 2 → 300); none after the last.
+pub fn retry_gap(attempt: i16, gaps: [u64; 2]) -> Option<i64> {
+    let gap = match attempt {
+        1 => gaps[0],
+        2 => gaps[1],
+        _ => return None,
     };
-    (attempt < FINAL_ATTEMPT).then(|| {
-        let gap = at(attempt + 1).saturating_sub(at(attempt));
-        i64::try_from(gap.div_ceil(60)).unwrap_or(i64::MAX)
-    })
+    Some(i64::try_from(gap).unwrap_or(i64::MAX))
 }
 
 /// Where a check sits in the outage (SCR-06-2 확인 기록).
@@ -451,11 +449,12 @@ async fn deliveries_of(state: &AppState, id: i32) -> Result<Vec<DeliveryItem>, A
                     .then(|| delivery_reason(l.error.as_deref().unwrap_or_default())),
                 error: l.error,
                 attempt,
-                retry_in_minutes: if l.success {
+                retry_in_seconds: if l.success {
                     None
                 } else {
                     retry_gap(attempt, offsets)
                 },
+                gave_up: !l.success && attempt >= FINAL_ATTEMPT,
                 sent_at: l.sent_at.with_timezone(&Utc),
             }
         })
@@ -610,10 +609,11 @@ mod tests {
     }
 
     #[test]
-    fn retries_come_one_then_four_minutes_later() {
-        assert_eq!(retry_gap(1, [60, 300]), Some(1));
-        assert_eq!(retry_gap(2, [60, 300]), Some(4));
+    fn retries_wait_one_then_five_minutes() {
+        assert_eq!(retry_gap(1, [60, 300]), Some(60));
+        assert_eq!(retry_gap(2, [60, 300]), Some(300));
         assert_eq!(retry_gap(3, [60, 300]), None);
-        assert_eq!(retry_gap(1, [5, 10]), Some(1));
+        // Shortened for local runs, the screen says the real wait.
+        assert_eq!(retry_gap(1, [2, 5]), Some(2));
     }
 }
