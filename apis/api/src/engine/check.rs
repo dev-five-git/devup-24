@@ -11,6 +11,26 @@ use serde_json::Value;
 
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind};
 
+/// Keyword condition of a web monitor (stored as monitor.keyword_absent).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize, vespera::Schema)]
+#[serde(rename_all = "camelCase")]
+pub enum KeywordRule {
+    /// Healthy when the text is found.
+    Present,
+    /// Healthy when the text is not found.
+    Absent,
+}
+
+impl KeywordRule {
+    pub fn from_absent(absent: Option<bool>) -> Self {
+        if absent == Some(true) {
+            Self::Absent
+        } else {
+            Self::Present
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Outcome {
     pub ok: bool,
@@ -47,6 +67,9 @@ pub struct CheckSpec {
     pub request_headers: Option<Value>,
     pub request_body: Option<String>,
     pub ignore_tls_errors: bool,
+    pub keyword: Option<String>,
+    pub keyword_rule: Option<KeywordRule>,
+    pub keyword_case_sensitive: bool,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
     pub dns_record_type: Option<DnsRecordType>,
@@ -69,6 +92,12 @@ impl From<&monitor::Model> for CheckSpec {
             request_headers: m.request_headers.clone(),
             request_body: m.request_body.clone(),
             ignore_tls_errors: m.ignore_tls_errors,
+            keyword: m.keyword.clone(),
+            keyword_rule: m
+                .keyword
+                .as_ref()
+                .map(|_| KeywordRule::from_absent(m.keyword_absent)),
+            keyword_case_sensitive: m.keyword_case_sensitive == Some(true),
             json_path: m.json_path.clone(),
             json_expected: m.json_expected.clone(),
             dns_record_type: m.dns_record_type.clone(),
@@ -191,7 +220,11 @@ impl Checker {
                 ..base
             };
         }
-        if m.kind != MonitorKind::Json {
+        let keyword = m
+            .keyword
+            .as_deref()
+            .filter(|k| !k.is_empty() && m.kind == MonitorKind::Http);
+        if m.kind != MonitorKind::Json && keyword.is_none() {
             return Outcome {
                 ok: true,
                 message: Some(format!("응답 코드 {status}")),
@@ -207,7 +240,15 @@ impl Checker {
                 };
             }
         };
-        let verdict = json_verdict(&body, m.json_path.as_deref(), m.json_expected.as_deref());
+        let verdict = match keyword {
+            Some(k) => keyword_verdict(
+                &body,
+                k,
+                m.keyword_rule.as_ref().unwrap_or(&KeywordRule::Present),
+                m.keyword_case_sensitive,
+            ),
+            None => json_verdict(&body, m.json_path.as_deref(), m.json_expected.as_deref()),
+        };
         Outcome {
             ok: verdict.is_ok(),
             message: Some(verdict.unwrap_or_else(|e| e)),
@@ -269,6 +310,26 @@ pub fn parse_accepted(spec: &str) -> Result<Vec<std::ops::RangeInclusive<u16>>, 
     Ok(out)
 }
 
+/// SCR-05-2-2 응답 글자 확인: healthy when the text is present (or absent, by rule).
+pub fn keyword_verdict(
+    body: &str,
+    keyword: &str,
+    rule: &KeywordRule,
+    case_sensitive: bool,
+) -> Result<String, String> {
+    let found = if case_sensitive {
+        body.contains(keyword)
+    } else {
+        body.to_lowercase().contains(&keyword.to_lowercase())
+    };
+    match (rule, found) {
+        (KeywordRule::Present, true) => Ok(format!("'{keyword}' 글자가 있습니다")),
+        (KeywordRule::Present, false) => Err(format!("'{keyword}' 글자가 없습니다")),
+        (KeywordRule::Absent, false) => Ok(format!("'{keyword}' 글자가 없습니다")),
+        (KeywordRule::Absent, true) => Err(format!("'{keyword}' 글자가 있습니다")),
+    }
+}
+
 /// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text.
 /// Returns Ok(message) when the check passes and Err(message) otherwise.
 pub fn json_verdict(
@@ -303,7 +364,11 @@ pub fn json_path<'a>(root: &'a Value, path: &str) -> Option<&'a Value> {
             None => (segment, ""),
         };
         if !key.is_empty() {
-            cur = cur.get(key)?;
+            // "items.0.name" (screen hint) and "items[0].name" both index arrays.
+            cur = match (cur, key.parse::<usize>()) {
+                (Value::Array(items), Ok(i)) => items.get(i)?,
+                _ => cur.get(key)?,
+            };
         }
         while let Some(stripped) = rest.strip_prefix('[') {
             let end = stripped.find(']')?;
@@ -532,6 +597,19 @@ mod tests {
         assert_eq!(json_path(&v, "$.data.items[5]"), None);
         assert_eq!(json_path(&v, "$.missing"), None);
         assert_eq!(json_path(&v, "$"), Some(&v));
+        assert_eq!(json_path(&v, "data.items.0.ok"), Some(&json!(true)));
+        assert_eq!(json_path(&v, "data.items.9.ok"), None);
+    }
+
+    #[test]
+    fn keyword_rules_and_case() {
+        let body = "<h1>Welcome to DevFive</h1>";
+        assert!(keyword_verdict(body, "devfive", &KeywordRule::Present, false).is_ok());
+        assert!(keyword_verdict(body, "devfive", &KeywordRule::Present, true).is_err());
+        assert!(keyword_verdict(body, "DevFive", &KeywordRule::Present, true).is_ok());
+        assert!(keyword_verdict(body, "error", &KeywordRule::Absent, false).is_ok());
+        assert!(keyword_verdict(body, "welcome", &KeywordRule::Absent, false).is_err());
+        assert!(keyword_verdict("점검 중입니다", "점검", &KeywordRule::Absent, false).is_err());
     }
 
     #[test]

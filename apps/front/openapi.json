@@ -3214,6 +3214,14 @@
           "all"
         ]
       },
+      "KeywordRule": {
+        "type": "string",
+        "description": "Keyword condition of a web monitor (stored as monitor.keyword_absent).",
+        "enum": [
+          "present",
+          "absent"
+        ]
+      },
       "ListQuery": {
         "type": "object",
         "properties": {
@@ -3387,6 +3395,25 @@
               "null"
             ]
           },
+          "keyword": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keywordCaseSensitive": {
+            "type": "boolean"
+          },
+          "keywordRule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeywordRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "kind": {
             "$ref": "#/components/schemas/MonitorKind"
           },
@@ -3496,6 +3523,9 @@
           "requestBody",
           "ignoreTlsErrors",
           "certExpiryAlertDays",
+          "keyword",
+          "keywordRule",
+          "keywordCaseSensitive",
           "jsonPath",
           "jsonExpected",
           "dnsRecordType",
@@ -3621,6 +3651,29 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "keyword": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Web monitor only: text to look for in the response body. Empty or null turns the check off.",
+            "maxLength": 500
+          },
+          "keywordCaseSensitive": {
+            "type": "boolean",
+            "default": false
+          },
+          "keywordRule": {
+            "description": "present (default) = healthy when found, absent = healthy when not found.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeywordRule"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "kind": {

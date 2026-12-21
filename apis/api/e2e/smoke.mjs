@@ -140,6 +140,31 @@ check(
     r.json.certExpiresAt,
   r.json,
 )
+r = await call('POST', '/api/monitors/test', {
+  ...baseInput,
+  name: 'kw',
+  target: 'https://devfive.kr',
+  keyword: 'zz-not-on-the-page-zz',
+})
+check(
+  'keyword missing -> test fails',
+  r.status === 200 &&
+    r.json.ok === false &&
+    r.json.message.includes('없습니다'),
+  r.json,
+)
+r = await call('POST', '/api/monitors/test', {
+  ...baseInput,
+  name: 'kw',
+  target: 'https://devfive.kr',
+  keyword: 'zz-not-on-the-page-zz',
+  keywordRule: 'absent',
+})
+check(
+  'keyword absent rule -> ok',
+  r.status === 200 && r.json.ok === true,
+  r.json,
+)
 r = await call('POST', '/api/monitors', {
   ...baseInput,
   name: 'devfive.kr',

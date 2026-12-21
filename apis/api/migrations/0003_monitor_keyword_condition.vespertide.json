@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "Web monitor: text to look for in the response body (SCR-05-2-2).",
+        "name": "keyword",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "true = healthy when the keyword is NOT found; null/false = healthy when found. Nullable so SQLite adds it without a table rebuild.",
+        "name": "keyword_absent",
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "null/false = case-insensitive.",
+        "name": "keyword_case_sensitive",
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fill_with": null,
+      "table": "monitor",
+      "type": "add_column"
+    }
+  ],
+  "comment": "monitor keyword condition",
+  "created_at": "2026-12-21T02:42:29Z",
+  "id": "2cba1e12-6cfc-416b-b914-c08d9e17e8d0",
+  "version": 3
+}

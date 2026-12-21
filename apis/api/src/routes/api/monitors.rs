@@ -17,7 +17,7 @@ use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
 
 use crate::auth;
-use crate::engine::check::{CheckSpec, parse_accepted};
+use crate::engine::check::{CheckSpec, KeywordRule, parse_accepted};
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
@@ -69,6 +69,15 @@ pub struct MonitorInput {
     pub ignore_tls_errors: bool,
     #[garde(skip)]
     pub cert_expiry_alert_days: Option<Vec<i32>>,
+    /// Web monitor only: text to look for in the response body. Empty or null turns the check off.
+    #[garde(length(chars, max = 500))]
+    pub keyword: Option<String>,
+    /// present (default) = healthy when found, absent = healthy when not found.
+    #[garde(skip)]
+    pub keyword_rule: Option<KeywordRule>,
+    #[serde(default)]
+    #[garde(skip)]
+    pub keyword_case_sensitive: bool,
     #[garde(length(max = 500))]
     pub json_path: Option<String>,
     #[garde(length(max = 1000))]
@@ -132,6 +141,9 @@ pub fn validate_input(i: &MonitorInput) -> Result<(), ApiError> {
             if let Some(spec) = non_empty(&i.accepted_status_codes) {
                 parse_accepted(&spec).map_err(ApiError::invalid)?;
             }
+            if i.kind == MonitorKind::Json && non_empty(&i.keyword).is_some() {
+                return Err(ApiError::invalid("응답 글자 확인은 웹 감시에서만 씁니다"));
+            }
         }
         MonitorKind::Port => {
             target.ok_or_else(|| ApiError::invalid("호스트를 입력해 주세요"))?;
@@ -168,6 +180,10 @@ impl From<&MonitorInput> for CheckSpec {
             request_headers: headers_json(&i.request_headers),
             request_body: i.request_body.clone(),
             ignore_tls_errors: i.ignore_tls_errors,
+            keyword: keyword_of(i),
+            keyword_rule: keyword_of(i)
+                .map(|_| i.keyword_rule.clone().unwrap_or(KeywordRule::Present)),
+            keyword_case_sensitive: i.keyword_case_sensitive,
             json_path: non_empty(&i.json_path),
             json_expected: non_empty(&i.json_expected),
             dns_record_type: i.dns_record_type.clone(),
@@ -175,6 +191,15 @@ impl From<&MonitorInput> for CheckSpec {
             dns_expected: non_empty(&i.dns_expected),
             created_at: Utc::now(),
         }
+    }
+}
+
+/// Keyword applies to web monitors only; other kinds store none.
+fn keyword_of(i: &MonitorInput) -> Option<String> {
+    if i.kind == MonitorKind::Http {
+        non_empty(&i.keyword)
+    } else {
+        None
     }
 }
 
@@ -209,6 +234,10 @@ fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput) {
     am.request_headers = Set(headers_json(&i.request_headers));
     am.request_body = Set(i.request_body.clone().filter(|b| !b.is_empty()));
     am.ignore_tls_errors = Set(i.ignore_tls_errors);
+    let has_keyword = keyword_of(i).is_some();
+    am.keyword = Set(keyword_of(i));
+    am.keyword_absent = Set(has_keyword.then(|| i.keyword_rule == Some(KeywordRule::Absent)));
+    am.keyword_case_sensitive = Set(has_keyword.then_some(i.keyword_case_sensitive));
     am.cert_expiry_alert_days = Set(i
         .cert_expiry_alert_days
         .as_ref()
@@ -441,6 +470,9 @@ pub struct MonitorDetail {
     pub request_body: Option<String>,
     pub ignore_tls_errors: bool,
     pub cert_expiry_alert_days: Vec<i32>,
+    pub keyword: Option<String>,
+    pub keyword_rule: Option<KeywordRule>,
+    pub keyword_case_sensitive: bool,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
     pub dns_record_type: Option<DnsRecordType>,
@@ -522,6 +554,12 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
         max_redirects: m.max_redirects,
         request_body: m.request_body,
         ignore_tls_errors: m.ignore_tls_errors,
+        keyword_rule: m
+            .keyword
+            .as_ref()
+            .map(|_| KeywordRule::from_absent(m.keyword_absent)),
+        keyword_case_sensitive: m.keyword_case_sensitive == Some(true),
+        keyword: m.keyword,
         json_path: m.json_path,
         json_expected: m.json_expected,
         dns_record_type: m.dns_record_type,
@@ -874,6 +912,9 @@ mod tests {
             request_body: None,
             ignore_tls_errors: false,
             cert_expiry_alert_days: None,
+            keyword: None,
+            keyword_rule: None,
+            keyword_case_sensitive: false,
             json_path: None,
             json_expected: None,
             dns_record_type: None,
@@ -890,6 +931,22 @@ mod tests {
         assert!(validate_input(&input(MonitorKind::Http, Some("https://devfive.kr"))).is_ok());
         assert!(validate_input(&input(MonitorKind::Http, Some("devfive.kr"))).is_err());
         assert!(validate_input(&input(MonitorKind::Json, None)).is_err());
+    }
+
+    #[test]
+    fn keyword_only_for_web_monitors() {
+        let mut web = input(MonitorKind::Http, Some("https://a.b"));
+        web.keyword = Some("  정상  ".into());
+        assert!(validate_input(&web).is_ok());
+        assert_eq!(keyword_of(&web).as_deref(), Some("정상"));
+        let spec = CheckSpec::from(&web);
+        assert_eq!(spec.keyword_rule, Some(KeywordRule::Present));
+        let mut json = input(MonitorKind::Json, Some("https://a.b"));
+        json.keyword = Some("x".into());
+        assert!(validate_input(&json).is_err());
+        let mut ping = input(MonitorKind::Ping, Some("10.0.0.1"));
+        ping.keyword = Some("x".into());
+        assert_eq!(keyword_of(&ping), None);
     }
 
     #[test]

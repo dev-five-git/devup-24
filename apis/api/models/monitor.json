@@ -171,6 +171,24 @@
       "comment": "e.g. [30,14,7]"
     },
     {
+      "name": "keyword",
+      "type": "text",
+      "nullable": true,
+      "comment": "Web monitor: text to look for in the response body (SCR-05-2-2)."
+    },
+    {
+      "name": "keyword_absent",
+      "type": "boolean",
+      "nullable": true,
+      "comment": "true = healthy when the keyword is NOT found; null/false = healthy when found. Nullable so SQLite adds it without a table rebuild."
+    },
+    {
+      "name": "keyword_case_sensitive",
+      "type": "boolean",
+      "nullable": true,
+      "comment": "null/false = case-insensitive."
+    },
+    {
       "name": "json_path",
       "type": "text",
       "nullable": true

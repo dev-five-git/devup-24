@@ -135,6 +135,12 @@ pub struct Model {
     pub ignore_tls_errors: bool,
     /// e.g. [30,14,7]
     pub cert_expiry_alert_days: Option<Json>,
+    /// Web monitor: text to look for in the response body (SCR-05-2-2).
+    pub keyword: Option<String>,
+    /// true = healthy when the keyword is NOT found; null/false = healthy when found. Nullable so SQLite adds it without a table rebuild.
+    pub keyword_absent: Option<bool>,
+    /// null/false = case-insensitive.
+    pub keyword_case_sensitive: Option<bool>,
     pub json_path: Option<String>,
     pub json_expected: Option<String>,
     pub dns_record_type: Option<DnsRecordType>,
