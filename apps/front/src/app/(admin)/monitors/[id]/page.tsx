@@ -93,6 +93,7 @@ export default async function MonitorPage({
         />
         <RecentIncidents
           incidents={data.incidents}
+          now={data.now}
           timezone={data.timezone}
           waiting={waiting}
         />

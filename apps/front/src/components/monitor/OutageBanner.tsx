@@ -2,7 +2,7 @@ import { Banner } from '@/components/common/Banner'
 import { Button } from '@/components/common/Button'
 import { eventTime } from '@/lib/timezone'
 
-import { outageAge } from './format'
+import { ongoingFor } from './format'
 
 export interface OutageBannerProps {
   incident: { id: number; startedAt: string; cause: string | null }
@@ -29,8 +29,6 @@ export function OutageBanner({
   timezone,
   now,
 }: OutageBannerProps) {
-  const seconds =
-    (now.getTime() - new Date(incident.startedAt).getTime()) / 1000
   return (
     <Banner
       action={
@@ -51,7 +49,7 @@ export function OutageBanner({
         </>
       }
       icon="warning-circle-fill"
-      title={`장애 ${outageAge(seconds)} · ${eventTime(incident.startedAt, timezone, now)}부터`}
+      title={`장애 ${ongoingFor(incident.startedAt, now)} · ${eventTime(incident.startedAt, timezone, now)}부터`}
       tone="danger"
     >
       {`첫 실패 이유: ${incident.cause ?? '접속 실패'}`}

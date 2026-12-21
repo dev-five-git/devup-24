@@ -49,6 +49,11 @@ export function outageAge(seconds: number): string {
   return rest === 0 ? `${hours}시간째` : `${hours}시간 ${rest}분째`
 }
 
+/** How long an ongoing outage has lasted, the one wording of 장애 띠 and 최근 장애 (명세 11:11604). */
+export function ongoingFor(startedAt: string, now: Date): string {
+  return outageAge((now.getTime() - new Date(startedAt).getTime()) / 1000)
+}
+
 /** "11월 3일" from "2026-11-03". */
 export function monthDay(date: string): string {
   const [, month, day] = date.split('-').map(Number)

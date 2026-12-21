@@ -22,6 +22,13 @@ const count = new Intl.NumberFormat('ko-KR')
  */
 export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  // What goes with it; 0건 items are left out (명세 11:11604).
+  const gone = [
+    impact.checks > 0 && `확인 기록 ${count.format(impact.checks)}건`,
+    impact.incidents > 0 && `장애 이력 ${count.format(impact.incidents)}건`,
+    impact.statusPages > 0 &&
+      `상태 페이지 연결 ${count.format(impact.statusPages)}곳`,
+  ].filter((item) => item !== false)
   const [typed, setTyped] = useState('')
 
   function open() {
@@ -107,28 +114,33 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
               typography="devup24Body14Regular"
               wordBreak="keep-all"
             >
-              삭제하면 되돌릴 수 없습니다. 함께 지워지는 것:
+              {gone.length
+                ? '삭제하면 되돌릴 수 없습니다. 함께 지워지는 것:'
+                : '삭제하면 되돌릴 수 없습니다.'}
             </Text>
-            <VStack
-              as="ul"
-              bg="$subtle"
-              borderRadius="8px"
-              gap="6px"
-              m="0"
-              pl="32px"
-              pr="16px"
-              py="12px"
-            >
-              <Text as="li" color="$title" typography="devup24Body14Medium">
-                {`확인 기록 ${count.format(impact.checks)}건`}
-              </Text>
-              <Text as="li" color="$title" typography="devup24Body14Medium">
-                {`장애 이력 ${count.format(impact.incidents)}건`}
-              </Text>
-              <Text as="li" color="$title" typography="devup24Body14Medium">
-                {`상태 페이지 연결 ${count.format(impact.statusPages)}곳`}
-              </Text>
-            </VStack>
+            {gone.length > 0 && (
+              <VStack
+                as="ul"
+                bg="$subtle"
+                borderRadius="8px"
+                gap="6px"
+                m="0"
+                pl="32px"
+                pr="16px"
+                py="12px"
+              >
+                {gone.map((item) => (
+                  <Text
+                    key={item}
+                    as="li"
+                    color="$title"
+                    typography="devup24Body14Medium"
+                  >
+                    {item}
+                  </Text>
+                ))}
+              </VStack>
+            )}
           </VStack>
           <TextField
             autoComplete="off"

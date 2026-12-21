@@ -43,6 +43,7 @@
         "green700": "#0d6b3e",
         "green900": "#0b2a1b",
         "inverse": "#242328",
+        "inverseSub": "#c9cad0",
         "line": "#552aff",
         "link": "#552aff",
         "linkHover": "#4519e6",
@@ -81,6 +82,7 @@
         "subtle": "#f6f6f8",
         "surface": "#ffffff",
         "textDefault": "#3f3f4c",
+        "textInverse": "#ffffff",
         "title": "#242328",
         "violet100": "#e8e2ff",
         "violet200": "#d2c6ff",
@@ -103,6 +105,7 @@
         "dangerBgPressed": "#7e121a",
         "disabled": "#3f3f4c",
         "inverse": "#fafafa",
+        "inverseSub": "#5f5f6c",
         "line": "#7164ff",
         "link": "#b09dff",
         "linkHover": "#d2c6ff",
@@ -135,6 +138,7 @@
         "subtle": "#1a1a1f",
         "surface": "#121215",
         "textDefault": "#c8cddb",
+        "textInverse": "#242328",
         "title": "#fafafa"
       }
     },

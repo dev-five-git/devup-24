@@ -7,6 +7,9 @@ const toastIn = keyframes({
   '100%': { opacity: 1, transform: 'translate(-50%, 0)' },
 })
 
+/** How long a success toast stays (fade included). */
+export const TOAST_MS = 4000
+
 const toastLife = keyframes({
   '0%': { opacity: 0, transform: 'translate(-50%, 8px)' },
   '6%': { opacity: 1, transform: 'translate(-50%, 0)' },
@@ -33,7 +36,7 @@ export function Toast({ tone, text, onClose }: ToastProps) {
       animation={
         danger
           ? `${toastIn} 240ms ease-out forwards`
-          : `${toastLife} 4s ease-out forwards`
+          : `${toastLife} ${TOAST_MS}ms ease-out forwards`
       }
       bg="$surface"
       border="solid 1px $borderDefault"

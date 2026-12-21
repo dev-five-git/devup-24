@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Icon } from '@/components/common/Icon'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 
-import { dayTime, duration } from './format'
+import { dayTime, duration, ongoingFor } from './format'
 
 export interface IncidentRow {
   id: number
@@ -26,10 +26,13 @@ const COLUMNS: { label: string; w?: string }[] = [
 export function RecentIncidents({
   incidents,
   timezone,
+  now,
   waiting = false,
 }: {
   incidents: IncidentRow[]
   timezone: string
+  /** The page's time: an ongoing outage reads like the banner, "2시간 55분째". */
+  now: Date
   /** No check has finished yet (SCR-04-4 11:9624). */
   waiting?: boolean
 }) {
@@ -129,7 +132,9 @@ export function RecentIncidents({
                   typography="devup24Body14Regular"
                   whiteSpace="pre"
                 >
-                  {duration(i.durationSeconds)}
+                  {i.resolvedAt
+                    ? duration(i.durationSeconds)
+                    : ongoingFor(i.startedAt, now)}
                 </Text>
               </Box>
               <Box as="td" p="0">

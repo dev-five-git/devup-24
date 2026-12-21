@@ -1,6 +1,6 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
@@ -29,5 +29,7 @@ export async function deleteMonitor(formData: FormData): Promise<void> {
   if (id === null) return
   const api = await serverApi()
   await api.delete('/api/monitors/{id}', { params: { id } })
+  // The monitor's outages went with it: the sidebar's 장애 이력 count must drop too.
+  revalidatePath('/', 'layout')
   redirect('/?deleted=1')
 }

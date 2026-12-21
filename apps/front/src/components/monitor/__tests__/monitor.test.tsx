@@ -445,7 +445,11 @@ describe('ResponseChart and ResponseCard', () => {
     const [bars] = container.querySelectorAll('[role=application]')
     fireEvent.keyDown(bars, { key: 'End' })
     expect(container.querySelector('output')?.textContent).toBe(
-      '12월 21일 · 가용률 100% 장애 12분 (14:02~진행 중)',
+      '12월 21일 · 가용률 100% 장애 12분째 (14:02~진행 중)',
+    )
+    fireEvent.keyDown(bars, { key: 'ArrowLeft' })
+    expect(container.querySelector('output')?.textContent).toBe(
+      '12월 20일 · 가용률 99.79% 장애 3분 (09:12~09:15)',
     )
     fireEvent.keyDown(bars, { key: 'Home' })
     expect(container.querySelector('output')?.textContent).toBe(
@@ -637,19 +641,21 @@ describe('RecentIncidents', () => {
           },
           {
             cause: null,
-            durationSeconds: 720,
+            durationSeconds: 719,
             id: 4,
             resolvedAt: null,
             startedAt: '2026-12-21T05:02:00Z',
           },
         ]}
+        now={NOW}
         timezone={TZ}
       />,
     )
     expect(container.textContent).toContain(
       '11/03 09:1211/03 09:153분시간 초과 30초',
     )
-    expect(container.textContent).toContain('진행 중')
+    // An ongoing outage counts like 장애 띠, not from the API's seconds.
+    expect(container.textContent).toContain('12/21 14:02진행 중12분째접속 실패')
     expect(
       [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
     ).toEqual(['/incidents/3', '/incidents/4'])
@@ -657,12 +663,12 @@ describe('RecentIncidents', () => {
 
   it('reads differently before the first check', () => {
     expect(
-      render(<RecentIncidents incidents={[]} timezone={TZ} />).container
-        .textContent,
+      render(<RecentIncidents incidents={[]} now={NOW} timezone={TZ} />)
+        .container.textContent,
     ).toContain('지난 90일 동안 장애가 없었습니다.')
     expect(
-      render(<RecentIncidents incidents={[]} timezone={TZ} waiting />).container
-        .textContent,
+      render(<RecentIncidents incidents={[]} now={NOW} timezone={TZ} waiting />)
+        .container.textContent,
     ).toContain('아직 장애가 없습니다.')
   })
 })
@@ -766,6 +772,30 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
     expect(dialog.hasAttribute('open')).toBe(false)
     expect(field.value).toBe('')
   })
+
+  it('leaves 0건 items out of what goes with it', () => {
+    const some = render(
+      <DeleteMonitor
+        id={4}
+        impact={{ checks: 1, incidents: 1, statusPages: 0 }}
+        name="예약 신청 페이지"
+      />,
+    ).container
+    expect(
+      [...some.querySelectorAll('li')].map((li) => li.textContent),
+    ).toEqual(['확인 기록 1건', '장애 이력 1건'])
+    const none = render(
+      <DeleteMonitor
+        id={5}
+        impact={{ checks: 0, incidents: 0, statusPages: 0 }}
+        name="새 대상"
+      />,
+    ).container
+    expect(none.querySelector('ul')).toBeNull()
+    expect(none.textContent).toContain(
+      '삭제하면 되돌릴 수 없습니다.확인을 위해',
+    )
+  })
 })
 
 describe('FlashToast', () => {
@@ -774,12 +804,23 @@ describe('FlashToast', () => {
   ).happyDOM
   afterEach(() => dom.setURL('about:blank'))
 
-  it('shows once and takes its flag out of the address', () => {
+  it('shows once and takes its flag out of the address when it is over', () => {
     dom.setURL('http://localhost:3000/?deleted=1&status=down')
+    const later: (() => void)[] = []
+    const timers = spyOn(globalThis, 'setTimeout').mockImplementation(((
+      run: () => void,
+    ) => {
+      later.push(run)
+      return 0
+    }) as unknown as typeof setTimeout)
     const { container } = render(
       <FlashToast param="deleted" text="삭제했습니다" />,
     )
+    timers.mockRestore()
     expect(container.querySelector('output')?.textContent).toBe('삭제했습니다')
+    // Still there while the toast shows: a refresh now keeps rendering it.
+    expect(window.location.search).toBe('?deleted=1&status=down')
+    for (const run of later) run()
     expect(window.location.search).toBe('?status=down')
   })
 

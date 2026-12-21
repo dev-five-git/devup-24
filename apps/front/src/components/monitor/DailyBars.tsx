@@ -98,7 +98,7 @@ export function DailyBars({
           pointerEvents="none"
           pos="absolute"
           px="12px"
-          py="8px"
+          py="10px"
           transform={
             active / bars.length > 0.8
               ? 'translateX(-100%)'
@@ -109,7 +109,7 @@ export function DailyBars({
           zIndex="1"
         >
           <Text
-            color="$surface"
+            color="$textInverse"
             display="block"
             typography="devup24Body14SemiBold"
             whiteSpace="pre"
@@ -118,9 +118,9 @@ export function DailyBars({
           </Text>
           {shown.detail && (
             <Text
-              color="$sub"
+              color="$inverseSub"
               display="block"
-              typography="devup24Caption12Regular"
+              typography="devup24Caption12Medium"
               whiteSpace="pre"
             >
               {shown.detail}

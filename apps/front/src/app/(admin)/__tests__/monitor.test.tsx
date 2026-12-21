@@ -9,7 +9,7 @@ import {
   setSystemTime,
 } from 'bun:test'
 import { render } from 'bun-test-env-dom'
-import { refresh } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 
 const get = mock()
 const post = mock()
@@ -141,10 +141,22 @@ describe('MonitorPage (SCR-04)', () => {
           status: 'down',
           target: 'http://api.golden5.kr/health',
         },
+        '/api/incidents': [
+          {
+            cause: '응답 코드 503',
+            // The API's own count, a second short of 12 minutes.
+            durationSeconds: 719,
+            id: 9,
+            resolvedAt: null,
+            startedAt: '2026-12-21T05:02:00Z',
+          },
+        ],
       }),
     )
     const { container } = render(await page('4', { failed: '1', page: '2' }))
     expect(container.textContent).toContain('장애 12분째 · 14:02부터')
+    // 최근 장애 says the same as the banner.
+    expect(container.textContent).toContain('진행 중12분째응답 코드 503')
     expect(container.textContent).toContain('상태 페이지에 공지 올리기')
     // http:// has no certificate to watch.
     expect(container.textContent).not.toContain('인증서 만료')
@@ -279,6 +291,8 @@ describe('monitor actions', () => {
     expect(del).toHaveBeenCalledWith('/api/monitors/{id}', {
       params: { id: 4 },
     })
+    // The layout (sidebar 장애 이력 count) is drawn again too.
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
   it('ignores a form without a valid id', async () => {

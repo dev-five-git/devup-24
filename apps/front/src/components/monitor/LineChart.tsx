@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, Text } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { type KeyboardEvent, type PointerEvent, useState } from 'react'
 
 import { Icon } from '@/components/common/Icon'
@@ -254,14 +254,15 @@ export function LineChart({
           </>
         )}
         {shown && (
-          <Box
+          <VStack
             bg="$inverse"
             borderRadius="8px"
+            gap="4px"
             left={`${shown.x * 100}%`}
             pointerEvents="none"
             pos="absolute"
             px="12px"
-            py="8px"
+            py="10px"
             top="0"
             transform={
               // Beside the dashed line at the top of the plot (4:3905); left of it near 지금.
@@ -270,10 +271,10 @@ export function LineChart({
                 : 'translateX(10px)'
             }
           >
+            {/* text/inverse and text/inverseSub: readable on bg/inverse in both themes. */}
             <Text
-              color="$sub"
-              display="block"
-              typography="devup24Caption12Regular"
+              color="$inverseSub"
+              typography="devup24Caption12Medium"
               whiteSpace="pre"
             >
               {shown.title}
@@ -282,17 +283,17 @@ export function LineChart({
               <Icon
                 bg={shown.ok ? '$statusUpBar' : '$statusDownBar'}
                 name={shown.ok ? 'check-circle-fill' : 'x-circle-fill'}
-                size="14px"
+                size="16px"
               />
               <Text
-                color="$surface"
+                color="$textInverse"
                 typography="devup24Body14SemiBold"
                 whiteSpace="pre"
               >
                 {shown.detail}
               </Text>
             </Flex>
-          </Box>
+          </VStack>
         )}
       </Box>
       {ticks.map((t) => (

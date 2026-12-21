@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react'
 // One shared mock: Bun patches an already mocked module in place, so per-file mocks
 // of the same module must not differ.
 // next/cache: server actions call refresh(); tests read the same mock to assert it.
-mock.module('next/cache', () => ({ refresh: mock() }))
+mock.module('next/cache', () => ({ refresh: mock(), revalidatePath: mock() }))
 // next/headers: one cookie store for every test file. Bun patches a mocked module in place,
 // so a second mock.module('next/headers') in one file would leak into the files after it.
 // Tests set cookieJar.header (the request's Cookie header) and read the mocks it records.

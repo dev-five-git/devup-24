@@ -86,7 +86,8 @@ export function MonitorStats({
           ? 'soon'
           : 'fine'
   return (
-    <Flex alignItems="flex-start" gap="16px">
+    // One row, one height: cards stretch to the tallest (명세 11:11604).
+    <Flex alignItems="stretch" gap="16px">
       <Card label="지금 응답 시간" value={latencyLabel(lastLatencyMs)} />
       <Card label="24시간 평균" value={latencyLabel(avgLatency24h)} />
       <Card
