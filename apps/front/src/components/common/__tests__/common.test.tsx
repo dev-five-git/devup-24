@@ -42,6 +42,20 @@ describe('Button', () => {
   )
 })
 
+describe('Checkbox for table rows', () => {
+  it('keeps the label for screen readers only and draws the indeterminate mark', () => {
+    const { container } = render(
+      <Checkbox data-select-all="" hideLabel label="모두 선택" />,
+    )
+    const input = container.querySelector('input') as HTMLInputElement
+    expect(input.closest('label')?.textContent).toBe('모두 선택')
+    expect(container.querySelectorAll('label > *')).toHaveLength(2)
+    // input, check mark, indeterminate bar (11:3828)
+    expect(input.parentElement?.children).toHaveLength(3)
+    expect(container).toMatchSnapshot()
+  })
+})
+
 describe('Button as a link', () => {
   it('renders an anchor with the same look and no button type', () => {
     const { container } = render(

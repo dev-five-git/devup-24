@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 
+import { Checkbox } from '@/components/common/Checkbox'
 import {
   type MonitorStatus,
   StatusBadge,
@@ -38,7 +39,10 @@ export interface MonitorTableProps {
   now: Date
 }
 
-/** 감시 목록 (Figma 4:2151): a native table; first column keeps the 40px selection gutter. */
+/**
+ * 감시 목록 (Figma 4:2151, 11:3826): a native table. The first column holds the row
+ * checkboxes (name="ids") and the select-all box read by SelectionScope (SCR-03-9).
+ */
 export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
   return (
     <Box
@@ -52,12 +56,14 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
         <VisuallyHidden as="caption">감시 목록</VisuallyHidden>
         <Box as="thead" bg="$subtle">
           <Box as="tr" borderBottom="solid 1px $borderDefault" h="40px">
+            <Box as="th" p="0" pl="16px" scope="col" textAlign="left" w="56px">
+              <Checkbox data-select-all="" hideLabel label="모두 선택" />
+            </Box>
             {COLUMNS.map((c, i) => (
               <Box
                 key={c.label}
                 as="th"
                 p="0"
-                pl={i === 0 ? '56px' : '0'}
                 pr={i === COLUMNS.length - 1 ? '16px' : '0'}
                 scope="col"
                 textAlign="left"
@@ -77,7 +83,7 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
         <Box as="tbody">
           {rows.length === 0 && (
             <Box as="tr">
-              <Box as="td" colSpan={COLUMNS.length} p="0">
+              <Box as="td" colSpan={COLUMNS.length + 1} p="0">
                 <NoResults />
               </Box>
             </Box>
@@ -90,7 +96,16 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
               h="60px"
               selectors={{ '&:last-child': { borderBottom: 'none' } }}
             >
-              <Box as="td" p="0" pl="56px">
+              <Box as="td" p="0" pl="16px">
+                <Checkbox
+                  data-paused={m.status === 'paused'}
+                  hideLabel
+                  label={`${m.name} 선택`}
+                  name="ids"
+                  value={String(m.id)}
+                />
+              </Box>
+              <Box as="td" p="0">
                 <VStack gap="2px" justifyContent="center" minW="0">
                   <Text
                     _focusVisible={{

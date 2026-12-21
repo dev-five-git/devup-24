@@ -146,37 +146,55 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
       </caption>
       <thead class="background-0-_dl_subtle--255">
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-56px--255 padding-right-0-0--255">
+          <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-select-all="" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                모두 선택
+              </span>
+            </label>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               이름 · 주소
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               종류
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 120px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               상태
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 204px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               최근 30회 확인
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 112px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               24시간 가용률
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               응답 시간
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-16px--255" style="--width-0-: 112px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               태그
             </span>
@@ -185,7 +203,25 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
       </thead>
       <tbody>
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 border-bottom-0-none-_a__c_last-child-255">
-          <td class="padding-0-0--255 padding-left-0-56px--255">
+          <td class="padding-0-0--255 padding-left-0-16px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="1" name="ids">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                Golden5 API 선택
+              </span>
+            </label>
+          </td>
+          <td class="padding-0-0--255">
             <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
               <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
                 Golden5 API
@@ -299,7 +335,25 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           </td>
         </tr>
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 border-bottom-0-none-_a__c_last-child-255">
-          <td class="padding-0-0--255 padding-left-0-56px--255">
+          <td class="padding-0-0--255 padding-left-0-16px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="2" name="ids">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                Braillify Studio 선택
+              </span>
+            </label>
+          </td>
+          <td class="padding-0-0--255">
             <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
               <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
                 Braillify Studio
@@ -418,7 +472,25 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           </td>
         </tr>
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 border-bottom-0-none-_a__c_last-child-255">
-          <td class="padding-0-0--255 padding-left-0-56px--255">
+          <td class="padding-0-0--255 padding-left-0-16px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="3" name="ids">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                야간 정산 배치 선택
+              </span>
+            </label>
+          </td>
+          <td class="padding-0-0--255">
             <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
               <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
                 야간 정산 배치
@@ -532,7 +604,25 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           </td>
         </tr>
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 border-bottom-0-none-_a__c_last-child-255">
-          <td class="padding-0-0--255 padding-left-0-56px--255">
+          <td class="padding-0-0--255 padding-left-0-16px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-paused="true" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="4" name="ids">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                사내 NAS 선택
+              </span>
+            </label>
+          </td>
+          <td class="padding-0-0--255">
             <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
               <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
                 사내 NAS
@@ -655,37 +745,55 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
       </caption>
       <thead class="background-0-_dl_subtle--255">
         <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-56px--255 padding-right-0-0--255">
+          <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
+            <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+              <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                <input data-select-all="" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                  <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                  </div>
+                </div>
+              </div>
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                모두 선택
+              </span>
+            </label>
+          </th>
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               이름 · 주소
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               종류
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 120px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               상태
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 204px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               최근 30회 확인
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 112px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               24시간 가용률
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 88px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               응답 시간
             </span>
           </th>
-          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-16px--255" style="--width-0-: 112px;">
+          <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
             <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
               태그
             </span>
@@ -694,7 +802,7 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
       </thead>
       <tbody>
         <tr>
-          <td colspan="7" class="padding-0-0--255">
+          <td colspan="8" class="padding-0-0--255">
             <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-16px--255 padding-right-0-24px--255 padding-left-0-24px--255 padding-bottom-0-56px--255 padding-top-0-56px--255 width-0-100_pc_--255">
               <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_subtle--255 border-radius-0-28px--255 height-0-56px--255 width-0-56px--255">
                 <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 28px; --width-0-: 28px; --mask-image-0-: url(/icons/magnifying-glass.svg);">

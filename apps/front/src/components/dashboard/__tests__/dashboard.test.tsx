@@ -210,9 +210,24 @@ describe('MonitorTable', () => {
     )
     expect(container.querySelectorAll('tbody tr')).toHaveLength(4)
     expect(
-      container.querySelector('tbody tr:nth-child(3) td')?.textContent,
+      container.querySelector('tbody tr:nth-child(3) td:nth-child(2)')
+        ?.textContent,
     ).toBe('야간 정산 배치아직 신호 없음')
-    expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(7)
+    expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(8)
+    const boxes = [
+      ...container.querySelectorAll<HTMLInputElement>('input[name="ids"]'),
+    ]
+    expect(boxes.map((b) => [b.value, b.dataset.paused])).toEqual([
+      ['1', 'false'],
+      ['2', 'false'],
+      ['3', 'false'],
+      ['4', 'true'],
+    ])
+    expect(
+      container.querySelector('input[data-select-all]')?.closest('label')
+        ?.textContent,
+    ).toBe('모두 선택')
+    expect(boxes[0].closest('label')?.textContent).toBe('Golden5 API 선택')
     expect(container.querySelector('caption')?.textContent).toBe('감시 목록')
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
       '/monitors/1',
@@ -225,7 +240,7 @@ describe('MonitorTable', () => {
       <MonitorTable now={NOW} rows={moreKinds} timezone={TZ} />,
     )
     const firstCells = [
-      ...container.querySelectorAll('tbody tr td:first-child'),
+      ...container.querySelectorAll('tbody tr td:nth-child(2)'),
     ].map((td) => td.textContent)
     expect(firstCells).toEqual([
       '메일 서버 (587)mail.devfive.kr : 587',
@@ -240,8 +255,10 @@ describe('MonitorTable', () => {
     const { container } = render(
       <MonitorTable now={NOW} rows={[]} timezone={TZ} />,
     )
-    expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(7)
-    expect(container.querySelector('td')?.getAttribute('colspan')).toBe('7')
+    expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(8)
+    expect(
+      container.querySelector('td[colspan]')?.getAttribute('colspan'),
+    ).toBe('8')
     expect(container.textContent).toContain('조건에 맞는 감시 대상이 없습니다')
     const reset = container.querySelector('tbody a')
     expect(reset?.getAttribute('href')).toBe('/')

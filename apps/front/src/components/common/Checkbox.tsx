@@ -2,16 +2,26 @@ import { Box, Center, Flex, Text } from '@devup-ui/react'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { Icon } from './Icon'
+import { VisuallyHidden } from './VisuallyHidden'
 
 export interface CheckboxProps extends Omit<
   ComponentProps<'input'>,
   'color' | 'size' | 'type' | 'width'
 > {
   label: ReactNode
+  /** Table rows: the label is read by screen readers but not shown (SCR-03-9 선택 칸). */
+  hideLabel?: boolean
 }
 
-/** Checkbox (Figma 4:874). Native checkbox; states: checked, hover (whole label), focus-visible, disabled. */
-export function Checkbox({ label, ...props }: CheckboxProps) {
+/**
+ * Checkbox (Figma 4:874). Native checkbox; states: checked, indeterminate (11:3828),
+ * hover (whole label), focus-visible, disabled.
+ */
+export function Checkbox({
+  label,
+  hideLabel = false,
+  ...props
+}: CheckboxProps) {
   return (
     <Flex
       alignItems="center"
@@ -45,6 +55,7 @@ export function Checkbox({ label, ...props }: CheckboxProps) {
           boxSize="20px"
           cursor="inherit"
           m="0"
+          selectors={{ '&:indeterminate': { bg: '$primary', border: 'none' } }}
           type="checkbox"
           {...props}
         />
@@ -57,15 +68,28 @@ export function Checkbox({ label, ...props }: CheckboxProps) {
         >
           <Icon bg="#FFF" name="check-bold" size="14px" />
         </Center>
+        <Center
+          inset="0"
+          opacity="0"
+          pointerEvents="none"
+          pos="absolute"
+          selectors={{ 'input:indeterminate ~ &': { opacity: '1' } }}
+        >
+          <Box bg="#FFF" borderRadius="1px" h="2px" w="10px" />
+        </Center>
       </Center>
-      <Text
-        overflowWrap="break-word"
-        typography="devup24Body14Regular"
-        whiteSpace="pre"
-        wordBreak="keep-all"
-      >
-        {label}
-      </Text>
+      {hideLabel ? (
+        <VisuallyHidden>{label}</VisuallyHidden>
+      ) : (
+        <Text
+          overflowWrap="break-word"
+          typography="devup24Body14Regular"
+          whiteSpace="pre"
+          wordBreak="keep-all"
+        >
+          {label}
+        </Text>
+      )}
     </Flex>
   )
 }
