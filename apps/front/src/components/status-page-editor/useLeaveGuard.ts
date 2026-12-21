@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
 import type { ConfirmOptions } from '@/components/common/ConfirmDialog'
+import { withoutBase } from '@/lib/base-path'
 
 /** Leaving 08-2 with unsaved changes (명세 11:20658), asked in the 04-6 frame. */
 export const LEAVE: ConfirmOptions = {
@@ -32,7 +33,7 @@ export function useLeaveGuard(
       if (!link || link.getAttribute('target') === '_blank') return
       event.preventDefault()
       event.stopPropagation()
-      const href = link.getAttribute('href') as string
+      const href = withoutBase(link.getAttribute('href') as string)
       void ask(LEAVE).then((yes) => {
         if (yes) go(href)
       })

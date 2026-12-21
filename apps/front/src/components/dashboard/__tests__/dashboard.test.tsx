@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   describe,
   expect,
@@ -9,6 +10,7 @@ import {
   spyOn,
 } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
+import { renderToString } from 'react-dom/server'
 
 import { AutoSubmit } from '../AutoSubmit'
 import { DeliveryBanner } from '../DeliveryBanner'
@@ -693,5 +695,68 @@ describe('barTone', () => {
     const [pending, down] = [...bars].slice(-2)
     expect(pending.className).not.toBe(down.className)
     expect(pending.getAttribute('style')).toBeNull()
+  })
+})
+
+describe('DashboardList', () => {
+  const dom = (
+    window as unknown as { happyDOM: { setURL: (u: string) => void } }
+  ).happyDOM
+  afterEach(() => dom.setURL('about:blank'))
+  const now = new Date('2026-12-21T05:14:00Z')
+  const names = (container: Element) =>
+    [...container.querySelectorAll('tbody tr')].map(
+      (tr) => tr.querySelector('a')?.textContent ?? '',
+    )
+
+  it('follows the search of the address a page saved ahead opens at (체험판)', async () => {
+    const { DashboardList, filterFromQuery } = await import('../DashboardList')
+    // The server renders its own filter: no query in the server snapshot.
+    const html = renderToString(
+      <DashboardList
+        filter={{}}
+        monitors={monitors}
+        now={now}
+        timezone="Asia/Seoul"
+      />,
+    )
+    expect(html).toContain('Braillify Studio')
+    // Saved without a search, opened at ?q=golden: the list narrows in the browser.
+    dom.setURL('http://localhost/?q=golden')
+    const { container, unmount } = render(
+      <DashboardList
+        filter={{}}
+        monitors={monitors}
+        now={now}
+        timezone="Asia/Seoul"
+      />,
+    )
+    expect(names(container).every((n) => n.startsWith('Golden5 API'))).toBe(
+      true,
+    )
+    expect(names(container)).toHaveLength(1)
+    expect(
+      (container.querySelector('input[name=q]') as HTMLInputElement).value,
+    ).toBe('golden')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    unmount()
+    expect(filterFromQuery('?status=down&tag=')).toEqual({
+      q: undefined,
+      status: 'down',
+      tag: undefined,
+    })
+  })
+
+  it("keeps the server's filter when the address asks for nothing more", async () => {
+    const { DashboardList } = await import('../DashboardList')
+    const { container } = render(
+      <DashboardList
+        filter={{ q: 'golden' }}
+        monitors={monitors}
+        now={now}
+        timezone="Asia/Seoul"
+      />,
+    )
+    expect(names(container)).toHaveLength(1)
   })
 })

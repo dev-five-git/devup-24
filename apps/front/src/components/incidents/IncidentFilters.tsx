@@ -23,7 +23,9 @@ export function IncidentFilters({
   count: number
 }) {
   return (
-    <Flex alignItems="center" gap="8px">
+    // Narrow screens: the three choices wrap under each other and the count goes below them,
+    // instead of pushing the page wider (대표 02:03).
+    <Flex alignItems="center" flexWrap="wrap" gap="8px">
       <AutoSubmit
         key={[filter.period, filter.monitor, filter.state].join('\n')}
       >
@@ -32,6 +34,7 @@ export function IncidentFilters({
           alignItems="center"
           aria-label="장애 이력 조건"
           as="form"
+          flexWrap="wrap"
           gap="8px"
         >
           <Select aria-label="기간" defaultValue={filter.period} name="period">

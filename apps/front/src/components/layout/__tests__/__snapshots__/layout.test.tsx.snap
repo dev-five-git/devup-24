@@ -94,7 +94,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/user-circle.svg);">
           </div>
         </button>
-        <div aria-label="계정" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+        <div aria-label="계정" data-motion="menu" data-state="closed" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
           <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
             <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
               admin
@@ -216,7 +216,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
           </div>
         </button>
-        <div aria-label="계정" id="id-5" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+        <div aria-label="계정" data-motion="menu" data-state="closed" id="id-5" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
           <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
             <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
               admin
@@ -319,7 +319,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
 `;
 
 exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
-"<dialog aria-label="관리 메뉴" id="admin-menu" class="background-0-_dl_surface--255 border-0-none--255 box-shadow-0-0_s_0_s_32px_s_0_s__h_12121A33--255 color-0-_dl_textDefault--255 height-0-100dvh--255 margin-0-0--255 max-height-0-100dvh--255 max-width-0-100vw--255 padding-0-0--255 background-0-_dl_inverse-_a__c__c_backdrop-255 opacity-0-_d_48-_a__c__c_backdrop-255 width-0-296px--255">
+"<dialog aria-label="관리 메뉴" data-motion="drawer" id="admin-menu" class="background-0-_dl_surface--255 border-0-none--255 box-shadow-0-0_s_0_s_32px_s_0_s__h_12121A33--255 color-0-_dl_textDefault--255 height-0-100dvh--255 margin-0-0--255 max-height-0-100dvh--255 max-width-0-100vw--255 padding-0-0--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-296px--255">
   <div class="display-0-flex--0 flex-direction-0-column--0 height-0-100_pc_--255">
     <div class="display-0-flex--0 align-items-0-center--255 height-0-56px--255 padding-left-0-16px--255 padding-right-0-4px--255 padding-bottom-0-6px--255 padding-top-0-6px--255">
       <img alt="Devup24" class="height-0-28px--255 width-0-133_d_7px--255" src="/brand/devup24-logo.svg">
@@ -449,7 +449,7 @@ exports[`UpdateBanner names an ordinary release plainly and hides when closed 1`
 `;
 
 exports[`AccountMenu opens on the account button with 비밀번호 바꾸기 and 로그아웃 1`] = `
-"<div aria-label="계정" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-flex--255">
+"<div aria-label="계정" data-motion="menu" data-state="open" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-flex--255">
   <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
     <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
       admin

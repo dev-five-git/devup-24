@@ -1,28 +1,20 @@
 import { Box, VStack } from '@devup-ui/react'
 
 import { FlashToast } from '@/components/common/FlashToast'
+import { DashboardList } from '@/components/dashboard/DashboardList'
 import { DeliveryBanner } from '@/components/dashboard/DeliveryBanner'
-import {
-  allTags,
-  filterMonitors,
-  type MonitorFilter,
-} from '@/components/dashboard/filter'
+import type { MonitorFilter } from '@/components/dashboard/filter'
 import { GettingStarted } from '@/components/dashboard/GettingStarted'
 import { MobileStatusCounts } from '@/components/dashboard/MobileStatusCounts'
 import { MonitorCards } from '@/components/dashboard/MonitorCards'
-import { MonitorTable } from '@/components/dashboard/MonitorTable'
-import { MonitorToolbar } from '@/components/dashboard/MonitorToolbar'
 import { ProbeBanner } from '@/components/dashboard/ProbeBanner'
 import { RecentEvents } from '@/components/dashboard/RecentEvents'
-import { SelectionScope } from '@/components/dashboard/SelectionScope'
 import { StatusCounts } from '@/components/dashboard/StatusCounts'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { ListMemory } from '@/components/layout/ListMemory'
 import { UpdateBanner } from '@/components/layout/UpdateBanner'
 import { loadDashboard } from '@/lib/dashboard'
-
-import { bulkAction } from './bulk'
 
 interface DashboardProps {
   /** deleted=1: back from 04-6 감시 대상 삭제. */
@@ -71,14 +63,13 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         ) : (
           <>
             <VStack display={['none', null, null, null, 'flex']} gap="24px">
-              <MonitorToolbar filter={active} tags={allTags(data.monitors)} />
-              <SelectionScope action={bulkAction}>
-                <MonitorTable
-                  now={data.servedAt}
-                  rows={filterMonitors(data.monitors, active)}
-                  timezone={data.timezone}
-                />
-              </SelectionScope>
+              <DashboardList
+                key={JSON.stringify(active)}
+                filter={active}
+                monitors={data.monitors}
+                now={data.servedAt}
+                timezone={data.timezone}
+              />
               <RecentEvents
                 events={data.events}
                 now={data.servedAt}

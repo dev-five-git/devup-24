@@ -26,6 +26,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
       border="none"
       boxShadow="0 0 32px 0 #12121A33"
       color="$textDefault"
+      data-motion="drawer"
       h="100dvh"
       id={ADMIN_MENU_ID}
       m="0"
@@ -33,7 +34,11 @@ export function MobileMenu({ children }: { children: ReactNode }) {
       maxW="100vw"
       onClick={closeOnOutsideOrLink}
       p="0"
-      selectors={{ '&::backdrop': { bg: '$inverse', opacity: 0.48 } }}
+      selectors={{
+        '&::backdrop': {
+          bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
+        },
+      }}
       w="296px"
     >
       {children}

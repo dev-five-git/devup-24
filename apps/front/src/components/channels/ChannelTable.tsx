@@ -47,9 +47,18 @@ export function ChannelTable({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
-      overflow="hidden"
+      // Narrower than the columns (tablets, a folded-out phone): the table scrolls inside the
+      // card instead of squeezing 이름 away or widening the page (대표 02:01).
+      overflowX="auto"
+      pos="relative"
     >
-      <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
+      <Box
+        as="table"
+        borderCollapse="collapse"
+        minW="980px"
+        tableLayout="fixed"
+        w="100%"
+      >
         <VisuallyHidden as="caption">알림 채널</VisuallyHidden>
         <Box as="thead" bg="$subtle">
           <Box as="tr" h="36px">

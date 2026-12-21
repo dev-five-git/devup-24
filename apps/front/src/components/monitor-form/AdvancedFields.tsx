@@ -202,7 +202,7 @@ export function AdvancedFields({
           >
             인증서 만료 알림
           </Text>
-          <Flex gap="24px">
+          <Flex columnGap="24px" flexWrap="wrap" rowGap="8px">
             {CERT_DAYS.map((d) => (
               <Checkbox
                 key={d}

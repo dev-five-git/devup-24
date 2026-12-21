@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type MouseEvent, type ReactNode, useTransition } from 'react'
 
+import { withoutBase } from '@/lib/base-path'
+
 import { ChartPanel } from './ChartPanel'
 import { type Period, PERIODS } from './periods'
 
@@ -38,7 +40,7 @@ export function ResponseSwitch({
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0)
       return
     event.preventDefault()
-    const href = event.currentTarget.getAttribute('href') ?? ''
+    const href = withoutBase(event.currentTarget.getAttribute('href') ?? '')
     startTransition(() => router.push(href, { scroll: false }))
   }
 

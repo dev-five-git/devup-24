@@ -47,7 +47,8 @@ export function KindPicker({
         >
           무엇을 감시할까요?
         </Text>
-        <Grid gap="12px" gridTemplateColumns="1fr 1fr">
+        {/* One card a row on a phone: two squeezed the text into a column of syllables (대표 02:01). */}
+        <Grid gap="12px" gridTemplateColumns={['1fr', null, '1fr 1fr']}>
           {checks.map((item) => (
             <KindCard
               key={item.kind}
@@ -61,7 +62,7 @@ export function KindPicker({
           <Text color="$sub" typography="devup24Caption12SemiBold">
             신호를 받는 방식
           </Text>
-          <Grid gap="12px" gridTemplateColumns="1fr 1fr">
+          <Grid gap="12px" gridTemplateColumns={['1fr', null, '1fr 1fr']}>
             {job.map((item) => (
               <KindCard
                 key={item.kind}

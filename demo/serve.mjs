@@ -49,7 +49,10 @@ http
     res.writeHead(status, {
       'content-type': types[extname(send)] ?? 'application/octet-stream',
     })
-    createReadStream(send).pipe(res)
+    // A rebuild may take the file away mid-way; end the answer instead of stopping the server.
+    createReadStream(send)
+      .on('error', () => res.end())
+      .pipe(res)
   })
   .listen(Number(port), () =>
     process.stdout.write('http://localhost:' + port + '\n'),

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { GlobalStyles } from '@/components/common/GlobalStyles'
+import { MOTION_CSS } from '@/components/common/motion'
 import { withBase } from '@/lib/base-path'
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default function RootLayout({
           rel="preload"
           type="font/woff2"
         />
+        <style>{MOTION_CSS}</style>
       </head>
       <body>
         <GlobalStyles />

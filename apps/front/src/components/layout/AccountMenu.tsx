@@ -208,6 +208,8 @@ export function AccountMenu({ username, variant }: AccountMenuProps) {
         border="solid 1px $borderDefault"
         borderRadius="10px"
         boxShadow="0 8px 24px 0 #12121A29"
+        data-motion="menu"
+        data-state={open ? 'open' : 'closed'}
         display={open ? 'flex' : 'none'}
         gap="2px"
         id={id}

@@ -29,7 +29,9 @@ export function DetailTable({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
-      overflow="hidden"
+      // Narrower than the columns: the table scrolls inside the card (대표 02:01).
+      overflowX="auto"
+      pos="relative"
     >
       <Flex alignItems="center" px="24px" py="16px">
         <Text
@@ -41,7 +43,13 @@ export function DetailTable({
           {title}
         </Text>
       </Flex>
-      <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
+      <Box
+        as="table"
+        borderCollapse="collapse"
+        minW="640px"
+        tableLayout="fixed"
+        w="100%"
+      >
         <VisuallyHidden as="caption">{title}</VisuallyHidden>
         <Box as="thead" bg="$subtle">
           <Box as="tr" h="36px">

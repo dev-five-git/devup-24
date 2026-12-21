@@ -97,6 +97,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
         as="dialog"
         bg="transparent"
         border="none"
+        data-motion="sheet"
         h="100%"
         m="0"
         maxH="100%"

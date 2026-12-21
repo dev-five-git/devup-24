@@ -47,9 +47,17 @@ export function IncidentTable({
       bg="$surface"
       border="solid 1px $borderDefault"
       borderRadius="12px"
-      overflow="hidden"
+      // Narrower than the columns: the table scrolls inside the card, not the page (대표 02:03).
+      overflowX="auto"
+      pos="relative"
     >
-      <Box as="table" borderCollapse="collapse" tableLayout="fixed" w="100%">
+      <Box
+        as="table"
+        borderCollapse="collapse"
+        minW="900px"
+        tableLayout="fixed"
+        w="100%"
+      >
         <VisuallyHidden as="caption">장애 이력</VisuallyHidden>
         <Box as="thead" bg="$subtle">
           <Box as="tr" h="36px">

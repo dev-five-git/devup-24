@@ -27,7 +27,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--textDefault); --height-0-: 24px; --width-0-: 24px; --mask-image-0-: url(/icons/user-circle.svg);">
           </div>
         </button>
-        <div aria-label="계정" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+        <div aria-label="계정" data-motion="menu" data-state="closed" id="id-1" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
           <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
             <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
               admin
@@ -149,7 +149,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
           </div>
         </button>
-        <div aria-label="계정" id="id-5" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
+        <div aria-label="계정" data-motion="menu" data-state="closed" id="id-5" role="menu" class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-10px--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 gap-0-2px--255 padding-0-6px--255 position-0-absolute--255 right-0-0--255 top-0-calc_lp_100_pc__s__pl__s_6px_rp_--255 width-0-220px--255 z-index-0-20--255 display-0-none--255">
           <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
             <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
               admin

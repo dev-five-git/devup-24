@@ -57,7 +57,8 @@ export function IncidentHeading({
           장애 이력
         </TextLink>
       </Flex>
-      <Flex alignItems="center" gap="12px">
+      {/* Narrow screens: the button and the facts go to the next line, not past the edge (대표 02:03). */}
+      <Flex alignItems="center" flexWrap="wrap" gap="12px">
         <Flex
           _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
           _hover={{ textDecoration: 'underline' }}
@@ -97,7 +98,7 @@ export function IncidentHeading({
           )
         )}
       </Flex>
-      <Flex alignItems="center" gap="16px">
+      <Flex alignItems="center" columnGap="16px" flexWrap="wrap" rowGap="6px">
         {facts.map((f) => (
           <Flex key={f.icon} alignItems="center" gap="6px">
             <Icon bg="$sub" name={f.icon} size="16px" />

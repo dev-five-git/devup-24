@@ -9,3 +9,13 @@ export const BASE_PATH = process.env.__NEXT_ROUTER_BASEPATH ?? ''
 export function withBase(path: string): string {
   return BASE_PATH + path
 }
+
+/**
+ * A link's href as rendered (with the base path) back to the app's path, for router.push: the
+ * router adds the base itself, so passing the rendered one doubled it (체험판 응답 시간 tabs went
+ * to /devup-24/devup-24/…, 대표 02:04).
+ */
+export function withoutBase(href: string): string {
+  const path = href.replace(new RegExp(`^${BASE_PATH}(?=/|\\?|$)`), '')
+  return path.startsWith('/') ? path : `/${path}`
+}

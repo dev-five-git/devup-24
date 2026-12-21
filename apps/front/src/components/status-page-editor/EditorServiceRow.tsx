@@ -64,7 +64,12 @@ export function EditorServiceRow({
       >
         <Icon bg={lifted ? '$primary' : '$sub'} name="list" size="24px" />
       </Box>
-      <VStack flexShrink="0" w="200px">
+      {/* Narrow screens: the name gives way so 표시 이름 and 빼기 stay in the row (대표 02:01). */}
+      <VStack
+        flexShrink={['1', null, '0']}
+        minW="0"
+        w={['96px', null, '200px']}
+      >
         <Text
           color="$title"
           overflow="hidden"
