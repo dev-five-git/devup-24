@@ -4,14 +4,20 @@ import { Center, Text, VStack } from '@devup-ui/react'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
-import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
+import { Button } from './Button'
+import { Icon } from './Icon'
 
 /**
- * 알림 기록을 못 불러왔을 때 (SCR-06-4 11:14498): the rest of the page stays; [다시 시도]
- * asks the server again without leaving it.
+ * 불러오기 실패 블록 (SCR-06-4 11:14498): what could not be loaded and [다시 시도], which asks
+ * the server again without leaving the page; the rest of the page stays.
  */
-export function DeliveriesFailed() {
+export function LoadFailed({
+  title,
+  description,
+}: {
+  title: string
+  description: string
+}) {
   const router = useRouter()
   const [pending, start] = useTransition()
   function retry() {
@@ -28,14 +34,14 @@ export function DeliveriesFailed() {
           typography="devup24Heading16SemiBold"
           wordBreak="keep-all"
         >
-          알림 기록을 불러오지 못했습니다
+          {title}
         </Text>
         <Text
           color="$sub"
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          장애 정보와 확인 기록은 그대로입니다. 이 칸만 다시 불러옵니다.
+          {description}
         </Text>
       </VStack>
       <Button

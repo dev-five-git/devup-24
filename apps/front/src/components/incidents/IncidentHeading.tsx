@@ -10,16 +10,18 @@ import { IncidentBadge } from './IncidentBadge'
 
 /**
  * Top of 장애 상세 (SCR-06-2 11:14187): back to 장애 이력, the monitor (its name opens 감시
- * 상세), 진행 중 / 끝남, [상태 페이지 공지 보기] when a status page shows it, then when,
- * how long and why.
+ * 상세), 진행 중 / 끝남, [상태 페이지 공지 보기] to the notice posted for it — or [공지 올리기]
+ * on the status page that shows the monitor (명세 11:14793) — then when, how long and why.
  */
 export function IncidentHeading({
   incident,
   statusPageId,
+  notice,
   timezone,
   now,
 }: {
   incident: {
+    id: number
     monitorId: number
     monitorName: string
     startedAt: string
@@ -28,6 +30,7 @@ export function IncidentHeading({
     cause?: string | null
   }
   statusPageId?: number | null
+  notice?: { statusPageId: number; noticeId: number } | null
   timezone: string
   now: Date
 }) {
@@ -74,14 +77,24 @@ export function IncidentHeading({
         </Flex>
         <IncidentBadge open={!incident.resolvedAt} />
         <Flex flex="1" />
-        {statusPageId != null && (
+        {notice ? (
           <Button
-            href={`/status-pages/${statusPageId}/notices`}
+            href={`/status-pages/${notice.statusPageId}/notices/${notice.noticeId}`}
             icon="broadcast"
             variant="secondary"
           >
             상태 페이지 공지 보기
           </Button>
+        ) : (
+          statusPageId != null && (
+            <Button
+              href={`/status-pages/${statusPageId}/notices/new?incident=${incident.id}`}
+              icon="broadcast"
+              variant="secondary"
+            >
+              공지 올리기
+            </Button>
+          )
         )}
       </Flex>
       <Flex alignItems="center" gap="16px">

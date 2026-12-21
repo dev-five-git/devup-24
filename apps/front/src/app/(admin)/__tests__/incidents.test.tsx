@@ -27,6 +27,7 @@ mock.module('next/navigation', () => ({
 
 const { default: IncidentsPage } = await import('../incidents/page')
 const { localMidnight } = await import('@/lib/incidents')
+const { default: IncidentsLoading } = await import('../incidents/loading')
 
 // 2026-11-06 14:14 KST.
 const NOW = new Date('2026-11-06T05:14:00Z')
@@ -147,7 +148,44 @@ describe('/incidents (SCR-06)', () => {
     serve({})
     const container = await page({ monitor: 'x', period: '1y', state: 'gone' })
     expect(get).toHaveBeenCalledWith('/api/incidents', { query: { days: 7 } })
-    expect(container.textContent).toContain('이 기간에는 장애가 없었습니다')
+    // The list could not be loaded: the failure block stands in the table's place.
+    expect(container.querySelector('[role=alert]')?.textContent).toContain(
+      '장애 이력을 불러오지 못했습니다',
+    )
+    expect(container.textContent).toContain('모두 0건')
+  })
+
+  it('shows 50 rows at a time with 더 보기, keeping the conditions', async () => {
+    const many = Array.from({ length: 120 }, (_, n) => ({
+      ...api['/api/incidents'][1],
+      id: 1000 - n,
+    }))
+    serve({ ...api, '/api/incidents': many })
+    const first = await page({ period: '30d' })
+    expect(first.querySelectorAll('tbody tr')).toHaveLength(50)
+    expect(first.textContent).toContain('모두 120건')
+    expect(
+      [...first.querySelectorAll('a')]
+        .find((a) => a.textContent === '더 보기')
+        ?.getAttribute('href'),
+    ).toBe('/incidents?period=30d&more=2')
+    const last = await page({ more: '3', monitor: '1' })
+    expect(last.querySelectorAll('tbody tr')).toHaveLength(120)
+    expect(
+      [...last.querySelectorAll('a')].some((a) => a.textContent === '더 보기'),
+    ).toBe(false)
+  })
+})
+
+describe('불러오는 중', () => {
+  it('draws five grey bars where the rows go', () => {
+    const { container } = render(<IncidentsLoading />)
+    expect(
+      container.querySelector('[aria-busy=true]')?.getAttribute('aria-label'),
+    ).toBe('장애 이력을 불러오는 중')
+    expect(container.querySelectorAll('[aria-busy] > div > div')).toHaveLength(
+      6,
+    )
   })
 })
 

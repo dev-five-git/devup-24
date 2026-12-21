@@ -13,7 +13,8 @@ const MAX = 1000
 
 /**
  * 메모 (SCR-06-2 11:14187): the cause and what was done, for the team only — not shown on the
- * status page. 1,000자 with a live count; 저장 keeps it.
+ * status page. 1,000자 with a live count that turns red past it, when 저장 is off (명세
+ * 11:14793); 저장 keeps it.
  */
 export function IncidentNote({ id, note }: { id: number; note: string }) {
   const [state, action, pending] = useActionState<NoteState, FormData>(
@@ -25,6 +26,7 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
   )
   const field = `incident-${id}-note`
   const [used, setUsed] = useState([...note].length)
+  const over = used > MAX
   function count(event: ChangeEvent<HTMLTextAreaElement>) {
     setUsed([...event.currentTarget.value].length)
   }
@@ -69,7 +71,6 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
           defaultValue={note}
           h="96px"
           id={field}
-          maxLength={MAX}
           name="note"
           onChange={count}
           outline="none"
@@ -80,7 +81,7 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
         />
         <Flex alignItems="center">
           <Text
-            color="$sub"
+            color={over ? '$statusDownFg' : '$sub'}
             id={`${field}-count`}
             typography="devup24Caption12Regular"
           >
@@ -97,7 +98,7 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
             </Text>
           )}
           <Box flex="1" />
-          <Button disabled={pending} type="submit" variant="secondary">
+          <Button disabled={pending || over} type="submit" variant="secondary">
             {pending ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

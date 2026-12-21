@@ -21,13 +21,14 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
   const id = Number((await params).id)
   const data = Number.isInteger(id) && id > 0 ? await loadIncident(id) : null
   if (!data) notFound()
-  const { incident, checks, statusPageId } = data.detail
+  const { incident, checks, statusPageId, notice } = data.detail
   return (
     <>
       <AdminHeader live={false} title="장애 상세" username={data.username} />
       <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
         <IncidentHeading
           incident={incident}
+          notice={notice}
           now={data.now}
           statusPageId={statusPageId}
           timezone={data.timezone}

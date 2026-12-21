@@ -158,13 +158,45 @@ describe('/incidents/:id (SCR-06-2)', () => {
     expect(container.querySelector('a[href="/monitors/3"]')?.textContent).toBe(
       '고객 문의 폼 API',
     )
+    // No notice yet: [공지 올리기] on the status page that shows the monitor.
     expect(
-      container.querySelector('a[href="/status-pages/5/notices"]')?.textContent,
-    ).toBe('상태 페이지 공지 보기')
+      container.querySelector(
+        'a[href="/status-pages/5/notices/new?incident=11"]',
+      )?.textContent,
+    ).toBe('공지 올리기')
     expect(container.textContent).toContain('끝남')
     expect(container.textContent).toContain('11/06 11:17 ~ 11:20')
     expect(container.textContent).toContain('지속 4분')
     expect(container.textContent).toContain('첫 실패 이유: 시간 초과 30초')
+  })
+
+  it('opens the notice posted for the outage', async () => {
+    serve({
+      ...api,
+      '/api/incidents/{id}': {
+        ...api['/api/incidents/{id}'],
+        notice: { noticeId: 9, statusPageId: 5 },
+      },
+    })
+    const container = await page()
+    expect(
+      container.querySelector('a[href="/status-pages/5/notices/9"]')
+        ?.textContent,
+    ).toBe('상태 페이지 공지 보기')
+    expect(container.textContent).not.toContain('공지 올리기')
+  })
+
+  it('turns the count red past 1,000자 and holds 저장', async () => {
+    serve(api)
+    const container = await page()
+    const area = container.querySelector('textarea') as HTMLTextAreaElement
+    fireEvent.change(area, { target: { value: '가'.repeat(1001) } })
+    expect(container.textContent).toContain('1,001 / 1,000자')
+    expect(
+      [...container.querySelectorAll('button')].find(
+        (b) => b.textContent === '저장',
+      )?.disabled,
+    ).toBe(true)
   })
 
   it('marks the checks that opened and closed the outage', async () => {

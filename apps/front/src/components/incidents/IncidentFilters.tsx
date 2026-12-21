@@ -17,7 +17,7 @@ export function IncidentFilters({
   monitors,
   count,
 }: {
-  filter: Required<IncidentFilter>
+  filter: Required<Omit<IncidentFilter, 'more'>>
   monitors: { id: number; name: string }[]
   count: number
 }) {

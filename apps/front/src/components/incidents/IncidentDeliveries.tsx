@@ -1,8 +1,8 @@
 import { Box, Text } from '@devup-ui/react'
 
+import { LoadFailed } from '@/components/common/LoadFailed'
 import { type DeliveryLine, deliveryText, rowTime } from '@/lib/incident-text'
 
-import { DeliveriesFailed } from './DeliveriesFailed'
 import { DetailTable } from './DetailTable'
 import { ResultMark } from './ResultMark'
 
@@ -39,7 +39,10 @@ export function IncidentDeliveries({
 }) {
   const empty =
     deliveries === null ? (
-      <DeliveriesFailed />
+      <LoadFailed
+        description="장애 정보와 확인 기록은 그대로입니다. 이 칸만 다시 불러옵니다."
+        title="알림 기록을 불러오지 못했습니다"
+      />
     ) : deliveries.length === 0 ? (
       <Text
         color="$sub"

@@ -18,6 +18,19 @@ export interface IncidentFilter {
   period?: string
   monitor?: string
   state?: string
+  /** [더 보기] pressed n-1 times: shows 50 × n rows. */
+  more?: string
+}
+
+/** Rows per [더 보기] (명세 11:14783). */
+export const INCIDENT_PAGE = 50
+
+/** The address of the list with these conditions; empty ones are left out. */
+export function incidentsHref(filter: IncidentFilter): string {
+  const query = new URLSearchParams(
+    Object.entries(filter).filter((e): e is [string, string] => Boolean(e[1])),
+  ).toString()
+  return query ? `/incidents?${query}` : '/incidents'
 }
 
 /** Midnight of today in `timeZone`, as an instant. */
@@ -52,13 +65,16 @@ export async function loadIncidents(filter: IncidentFilter) {
         : { days: period.days }),
     },
   })
+  const pages = Math.max(1, Math.floor(Number(filter.more)) || 1)
   return {
     filter: {
       monitor: monitorId ? String(monitorId) : '',
       period: period.value,
       state: state ?? '',
     },
-    incidents: incidents.data ?? [],
+    /** null: the list could not be loaded. */
+    incidents: incidents.data ?? null,
+    pages,
     // The dashboard's order, not a locale sort that differs between ICU versions.
     monitors: (monitors.data ?? []).map((m) => ({ id: m.id, name: m.name })),
     now,
