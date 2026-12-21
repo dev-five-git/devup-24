@@ -46,7 +46,11 @@ mod windows {
     use windows_service::service_manager::{ServiceManager, ServiceManagerAccess};
     use windows_service::{define_windows_service, service_dispatcher};
 
-    /// What people type (`sc stop devup24`); services.msc shows the display name Devup24 (검수 00:16).
+    /// What people type (`sc stop devup24`). services.msc shows DISPLAY_NAME: the service manager
+    /// does not keep a display name that differs from the name only in case, so 'Devup24' alone
+    /// would show as devup24 (검수 02:51).
+    const DISPLAY_NAME: &str = "Devup24 서비스";
+    const DESCRIPTION: &str = "Devup24 감시 서버와 관리 화면을 실행합니다.";
     const NAME: &str = "devup24";
 
     fn failed(e: windows_service::Error) -> String {
@@ -61,7 +65,7 @@ mod windows {
         .map_err(failed)?;
         let info = ServiceInfo {
             name: OsString::from(NAME),
-            display_name: OsString::from("Devup24"),
+            display_name: OsString::from(DISPLAY_NAME),
             service_type: ServiceType::OWN_PROCESS,
             start_type: ServiceStartType::AutoStart,
             error_control: ServiceErrorControl::Normal,
@@ -81,9 +85,7 @@ mod windows {
             }
             Err(_) => manager.create_service(&info, access).map_err(failed)?,
         };
-        service
-            .set_description("서비스 상태 확인과 장애 알림 (관리 화면 http://localhost:3000)")
-            .map_err(failed)?;
+        service.set_description(DESCRIPTION).map_err(failed)?;
         // Like systemd Restart=always: the screens or the API stopping ends the process.
         service
             .update_failure_actions(ServiceFailureActions {

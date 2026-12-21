@@ -41,14 +41,17 @@ if ((Get-Service devup24).StartType -ne 'Automatic') { Fail 'service not automat
 WaitUp
 Write-Host 'ok installed, service running, screens up'
 # People see the product name in services.msc; the service name stays devup24 (검수 00:16).
-# Not (Get-Service devup24).DisplayName: given a name that also matches the display name
-# (case aside), .NET hands back the name as typed, so it read 'devup24' while the service
-# manager held 'Devup24'. WMI reads what is stored.
+# The display name is 'Devup24 서비스' (검수 02:51): the service manager drops a display name
+# that differs from the name only in case, so plain 'Devup24' was stored as devup24.
+# WMI reads what the service manager holds.
 $service = Get-CimInstance Win32_Service -Filter "Name='devup24'"
-if ($service.Name -cne 'devup24' -or $service.DisplayName -cne 'Devup24') {
+if ($service.Name -cne 'devup24' -or $service.DisplayName -cne 'Devup24 서비스') {
   Fail "service name/display name: $($service.Name) / $($service.DisplayName)"
 }
-Write-Host 'ok service shown as Devup24'
+if ($service.Description -cne 'Devup24 감시 서버와 관리 화면을 실행합니다.') {
+  Fail "service description: $($service.Description)"
+}
+Write-Host 'ok service shown as Devup24 서비스'
 
 # The first-run screen as a Windows user sees it (for review): the browser the runner has.
 if ($env:DEVUP24_SCREENS) {
