@@ -153,6 +153,8 @@ pub const NO_ANSWER: &str = "응답 없음";
 pub const NO_RECORDS: &str = "레코드 없음";
 pub const DIFFERENT: &str = "값이 다름";
 pub const NO_SIGNAL: &str = "유예 시간이 지나도 신호 없음";
+/// The server may not send ICMP (no CAP_NET_RAW, unprivileged ping off): not the target's fault.
+pub const PING_DENIED: &str = "Ping 권한 없음";
 pub const FAILED: &str = "접속 실패";
 
 pub fn timed_out(seconds: i32) -> String {
@@ -702,13 +704,14 @@ async fn ping(m: &CheckSpec, timeout: Duration) -> Outcome {
 pub fn ping_outcome(rtts: &[Duration], sent: i32, last_error: Option<String>) -> Outcome {
     let replies = Some((i32::try_from(rtts.len()).unwrap_or(sent), sent));
     if rtts.is_empty() {
+        let denied = last_error.as_deref().is_some_and(permission_denied);
         let detail = match last_error {
             Some(e) => format!("Ping 실패: {e}"),
             None => "시간 제한 안에 Ping 응답이 없습니다".to_string(),
         };
         return Outcome {
             replies,
-            ..Outcome::fail_as(NO_ANSWER, detail)
+            ..Outcome::fail_as(if denied { PING_DENIED } else { NO_ANSWER }, detail)
         };
     }
     let total: Duration = rtts.iter().sum();
@@ -720,6 +723,18 @@ pub fn ping_outcome(rtts: &[Duration], sent: i32, last_error: Option<String>) ->
         replies,
         ..Outcome::default()
     }
+}
+
+/// EPERM / EACCES from opening the ICMP socket, in the words the OS uses.
+fn permission_denied(error: &str) -> bool {
+    let e = error.to_ascii_lowercase();
+    e.contains("permission denied") || e.contains("operation not permitted")
+}
+
+/// Whether this server can send Ping at all (05 감시 종류 고르기 greys Ping out otherwise):
+/// surge-ping tries an unprivileged ICMP socket, then a raw one.
+pub fn ping_available() -> bool {
+    surge_ping::Client::new(&surge_ping::Config::default()).is_ok()
 }
 
 async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
@@ -1030,6 +1045,12 @@ mod tests {
             refused.message.as_deref(),
             Some("Ping 실패: permission denied")
         );
+        // Not the target's fault: said as such, the OS words kept on the record.
+        assert_eq!(refused.headline().as_deref(), Some(PING_DENIED));
+        let eperm = ping_outcome(&[], 1, Some("Operation not permitted (os error 1)".into()));
+        assert_eq!(eperm.headline().as_deref(), Some(PING_DENIED));
+        let other = ping_outcome(&[], 1, Some("Network is unreachable (os error 51)".into()));
+        assert_eq!(other.headline().as_deref(), Some(NO_ANSWER));
     }
 
     #[test]

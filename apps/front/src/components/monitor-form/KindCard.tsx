@@ -1,6 +1,11 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
+import { TextLink } from '@/components/common/TextLink'
+
 import type { KINDS } from './kinds'
+
+/** README 'Ping 권한': how to let this server send Ping, per install. */
+export const PING_HELP = 'https://github.com/dev-five-git/devup-24#ping-권한'
 
 /**
  * One kind on 감시 종류 고르기 (SCR-05 11:11614): a radio in a card. Picked, it draws a purple
@@ -9,9 +14,12 @@ import type { KINDS } from './kinds'
 export function KindCard({
   item,
   checked,
+  disabled = false,
 }: {
   item: (typeof KINDS)[number]
   checked: boolean
+  /** This server cannot run it: greyed out, '이 서버에서는 쓸 수 없음 · 설정 방법' (명세 11:13604). */
+  disabled?: boolean
 }) {
   return (
     <Flex
@@ -23,6 +31,8 @@ export function KindCard({
       gap="12px"
       p="16px"
       selectors={{
+        '&:has(input:disabled)': { bg: '$subtle', cursor: 'not-allowed' },
+        '&:has(input:disabled) > *:not(:has(a))': { opacity: 0.5 },
         '&:has(input:checked)': {
           bg: '$primarySubtle',
           border: 'solid 2px $primary',
@@ -32,13 +42,16 @@ export function KindCard({
           outline: '2px solid $ring',
           outlineOffset: '2px',
         },
-        '&:hover:not(:has(input:checked))': { bg: '$subtle' },
+        '&:hover:not(:has(input:checked)):not(:has(input:disabled))': {
+          bg: '$subtle',
+        },
       }}
     >
       <Box
         as="input"
         clipPath="inset(50%)"
-        defaultChecked={checked}
+        defaultChecked={checked && !disabled}
+        disabled={disabled}
         h="1px"
         name="kind"
         overflow="hidden"
@@ -68,13 +81,24 @@ export function KindCard({
         <Text color="$title" typography="devup24Body14SemiBold">
           {item.title}
         </Text>
-        <Text
-          color="$sub"
-          typography="devup24Caption12Regular"
-          wordBreak="keep-all"
-        >
-          {item.description}
-        </Text>
+        {disabled ? (
+          <Flex alignItems="center" flexWrap="wrap" gap="4px">
+            <Text color="$sub" typography="devup24Caption12Regular">
+              이 서버에서는 쓸 수 없음 ·
+            </Text>
+            <TextLink external href={PING_HELP} size="sm">
+              설정 방법
+            </TextLink>
+          </Flex>
+        ) : (
+          <Text
+            color="$sub"
+            typography="devup24Caption12Regular"
+            wordBreak="keep-all"
+          >
+            {item.description}
+          </Text>
+        )}
       </VStack>
       <Box
         aria-hidden

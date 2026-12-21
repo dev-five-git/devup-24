@@ -175,6 +175,21 @@ async fn delivery_warning(state: &AppState) -> Result<Option<DeliveryWarning>, A
     }))
 }
 
+/// What this installation can do, for screens that grey out what it cannot.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct Capabilities {
+    /// Ping needs an ICMP socket; without one 05 shows Ping as '이 서버에서는 쓸 수 없음'.
+    pub ping: bool,
+}
+
+#[vespera::route(get, path = "/capabilities", tags = ["system"])]
+pub async fn capabilities() -> ApiResult<Capabilities> {
+    Ok(Json(Capabilities {
+        ping: crate::engine::check::ping_available(),
+    }))
+}
+
 /// SCR-03-8: the two warnings above the dashboard.
 #[vespera::route(get, path = "/warnings", tags = ["system"])]
 pub async fn warnings(State(state): State<AppState>) -> ApiResult<SystemWarnings> {

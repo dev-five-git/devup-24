@@ -20,7 +20,10 @@ export default async function NewMonitorPage({
   searchParams,
 }: NewMonitorPageProps) {
   const [query, data] = await Promise.all([searchParams, loadFormData()])
-  const kind = isKind(query?.kind) ? query.kind : undefined
+  const asked = isKind(query?.kind) ? query.kind : undefined
+  // Ping where this server cannot send it goes back to the picker, Ping greyed out.
+  const kind = asked === 'ping' && data.pingOff ? undefined : asked
+  const change = isKind(query?.change) ? query.change : 'http'
   return (
     <>
       <AdminHeader
@@ -52,7 +55,10 @@ export default async function NewMonitorPage({
             timezone={data.timezone}
           />
         ) : (
-          <KindPicker picked={isKind(query?.change) ? query.change : 'http'} />
+          <KindPicker
+            off={data.pingOff ? ['ping'] : []}
+            picked={data.pingOff && change === 'ping' ? 'http' : change}
+          />
         )}
       </VStack>
     </>

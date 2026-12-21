@@ -10,7 +10,14 @@ import { KINDS } from './kinds'
  * 감시 종류 고르기 (SCR-05 11:11614): a GET form — [다음] opens /monitors/new?kind=… with the
  * picked kind. 배치 작업 sits apart under 신호를 받는 방식.
  */
-export function KindPicker({ picked = 'http' }: { picked?: MonitorKind }) {
+export function KindPicker({
+  picked = 'http',
+  off = [],
+}: {
+  picked?: MonitorKind
+  /** Kinds this server cannot run (Ping without an ICMP socket, 명세 11:13604). */
+  off?: MonitorKind[]
+}) {
   const checks = KINDS.filter((k) => k.kind !== 'heartbeat')
   const job = KINDS.filter((k) => k.kind === 'heartbeat')
   return (
@@ -39,6 +46,7 @@ export function KindPicker({ picked = 'http' }: { picked?: MonitorKind }) {
             <KindCard
               key={item.kind}
               checked={item.kind === picked}
+              disabled={off.includes(item.kind)}
               item={item}
             />
           ))}

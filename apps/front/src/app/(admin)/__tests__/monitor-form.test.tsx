@@ -278,6 +278,38 @@ describe('/monitors/new', () => {
         [...back.querySelectorAll('input[name=kind]')] as HTMLInputElement[]
       ).find((r) => r.checked)?.value,
     ).toBe('dns')
+    // The server can send Ping (or did not say): Ping stays open.
+    expect(radios.find((r) => r.value === 'ping')?.disabled).toBe(false)
+  })
+
+  it('greys Ping out where this server cannot send it (명세 11:13604)', async () => {
+    serve({ ...api, '/api/system/capabilities': { ping: false } })
+    const page = async (query: Record<string, string>) =>
+      render(await NewMonitorPage({ searchParams: Promise.resolve(query) }))
+        .container
+    const picker = await page({})
+    const ping = picker.querySelector('input[value="ping"]') as HTMLInputElement
+    expect(ping.disabled).toBe(true)
+    const card = ping.closest('label') as HTMLElement
+    expect(card.textContent).toBe('Ping이 서버에서는 쓸 수 없음 ·설정 방법')
+    const help = card.querySelector('a') as HTMLAnchorElement
+    expect(help.getAttribute('href')).toBe(
+      'https://github.com/dev-five-git/devup-24#ping-권한',
+    )
+    expect(help.getAttribute('target')).toBe('_blank')
+    // Asked for by address, or coming back to change from it: the picker, on 웹.
+    for (const query of [{ kind: 'ping' }, { change: 'ping' }]) {
+      const back = await page(query)
+      expect(back.querySelector('legend')?.textContent).toBe(
+        '무엇을 감시할까요?',
+      )
+      expect(
+        (back.querySelector('input[name=kind]:checked') as HTMLInputElement)
+          .value,
+      ).toBe('http')
+    }
+    // Other kinds open as usual.
+    expect((await page({ kind: 'port' })).querySelector('legend')).toBeNull()
   })
 
   it('shows the form of the kind with the default channels checked (05-2)', async () => {

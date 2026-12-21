@@ -119,6 +119,18 @@ tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
 - Windows: `devup24-0.1.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
+## Ping 권한
+
+Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없으면 감시 대상 추가 화면에서 Ping이 흐리게 '이 서버에서는 쓸 수 없음'으로 나오고, 이미 있는 Ping 감시는 실패 이유가 'Ping 권한 없음'으로 나옵니다.
+
+- Linux 서비스(`install.sh`): 서비스에 `CAP_NET_RAW`를 주므로 따로 할 일이 없습니다.
+- Linux에서 폴더를 직접 실행: `sudo setcap cap_net_raw+ep ./devup24` 또는 `sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"`(다시 시작해도 유지하려면 `/etc/sysctl.d/`에 적습니다).
+- Docker: 기본 권한에 `NET_RAW`가 들어 있습니다. `--cap-drop ALL`처럼 권한을 줄였다면 `--cap-add NET_RAW`를 붙입니다.
+- Kubernetes: 컨테이너 `securityContext.capabilities.add`에 `NET_RAW`를 넣습니다.
+- Windows, macOS: 따로 할 일이 없습니다.
+
+설정한 뒤 devup24를 다시 시작하면 Ping을 고를 수 있습니다.
+
 ## 업데이트
 
 업데이트하기 전에 백업하세요. 데이터는 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 `devup24.db` 하나에 있습니다. Postgres를 쓰면 `pg_dump`로 백업합니다.
