@@ -46,7 +46,11 @@ mod windows {
     use windows_service::service_manager::{ServiceManager, ServiceManagerAccess};
     use windows_service::{define_windows_service, service_dispatcher};
 
-    const NAME: &str = "devup24";
+    /// The service's key, written as people should see it. The service manager keeps a display
+    /// name that differs from the key only in case as the key itself (the last installer showed
+    /// 'devup24'), so the key carries the capital. Service names are case-insensitive, so
+    /// `sc stop devup24` and `Get-Service devup24` keep working as typed (검수 00:16).
+    const NAME: &str = "Devup24";
 
     fn failed(e: windows_service::Error) -> String {
         format!("Windows 서비스 관리자가 거절했습니다: {e}. 관리자 권한으로 실행했는지 확인하세요.")
