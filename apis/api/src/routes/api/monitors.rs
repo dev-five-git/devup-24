@@ -46,9 +46,11 @@ pub struct MonitorInput {
     pub target: Option<String>,
     #[garde(range(min = 1, max = 65535))]
     pub port: Option<i32>,
-    #[garde(range(min = 20, max = 86400))]
+    /// 확인 주기 20초~24시간; a batch job's 예상 주기 1분~30일 (validate_input).
+    #[garde(range(min = 20, max = 2_592_000))]
     pub interval_seconds: i32,
-    #[garde(range(min = 1, max = 300))]
+    /// 시간 제한 1~300초; a batch job's 유예 시간 1분~하루 (validate_input).
+    #[garde(range(min = 1, max = 86_400))]
     pub timeout_seconds: i32,
     #[garde(range(min = 1, max = 10))]
     pub failure_threshold: i32,
@@ -116,8 +118,27 @@ fn non_empty(s: &Option<String>) -> Option<String> {
 
 /// Rules garde cannot express (cross-field and per-kind), with Korean messages.
 pub fn validate_input(i: &MonitorInput) -> Result<(), ApiError> {
-    if i.timeout_seconds >= i.interval_seconds {
-        return Err(ApiError::invalid("시간 제한은 확인 주기보다 짧아야 합니다"));
+    if i.kind == MonitorKind::Heartbeat {
+        if !(60..=2_592_000).contains(&i.interval_seconds) {
+            return Err(ApiError::invalid(
+                "예상 주기는 1분에서 30일 사이로 고릅니다",
+            ));
+        }
+        if !(60..=86_400).contains(&i.timeout_seconds) {
+            return Err(ApiError::invalid(
+                "유예 시간은 1분에서 하루 사이로 고릅니다",
+            ));
+        }
+    } else {
+        if i.interval_seconds > 86_400 {
+            return Err(ApiError::invalid("확인 주기는 24시간까지 고를 수 있습니다"));
+        }
+        if i.timeout_seconds > 300 {
+            return Err(ApiError::invalid("시간 제한은 5분까지 고를 수 있습니다"));
+        }
+        if i.timeout_seconds >= i.interval_seconds {
+            return Err(ApiError::invalid("시간 제한은 확인 주기보다 짧아야 합니다"));
+        }
     }
     if let Some(m) = i.renotify_minutes
         && !RENOTIFY_CHOICES.contains(&m)
@@ -905,6 +926,8 @@ pub struct TestResult {
     /// Ping only: replies received and pings sent (응답 1/1).
     pub replies: Option<i32>,
     pub sent: Option<i32>,
+    /// JSON only: the start of the body, laid out, for [응답 보기] (05-3).
+    pub body_preview: Option<String>,
     pub tested_at: DateTime<Utc>,
 }
 
@@ -931,6 +954,7 @@ pub async fn test(
         observed: o.observed,
         replies: o.replies.map(|(got, _)| got),
         sent: o.replies.map(|(_, sent)| sent),
+        body_preview: o.body_preview,
         tested_at: Utc::now(),
     }))
 }
@@ -1341,6 +1365,32 @@ mod tests {
         let mut i = input(MonitorKind::Http, Some("https://a.b"));
         i.timeout_seconds = 60;
         assert!(validate_input(&i).is_err());
+        i.interval_seconds = 86_400;
+        i.timeout_seconds = 301;
+        assert!(validate_input(&i).is_err());
+        i.timeout_seconds = 300;
+        assert!(validate_input(&i).is_ok());
+        i.interval_seconds = 86_401;
+        assert!(validate_input(&i).is_err());
+    }
+
+    #[test]
+    fn a_batch_job_waits_up_to_30_days_plus_a_day_of_grace() {
+        let mut job = input(MonitorKind::Heartbeat, None);
+        job.interval_seconds = 2_592_000;
+        job.timeout_seconds = 86_400;
+        assert!(validate_input(&job).is_ok());
+        // Grace may be longer than the interval (a job every minute, a day of slack).
+        job.interval_seconds = 60;
+        assert!(validate_input(&job).is_ok());
+        job.interval_seconds = 30;
+        assert_eq!(
+            validate_input(&job).unwrap_err().message,
+            "예상 주기는 1분에서 30일 사이로 고릅니다"
+        );
+        job.interval_seconds = 3600;
+        job.timeout_seconds = 30;
+        assert!(validate_input(&job).is_err());
     }
 
     #[test]
@@ -1366,7 +1416,9 @@ mod tests {
         assert!(validate_input(&d).is_err());
         d.dns_resolver = Some("1.1.1.1".into());
         assert!(validate_input(&d).is_ok());
-        assert!(validate_input(&input(MonitorKind::Heartbeat, None)).is_ok());
+        let mut job = input(MonitorKind::Heartbeat, None);
+        job.timeout_seconds = 300;
+        assert!(validate_input(&job).is_ok());
     }
 
     #[test]

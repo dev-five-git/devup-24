@@ -4652,8 +4652,9 @@
           "intervalSeconds": {
             "type": "integer",
             "format": "int32",
+            "description": "확인 주기 20초~24시간; a batch job's 예상 주기 1분~30일 (validate_input).",
             "minimum": 20,
-            "maximum": 86400
+            "maximum": 2592000
           },
           "jsonExpected": {
             "type": [
@@ -4783,8 +4784,9 @@
           "timeoutSeconds": {
             "type": "integer",
             "format": "int32",
+            "description": "시간 제한 1~300초; a batch job's 유예 시간 1분~하루 (validate_input).",
             "minimum": 1,
-            "maximum": 300
+            "maximum": 86400
           }
         },
         "required": [
@@ -5951,6 +5953,13 @@
       "TestResult": {
         "type": "object",
         "properties": {
+          "bodyPreview": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "JSON only: the start of the body, laid out, for [응답 보기] (05-3)."
+          },
           "certExpiresAt": {
             "type": [
               "string",
@@ -6026,6 +6035,7 @@
           "observed",
           "replies",
           "sent",
+          "bodyPreview",
           "testedAt"
         ]
       },

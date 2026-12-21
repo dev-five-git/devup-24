@@ -283,8 +283,37 @@ async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
         if let Err(e) = apply(&shared, &m, &outcome).await {
             eprintln!("[engine] monitor {id} apply failed: {e}");
         }
-        tokio::time::sleep(interval).await;
+        let pause = if m.kind == MonitorKind::Heartbeat {
+            let grace = u64::try_from(m.timeout_seconds).unwrap_or(0);
+            let from = last.unwrap_or_else(|| m.created_at.with_timezone(&Utc));
+            heartbeat_pause(from, interval, Duration::from_secs(grace), Utc::now())
+        } else {
+            interval
+        };
+        tokio::time::sleep(pause).await;
     }
+}
+
+/// When to look at a batch job again: just after its window (last signal + 예상 주기 + 유예
+/// 시간) closes, so a missed signal is caught at 유예 끝 rather than up to a whole interval
+/// later. Once the window has closed, each further interval is one more missed 회차.
+pub fn heartbeat_pause(
+    from: DateTime<Utc>,
+    interval: Duration,
+    grace: Duration,
+    now: DateTime<Utc>,
+) -> Duration {
+    let closes = chrono::Duration::from_std(interval + grace)
+        .ok()
+        .and_then(|w| from.checked_add_signed(w));
+    let Some(closes) = closes else {
+        return interval;
+    };
+    let left = (closes - now).to_std().unwrap_or(Duration::ZERO);
+    if left.is_zero() {
+        return interval;
+    }
+    (left + Duration::from_secs(1)).max(Duration::from_secs(MIN_INTERVAL_SECS))
 }
 
 async fn last_heartbeat(db: &DatabaseConnection, m: &monitor::Model) -> Option<DateTime<Utc>> {
@@ -601,5 +630,26 @@ mod tests {
         assert_eq!(lasted(Duration::minutes(4)), "지속 4분");
         assert_eq!(lasted(Duration::minutes(60)), "지속 1시간");
         assert_eq!(lasted(Duration::minutes(80)), "지속 1시간 20분");
+    }
+
+    #[test]
+    fn a_batch_job_is_looked_at_again_when_its_window_closes() {
+        use super::heartbeat_pause;
+        use std::time::Duration as Std;
+        let signal = chrono::Utc::now();
+        let day = Std::from_secs(86_400);
+        let hour = Std::from_secs(3600);
+        // Signal at 03:12, 하루 + 1시간: next look just after 04:12 tomorrow, not 24 hours on.
+        let now = signal + Duration::hours(2);
+        assert_eq!(
+            heartbeat_pause(signal, day, hour, now),
+            Std::from_secs(23 * 3600 + 1)
+        );
+        // Window already closed: one more missed 회차 per interval.
+        let late = signal + Duration::hours(26);
+        assert_eq!(heartbeat_pause(signal, day, hour, late), day);
+        // Never sooner than the engine minimum.
+        let edge = signal + Duration::seconds(86_400 + 3600 - 2);
+        assert_eq!(heartbeat_pause(signal, day, hour, edge), Std::from_secs(20));
     }
 }

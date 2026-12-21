@@ -91,6 +91,28 @@ pub struct Outcome {
     pub observed: Vec<String>,
     /// Ping: replies received and pings sent.
     pub replies: Option<(i32, i32)>,
+    /// JSON: the start of the body, laid out, for [응답 보기] (05-3).
+    pub body_preview: Option<String>,
+}
+
+/// How much of a JSON body [응답 보기] shows.
+pub const PREVIEW_BYTES: usize = 4096;
+
+/// The body laid out with two-space indents when it is JSON, cut at PREVIEW_BYTES on a
+/// character boundary.
+pub fn body_preview(body: &str) -> String {
+    let laid_out = serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| serde_json::to_string_pretty(&v).ok())
+        .unwrap_or_else(|| body.to_string());
+    if laid_out.len() <= PREVIEW_BYTES {
+        return laid_out;
+    }
+    let mut end = PREVIEW_BYTES;
+    while !laid_out.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}\n…", &laid_out[..end])
 }
 
 impl Outcome {
@@ -403,6 +425,7 @@ impl Checker {
         };
         let base = Outcome {
             observed: observed.into_iter().collect(),
+            body_preview: (m.kind == MonitorKind::Json).then(|| body_preview(&body)),
             ..base
         };
         // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
@@ -800,20 +823,25 @@ pub fn dns_verdict(
         return Err((NO_RECORDS, "DNS 응답에 레코드가 없습니다".to_string()));
     }
     let joined = answers.join(", ");
-    match expected.map(str::trim).filter(|e| !e.is_empty()) {
-        Some(exp) => {
-            let exp_l = exp.to_ascii_lowercase();
-            if answers.iter().any(|a| {
-                a.to_ascii_lowercase()
-                    .trim_end_matches('.')
-                    .contains(exp_l.trim_end_matches('.'))
-            }) {
-                Ok(joined)
-            } else {
-                Err((DIFFERENT, format!("기대 {exp}, 실제 {joined}")))
-            }
-        }
-        None => Ok(joined),
+    // 기대값 (05-5): several values are separated by commas, and every one must be answered.
+    let wanted: Vec<String> = expected
+        .unwrap_or_default()
+        .split(',')
+        .map(|e| e.trim().trim_end_matches('.').to_ascii_lowercase())
+        .filter(|e| !e.is_empty())
+        .collect();
+    let answered = |want: &String| {
+        answers.iter().any(|a| {
+            a.to_ascii_lowercase()
+                .trim_end_matches('.')
+                .contains(want.as_str())
+        })
+    };
+    if wanted.iter().all(answered) {
+        Ok(joined)
+    } else {
+        let exp = expected.unwrap_or_default().trim();
+        Err((DIFFERENT, format!("기대 {exp}, 실제 {joined}")))
     }
 }
 
@@ -935,6 +963,16 @@ mod tests {
     }
 
     #[test]
+    fn body_preview_lays_out_json_and_cuts_long_bodies() {
+        assert_eq!(body_preview(r#"{"a":1}"#), "{\n  \"a\": 1\n}");
+        assert_eq!(body_preview("<html>"), "<html>");
+        let long = "가".repeat(PREVIEW_BYTES);
+        let cut = body_preview(&long);
+        assert!(cut.ends_with("\n…"));
+        assert!(cut.len() <= PREVIEW_BYTES + "\n…".len());
+    }
+
+    #[test]
     fn json_operator_round_trips_through_its_stored_text() {
         for op in [
             JsonOperator::Eq,
@@ -1006,6 +1044,16 @@ mod tests {
         assert!(dns_verdict(&answers, Some("other.example.com")).is_err());
         assert!(dns_verdict(&[], None).is_err());
         assert!(dns_verdict(&answers, None).is_ok());
+        assert!(dns_verdict(&answers, Some(" , ")).is_ok());
+        let both = vec!["1.2.3.4".to_string(), "5.6.7.8".to_string()];
+        assert!(dns_verdict(&both, Some("5.6.7.8, 1.2.3.4")).is_ok());
+        assert_eq!(
+            dns_verdict(&both, Some("1.2.3.4, 9.9.9.9")),
+            Err((
+                DIFFERENT,
+                "기대 1.2.3.4, 9.9.9.9, 실제 1.2.3.4, 5.6.7.8".to_string()
+            ))
+        );
     }
 
     fn spec(kind: MonitorKind, target: &str, port: Option<i32>, timeout_seconds: i32) -> CheckSpec {
