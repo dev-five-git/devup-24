@@ -36,13 +36,13 @@ status=$(api GET /api/setup)
 grep -q '"setupCodeCommand":"sudo devup24 setup-code"' <<< "$status" || fail "command: $status"
 echo "ok screens show sudo devup24 setup-code"
 
-[ "$(stat -c %U /var/lib/devup24/devup24.db)" = devup24 ] || fail "db owner"
+# /var/lib/devup24 is 750 devup24: look inside it as root.
+[ "$(sudo stat -c %U /var/lib/devup24/devup24.db)" = devup24 ] || fail "db owner"
 out=$(sudo devup24 setup-code) || fail "sudo devup24 setup-code exited $?"
 grep -q "첫 설정 코드" <<< "$out" || fail "sudo devup24 setup-code: $out"
 if devup24 setup-code 2> /dev/null; then fail "ran without sudo"; fi
-for f in /var/lib/devup24/*; do
-  [ "$(stat -c %U "$f")" = devup24 ] || fail "$f owned by $(stat -c %U "$f")"
-done
+others=$(sudo find /var/lib/devup24 ! -user devup24)
+[ -z "$others" ] || fail "not owned by devup24: $others"
 echo "ok sudo devup24 keeps the data owned by devup24"
 
 code=$(sudo journalctl -u devup24 --no-pager | grep -oE '설정 코드: [0-9]+' | tail -1 | grep -oE '[0-9]+$')
@@ -71,7 +71,7 @@ echo "ok update keeps data and login"
 sudo "$dir/install.sh" --uninstall
 systemctl is-active --quiet devup24 && fail "still running after uninstall"
 [ ! -e /opt/devup24 ] && [ ! -e /usr/local/bin/devup24 ] || fail "program left after uninstall"
-[ -f /var/lib/devup24/devup24.db ] || fail "uninstall removed the data"
+sudo test -f /var/lib/devup24/devup24.db || fail "uninstall removed the data"
 echo "ok uninstall keeps the data"
 
 sudo "$dir/install.sh" --purge
