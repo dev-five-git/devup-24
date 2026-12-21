@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { GlobalStyles } from '@/components/common/GlobalStyles'
+import { withBase } from '@/lib/base-path'
 
 export const metadata: Metadata = {
   title: 'Devup24',
@@ -18,7 +19,7 @@ export default function RootLayout({
         <link
           as="font"
           crossOrigin=""
-          href="/fonts/PretendardVariable.woff2"
+          href={withBase('/fonts/PretendardVariable.woff2')}
           rel="preload"
           type="font/woff2"
         />

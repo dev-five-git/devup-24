@@ -1,8 +1,9 @@
 name: Demo
 
 # The static 체험판: every morning a fresh server gets example data dated today, every screen is
-# saved as a page (demo/build.sh) and the site goes to GitHub Pages. Deploying waits for the
-# repository variable DEMO_PAGES=on (Pages turned on, its address decided).
+# saved as a page (demo/build.sh) and the site goes to GitHub Pages,
+# https://dev-five-git.github.io/devup-24/ (대표 01:28). Deploying waits for the repository
+# variable DEMO_PAGES=on.
 on:
   schedule:
     - cron: '0 21 * * *' # 06:00 KST
@@ -16,6 +17,11 @@ permissions:
 concurrency:
   group: demo
   cancel-in-progress: true
+
+env:
+  # Pages serves the site under the repository's name.
+  DEVUP24_BASE_PATH: /devup-24
+  DEMO_ORIGIN: https://dev-five-git.github.io/devup-24
 
 jobs:
   build:
@@ -37,9 +43,6 @@ jobs:
         # The server finds Ping usable, so 감시 종류 shows it as on an ordinary install.
         run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
       - name: Build the 체험판
-        env:
-          # The 체험판's address once decided (with DEMO_PAGES=on); an example address until then.
-          DEMO_ORIGIN: ${{ vars.DEMO_ORIGIN }}
         run: bash demo/build.sh "$PWD/demo-site"
       - uses: actions/upload-pages-artifact@v5
         with:

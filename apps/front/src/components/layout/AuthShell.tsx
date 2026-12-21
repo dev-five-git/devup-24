@@ -2,6 +2,7 @@ import { Box, Flex, Image, Text, VStack } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/common/Icon'
+import { withBase } from '@/lib/base-path'
 
 import { version } from '../../../package.json'
 
@@ -32,7 +33,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           alignSelf="flex-start"
           alt="Devup24"
           h="32px"
-          src="/brand/devup24-logo.svg"
+          src={withBase('/brand/devup24-logo.svg')}
           w="152.8px"
         />
         {children}

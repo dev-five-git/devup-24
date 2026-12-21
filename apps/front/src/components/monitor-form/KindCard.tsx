@@ -1,6 +1,7 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { TextLink } from '@/components/common/TextLink'
+import { withBase } from '@/lib/base-path'
 
 import type { KINDS } from './kinds'
 
@@ -70,7 +71,7 @@ export function KindCard({
         <Box
           bg="$textDefault"
           boxSize="20px"
-          maskImage={`url(/icons/${item.icon}.svg)`}
+          maskImage={`url(${withBase('/icons/')}${item.icon}.svg)`}
           maskPos="center"
           maskRepeat="no-repeat"
           maskSize="contain"

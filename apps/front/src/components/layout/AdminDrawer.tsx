@@ -1,6 +1,7 @@
 import { Box, Flex, Image, Text, VStack } from '@devup-ui/react'
 
 import { IconButton } from '@/components/common/IconButton'
+import { withBase } from '@/lib/base-path'
 
 import { version } from '../../../package.json'
 import { MobileMenu } from './MobileMenu'
@@ -24,7 +25,7 @@ export function AdminDrawer({
           <Image
             alt="Devup24"
             h="28px"
-            src="/brand/devup24-logo.svg"
+            src={withBase('/brand/devup24-logo.svg')}
             w="133.7px"
           />
           <Box flex="1" />

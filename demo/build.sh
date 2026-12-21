@@ -34,9 +34,11 @@ wait_for "http://127.0.0.1:$api_port/api/setup"
 code=$(grep -oE '설정 코드: [0-9]+' "$data/api.log" | tail -1 | grep -oE '[0-9]+$')
 (cd "$root/apps/front" && DEVUP24_API_URL="http://127.0.0.1:$api_port" exec node_modules/.bin/vinext start --port $web_port > "$data/front.log" 2>&1) &
 pids+=($!)
-wait_for "http://127.0.0.1:$web_port/login"
+# DEVUP24_BASE_PATH: the path the front was built under (/devup-24 for GitHub Pages).
+web="http://127.0.0.1:$web_port${DEVUP24_BASE_PATH:-}"
+wait_for "$web/login"
 # 처음 설정 as it looks before anyone has set up: saved now, shown in the 체험판 as it is.
-curl -sf "http://127.0.0.1:$web_port/setup" > "$data/setup.html"
+curl -sf "$web/setup" > "$data/setup.html"
 seeded=$(node "$root/demo/seed.mjs" "http://127.0.0.1:$api_port" "$code" "$data/devup24.db" "$targets")
 echo "$seeded"
 now=$(node -e 'console.log(JSON.parse(process.argv[1]).now)' "$seeded")

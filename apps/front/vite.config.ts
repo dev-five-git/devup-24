@@ -3,6 +3,9 @@ import { DevupUI } from '@devup-ui/vite-plugin'
 import vinext from 'vinext'
 import { defineConfig } from 'vite'
 
+// The 체험판 on GitHub Pages is served under /devup-24 (demo/build.sh); an install from /.
+const basePath = process.env.DEVUP24_BASE_PATH || undefined
+
 export default defineConfig({
   plugins: [
     devupApi(),
@@ -11,7 +14,7 @@ export default defineConfig({
     // that imports it from the client (dev-five-git/devup-ui#1173).
     DevupUI({ singleCss: true }),
     vinext({
-      nextConfig: { output: 'standalone' },
+      nextConfig: { basePath, output: 'standalone' },
       react: { compiler: true },
     }),
   ],

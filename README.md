@@ -121,13 +121,13 @@ tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
 
 ## 체험판 (정적)
 
-설치하지 않고 둘러볼 수 있는 체험판입니다. `.github/workflows/demo.yml`이 매일 아침 예시 데이터를 오늘 기준으로 넣은 서버의 모든 화면을 정적 파일로 떠서 GitHub Pages에 올립니다. 저장소 변수 `DEMO_PAGES=on`일 때만 올리고, 체험판 주소는 저장소 변수 `DEMO_ORIGIN`(예: `https://demo.devup24.com`)에 둡니다. 화면의 서버 주소(신호 주소, 공개 주소)가 이 주소로 나옵니다.
+설치하지 않고 둘러볼 수 있는 체험판입니다: <https://dev-five-git.github.io/devup-24/>. `.github/workflows/demo.yml`이 매일 아침 예시 데이터를 오늘 기준으로 넣은 서버의 모든 화면을 정적 파일로 떠서 GitHub Pages에 올립니다. 저장소 변수 `DEMO_PAGES=on`일 때만 올립니다. Pages가 저장소 이름 아래(`/devup-24/`)에서 열리므로 화면은 `DEVUP24_BASE_PATH=/devup-24`로 빌드하고, 화면의 서버 주소(신호 주소, 공개 주소)는 `DEMO_ORIGIN`으로 나옵니다. 설치판은 `/` 그대로입니다.
 
 - 화면 이동, 필터, 막대 풍선, 표 펼치기, 공개 상태 페이지는 그대로 동작합니다. 처음 설정과 로그인 화면도 볼 수 있습니다.
 - 버튼은 그대로 눌립니다. 저장·삭제·일시 정지·시험 보내기·지금 시험·로그인·로그아웃은 보내지 않고 '체험판에서는 저장하거나 보내지 않습니다.'를 띄우며, 입력값과 화면은 그대로 둡니다. 확인 창이 있는 동작은 창까지 열리고 창의 실행 버튼에서 멈춥니다.
 - 예시 데이터: 감시 대상 10개(정상 7, 장애 1, 확인 중 1, 일시 정지 1), 90일 동안 확인 주기마다 빠짐없는 확인 기록, 지난 장애 5건과 진행 중인 장애 1건, 알림 발송 기록. 주소는 모두 예시 도메인(`example.com`)이고, 화면의 시계는 데이터를 넣은 때에 멈춰 있습니다.
-- 로컬에서 만들기: `cargo build && (cd apps/front && bun run build) && bash demo/build.sh /tmp/devup24-demo` (약 3분, 결과 약 300MB)
-- 로컬에서 보기: `node demo/serve.mjs /tmp/devup24-demo` → <http://localhost:4173>
+- 로컬에서 만들기: `export DEVUP24_BASE_PATH=/devup-24 && cargo build && (cd apps/front && bun run build) && bash demo/build.sh /tmp/devup24-demo` (약 3분, 결과 약 40MB)
+- 로컬에서 보기: `node demo/serve.mjs /tmp/devup24-demo 4173 /devup-24` → <http://localhost:4173/devup-24/> (GitHub Pages처럼 폴더 주소는 `/`를 붙여 다시 엽니다)
 - 구성: `demo/targets.mjs`(감시 대상을 만들 때 엔진의 첫 확인만 받는 자리), `demo/seed.mjs`(예시 데이터), `demo/crawl.mjs`(모든 링크·조건 조합을 따라가 저장), `demo/shim.js`(브라우저에서 저장 막기·주소 되돌리기·체험판 띠·시계 고정)
 
 ## Ping 권한

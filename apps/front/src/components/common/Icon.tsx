@@ -1,5 +1,7 @@
 import { Box } from '@devup-ui/react'
 
+import { withBase } from '@/lib/base-path'
+
 export const iconNames = [
   'arrow-clockwise',
   'arrow-left',
@@ -103,7 +105,7 @@ export function Icon({
       boxSize={size}
       className={className}
       flexShrink="0"
-      maskImage={`url(/icons/${name}.svg)`}
+      maskImage={`url(${withBase('/icons/')}${name}.svg)`}
       maskPos="center"
       maskRepeat="no-repeat"
       maskSize="contain"

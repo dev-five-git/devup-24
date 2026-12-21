@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
 
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { withBase } from '@/lib/base-path'
 import { eventTime } from '@/lib/timezone'
 
 import { DISCONNECTED, LiveContext, RECONNECTED } from './live-context'
@@ -60,7 +61,7 @@ export function LiveStatus({
   })
 
   useEffect(() => {
-    const source = new EventSource('/api/stream')
+    const source = new EventSource(withBase('/api/stream'))
     let refresh: ReturnType<typeof setTimeout> | undefined
     let retry: ReturnType<typeof setTimeout> | undefined
     source.onopen = () => opened()

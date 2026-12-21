@@ -1,4 +1,5 @@
 import { API_ORIGIN } from './api-origin'
+import { BASE_PATH } from './base-path'
 
 const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 
@@ -14,7 +15,9 @@ export async function proxyToApi(request: Request): Promise<Response> {
   headers.set('x-forwarded-proto', url.protocol.replace(':', ''))
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD'
-  const upstream = await fetch(new URL(url.pathname + url.search, API_ORIGIN), {
+  // Under a basePath (the 체험판) the API still answers at /api/….
+  const path = url.pathname.replace(new RegExp(`^${BASE_PATH}(?=/)`), '')
+  const upstream = await fetch(new URL(path + url.search, API_ORIGIN), {
     body: hasBody ? request.body : undefined,
     // Required by fetch when streaming a request body.
     duplex: hasBody ? 'half' : undefined,

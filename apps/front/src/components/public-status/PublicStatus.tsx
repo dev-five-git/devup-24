@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { withBase } from '@/lib/base-path'
 import { changeText, type PublicPage, publicPath } from '@/lib/public-status'
 
 import { PublicStatusView } from './PublicStatusView'
@@ -32,7 +33,7 @@ export function PublicStatus({
     const timer = setInterval(async () => {
       try {
         const res = await fetch(
-          publicPath(slug, current.current.offsetMinutes),
+          withBase(publicPath(slug, current.current.offsetMinutes)),
           {
             cache: 'no-store',
           },

@@ -18,6 +18,17 @@
   var READS = {} // READS
   // Filled in by demo/crawl.mjs: when the example data stands (ms).
   var NOW = 0 // NOW
+  // Filled in by demo/crawl.mjs: the path the 체험판 is served under ('/devup-24' on GitHub Pages).
+  var BASE = '' // BASE
+
+  // GitHub Pages answers /devup-24/monitors/2 with a redirect to /devup-24/monitors/2/ (the
+  // folder's index.html); the app's address has no slash at the end.
+  if (location.pathname.length > 1 && location.pathname.endsWith('/'))
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname.replace(/\/+$/, '') + location.search + location.hash,
+    )
 
   var self = window.__DEVUP24_DEMO_SELF__
   if (self) {
@@ -61,14 +72,22 @@
     'mask-position:center;mask-repeat:no-repeat;mask-size:contain;-webkit-mask-position:center;' +
     '-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain}' +
     'devup24-demo .d24-icon{width:16px;height:16px;background:currentColor;' +
-    'mask-image:url(/icons/flask.svg);-webkit-mask-image:url(/icons/flask.svg)}' +
+    'mask-image:url(' +
+    BASE +
+    '/icons/flask.svg);-webkit-mask-image:url(' +
+    BASE +
+    '/icons/flask.svg)}' +
     'devup24-demo .d24-short{display:none}' +
     // Figma 32:24072 / 32:24749 (검수 01:24): 16 before the link on PC, link Medium, arrow 2 after.
     'devup24-demo a{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:inherit;font-weight:500;' +
     'text-decoration:underline;text-underline-offset:3px;border-radius:4px;outline:none}' +
     'devup24-demo a:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     'devup24-demo .d24-out{width:14px;height:14px;background:currentColor;' +
-    'mask-image:url(/icons/arrow-up-right.svg);-webkit-mask-image:url(/icons/arrow-up-right.svg)}' +
+    'mask-image:url(' +
+    BASE +
+    '/icons/arrow-up-right.svg);-webkit-mask-image:url(' +
+    BASE +
+    '/icons/arrow-up-right.svg)}' +
     '@media (max-width:767px){devup24-demo{height:34px;gap:6px;padding:9px 16px;font-size:12px;line-height:16px}' +
     'devup24-demo a{margin-left:0}devup24-demo .d24-out{width:12px;height:12px}devup24-demo .d24-long{display:none}' +
     'devup24-demo .d24-short{display:inline}}' +
@@ -79,7 +98,11 @@
     'font:600 14px/20px Pretendard,system-ui,sans-serif;white-space:pre;overflow:visible;pointer-events:none;' +
     'animation:d24-toast 4000ms ease-out forwards}' +
     '.d24-toast .d24-info{width:20px;height:20px;background:var(--primary,#552aff);' +
-    'mask-image:url(/icons/info-fill.svg);-webkit-mask-image:url(/icons/info-fill.svg)}' +
+    'mask-image:url(' +
+    BASE +
+    '/icons/info-fill.svg);-webkit-mask-image:url(' +
+    BASE +
+    '/icons/info-fill.svg)}' +
     '@keyframes d24-toast{0%{opacity:0;transform:translate(-50%,8px)}6%{opacity:1;transform:translate(-50%,0)}' +
     '90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0);visibility:hidden}}'
 
@@ -245,7 +268,9 @@
     if (says(SENDS)) return !(label === '저장' && retentionGoesOn(button))
     if (says(CONFIRMS) && button.closest('dialog')) {
       // 상태 페이지 편집의 묶음 삭제 only changes the draft; [저장] is what is stopped there.
-      return !/^\/status-pages\/\d+\/?$/.test(location.pathname)
+      return !/^\/status-pages\/\d+\/?$/.test(
+        location.pathname.slice(BASE.length),
+      )
     }
     return false
   }

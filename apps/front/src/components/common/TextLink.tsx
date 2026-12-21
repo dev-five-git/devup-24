@@ -1,6 +1,8 @@
 import { Flex, Text } from '@devup-ui/react'
 import type { ComponentProps, ReactNode } from 'react'
 
+import { withBase } from '@/lib/base-path'
+
 import { Icon, type IconName } from './Icon'
 
 interface CommonProps {
@@ -65,7 +67,7 @@ export function TextLink({
         color="$link"
         cursor="pointer"
         gap="4px"
-        href={href}
+        href={href.startsWith('/') ? withBase(href) : href}
         minH={
           size === 'touch'
             ? ['44px', null, null, null, '32px']

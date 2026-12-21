@@ -1,3 +1,5 @@
+import { withBase } from '@/lib/base-path'
+
 /** A file's bytes as base64, for POST /api/uploads. */
 export function readBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -49,7 +51,7 @@ export function uploadFile(
       reject(new Error('로고를 올리지 못했습니다. 잠시 뒤 다시 올려 주세요.'))
     xhr.onabort = () => reject(new DOMException('취소', 'AbortError'))
   })
-  xhr.open('POST', '/api/uploads')
+  xhr.open('POST', withBase('/api/uploads'))
   xhr.setRequestHeader('content-type', 'application/json')
   xhr.send(JSON.stringify(body))
   return { cancel: () => xhr.abort(), done }

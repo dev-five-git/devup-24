@@ -2,6 +2,7 @@ import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { TextLink } from '@/components/common/TextLink'
 import type { MonitorKind } from '@/components/dashboard/labels'
+import { withBase } from '@/lib/base-path'
 
 import { KINDS } from './kinds'
 
@@ -43,7 +44,7 @@ export function FormHeader({
             <Box
               bg="$sub"
               boxSize="16px"
-              maskImage={`url(/icons/${item.icon}.svg)`}
+              maskImage={`url(${withBase('/icons/')}${item.icon}.svg)`}
               maskPos="center"
               maskRepeat="no-repeat"
               maskSize="contain"

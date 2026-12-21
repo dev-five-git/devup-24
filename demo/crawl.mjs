@@ -30,7 +30,16 @@ const front = join(here, '..', 'apps', 'front', 'dist', 'client')
 const ORIGIN = (
   process.env.DEMO_ORIGIN || 'https://devup24.example.com'
 ).replace(/\/$/, '')
-const local = (text) => text.replaceAll(base, ORIGIN)
+// DEVUP24_BASE_PATH: the path the front was built under (GitHub Pages serves the 체험판 at
+// /devup-24/). Pages are kept here by their path in the app ('/monitors/2'); full() is the
+// address the browser has.
+const BASE = process.env.DEVUP24_BASE_PATH || ''
+const full = (path) =>
+  BASE && (path === '/' || path.startsWith('/?'))
+    ? BASE + path.slice(1)
+    : BASE + path
+const local = (text) =>
+  text.replaceAll(base + BASE, ORIGIN).replaceAll(base, ORIGIN)
 const MAX_PAGES = 1500
 // Long lists page on and on (확인 기록 of 90 days); the first pages are enough to try paging.
 const MAX_PAGE_NUMBER = 3
@@ -61,6 +70,8 @@ function normal(href) {
     return null
   const url = new URL(href.replaceAll('&amp;', '&'), base + '/')
   if (url.origin !== new URL(base).origin) return null
+  if (BASE && (url.pathname === BASE || url.pathname.startsWith(BASE + '/')))
+    url.pathname = url.pathname.slice(BASE.length) || '/'
   if (SKIP.test(url.pathname)) return null
   url.hash = ''
   url.searchParams.delete('_rsc')
@@ -72,7 +83,7 @@ function normal(href) {
 }
 
 async function get(url) {
-  const res = await fetch(base + url, {
+  const res = await fetch(base + full(url), {
     headers: { cookie },
     redirect: 'manual',
   })
@@ -173,19 +184,21 @@ function write(file, body) {
 }
 
 // Query pages live under /__demo/q/; the shim sends the browser there and puts the address back.
+// Keys are the address as the browser has it.
 for (const url of pages.keys()) {
   if (url.includes('?')) {
-    queries[url] =
+    queries[full(url)] =
+      BASE +
       '/__demo/q/' +
       createHash('sha1').update(url).digest('hex').slice(0, 12) +
       '.html'
   }
 }
-const shim = '<script src="/__demo/shim.js"></script>'
+const shim = '<script src="' + BASE + '/__demo/shim.js"></script>'
 // Signed out: 로그인 as visitors would see it, 처음 설정 as it was before the setup.
 const signedOut = new Map()
 {
-  const res = await fetch(base + '/login', { redirect: 'manual' })
+  const res = await fetch(base + full('/login'), { redirect: 'manual' })
   if (res.ok) signedOut.set('/login', await res.text())
   else failed.push('/login ' + res.status)
   if (process.env.DEMO_SETUP_HTML)
@@ -194,23 +207,45 @@ const signedOut = new Map()
 for (const [url, html] of [...pages, ...signedOut]) {
   const self = url.includes('?')
     ? '<script>window.__DEVUP24_DEMO_SELF__=' +
-      JSON.stringify(url) +
+      JSON.stringify(full(url)) +
       '</script>'
     : ''
   const doc = local(html).replace(/<head>/, '<head>' + self + shim)
   const file = url.includes('?')
-    ? join(out, queries[url])
+    ? join(out, queries[full(url)].slice(BASE.length))
     : join(out, url === '/' ? 'index.html' : url.slice(1) + '/index.html')
   write(file, doc)
 }
 
 // What the browser asks for later: the built front's files and the public page's JSON.
-cpSync(front, out, { recursive: true })
+// Built under BASE, the front keeps its own files (_next) in a folder of that name; on Pages the
+// site's root already is BASE.
+const nested = BASE && join(front, BASE.slice(1))
+cpSync(front, out, {
+  recursive: true,
+  filter: (src) => !nested || !(src + '/').startsWith(nested + '/'),
+})
+if (nested) cpSync(nested, out, { recursive: true })
+// Stylesheets name public files from the root (the font): under BASE they need it too.
+if (BASE) {
+  const css = join(out, '_next', 'static', 'css')
+  for (const name of readdirSync(css)) {
+    if (!name.endsWith('.css')) continue
+    const file = join(css, name)
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replace(
+        new RegExp('url\\(([\'"]?)/(?!' + BASE.slice(1) + '/)', 'g'),
+        (_, q) => 'url(' + q + BASE + '/',
+      ),
+    )
+  }
+}
 for (const [url, html] of pages) {
   const slug = /^\/status\/([^/?]+)$/.exec(url)?.[1]
   if (!slug) continue
   const res = await fetch(
-    base + '/api/public/status/' + slug + '?offsetMinutes=540',
+    base + full('/api/public/status/' + slug) + '?offsetMinutes=540',
   )
   if (res.ok)
     write(
@@ -219,12 +254,12 @@ for (const [url, html] of pages) {
     )
   void html
 }
-const missing = await fetch(base + '/status/__not-a-page__')
+const missing = await fetch(base + full('/status/__not-a-page__'))
 write(
   join(out, '404.html'),
   local(await missing.text()).replace(/<head>/, '<head>' + shim),
 )
-const icon = await fetch(base + '/favicon.ico')
+const icon = await fetch(base + full('/favicon.ico'))
 if (icon.ok)
   write(join(out, 'favicon.ico'), Buffer.from(await icon.arrayBuffer()))
 
@@ -232,7 +267,7 @@ if (icon.ok)
 const READ_ACTIONS = ['linkedMonitors']
 const reads = {}
 {
-  const chunks = join(front, '_next', 'static', 'chunks')
+  const chunks = join(nested || front, '_next', 'static', 'chunks')
   const ids = {}
   for (const name of readdirSync(chunks)) {
     if (!name.endsWith('.js')) continue
@@ -241,7 +276,7 @@ const reads = {}
       if (READ_ACTIONS.includes(m[2])) ids[m[2]] = m[1]
   }
   const channels = await (
-    await fetch(base + '/api/channels', { headers: { cookie } })
+    await fetch(base + full('/api/channels'), { headers: { cookie } })
   ).json()
   const calls = { linkedMonitors: channels.map((c) => [c.id]) }
   for (const name of READ_ACTIONS) {
@@ -252,7 +287,7 @@ const reads = {}
     reads[name] = {}
     for (const args of calls[name]) {
       const body = JSON.stringify(args)
-      const res = await fetch(base + '/channels', {
+      const res = await fetch(base + full('/channels'), {
         method: 'POST',
         headers: {
           cookie,
@@ -277,7 +312,8 @@ write(
   readFileSync(join(here, 'shim.js'), 'utf8')
     .replace('{} // QUERIES', JSON.stringify(queries))
     .replace('{} // READS', JSON.stringify(reads))
-    .replace('0 // NOW', String(Number(process.env.DEMO_NOW) || 0)),
+    .replace('0 // NOW', String(Number(process.env.DEMO_NOW) || 0))
+    .replace("'' // BASE", JSON.stringify(BASE)),
 )
 write(join(out, '.nojekyll'), '')
 process.stdout.write(

@@ -1,5 +1,7 @@
 import { Flex, Image, Text, VStack } from '@devup-ui/react'
 
+import { withBase } from '@/lib/base-path'
+
 const OPEN_SOURCE = '·  공개 오픈소스'
 
 /**
@@ -38,7 +40,7 @@ export function PublicFooter({ footer }: { footer?: string | null }) {
           alt="Devup24"
           flexShrink="0"
           h="12.55px"
-          src="/brand/devup24-wordmark.svg"
+          src={withBase('/brand/devup24-wordmark.svg')}
           w="76.91px"
         />
         <Text color="$sub" typography="devup24Caption12Medium" whiteSpace="pre">

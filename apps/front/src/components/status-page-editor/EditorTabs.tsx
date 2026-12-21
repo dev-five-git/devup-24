@@ -1,5 +1,7 @@
 import { Box, Flex } from '@devup-ui/react'
 
+import { withBase } from '@/lib/base-path'
+
 /** 내용 · 장애 공지 tabs of 08-2 (11:17869, 11:19865): links, the current one underlined. */
 export function EditorTabs({
   id,
@@ -36,7 +38,7 @@ export function EditorTabs({
             color={on ? '$primary' : '$sub'}
             display="flex"
             h="44px"
-            href={t.href}
+            href={withBase(t.href)}
             mb="-1px"
             textDecoration="none"
             typography={on ? 'devup24Body14SemiBold' : 'devup24Body14Medium'}
