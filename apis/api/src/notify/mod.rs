@@ -142,6 +142,21 @@ fn kst(at: DateTime<Utc>) -> String {
         .to_string()
 }
 
+/// "error sending request: tcp connect error: Connection refused (os error 61)": reqwest's
+/// own text leaves out the cause that says what went wrong (06-2, 07-5 read it).
+pub fn error_chain(e: &(dyn std::error::Error + 'static)) -> String {
+    let mut parts = vec![e.to_string()];
+    let mut cur = e.source();
+    while let Some(c) = cur {
+        let text = c.to_string();
+        if parts.last() != Some(&text) {
+            parts.push(text);
+        }
+        cur = c.source();
+    }
+    parts.join(": ")
+}
+
 pub fn human_duration(d: chrono::Duration) -> String {
     let mins = d.num_minutes().max(0);
     if mins < 1 {
@@ -167,12 +182,12 @@ pub fn render(alert: &Alert) -> Text {
                 lines.push(format!("원인: {m}"));
             }
             lines.push(format!("시작: {}", kst(alert.at)));
-            (format!("[장애] {name}"), "#E5484D")
+            (format!("[장애] {name}"), "#E5323F")
         }
         AlertKind::Up { down_for } => {
             lines.push(format!("장애 시간: {}", human_duration(*down_for)));
             lines.push(format!("회복: {}", kst(alert.at)));
-            (format!("[회복] {name}"), "#30A46C")
+            (format!("[회복] {name}"), "#179F5E")
         }
         AlertKind::Renotify { down_for } => {
             if let Some(m) = &alert.message {
@@ -180,7 +195,7 @@ pub fn render(alert: &Alert) -> Text {
             }
             (
                 format!("[장애 계속] {name} · {}째", human_duration(*down_for)),
-                "#E5484D",
+                "#E5323F",
             )
         }
         AlertKind::CertExpiring { days_left } => {
@@ -190,7 +205,7 @@ pub fn render(alert: &Alert) -> Text {
                 format!("인증서 만료까지 {days_left}일 남았습니다")
             };
             lines.push(when);
-            (format!("[인증서 만료 예정] {name}"), "#F5A524")
+            (format!("[인증서 만료 예정] {name}"), "#D07E00")
         }
         AlertKind::Test => {
             lines.push("알림 채널 설정이 맞는지 확인하는 시험 알림입니다.".to_string());
@@ -208,7 +223,7 @@ pub fn render(alert: &Alert) -> Text {
             lines.push("대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.".to_string());
             (
                 "[경고] 감시 서버의 인터넷 연결을 확인해 주세요".to_string(),
-                "#E5484D",
+                "#E5323F",
             )
         }
     };
@@ -374,7 +389,10 @@ impl Notifier {
         if let Some(a) = accept {
             req = req.header(reqwest::header::ACCEPT, a);
         }
-        let resp = req.send().await.map_err(|e| format!("발송 실패: {e}"))?;
+        let resp = req
+            .send()
+            .await
+            .map_err(|e| format!("발송 실패: {}", error_chain(&e)))?;
         if resp.status().is_success() {
             return Ok(());
         }
@@ -564,12 +582,42 @@ mod tests {
         );
         let j = jandi_payload(&t);
         assert_eq!(j["body"], "[장애] Golden5 API");
-        assert_eq!(j["connectColor"], "#E5484D");
+        assert_eq!(j["connectColor"], "#E5323F");
         assert!(
             j["connectInfo"][0]["description"]
                 .as_str()
                 .unwrap()
                 .contains("원인")
+        );
+    }
+
+    #[derive(Debug)]
+    struct Outer(std::io::Error);
+    impl std::fmt::Display for Outer {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("error sending request")
+        }
+    }
+    impl std::error::Error for Outer {
+        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+            Some(&self.0)
+        }
+    }
+
+    #[test]
+    fn errors_keep_their_causes() {
+        let e = Outer(std::io::Error::new(
+            std::io::ErrorKind::ConnectionRefused,
+            "Connection refused (os error 61)",
+        ));
+        let text = error_chain(&e);
+        assert_eq!(
+            text,
+            "error sending request: Connection refused (os error 61)"
+        );
+        assert_eq!(
+            failure::describe(&format!("발송 실패: {text}")).reason,
+            "연결 거부"
         );
     }
 
