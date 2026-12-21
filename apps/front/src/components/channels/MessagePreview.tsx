@@ -1,0 +1,54 @@
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+
+/**
+ * 미리보기 (SCR-07-3 11:15461): how a Slack or 잔디 message will look — the outage in red and
+ * the recovery in green, the same colours as the messages themselves.
+ */
+export function MessagePreview({ when, zone }: { when: string; zone: string }) {
+  const samples = [
+    {
+      bar: '$statusDownBar',
+      lines: [`${when} (${zone})`, '응답 코드 503'],
+      title: '[장애] 감시 대상 이름',
+    },
+    {
+      bar: '$statusUpBar',
+      lines: [`${when} (${zone}) · 지속 18분`],
+      title: '[회복] 감시 대상 이름',
+    },
+  ]
+  return (
+    <VStack aria-label="메시지 미리보기" as="section" gap="8px">
+      <Text color="$title" typography="devup24Body14SemiBold">
+        미리보기
+      </Text>
+      {samples.map((s) => (
+        <Flex key={s.title} bg="$subtle" borderRadius="8px" overflow="hidden">
+          <Box alignSelf="stretch" bg={s.bar} flexShrink="0" w="4px" />
+          <VStack flex="1" gap="6px" px="14px" py="12px">
+            <Text color="$title" typography="devup24Body14SemiBold">
+              {s.title}
+            </Text>
+            {s.lines.map((l) => (
+              <Text
+                key={l}
+                color="$textDefault"
+                typography="devup24Caption12Regular"
+              >
+                {l}
+              </Text>
+            ))}
+            <Flex gap="12px">
+              <Text color="$link" typography="devup24Caption12SemiBold">
+                상세 보기
+              </Text>
+              <Text color="$link" typography="devup24Caption12SemiBold">
+                상태 페이지
+              </Text>
+            </Flex>
+          </VStack>
+        </Flex>
+      ))}
+    </VStack>
+  )
+}
