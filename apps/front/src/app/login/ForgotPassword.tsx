@@ -11,6 +11,8 @@ export interface ForgotPasswordProps {
   label: string
   /** Reset command without the username, e.g. "devup24 reset-password". */
   resetCommand: string
+  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
+  shell?: string | null
   icon?: IconName
   size?: 'sm' | 'md' | 'touch'
   /** Username to put in the command, or the id of the input to read it from. */
@@ -22,6 +24,7 @@ export interface ForgotPasswordProps {
 export function ForgotPassword({
   label,
   resetCommand,
+  shell,
   icon,
   size,
   username,
@@ -50,6 +53,7 @@ export function ForgotPassword({
         ref={dialog}
         command={`${resetCommand} ${forUser || 'admin'}`}
         onClose={close}
+        shell={shell}
       />
     </>
   )

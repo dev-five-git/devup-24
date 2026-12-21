@@ -238,12 +238,52 @@ describe('SetupPage', () => {
       'devup24 setup-code',
     )
     expect(container.querySelector('form')).toBeNull()
+    expect(container.textContent).toContain(
+      '코드를 찾을 수 없으면 서버에서 아래 명령으로 새 코드를 만들 수 있습니다.',
+    )
+  })
+
+  it('says where to type the command on a Windows install (검수 00:16)', async () => {
+    get.mockResolvedValue({
+      data: {
+        adminShell: '관리자 권한 명령 프롬프트',
+        lockedUntil: new Date(Date.now() + 9 * 60_000).toISOString(),
+        needsSetup: true,
+        setupCodeCommand: 'devup24 setup-code',
+      },
+    })
+    const { container } = render(await SetupPage())
+    expect(container.textContent).toContain(
+      '코드를 찾을 수 없으면 관리자 권한 명령 프롬프트에서 아래 명령으로 새 코드를 만들 수 있습니다.',
+    )
+    expect(container.querySelector('code')?.textContent).toBe(
+      'devup24 setup-code',
+    )
+  })
+
+  it('tells a Windows install to get the code from the command (명세 11:1003)', async () => {
+    get.mockResolvedValue({
+      data: {
+        adminShell: '관리자 권한 명령 프롬프트',
+        needsSetup: true,
+        setupCodeCommand: 'devup24 setup-code',
+      },
+    })
+    const { container } = render(await SetupPage())
+    expect(container.querySelector('#setupCode-message')?.textContent).toBe(
+      '관리자 권한 명령 프롬프트에서 devup24 setup-code를 실행하면 나오는 8자리 코드입니다.',
+    )
+    expect(container.textContent).not.toContain('로그')
   })
 
   it('renders the setup card', async () => {
     get.mockResolvedValue({ data: { needsSetup: true } })
     const { container } = render(await SetupPage())
     expect(container.querySelector('h1')?.textContent).toBe('처음 설정')
+    // Docker and Linux: the code is in the log.
+    expect(container.querySelector('#setupCode-message')?.textContent).toBe(
+      '서버를 처음 켤 때 실행 기록(로그)에 한 번 찍히는 8자리 코드입니다.',
+    )
     expect(container.querySelector('footer')?.textContent).toContain('오픈소스')
   })
 })

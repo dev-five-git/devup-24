@@ -11,6 +11,8 @@ export const RESET_PASSWORD_DOC =
 
 export interface ForgotPasswordDialogProps {
   command: string
+  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
+  shell?: string | null
   ref: Ref<HTMLDialogElement>
   onClose: () => void
 }
@@ -18,6 +20,7 @@ export interface ForgotPasswordDialogProps {
 /** SCR-02-6 비밀번호를 잊었을 때 안내 (Figma 11:1226), a native modal dialog. */
 export function ForgotPasswordDialog({
   command,
+  shell,
   ref,
   onClose,
 }: ForgotPasswordDialogProps) {
@@ -82,8 +85,7 @@ export function ForgotPasswordDialog({
             typography="devup24Body14Regular"
             wordBreak="keep-all"
           >
-            서버에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의
-            로그인은 모두 끊깁니다.
+            {`${shell ?? '서버'}에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의 로그인은 모두 끊깁니다.`}
           </Text>
           <CopyField command={command} />
           <Flex>

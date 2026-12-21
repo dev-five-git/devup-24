@@ -6779,6 +6779,13 @@
       "SetupStatus": {
         "type": "object",
         "properties": {
+          "adminShell": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where those commands are typed when it is not a server terminal: the Windows install\nsays '관리자 권한 명령 프롬프트' (검수 00:16). None reads '서버'."
+          },
           "lockedUntil": {
             "type": [
               "string",
@@ -6803,7 +6810,8 @@
           "needsSetup",
           "lockedUntil",
           "setupCodeCommand",
-          "resetPasswordCommand"
+          "resetPasswordCommand",
+          "adminShell"
         ]
       },
       "SmtpInput": {

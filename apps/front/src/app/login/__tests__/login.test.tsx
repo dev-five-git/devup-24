@@ -218,10 +218,25 @@ describe('LoginForm', () => {
     expect(container.querySelector('dialog code')?.textContent).toBe(
       'devup24 reset-password ops1',
     )
+    expect(container.querySelector('dialog')?.textContent).toContain(
+      '서버에서 아래 명령을 실행하면',
+    )
     container
       .querySelector<HTMLButtonElement>('button[aria-label=닫기]')
       ?.click()
     expect(close).toHaveBeenCalled()
+  })
+
+  it('says where to type the reset on a Windows install (검수 00:16)', () => {
+    const { container } = render(
+      <LoginForm
+        resetCommand="devup24 reset-password"
+        shell="관리자 권한 명령 프롬프트"
+      />,
+    )
+    expect(container.querySelector('dialog')?.textContent).toContain(
+      '관리자 권한 명령 프롬프트에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다.',
+    )
   })
 })
 

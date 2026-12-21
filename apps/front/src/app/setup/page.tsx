@@ -23,6 +23,7 @@ export default async function SetupPage() {
         <SetupLocked
           command={data.setupCodeCommand}
           minutes={remainingMinutes(data.lockedUntil)}
+          shell={data.adminShell}
         />
       ) : (
         <>
@@ -48,7 +49,11 @@ export default async function SetupPage() {
               관리자 계정과 기본 설정을 정하면 바로 쓸 수 있습니다.
             </Text>
           </VStack>
-          <SetupForm timezones={timezoneOptions()} />
+          <SetupForm
+            setupCodeCommand={data?.setupCodeCommand}
+            shell={data?.adminShell}
+            timezones={timezoneOptions()}
+          />
         </>
       )}
     </AuthShell>

@@ -104,7 +104,7 @@ mod windows {
         if service.query_status().map_err(failed)?.current_state == ServiceState::Stopped {
             service.start::<&str>(&[]).map_err(failed)?;
         }
-        say!("devup24 서비스를 등록하고 시작했습니다. 관리 화면: http://localhost:3000");
+        say!("Devup24 서비스를 등록하고 시작했습니다. 관리 화면: http://localhost:3000");
         Ok(())
     }
 
@@ -115,7 +115,7 @@ mod windows {
             NAME,
             ServiceAccess::QUERY_STATUS | ServiceAccess::STOP | ServiceAccess::DELETE,
         ) else {
-            say!("등록된 devup24 서비스가 없습니다.");
+            say!("등록된 Devup24 서비스가 없습니다.");
             return Ok(());
         };
         if service.query_status().map_err(failed)?.current_state != ServiceState::Stopped {
@@ -128,7 +128,7 @@ mod windows {
             }
         }
         service.delete().map_err(failed)?;
-        say!("devup24 서비스를 지웠습니다. 데이터(data 폴더)는 남아 있습니다.");
+        say!("Devup24 서비스를 지웠습니다. 데이터(data 폴더)는 남아 있습니다.");
         Ok(())
     }
 
@@ -165,6 +165,15 @@ mod windows {
                 process_id: None,
             });
         };
+        // No console here: the lines (the first setup code too) go to data\devup24.log.
+        if let Some(bundle) = std::env::current_exe()
+            .ok()
+            .and_then(|exe| crate::web::Bundle::beside(&exe))
+        {
+            let data = bundle.data_dir();
+            let _ = std::fs::create_dir_all(&data);
+            crate::out::log_to(&data.join("devup24.log"));
+        }
         report(
             ServiceState::Running,
             ServiceControlAccept::STOP | ServiceControlAccept::SHUTDOWN,

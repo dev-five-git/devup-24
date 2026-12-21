@@ -19,11 +19,20 @@ export interface TimezoneOption {
 export interface SetupFormProps {
   timezones: TimezoneOption[]
   initialState?: SetupState
+  /**
+   * A Windows install has no log to read the code in: say where to get one instead
+   * ('관리자 권한 명령 프롬프트', 명세 11:1003). The command box only shows when locked,
+   * so this screen names the command in full.
+   */
+  shell?: string | null
+  setupCodeCommand?: string
 }
 
 export function SetupForm({
   timezones,
   initialState = initialSetupState,
+  shell,
+  setupCodeCommand = 'devup24 setup-code',
 }: SetupFormProps) {
   const [state, formAction, pending] = useActionState(setupAction, initialState)
   const { values } = state
@@ -50,7 +59,11 @@ export function SetupForm({
           autoComplete="one-time-code"
           defaultValue={values.setupCode}
           error={errors.setupCode}
-          helper="서버를 처음 켤 때 실행 기록(로그)에 한 번 찍히는 8자리 코드입니다."
+          helper={
+            shell
+              ? `${shell}에서 ${setupCodeCommand}를 실행하면 나오는 8자리 코드입니다.`
+              : '서버를 처음 켤 때 실행 기록(로그)에 한 번 찍히는 8자리 코드입니다.'
+          }
           id="setupCode"
           inputMode="numeric"
           label="설치 확인 코드"

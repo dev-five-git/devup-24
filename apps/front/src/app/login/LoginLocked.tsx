@@ -8,6 +8,8 @@ import { ForgotPassword } from './ForgotPassword'
 export interface LoginLockedProps {
   minutes: number
   resetCommand: string
+  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
+  shell?: string | null
   username?: string
 }
 
@@ -15,6 +17,7 @@ export interface LoginLockedProps {
 export function LoginLocked({
   minutes,
   resetCommand,
+  shell,
   username,
 }: LoginLockedProps) {
   return (
@@ -58,6 +61,7 @@ export function LoginLocked({
             icon="caret-right"
             label="방법 보기"
             resetCommand={resetCommand}
+            shell={shell}
             size="md"
             username={username}
           />

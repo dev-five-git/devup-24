@@ -6,10 +6,12 @@ import { RemainingTime } from '@/components/common/RemainingTime'
 export interface SetupLockedProps {
   minutes: number
   command: string
+  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
+  shell?: string | null
 }
 
 /** SCR-01-3 코드를 5번 틀려 잠겼을 때 (Figma 11:959). */
-export function SetupLocked({ minutes, command }: SetupLockedProps) {
+export function SetupLocked({ minutes, command, shell }: SetupLockedProps) {
   return (
     <>
       <VStack gap="8px">
@@ -43,8 +45,7 @@ export function SetupLocked({ minutes, command }: SetupLockedProps) {
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          코드를 찾을 수 없으면 서버에서 아래 명령으로 새 코드를 만들 수
-          있습니다.
+          {`코드를 찾을 수 없으면 ${shell ?? '서버'}에서 아래 명령으로 새 코드를 만들 수 있습니다.`}
         </Text>
         <CopyField command={command} />
       </VStack>

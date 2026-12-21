@@ -32,10 +32,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <LoginLocked
           minutes={lockedMinutes}
           resetCommand={resetCommand}
+          shell={setup.data?.adminShell}
           username={query?.username}
         />
       ) : (
-        <LoginForm resetCommand={resetCommand} />
+        <LoginForm resetCommand={resetCommand} shell={setup.data?.adminShell} />
       )}
     </AuthShell>
   )

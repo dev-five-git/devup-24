@@ -15,12 +15,15 @@ import { initialLoginState, type LoginState } from './state'
 export interface LoginFormProps {
   /** Reset command without the username, e.g. "devup24 reset-password". */
   resetCommand: string
+  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
+  shell?: string | null
   initialState?: LoginState
 }
 
 /** SCR-02 로그인 with SCR-02-2 (wrong) and SCR-02-6 (forgot); SCR-02-3 is LoginLocked. */
 export function LoginForm({
   resetCommand,
+  shell,
   initialState = initialLoginState,
 }: LoginFormProps) {
   const [state, formAction, pending] = useActionState(loginAction, initialState)
@@ -120,6 +123,7 @@ export function LoginForm({
         <ForgotPassword
           label="비밀번호를 잊었나요?"
           resetCommand={resetCommand}
+          shell={shell}
           size="touch"
           usernameInputId="username"
         />

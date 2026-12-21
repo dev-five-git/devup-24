@@ -80,11 +80,11 @@ Section "Devup24"
 
   !insertmacro EditPath add
 
-  DetailPrint "devup24 서비스를 등록하는 중…"
+  DetailPrint "Devup24 서비스를 등록하는 중…"
   nsExec::ExecToLog '"$INSTDIR\devup24.exe" service install'
   Pop $0
   ${If} $0 != 0
-    MessageBox MB_ICONEXCLAMATION "devup24 서비스를 등록하지 못했습니다(코드 $0).$\r$\n관리자 권한 터미널에서 devup24 service install을 실행해 주세요." /SD IDOK
+    MessageBox MB_ICONEXCLAMATION "Devup24 서비스를 등록하지 못했습니다. (오류 코드 $0)$\r$\n프로그램 파일은 설치됐습니다. 관리자 권한 명령 프롬프트에서 devup24 service install을 실행하면 다시 등록합니다." /SD IDOK
     SetErrorLevel 2
   ${EndIf}
 SectionEnd
@@ -100,7 +100,7 @@ Section "Uninstall"
   Delete "$INSTDIR\uninstall.exe"
   DeleteRegKey HKLM "${UNINSTALL_KEY}"
   ${If} ${FileExists} "$INSTDIR\data\*.*"
-    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "감시 기록과 설정이 든 data 폴더도 지울까요?$\r$\n지우면 되돌릴 수 없습니다. 남겨 두면 다시 설치할 때 그대로 씁니다." /SD IDNO IDNO keep
+    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "감시 기록과 설정이 들어 있는 data 폴더도 지울까요?$\r$\n위치: $INSTDIR\data$\r$\n지우면 되돌릴 수 없습니다. 남겨 두면 다시 설치할 때 그대로 씁니다." /SD IDNO IDNO keep
     RMDir /r "$INSTDIR\data"
     keep:
   ${EndIf}

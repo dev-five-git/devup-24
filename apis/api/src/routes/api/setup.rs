@@ -28,6 +28,14 @@ pub struct SetupStatus {
     pub setup_code_command: String,
     /// Server command that prints a temporary password; append the username (SCR-02-6).
     pub reset_password_command: String,
+    /// Where those commands are typed when it is not a server terminal: the Windows install
+    /// says '관리자 권한 명령 프롬프트' (검수 00:16). None reads '서버'.
+    pub admin_shell: Option<String>,
+}
+
+/// '관리자 권한 명령 프롬프트' on a Windows install (not a container), None elsewhere.
+pub fn admin_shell(windows: bool, in_container: bool) -> Option<String> {
+    (windows && !in_container).then(|| "관리자 권한 명령 프롬프트".to_string())
 }
 
 /// Minutes the code form stays locked after MAX_FAILED_ATTEMPTS wrong codes.
@@ -118,6 +126,7 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
         locked_until: locked,
         setup_code_command,
         reset_password_command,
+        admin_shell: admin_shell(cfg!(windows), in_container),
     }))
 }
 
@@ -271,7 +280,7 @@ pub async fn complete(
 
 #[cfg(test)]
 mod tests {
-    use super::{admin_commands, locked_until, valid_username};
+    use super::{admin_commands, admin_shell, locked_until, valid_username};
     use chrono::{Duration, Utc};
 
     #[test]
@@ -283,6 +292,16 @@ mod tests {
         assert!(locked_until(&future, now).is_some());
         assert!(locked_until(&past, now).is_none());
         assert!(locked_until(&serde_json::json!({}), now).is_none());
+    }
+
+    #[test]
+    fn windows_says_where_to_type_the_commands() {
+        assert_eq!(
+            admin_shell(true, false).as_deref(),
+            Some("관리자 권한 명령 프롬프트")
+        );
+        assert_eq!(admin_shell(true, true), None);
+        assert_eq!(admin_shell(false, false), None);
     }
 
     #[test]
