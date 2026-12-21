@@ -37,6 +37,10 @@ BrandingText "Devup24 ${VERSION}"
 !define MUI_HEADERIMAGE_RIGHT
 !define MUI_HEADERIMAGE_BITMAP "header.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "header.bmp"
+; The finish page's left panel had NSIS's own picture: white with the 64px icon (side.bmp,
+; 164×314).
+!define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 
 !define MUI_ABORTWARNING
 ; NSIS's Korean texts write the name with both particles, '(을)를'. The name is fixed, so the
@@ -47,6 +51,8 @@ BrandingText "Devup24 ${VERSION}"
 !define MUI_PAGE_HEADER_TEXT "설치 중"
 !define MUI_PAGE_HEADER_SUBTEXT "Devup24를 설치하는 동안 잠시 기다려 주세요."
 !insertmacro MUI_PAGE_INSTFILES
+; Button names in brackets, as on the folder page.
+!define MUI_FINISHPAGE_TEXT "Devup24의 설치가 완료되었습니다.$\r$\n$\r$\n설치 프로그램을 마치려면 [마침]을 누르세요."
 !define MUI_FINISHPAGE_LINK "관리 화면 열기 (http://localhost:3000)"
 !define MUI_FINISHPAGE_LINK_LOCATION "http://localhost:3000"
 !insertmacro MUI_PAGE_FINISH
