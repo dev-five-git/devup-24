@@ -58,7 +58,7 @@ async fn migrations_apply_on_sqlite() {
 async fn migrations_apply_on_postgres_when_configured() {
     let vars = ["DB_URL", "DB_PORT", "DB_ID", "DB_PW", "DB_DB"].map(|k| std::env::var(k).ok());
     let [Some(host), Some(port), Some(user), Some(pw), Some(name)] = vars else {
-        eprintln!("skipping postgres migration test: DB_* variables are not set");
+        say_err!("skipping postgres migration test: DB_* variables are not set");
         return;
     };
     let url = format!("postgres://{user}:{pw}@{host}:{port}/{name}");

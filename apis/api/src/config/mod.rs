@@ -26,7 +26,7 @@ impl Config {
             std::fs::create_dir_all(&dir).expect("data directory must be writable");
             format!("sqlite:{dir}/devup24.db?mode=rwc")
         });
-        println!("database: {}", redact(&database_url));
+        say!("database: {}", redact(&database_url));
 
         Self {
             database_url,

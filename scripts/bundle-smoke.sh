@@ -37,9 +37,10 @@ done
 echo "ok screens on $port ($code)"
 
 grep -q "첫 설정 코드" "$log" || fail "no setup code in the log"
+# Output is captured first: grep -q closing a pipe early is not what we test here.
 status=$(curl -s "$base/api/setup")
-echo "$status" | grep -q '"needsSetup":true' || fail "needsSetup: $status"
-echo "$status" | grep -q '"setupCodeCommand":"devup24 setup-code"' || fail "command: $status"
+grep -q '"needsSetup":true' <<< "$status" || fail "needsSetup: $status"
+grep -q '"setupCodeCommand":"devup24 setup-code"' <<< "$status" || fail "command: $status"
 echo "ok first run"
 
 for asset in /fonts/PretendardVariable.woff2 /icons/bell.svg; do
@@ -49,12 +50,22 @@ done
 echo "ok static files"
 
 [ -f "$dir/data/devup24.db" ] || fail "no data/devup24.db beside the binary"
-(cd / && "$exe" setup-code) | grep -q "첫 설정 코드" || fail "setup-code from another folder"
+out=$(cd / && "$exe" setup-code) || fail "setup-code from another folder exited $?"
+grep -q "첫 설정 코드" <<< "$out" || fail "setup-code from another folder: $out"
 echo "ok setup-code uses the folder's data/"
 
+# A reader that is already gone ("| head -1") drops the output instead of a panic (exit 101).
+set +o pipefail
+"$exe" setup-code | true
+rc=${PIPESTATUS[0]}
+set -o pipefail
+[ "$rc" = 0 ] || fail "setup-code into a closed pipe exited $rc"
+echo "ok closed stdout is not a crash"
+
 # The screens stop: devup24 follows within 15s and says why.
-if command -v taskkill > /dev/null; then
-  taskkill //F //IM node.exe > /dev/null
+if [[ "$(uname -s)" == MINGW* || "$(uname -s)" == MSYS* ]]; then
+  # Only this folder's screens, not every node.exe on the machine.
+  powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { \$_.CommandLine -like '*web\\server.js*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }"
 else
   pkill -f "$dir/web/server.js"
 fi

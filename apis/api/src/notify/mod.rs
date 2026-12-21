@@ -436,7 +436,7 @@ impl Notifier {
             ..Default::default()
         };
         if let Err(e) = log.insert(&self.db).await {
-            eprintln!("[notify] log insert failed: {e}");
+            say_err!("[notify] log insert failed: {e}");
         }
         ok
     }
@@ -471,7 +471,7 @@ impl Notifier {
             .all(&self.db)
             .await
             .unwrap_or_else(|e| {
-                eprintln!("[notify] channel load failed: {e}");
+                say_err!("[notify] channel load failed: {e}");
                 Vec::new()
             })
     }
@@ -488,7 +488,7 @@ impl Notifier {
         {
             Ok(l) => l,
             Err(e) => {
-                eprintln!("[notify] channel lookup failed for monitor {monitor_id}: {e}");
+                say_err!("[notify] channel lookup failed for monitor {monitor_id}: {e}");
                 return;
             }
         };
@@ -506,7 +506,7 @@ impl Notifier {
             .all(&self.db)
             .await
             .unwrap_or_else(|e| {
-                eprintln!("[notify] channel lookup failed: {e}");
+                say_err!("[notify] channel lookup failed: {e}");
                 Vec::new()
             });
         let mut ids: Vec<i32> = links.iter().map(|l| l.channel_id).collect();

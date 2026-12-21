@@ -44,20 +44,20 @@ fn locked_until(
         .filter(|until| *until > now)
 }
 
-/// "docker exec" inside the container image, the plain binary otherwise.
-pub fn setup_code_command(in_container: bool) -> String {
-    if in_container {
-        "docker exec devup24 devup24 setup-code".to_string()
-    } else {
-        "devup24 setup-code".to_string()
-    }
-}
-
-pub fn reset_password_command(in_container: bool) -> String {
-    if in_container {
-        "docker exec -it devup24 devup24 reset-password".to_string()
-    } else {
-        "devup24 reset-password".to_string()
+/// The setup-code and reset-password commands as shown on the screens: DEVUP24_COMMAND when
+/// the install sets it (the Linux service: "sudo devup24"), "docker exec" inside the container
+/// image, the plain binary otherwise.
+pub fn admin_commands(in_container: bool, configured: Option<&str>) -> (String, String) {
+    match configured.map(str::trim).filter(|c| !c.is_empty()) {
+        Some(c) => (format!("{c} setup-code"), format!("{c} reset-password")),
+        None if in_container => (
+            "docker exec devup24 devup24 setup-code".to_string(),
+            "docker exec -it devup24 devup24 reset-password".to_string(),
+        ),
+        None => (
+            "devup24 setup-code".to_string(),
+            "devup24 reset-password".to_string(),
+        ),
     }
 }
 
@@ -101,6 +101,10 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     // The image sets DEVUP24_CONTAINER; /.dockerenv covers images built from other files.
     let in_container = std::env::var_os("DEVUP24_CONTAINER").is_some()
         || std::path::Path::new("/.dockerenv").exists();
+    let (setup_code_command, reset_password_command) = admin_commands(
+        in_container,
+        std::env::var("DEVUP24_COMMAND").ok().as_deref(),
+    );
     let locked = if needs_setup {
         app_setting::Entity::find_by_id(SETUP_KEY.to_string())
             .one(&state.db)
@@ -112,8 +116,8 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     Ok(Json(SetupStatus {
         needs_setup,
         locked_until: locked,
-        setup_code_command: setup_code_command(in_container),
-        reset_password_command: reset_password_command(in_container),
+        setup_code_command,
+        reset_password_command,
     }))
 }
 
@@ -267,7 +271,7 @@ pub async fn complete(
 
 #[cfg(test)]
 mod tests {
-    use super::{locked_until, reset_password_command, setup_code_command, valid_username};
+    use super::{admin_commands, locked_until, valid_username};
     use chrono::{Duration, Utc};
 
     #[test]
@@ -283,16 +287,30 @@ mod tests {
 
     #[test]
     fn command_matches_the_install() {
+        let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
         assert_eq!(
-            setup_code_command(true),
-            "docker exec devup24 devup24 setup-code"
+            admin_commands(true, None),
+            pair(
+                "docker exec devup24 devup24 setup-code",
+                "docker exec -it devup24 devup24 reset-password"
+            )
         );
-        assert_eq!(setup_code_command(false), "devup24 setup-code");
         assert_eq!(
-            reset_password_command(true),
-            "docker exec -it devup24 devup24 reset-password"
+            admin_commands(false, None),
+            pair("devup24 setup-code", "devup24 reset-password")
         );
-        assert_eq!(reset_password_command(false), "devup24 reset-password");
+        // The Linux service sets DEVUP24_COMMAND; it wins, and blank means unset.
+        assert_eq!(
+            admin_commands(false, Some("sudo devup24")),
+            pair("sudo devup24 setup-code", "sudo devup24 reset-password")
+        );
+        assert_eq!(
+            admin_commands(true, Some(" ")),
+            pair(
+                "docker exec devup24 devup24 setup-code",
+                "docker exec -it devup24 devup24 reset-password"
+            )
+        );
     }
 
     #[test]

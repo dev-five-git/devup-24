@@ -71,7 +71,7 @@ impl ApiError {
     }
 
     pub fn internal(e: impl std::fmt::Display) -> Self {
-        eprintln!("[api] internal error: {e}");
+        say_err!("[api] internal error: {e}");
         Self::new(
             StatusCode::INTERNAL_SERVER_ERROR,
             "internal",

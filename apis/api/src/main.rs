@@ -1,3 +1,6 @@
+// First, so every module below can use say! and say_err!.
+#[macro_use]
+mod out;
 mod auth;
 mod cli;
 mod config;
@@ -30,12 +33,12 @@ async fn main() {
     let command = match cli::parse(&args) {
         Ok(c) => c,
         Err(e) => {
-            eprintln!("{e}");
+            say_err!("{e}");
             std::process::exit(2);
         }
     };
     if matches!(command, cli::Command::Help) {
-        println!("{}", cli::HELP);
+        say!("{}", cli::HELP);
         return;
     }
     // An installed copy runs its screens too (web.rs); PORT is then theirs.
@@ -45,7 +48,7 @@ async fn main() {
     let ports = bundle.as_ref().map(|_| {
         let env = |k| std::env::var(k).ok();
         web::ports(env("PORT").as_deref(), env("DEVUP24_API_PORT").as_deref()).unwrap_or_else(|e| {
-            eprintln!("{e}");
+            say_err!("{e}");
             std::process::exit(2);
         })
     });
@@ -57,19 +60,19 @@ async fn main() {
     match command {
         cli::Command::SetupCode => {
             if let Err(e) = cli::setup_code(&db).await {
-                eprintln!("{e}");
+                say_err!("{e}");
                 std::process::exit(1);
             }
             return;
         }
         cli::Command::ResetPassword(username) => match cli::reset_password(&db, &username).await {
             Ok(password) => {
-                println!("{username} 계정의 임시 비밀번호: {password}");
-                println!("로그인한 뒤 바로 바꿔 주세요. 이 계정의 기존 로그인은 모두 끊었습니다.");
+                say!("{username} 계정의 임시 비밀번호: {password}");
+                say!("로그인한 뒤 바로 바꿔 주세요. 이 계정의 기존 로그인은 모두 끊었습니다.");
                 return;
             }
             Err(e) => {
-                eprintln!("{e}");
+                say_err!("{e}");
                 std::process::exit(1);
             }
         },
@@ -113,10 +116,10 @@ async fn main() {
 
     let addr = SocketAddr::from((listen, port));
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    println!("API server is running on port {}", port);
+    say!("API server is running on port {}", port);
     let mut screens = bundle.zip(ports).map(|(bundle, ports)| {
         let host = std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
-        println!("Devup24 관리 화면: http://localhost:{}", ports.web);
+        say!("Devup24 관리 화면: http://localhost:{}", ports.web);
         bundle
             .spawn(&ports, &host)
             .expect("web/node must start the screens")
@@ -125,7 +128,7 @@ async fn main() {
     tokio::select! {
         result = vespera::axum::serve(listener, app) => result.unwrap(),
         status = web::exited(&mut screens) => {
-            eprintln!("화면 서버가 멈췄습니다 ({status}). devup24를 끝냅니다.");
+            say_err!("화면 서버가 멈췄습니다 ({status}). devup24를 끝냅니다.");
             std::process::exit(1);
         }
         () = web::stop_requested() => {}

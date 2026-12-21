@@ -167,7 +167,7 @@ pub async fn check(db: &DatabaseConnection, http: &reqwest::Client) -> UpdateChe
         Err(e) => state.error = Some(e),
     }
     if let Err(e) = settings::put(db, UPDATE_KEY, &state).await {
-        eprintln!("[update] could not save the check: {e}");
+        say_err!("[update] could not save the check: {e}");
     }
     state
 }

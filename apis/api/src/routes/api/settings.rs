@@ -199,7 +199,7 @@ pub async fn test_smtp(
         },
         Err(e) => {
             // The SMTP server's own words stay in the log; the screen gets Korean.
-            eprintln!("[settings] test mail failed: {e}");
+            say_err!("[settings] test mail failed: {e}");
             let f = crate::notify::failure::describe(&e);
             SendResult {
                 ok: false,

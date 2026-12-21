@@ -42,6 +42,12 @@ const version = JSON.parse(
 ).version
 const name = `devup24-${version}-${target}`
 const out = join(root, 'release', name)
+// Windows: System32's bsdtar reads and writes zip; Git Bash's GNU tar, first on PATH in CI,
+// takes "D:\\..." for a remote host.
+const tar =
+  process.platform === 'win32'
+    ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
+    : 'tar'
 const run = (cmd, args, opts = {}) =>
   execFileSync(cmd, args, { stdio: 'inherit', ...opts })
 
@@ -82,7 +88,7 @@ const unpacked = join(cache, `node-v${node.version}-${target}`)
 if (!existsSync(unpacked)) {
   if (windows && process.platform !== 'win32')
     run('unzip', ['-q', file, '-d', cache])
-  else run('tar', ['-xf', file, '-C', cache])
+  else run(tar, ['-xf', file, '-C', cache])
 }
 cpSync(
   join(unpacked, windows ? 'node.exe' : 'bin/node'),
@@ -99,6 +105,12 @@ if (!windows) {
   chmodSync(join(out, 'devup24'), 0o755)
   chmodSync(join(out, 'web/node'), 0o755)
 }
+// Linux: install as a systemd service (packaging/linux/install.sh).
+const linux = target.startsWith('linux')
+if (linux) {
+  cpSync(join(root, 'packaging/linux/install.sh'), join(out, 'install.sh'))
+  chmodSync(join(out, 'install.sh'), 0o755)
+}
 
 const command = windows ? 'devup24.exe' : './devup24'
 writeFileSync(
@@ -113,14 +125,17 @@ writeFileSync(
 데이터는 이 폴더의 data/devup24.db 하나입니다. 업데이트 전에 복사해 두세요.
 포트를 바꾸려면 PORT(화면, 기본 3000), DEVUP24_API_PORT(내부 API, 기본 8000)를 정하세요.
 데이터 위치를 바꾸려면 DEVUP24_DATA_DIR을 정하세요.
-`.replaceAll('\n', windows ? '\r\n' : '\n'),
+${linux ? '\n서비스로 설치(systemd): sudo ./install.sh  (지우기: sudo ./install.sh --uninstall)\n설치한 뒤 명령은 sudo devup24 setup-code 처럼 sudo를 붙입니다.\n' : ''}`.replaceAll(
+    '\n',
+    windows ? '\r\n' : '\n',
+  ),
 )
 
 // 4. One file to hand out.
 const packed = join(root, 'release', name + (windows ? '.zip' : '.tar.gz'))
 rmSync(packed, { force: true })
-if (!windows) run('tar', ['-czf', packed, '-C', join(root, 'release'), name])
+if (!windows) run(tar, ['-czf', packed, '-C', join(root, 'release'), name])
 else if (process.platform === 'win32')
-  run('tar', ['-a', '-cf', packed, '-C', join(root, 'release'), name])
+  run(tar, ['-a', '-cf', packed, '-C', join(root, 'release'), name])
 else run('zip', ['-qr', packed, name], { cwd: join(root, 'release') })
 process.stdout.write(`${packed}\n`)

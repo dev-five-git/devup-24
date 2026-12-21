@@ -192,7 +192,7 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
                 tasks.insert(m.id, tokio::spawn(run_monitor(shared.clone(), m.id, delay)));
             }
         }
-        Err(e) => eprintln!("[engine] failed to load monitors: {e}"),
+        Err(e) => say_err!("[engine] failed to load monitors: {e}"),
     }
 
     while let Some(cmd) = rx.recv().await {
@@ -214,7 +214,7 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
                         );
                     }
                     Ok(_) => {}
-                    Err(e) => eprintln!("[engine] reload {id} failed: {e}"),
+                    Err(e) => say_err!("[engine] reload {id} failed: {e}"),
                 }
             }
         }
@@ -228,7 +228,7 @@ async fn housekeeping(db: DatabaseConnection) {
     loop {
         tick.tick().await;
         if let Err(e) = prune(&db).await {
-            eprintln!("[engine] housekeeping failed: {e}");
+            say_err!("[engine] housekeeping failed: {e}");
         }
     }
 }
@@ -265,7 +265,7 @@ async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
             Ok(Some(m)) => m,
             Ok(None) => return,
             Err(e) => {
-                eprintln!("[engine] monitor {id} load failed: {e}");
+                say_err!("[engine] monitor {id} load failed: {e}");
                 tokio::time::sleep(Duration::from_secs(30)).await;
                 continue;
             }
@@ -281,7 +281,7 @@ async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
         let last = last_heartbeat(&shared.db, &m).await;
         let outcome = shared.checker.run(&CheckSpec::from(&m), last).await;
         if let Err(e) = apply(&shared, &m, &outcome).await {
-            eprintln!("[engine] monitor {id} apply failed: {e}");
+            say_err!("[engine] monitor {id} apply failed: {e}");
         }
         let pause = if m.kind == MonitorKind::Heartbeat {
             let grace = u64::try_from(m.timeout_seconds).unwrap_or(0);
