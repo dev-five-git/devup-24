@@ -11,6 +11,7 @@ import {
 import { render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/dashboard/__tests__/fixtures'
+import { AdminHeader, PAGE_TITLE_ID } from '@/components/layout/AdminHeader'
 
 import { stableIds } from '../../../../test-preload'
 
@@ -86,6 +87,33 @@ describe('AdminLayout', () => {
     )
     expect(container.textContent).toContain('장애 이력2')
     expect(container.textContent).toContain('본문')
+  })
+
+  it('starts with 본문으로 건너뛰기 to the page title (계정 메뉴 명세 12:11133)', async () => {
+    serve({ '/api/auth/me': { username: 'admin' } })
+    const { container } = render(
+      <>
+        {await AdminLayout({
+          children: <AdminHeader title="대시보드" username="admin" />,
+        })}
+      </>,
+    )
+    const first = container.querySelector('a, button')
+    expect(first?.textContent).toBe('본문으로 건너뛰기')
+    expect(first?.getAttribute('href')).toBe('#' + PAGE_TITLE_ID)
+    // Before the sidebar, so one Tab passes the whole menu.
+    expect(
+      first!.compareDocumentPosition(container.querySelector('aside')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    const title = container.querySelector('#' + PAGE_TITLE_ID) as HTMLElement
+    expect(title.tagName).toBe('H1')
+    expect(title.textContent).toBe('대시보드')
+    expect(title.tabIndex).toBe(-1)
+    title.focus()
+    expect(document.activeElement).toBe(title)
+    // One id on the screen: the status page editor's 제목 field is page-title.
+    expect(container.querySelectorAll('#' + PAGE_TITLE_ID)).toHaveLength(1)
   })
 
   it('notes a newer release under the menu (SCR-03-10)', async () => {

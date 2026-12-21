@@ -1,6 +1,7 @@
 import { Text, VStack } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
+import { SkipLink } from '@/components/common/SkipLink'
 import { clock } from '@/components/monitor/format'
 import { groupServices, type PublicPage } from '@/lib/public-status'
 import { gmtLabel, offsetMinutes } from '@/lib/timezone'
@@ -11,7 +12,6 @@ import { PastNotices } from './PastNotices'
 import { PublicFooter } from './PublicFooter'
 import { PublicHeader } from './PublicHeader'
 import { ServiceGroup } from './ServiceGroup'
-import { SkipLink } from './SkipLink'
 import { StaleBanner } from './StaleBanner'
 
 /**

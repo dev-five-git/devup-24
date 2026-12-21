@@ -10,7 +10,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
       </button>
     </div>
     <div class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-4px--255 gap-4-12px--255 min-width-0-0--255">
-      <h1 class="color-0-_dl_title--255 flex-0-1--255 flex-4-initial--255 margin-0-0--255 min-width-0-0--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
+      <h1 id="admin-title" tabindex="-1" class="color-0-_dl_title--255 flex-0-1--255 flex-4-initial--255 margin-0-0--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
         대시보드
       </h1>
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-6px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusUpBg--255">
@@ -1014,7 +1014,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 </td>
                 <td class="padding-0-0--255">
                   <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
-                    12ms
+                    -
                   </span>
                 </td>
                 <td class="padding-0-0--255 padding-right-0-16px--255">
@@ -1446,12 +1446,6 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 </span>
                 <div class="display-0-flex--0 flex-0-1--255">
                 </div>
-                <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
-                  응답
-                </span>
-                <span class="color-0-_dl_title--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
-                  12ms
-                </span>
               </div>
             </a>
           </li>

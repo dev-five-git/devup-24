@@ -2,6 +2,7 @@ import { Box, VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
 import { FlashToast } from '@/components/common/FlashToast'
+import { currentLatency } from '@/components/dashboard/rowText'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { CheckHistory } from '@/components/monitor/CheckHistory'
@@ -111,7 +112,7 @@ export default async function MonitorPage({
                 avgLatency24h={m.uptime.avgLatency24h ?? null}
                 certExpiresAt={https ? (m.certExpiresAt ?? null) : undefined}
                 down={m.status === 'down'}
-                lastLatencyMs={m.lastLatencyMs ?? null}
+                lastLatencyMs={currentLatency(m)}
                 now={data.now}
                 uptime24h={m.uptime.h24 ?? null}
                 uptime30d={m.uptime.d30 ?? null}
@@ -130,7 +131,7 @@ export default async function MonitorPage({
                     : null
                 }
                 down={m.status === 'down'}
-                lastLatencyMs={m.lastLatencyMs ?? null}
+                lastLatencyMs={currentLatency(m)}
                 now={data.now}
                 timezone={data.timezone}
                 uptime24h={m.uptime.h24 ?? null}

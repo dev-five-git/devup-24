@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { uptimeLabel } from './labels'
 import type { MonitorRow } from './MonitorTable'
 import { RecentBars } from './RecentBars'
-import { latencyLabel, subtitle } from './rowText'
+import { currentLatency, latencyLabel, subtitle } from './rowText'
 
 export interface MonitorCardProps {
   monitor: MonitorRow
@@ -73,7 +73,7 @@ export function MonitorCard({ monitor: m, timezone, now }: MonitorCardProps) {
           {uptimeLabel(m.uptime24h)}
         </Text>
         <Flex flex="1" />
-        {m.lastLatencyMs !== null && (
+        {currentLatency(m) !== null && (
           <>
             <Text
               color="$sub"
@@ -87,7 +87,7 @@ export function MonitorCard({ monitor: m, timezone, now }: MonitorCardProps) {
               typography="devup24Caption12SemiBold"
               whiteSpace="pre"
             >
-              {latencyLabel(m.lastLatencyMs)}
+              {latencyLabel(currentLatency(m))}
             </Text>
           </>
         )}

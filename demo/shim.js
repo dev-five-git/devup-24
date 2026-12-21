@@ -63,13 +63,14 @@
     'devup24-demo .d24-icon{width:16px;height:16px;background:currentColor;' +
     'mask-image:url(/icons/flask.svg);-webkit-mask-image:url(/icons/flask.svg)}' +
     'devup24-demo .d24-short{display:none}' +
-    'devup24-demo a{display:inline-flex;align-items:center;gap:2px;color:inherit;font-weight:600;' +
+    // Figma 32:24072 / 32:24749 (검수 01:24): 16 before the link on PC, link Medium, arrow 2 after.
+    'devup24-demo a{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:inherit;font-weight:500;' +
     'text-decoration:underline;text-underline-offset:3px;border-radius:4px;outline:none}' +
     'devup24-demo a:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     'devup24-demo .d24-out{width:14px;height:14px;background:currentColor;' +
     'mask-image:url(/icons/arrow-up-right.svg);-webkit-mask-image:url(/icons/arrow-up-right.svg)}' +
-    '@media (max-width:767px){devup24-demo{height:34px;gap:6px;padding:0 12px;font-size:12px;line-height:16px}' +
-    'devup24-demo .d24-icon{width:14px;height:14px}devup24-demo .d24-long{display:none}' +
+    '@media (max-width:767px){devup24-demo{height:34px;gap:6px;padding:9px 16px;font-size:12px;line-height:16px}' +
+    'devup24-demo a{margin-left:0}devup24-demo .d24-out{width:12px;height:12px}devup24-demo .d24-long{display:none}' +
     'devup24-demo .d24-short{display:inline}}' +
     '.d24-toast{position:fixed;inset:auto auto 32px 50%;margin:0;transform:translateX(-50%);z-index:2147483647;' +
     'display:flex;align-items:center;gap:8px;box-sizing:border-box;max-width:calc(100vw - 32px);' +
@@ -115,6 +116,17 @@
     var skip = skipLink()
     if (skip && skip.nextSibling !== bar)
       skip.parentNode.insertBefore(bar, skip.nextSibling)
+    // A page column of 100dvh after the bar would end below the screen by the bar's height (로그인's
+    // footer and its 한국어 box, 검수 01:24): it gets the room under the bar. The sticky sidebar keeps
+    // its full height for when the bar has scrolled away.
+    var full = window.innerHeight + 'px'
+    for (var el = bar.nextElementSibling; el; el = el.nextElementSibling) {
+      if (el.hasAttribute('data-d24-under-bar')) continue
+      var style = getComputedStyle(el)
+      if (style.minHeight !== full || style.position === 'sticky') continue
+      el.setAttribute('data-d24-under-bar', '')
+      el.style.minHeight = 'calc(100dvh - ' + bar.offsetHeight + 'px)'
+    }
   }
   if (document.body) mount()
   else {

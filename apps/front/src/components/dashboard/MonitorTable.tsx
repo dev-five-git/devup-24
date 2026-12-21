@@ -11,7 +11,12 @@ import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { KIND_LABEL, uptimeLabel } from './labels'
 import { NoResults } from './NoResults'
 import { RecentBars, type RecentCheck } from './RecentBars'
-import { latencyLabel, type RowSource, subtitle } from './rowText'
+import {
+  currentLatency,
+  latencyLabel,
+  type RowSource,
+  subtitle,
+} from './rowText'
 
 export interface MonitorRow extends RowSource {
   id: number
@@ -180,7 +185,7 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                   typography="devup24Body14Regular"
                   whiteSpace="pre"
                 >
-                  {latencyLabel(m.lastLatencyMs)}
+                  {latencyLabel(currentLatency(m))}
                 </Text>
               </Box>
               <Box as="td" p="0" pr="16px">

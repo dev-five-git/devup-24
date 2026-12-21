@@ -33,3 +33,14 @@ export function latencyLabel(ms: number | null): string {
   if (ms === null) return '-'
   return ms < 1 ? '1ms 미만' : `${ms}ms`
 }
+
+/**
+ * 지금 응답 시간 of a monitor: none while it is paused, since nothing checks it and the last value
+ * would read as current (검수 01:24, 명세 11:11592). Table, mobile card and 감시 상세 all use it.
+ */
+export function currentLatency(m: {
+  status: string
+  lastLatencyMs?: number | null
+}): number | null {
+  return m.status === 'paused' ? null : (m.lastLatencyMs ?? null)
+}

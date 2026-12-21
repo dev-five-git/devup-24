@@ -1,6 +1,9 @@
 import { Box } from '@devup-ui/react'
 
-/** 본문으로 건너뛰기 (09-4 11:21411): hidden until the first Tab, then top left with a ring. */
+/**
+ * 본문으로 건너뛰기 (09-4 11:21411): hidden until the first Tab, then top left with a ring.
+ * The public page goes to its main; every admin screen to its title (h1, 계정 메뉴 명세 12:11133).
+ */
 export function SkipLink({ target }: { target: string }) {
   return (
     <Box

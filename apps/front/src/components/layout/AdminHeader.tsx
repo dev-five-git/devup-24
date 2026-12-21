@@ -10,6 +10,8 @@ import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
 export const HELP_URL = 'https://github.com/dev-five-git/devup-24#readme'
+/** The page title: where 본문으로 건너뛰기 lands on every admin screen (app/(admin)/layout). */
+export const PAGE_TITLE_ID = 'admin-title'
 
 export interface AdminHeaderProps {
   title: string
@@ -74,9 +76,12 @@ export function AdminHeader({
           as="h1"
           color="$title"
           flex={['1', null, null, null, 'initial']}
+          id={PAGE_TITLE_ID}
           m="0"
           minW="0"
+          outline="none"
           overflow="hidden"
+          tabIndex={-1}
           textOverflow="ellipsis"
           typography="devup24PageTitle"
           whiteSpace="pre"

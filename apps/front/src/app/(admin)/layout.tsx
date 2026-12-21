@@ -2,7 +2,9 @@ import { Flex, VStack } from '@devup-ui/react'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { SkipLink } from '@/components/common/SkipLink'
 import { AdminDrawer } from '@/components/layout/AdminDrawer'
+import { PAGE_TITLE_ID } from '@/components/layout/AdminHeader'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
 import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
@@ -30,6 +32,8 @@ export default async function AdminLayout({
   const newVersion = update.data?.available ?? false
   return (
     <LiveStatus timezone={settings.data?.timezone ?? 'Asia/Seoul'}>
+      {/* First Tab on every admin screen: past the sidebar to the page title. */}
+      <SkipLink target={PAGE_TITLE_ID} />
       <Flex bg="$canvas" minH="100dvh">
         <AdminSidebar newVersion={newVersion} openIncidents={openIncidents} />
         <AdminDrawer newVersion={newVersion} openIncidents={openIncidents} />

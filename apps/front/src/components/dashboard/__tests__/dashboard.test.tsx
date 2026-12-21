@@ -25,7 +25,7 @@ import { MobileStatusCounts } from '../MobileStatusCounts'
 import { ProbeBanner } from '../ProbeBanner'
 import { ProbeDetails } from '../ProbeDetails'
 import { barTone, RecentBars, SLOTS } from '../RecentBars'
-import { latencyLabel, subtitle } from '../rowText'
+import { currentLatency, latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
 
@@ -247,6 +247,13 @@ describe('rowText', () => {
     expect(latencyLabel(0)).toBe('1ms 미만')
     expect(latencyLabel(1)).toBe('1ms')
     expect(latencyLabel(182)).toBe('182ms')
+  })
+
+  it('has no 지금 응답 시간 while paused (검수 01:24)', () => {
+    expect(currentLatency({ status: 'paused', lastLatencyMs: 316 })).toBeNull()
+    expect(currentLatency({ status: 'up', lastLatencyMs: 182 })).toBe(182)
+    expect(currentLatency({ status: 'down', lastLatencyMs: null })).toBeNull()
+    expect(currentLatency({ status: 'pending' })).toBeNull()
   })
 })
 
@@ -517,7 +524,7 @@ describe('MonitorCards', () => {
     expect(links.map((a) => a.textContent)).toEqual([
       'Golden5 APIhttps://api.golden5.kr/health장애최근 30회 중 3회 실패24시간 가용률97.50%',
       '야간 정산 배치아직 신호 없음확인 중최근 0회 중 0회 실패24시간 가용률-',
-      '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%응답12ms',
+      '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%',
       'Braillify Studiohttps://studio.braillify.kr정상최근 30회 중 0회 실패24시간 가용률100%응답182ms',
     ])
     expect(container.textContent).toStartWith('감시 대상4')
