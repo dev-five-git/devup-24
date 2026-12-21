@@ -1,0 +1,57 @@
+name: Demo
+
+# The static 체험판: every morning a fresh server gets example data dated today, every screen is
+# saved as a page (demo/build.sh) and the site goes to GitHub Pages. Deploying waits for the
+# repository variable DEMO_PAGES=on (Pages turned on, its address decided).
+on:
+  schedule:
+    - cron: '0 21 * * *' # 06:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build
+        run: |
+          cargo build --locked
+          cd apps/front && bun run build
+      - name: Example services under a name people can read
+        run: |
+          # devfive.example (RFC 2606) is the shop, payment API and NAS the example monitors watch.
+          echo '127.0.0.1 devfive.example' | sudo tee -a /etc/hosts
+          sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(command -v node)")"
+          sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - name: Build the 체험판
+        run: bash demo/build.sh "$PWD/demo-site" http://devfive.example
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: demo-site
+
+  deploy:
+    if: vars.DEMO_PAGES == 'on'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

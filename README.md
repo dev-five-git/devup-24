@@ -119,6 +119,15 @@ tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
 - Windows: `devup24-0.1.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
+## 체험판 (정적)
+
+설치하지 않고 둘러볼 수 있는 체험판입니다. `.github/workflows/demo.yml`이 매일 아침 예시 데이터를 오늘 기준으로 넣은 서버의 모든 화면을 정적 파일로 떠서 GitHub Pages에 올립니다. 저장소 변수 `DEMO_PAGES=on`일 때만 올립니다.
+
+- 화면 이동, 필터, 막대 풍선, 표 펼치기, 공개 상태 페이지는 그대로 동작합니다. 저장·시험 보내기·삭제는 보내지 않고 '체험판에서는 저장하거나 보내지 않습니다'를 띄웁니다.
+- 로컬에서 만들기: `cargo build && (cd apps/front && bun run build) && bash demo/build.sh /tmp/devup24-demo`
+- 로컬에서 보기: `node demo/serve.mjs /tmp/devup24-demo` → <http://localhost:4173>
+- 구성: `demo/targets.mjs`(예시 감시 대상), `demo/seed.mjs`(예시 데이터), `demo/crawl.mjs`(모든 링크·조건 조합을 따라가 저장), `demo/shim.js`(브라우저에서 저장 막기·주소 되돌리기·체험판 띠)
+
 ## Ping 권한
 
 Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없으면 감시 대상 추가 화면에서 Ping이 흐리게 '이 서버에서는 쓸 수 없음'으로 나오고, 이미 있는 Ping 감시는 실패 이유가 'Ping 권한 없음'으로 나옵니다.
