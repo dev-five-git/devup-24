@@ -13,11 +13,13 @@ exports[`LiveStatus shows 실시간 and no banner while connected 1`] = `
   </header>
   <main>
   </main>
+  <output class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+  </output>
 </div>"
 `;
 
-exports[`LiveStatus shows SCR-03-7 when the stream drops and retries after 30 seconds 1`] = `
-"<div role="alert" class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 gap-0-12px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-12px--255 padding-top-0-12px--255 width-0-100_pc_--255">
+exports[`LiveStatus shows SCR-03-7 when the stream drops, keeps 마지막 갱신 through failed retries 1`] = `
+"<div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 gap-0-12px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-12px--255 padding-top-0-12px--255 width-0-100_pc_--255">
   <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/wifi-slash.svg);">
   </div>
   <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">

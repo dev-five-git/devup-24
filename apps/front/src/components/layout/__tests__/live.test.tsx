@@ -46,13 +46,20 @@ beforeEach(() => {
 })
 afterEach(() => setSystemTime())
 
+const banner = (c: HTMLElement) =>
+  [...c.querySelectorAll('main > div')].find((el) =>
+    el.textContent?.startsWith('연결이 끊겼습니다'),
+  )
+const said = (c: HTMLElement) => c.querySelector('output')?.textContent
+
 describe('LiveStatus', () => {
   it('shows 실시간 and no banner while connected', () => {
     const { container } = screen()
     expect(latest().url).toBe('/api/stream')
     act(() => latest().emit('open'))
     expect(container.querySelector('header')?.textContent).toBe('실시간')
-    expect(container.querySelector('[role="alert"]')).toBeNull()
+    expect(banner(container)).toBeUndefined()
+    expect(said(container)).toBe('')
     expect(container).toMatchSnapshot()
   })
 
@@ -69,7 +76,7 @@ describe('LiveStatus', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
-  it('shows SCR-03-7 when the stream drops and retries after 30 seconds', () => {
+  it('shows SCR-03-7 when the stream drops, keeps 마지막 갱신 through failed retries', () => {
     const timers = spyOn(globalThis, 'setTimeout')
     const { container } = screen()
     act(() => latest().emit('open'))
@@ -77,30 +84,49 @@ describe('LiveStatus', () => {
     act(() => latest().emit('error'))
     expect(latest().closed).toBe(true)
     expect(container.querySelector('header')?.textContent).toBe('연결 끊김')
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+    expect(said(container)).toBe('연결이 끊겼습니다. 다시 연결하는 중입니다.')
+    expect(banner(container)?.textContent).toBe(
       '연결이 끊겼습니다. 다시 연결하는 중입니다.마지막 갱신 14:00 · 30초마다 저절로 다시 연결합니다.지금 다시 연결',
     )
-    expect(container.querySelector('[role="alert"]')).toMatchSnapshot()
+    expect(banner(container)).toMatchSnapshot()
     const retry = timers.mock.calls.find(
       (call) => call[1] === RETRY_MS,
     )?.[0] as () => void
     timers.mockRestore()
     act(() => retry())
     expect(FakeEventSource.instances).toHaveLength(2)
-    act(() => latest().emit('open'))
-    expect(container.querySelector('[role="alert"]')).toBeNull()
+    const button = banner(container)?.querySelector(
+      'button',
+    ) as HTMLButtonElement
+    expect(button.textContent).toBe('연결하는 중…')
+    expect(button.disabled).toBe(true)
+    setSystemTime(new Date('2026-12-21T05:04:00Z'))
+    act(() => latest().emit('error'))
+    expect(banner(container)?.textContent).toContain('마지막 갱신 14:00')
+    expect(banner(container)?.querySelector('button')?.textContent).toBe(
+      '지금 다시 연결',
+    )
+    expect(said(container)).toBe('연결이 끊겼습니다. 다시 연결하는 중입니다.')
   })
 
-  it('reconnects at once with 지금 다시 연결, dating the screen from its first render', () => {
+  it('reconnects with 지금 다시 연결, catches up and says so once', () => {
     const { container } = screen()
-    setSystemTime(new Date('2026-12-21T05:01:00Z'))
     act(() => latest().emit('error'))
-    const banner = container.querySelector('[role="alert"]')
-    expect(banner?.textContent).toContain('마지막 갱신 14:00 · 30초마다')
-    fireEvent.click(banner?.querySelector('button') as HTMLButtonElement)
+    const button = banner(container)?.querySelector(
+      'button',
+    ) as HTMLButtonElement
+    fireEvent.click(button)
     expect(FakeEventSource.instances).toHaveLength(2)
-    act(() => latest().emit('check'))
+    expect(button.disabled).toBe(true)
+    expect(button.textContent).toBe('연결하는 중…')
+    act(() => latest().emit('open'))
+    expect(banner(container)).toBeUndefined()
     expect(container.querySelector('header')?.textContent).toBe('실시간')
+    expect(said(container)).toBe('다시 연결했습니다')
+    expect(refresh).toHaveBeenCalledTimes(1)
+    // A later open on a healthy stream neither refreshes nor announces again.
+    act(() => latest().emit('open'))
+    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it('closes the stream when the screen goes away', () => {

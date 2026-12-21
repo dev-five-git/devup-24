@@ -3,9 +3,10 @@
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
 
+import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { eventTime } from '@/lib/timezone'
 
-import { LiveContext } from './live-context'
+import { DISCONNECTED, LiveContext, RECONNECTED } from './live-context'
 
 /** SCR-03-7: "30초마다 저절로 다시 연결합니다". */
 export const RETRY_MS = 30_000
@@ -16,6 +17,7 @@ export const REFRESH_DELAY_MS = 1000
  * Keeps the signed-in screens live (SCR-03 화면 설명 12: 5초 안에 반영): listens to the API's
  * server-sent "check" events and re-renders the server components; on a dropped connection
  * LiveBadge and ConnectionBanner show SCR-03-7 and it retries every 30 seconds.
+ * 마지막 갱신 moves only when the screen's data is refreshed, never on a failed attempt.
  */
 export function LiveStatus({
   children,
@@ -26,6 +28,10 @@ export function LiveStatus({
 }) {
   const router = useRouter()
   const [online, setOnline] = useState(true)
+  const [connecting, setConnecting] = useState(false)
+  // Read once by screen readers: the banner title when the stream drops, then
+  // '다시 연결했습니다' when it comes back.
+  const [announcement, setAnnouncement] = useState('')
   // The page was rendered with fresh data, so that is the first "마지막 갱신". Only the
   // client shows it (the banner never renders while connected), so SSR time cannot mismatch.
   const [lastUpdate, setLastUpdate] = useState(() =>
@@ -33,20 +39,32 @@ export function LiveStatus({
   )
   const [attempt, setAttempt] = useState(0)
 
-  // Effect events: a new router object or time zone must not reopen the stream.
-  const received = useEffectEvent(() => {
-    setOnline(true)
+  // Effect events read the latest state without reopening the stream.
+  const refreshPage = useEffectEvent(() => {
+    router.refresh()
     setLastUpdate(eventTime(new Date().toISOString(), timezone, new Date()))
   })
-  const refreshPage = useEffectEvent(() => router.refresh())
+  const opened = useEffectEvent(() => {
+    setConnecting(false)
+    if (online) return
+    setOnline(true)
+    setAnnouncement(RECONNECTED)
+    // Checks finished while the stream was down: catch up at once.
+    refreshPage()
+  })
+  const failed = useEffectEvent(() => {
+    setConnecting(false)
+    if (!online) return
+    setOnline(false)
+    setAnnouncement(DISCONNECTED)
+  })
 
   useEffect(() => {
     const source = new EventSource('/api/stream')
     let refresh: ReturnType<typeof setTimeout> | undefined
     let retry: ReturnType<typeof setTimeout> | undefined
-    source.onopen = () => received()
+    source.onopen = () => opened()
     source.addEventListener('check', () => {
-      received()
       refresh ??= setTimeout(() => {
         refresh = undefined
         refreshPage()
@@ -54,8 +72,11 @@ export function LiveStatus({
     })
     source.onerror = () => {
       source.close()
-      setOnline(false)
-      retry = setTimeout(() => setAttempt((n) => n + 1), RETRY_MS)
+      failed()
+      retry = setTimeout(() => {
+        setConnecting(true)
+        setAttempt((n) => n + 1)
+      }, RETRY_MS)
     }
     return () => {
       source.close()
@@ -65,12 +86,14 @@ export function LiveStatus({
   }, [attempt])
 
   function reconnect() {
+    setConnecting(true)
     setAttempt((n) => n + 1)
   }
 
   return (
-    <LiveContext value={{ lastUpdate, online, reconnect }}>
+    <LiveContext value={{ connecting, lastUpdate, online, reconnect }}>
       {children}
+      <VisuallyHidden as="output">{announcement}</VisuallyHidden>
     </LiveContext>
   )
 }

@@ -1,12 +1,12 @@
 import { Box } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
-/** Text for screen readers only (table captions, bar chart summaries). */
+/** Text for screen readers only (table captions, bar chart summaries, live announcements). */
 export function VisuallyHidden({
   as = 'span',
   children,
 }: {
-  as?: 'span' | 'caption'
+  as?: 'span' | 'caption' | 'output'
   children: ReactNode
 }) {
   return (

@@ -833,6 +833,8 @@ mod tests {
         );
         assert_eq!(classify_text("connection reset by peer"), None);
         let mac = "invalid peer certificate: Other(OtherError(\"“*.badssl.com” certificate is expired: -67818\"))";
+        let untrusted = "invalid peer certificate: Other(OtherError(\"“*.badssl.com” certificate is not trusted: -67843\"))";
+        assert_eq!(classify_text(untrusted), Some(CERT_UNTRUSTED));
         assert_eq!(classify_text(mac), Some(CERT_EXPIRED));
         // The rustls text arrives wrapped in an io::Error inside the reqwest chain.
         let wrapped = std::io::Error::new(std::io::ErrorKind::InvalidData, expired);
