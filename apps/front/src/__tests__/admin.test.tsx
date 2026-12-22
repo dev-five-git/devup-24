@@ -12,6 +12,7 @@ import { render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/pages/home/__tests__/fixtures'
 
+import { version } from '../../package.json'
 import { stableIds } from '../../test-preload'
 
 const get = mock()
@@ -127,10 +128,10 @@ describe('AdminLayout', () => {
     })
     const { container } = render(await AdminLayout({ children: null }))
     expect(container.querySelector('aside')?.textContent).toContain(
-      'v0.1.0 · 새 버전 있음',
+      `v${version} · 새 버전 있음`,
     )
     expect(container.querySelector('dialog')?.textContent).toContain(
-      'v0.1.0 · 새 버전 있음',
+      `v${version} · 새 버전 있음`,
     )
   })
 
