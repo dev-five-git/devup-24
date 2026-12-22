@@ -231,7 +231,6 @@
         },
         null,
         null,
-        null,
         {
           "fontFamily": "Pretendard",
           "fontWeight": 600,
@@ -248,7 +247,6 @@
           "lineHeight": "24px",
           "letterSpacing": "0em"
         },
-        null,
         null,
         null,
         {
@@ -320,7 +318,6 @@
         },
         null,
         null,
-        null,
         {
           "fontFamily": "Pretendard",
           "fontWeight": 700,
@@ -338,8 +335,6 @@
           "letterSpacing": "0em"
         },
         null,
-        null,
-        null,
         {
           "fontFamily": "Pretendard",
           "fontWeight": 500,
@@ -356,8 +351,6 @@
           "lineHeight": "28px",
           "letterSpacing": "-0.01em"
         },
-        null,
-        null,
         null,
         {
           "fontFamily": "Pretendard",

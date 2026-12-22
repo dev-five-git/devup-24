@@ -3,6 +3,10 @@
  * that turns grey on hover keeps its first cell grey with it). Plain CSS in the root layout:
  * devup-ui cannot reach every first cell of a table from the box around it. With `end`, the
  * last cell (the row's ⋯) is kept on the right too and carries the 32px fade on its left.
+ *
+ * The fade is drawn row by row in the row's own colour (검수 11:59: white over the red row of an
+ * ongoing outage): solid over its last third to read as an edge. Without `end` it hangs from the
+ * first cell, which never moves, at the card's right edge (100cqw is the width in view).
  */
 export const TABLE_SCROLL_CSS = `
 :where([data-table-scroll] tbody tr) { background-color: var(--surface); }
@@ -25,6 +29,8 @@ export const TABLE_SCROLL_CSS = `
   z-index: 1;
   background-color: inherit;
 }
+[data-table-scroll] { container-type: inline-size; }
+[data-table-scroll][data-more]:not([data-sticky-end]) tr > :first-child:not([colspan])::after,
 [data-table-scroll][data-sticky-end][data-more] tbody tr > :last-child:not([colspan])::before,
 [data-table-scroll][data-sticky-end][data-more] [data-row]:not([aria-hidden]) > :last-child::before {
   content: '';
@@ -33,7 +39,12 @@ export const TABLE_SCROLL_CSS = `
   bottom: 0;
   left: -32px;
   width: 32px;
-  background: linear-gradient(to right, transparent, var(--surface) 66%);
+  background-color: inherit;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 66%);
+  mask-image: linear-gradient(to right, transparent, #000 66%);
   pointer-events: none;
+}
+[data-table-scroll][data-more]:not([data-sticky-end]) tr > :first-child:not([colspan])::after {
+  left: calc(100cqw - 32px);
 }
 `

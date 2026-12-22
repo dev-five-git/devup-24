@@ -123,11 +123,16 @@ export function IncidentTable({
                           overflow="hidden"
                           props={{ href: `/incidents/${i.id}` }}
                           selectors={{
-                            // The name is the row's link; its box covers the whole row.
+                            // The name is the row's link; its box covers the whole row in view.
+                            // Its cell is kept 96 from the left (TableScroll), so it is measured
+                            // from there and not from the row.
                             '&::after': {
+                              bottom: '0',
                               content: '""',
-                              inset: '0',
+                              left: '-96px',
                               pos: 'absolute',
+                              top: '0',
+                              w: '100cqw',
                             },
                           }}
                           textDecoration="none"

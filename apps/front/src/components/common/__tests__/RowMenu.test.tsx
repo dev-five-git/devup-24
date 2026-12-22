@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, it, mock } from 'bun:test'
 import { act, fireEvent, render, screen } from 'bun-test-env-dom'
 
 import { ActionSheet } from '../ActionSheet'
@@ -19,6 +19,19 @@ function more() {
 }
 
 describe('RowMenu', () => {
+  // A 15px scroll bar on the right: inside innerWidth, outside clientWidth.
+  const page = document.documentElement
+  beforeAll(() => {
+    Object.defineProperties(page, {
+      clientHeight: { configurable: true, value: window.innerHeight },
+      clientWidth: { configurable: true, value: window.innerWidth - 15 },
+    })
+  })
+  afterAll(() => {
+    Reflect.deleteProperty(page, 'clientHeight')
+    Reflect.deleteProperty(page, 'clientWidth')
+  })
+
   it('opens under ⋯, runs the picked action and gives focus back', () => {
     const onTest = mock(() => {})
     render(<RowMenu actions={actions(onTest)} label="Slack" />)
@@ -50,7 +63,8 @@ describe('RowMenu', () => {
     fireEvent.keyDown(button, { key: 'ArrowUp' })
     const menu = screen.getByRole('menu')
     expect(menu.style.bottom).toBe('54px')
-    expect(menu.style.right).toBe('20px')
+    // The button ends 20 from innerWidth: 5 from the scroll bar.
+    expect(menu.style.right).toBe('5px')
     expect(document.activeElement?.textContent).toBe('삭제')
     const keys: [string, string][] = [
       ['ArrowDown', '시험'],

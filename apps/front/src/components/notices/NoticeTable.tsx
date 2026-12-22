@@ -54,7 +54,7 @@ export function NoticeTable({
                 data-row=""
                 gap="12px"
                 h="36px"
-                pr="24px"
+                pr={['12px', null, null, null, '24px']}
               >
                 <Text
                   color="$sub"
@@ -89,7 +89,7 @@ export function NoticeTable({
                     data-row=""
                     gap="12px"
                     minH="60px"
-                    pr="24px"
+                    pr={['12px', null, null, null, '24px']}
                     py="8px"
                   >
                     <Text

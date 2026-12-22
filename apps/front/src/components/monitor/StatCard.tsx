@@ -33,7 +33,7 @@ export function StatCard({
       {/* Mobile 360 draws the smaller card of 04-M (11:11364). */}
       <Text
         color="$textDefault"
-        // Caption12Medium on Mobile 360, Body14Medium on PC.
+        // Caption12Medium under 768, Body14Medium from there (검수 11:59).
         typography="devup24StatLabel"
         whiteSpace="pre"
       >
@@ -41,7 +41,7 @@ export function StatCard({
       </Text>
       <Text
         color={danger ? '$statusDownFg' : '$title'}
-        // Number20Bold on Mobile 360, Number28Bold on PC.
+        // Number20Bold under 768, Number28Bold from there.
         typography="devup24StatValue"
         whiteSpace="pre"
       >

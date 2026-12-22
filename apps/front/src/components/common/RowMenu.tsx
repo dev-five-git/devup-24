@@ -60,11 +60,14 @@ export function RowMenu({
     if (!box) return
     focusOn.current = focus
     setUsed(true)
-    const right = window.innerWidth - box.right
+    // A fixed box is placed from the window's edge inside the scroll bar; innerWidth has the bar
+    // in it, which moved the menu off its button by that much (검수 11:59).
+    const { clientHeight, clientWidth } = document.documentElement
+    const right = clientWidth - box.right
     setAt(
-      window.innerHeight - box.bottom >= ROOM_BELOW
+      clientHeight - box.bottom >= ROOM_BELOW
         ? { right, top: box.bottom + 4 }
-        : { bottom: window.innerHeight - box.top + 4, right },
+        : { bottom: clientHeight - box.top + 4, right },
     )
   }
 
