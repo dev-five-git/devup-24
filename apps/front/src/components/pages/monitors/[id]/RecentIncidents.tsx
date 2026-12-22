@@ -4,18 +4,22 @@ import Link from 'next/link'
 import { Icon } from '@/components/common/Icon'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
+import { CLOSED_BY_PAUSE } from '@/lib/incident-text'
 
 export interface IncidentRow {
   id: number
   startedAt: string
   resolvedAt: string | null
+  /** 감시 중지로 종료: the monitor was paused then. */
+  closedByPause: boolean
   durationSeconds: number
   cause: string | null
 }
 
 const COLUMNS: { label: string; w?: string }[] = [
-  { label: '시작', w: '168px' },
-  { label: '끝', w: '168px' },
+  { label: '시작', w: '120px' },
+  // Room for '11/06 14:15 · 감시 중지로 종료' (04-7 49:48133), as 시작 needs less.
+  { label: '끝', w: '216px' },
   { label: '지속 시간', w: '140px' },
   { label: '첫 실패 이유' },
   { label: '', w: '52px' },
@@ -122,7 +126,9 @@ export function RecentIncidents({
                   typography="devup24Body14Regular"
                   whiteSpace="pre"
                 >
-                  {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '진행 중'}
+                  {i.resolvedAt
+                    ? `${dayTime(i.resolvedAt, timezone)}${i.closedByPause ? ` · ${CLOSED_BY_PAUSE}` : ''}`
+                    : '진행 중'}
                 </Text>
               </Box>
               <Box as="td" p="0">

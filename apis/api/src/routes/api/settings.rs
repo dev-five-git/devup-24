@@ -389,9 +389,9 @@ mod tests {
                 .external_url_notice
         };
         let save = async |url| {
-            put_external_url(State(state.clone()), input(url))
+            let _ = put_external_url(State(state.clone()), input(url))
                 .await
-                .unwrap()
+                .unwrap();
         };
         assert!(shown().await, "nothing was ever saved");
         let Json(closed) = dismiss_external_url_notice(State(state.clone()))

@@ -5,9 +5,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
+use sea_orm::sea_query::LockType;
 use sea_orm::{
     ActiveEnum, ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, IntoActiveModel,
-    QueryFilter, QueryOrder, Set, TransactionTrait,
+    QueryFilter, QueryOrder, QuerySelect, Set, TransactionTrait,
 };
 use serde::Serialize;
 use tokio::sync::{broadcast, mpsc};
@@ -68,6 +69,16 @@ struct Shared {
     notifier: Notifier,
     events: broadcast::Sender<EngineEvent>,
     probe: Mutex<ProbeState>,
+}
+
+impl Shared {
+    fn forget_failure(&self, monitor_id: i32) {
+        self.probe
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .failures
+            .remove(&monitor_id);
+    }
 }
 
 /// 감시 서버 인터넷 이상 (SCR-03-8): the suspected outage and each failing monitor's streak.
@@ -254,7 +265,8 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
                             tokio::spawn(run_monitor(shared.clone(), id, Duration::ZERO)),
                         );
                     }
-                    Ok(_) => {}
+                    // Paused: once resumed, its failures are counted from the first again.
+                    Ok(_) => shared.forget_failure(id),
                     Err(e) => say_err!("[engine] reload {id} failed: {e}"),
                 }
             }
@@ -435,6 +447,19 @@ async fn apply(
         outcome.latency_ms,
     )
     .await?;
+
+    // Paused or deleted while the check was on its way: its result would open the outage the pause
+    // closed, or switch the monitor on again. Asked after the first write, which keeps others out
+    // until the commit in SQLite; the lock does that in Postgres.
+    let still_on = monitor::Entity::find_by_id(m.id)
+        .filter(monitor::Column::Status.ne(MonitorStatus::Paused))
+        .lock(LockType::NoKeyUpdate)
+        .one(&txn)
+        .await?
+        .is_some();
+    if !still_on {
+        return txn.rollback().await;
+    }
 
     let open_incident = incident::Entity::find()
         .filter(incident::Column::MonitorId.eq(m.id))
@@ -702,6 +727,41 @@ mod tests {
             .await
             .unwrap();
         assert_eq!((counts.ok, counts.failed, counts.maintenance), (1, 1, 1));
+    }
+
+    /// The check was on its way when the monitor was paused (or deleted): nothing of it is kept.
+    #[rstest::rstest]
+    #[case::paused(true)]
+    #[case::deleted(false)]
+    #[tokio::test]
+    async fn a_check_that_ends_after_the_pause_changes_nothing(#[case] paused: bool) {
+        use super::*;
+        use crate::services::summaries::testing;
+        use sea_orm::PaginatorTrait;
+        let db = testing::db().await;
+        let before = testing::monitor(&db).await;
+        if paused {
+            let mut am = before.clone().into_active_model();
+            am.status = Set(MonitorStatus::Paused);
+            am.update(&db).await.unwrap();
+        } else {
+            monitor::Entity::delete_by_id(before.id)
+                .exec(&db)
+                .await
+                .unwrap();
+        }
+        let engine = handle(db.clone()).0;
+        let sent = engine.heartbeat(&before, Signal::default()).await;
+        // A deleted monitor's check has no row to belong to.
+        assert_eq!(sent.is_ok(), paused);
+        let status = monitor::Entity::find()
+            .one(&db)
+            .await
+            .unwrap()
+            .map(|m| m.status);
+        assert_eq!(status, paused.then_some(MonitorStatus::Paused));
+        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 0);
+        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 0);
     }
 
     /// 원본 보관 기간 (90 days) takes the checks, not the days they made; two years take those too.

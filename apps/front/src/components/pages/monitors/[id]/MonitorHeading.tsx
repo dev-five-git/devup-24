@@ -1,6 +1,5 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
-import { togglePause } from '@/actions/monitor'
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
 import {
@@ -14,6 +13,7 @@ import { KIND_LABEL, type MonitorKind } from '@/lib/labels'
 import { subtitle } from '@/lib/rowText'
 
 import { DeleteMonitor } from './DeleteMonitor'
+import { PauseButton } from './PauseButton'
 
 const KIND_ICON: Record<MonitorKind, IconName> = {
   dns: 'globe-simple',
@@ -58,7 +58,6 @@ export function MonitorHeading({
   timezone,
   now,
 }: MonitorHeadingProps) {
-  const paused = m.status === 'paused'
   const job = m.kind === 'heartbeat'
   const meta: { icon: IconName; text: string }[] = [
     ...(customer ? [{ icon: 'buildings' as const, text: customer }] : []),
@@ -109,17 +108,7 @@ export function MonitorHeading({
         <Flex flex="1" />
         {/* On Mobile 360 these sit in the ⋯ sheet (04-M2 11:11470). */}
         <Flex display={['none', null, 'flex']} gap="12px">
-          <form action={togglePause}>
-            <input name="id" type="hidden" value={m.id} />
-            <input name="paused" type="hidden" value={String(paused)} />
-            <Button
-              icon={paused ? 'play' : 'pause'}
-              type="submit"
-              variant="secondary"
-            >
-              {paused ? '다시 켜기' : '일시 정지'}
-            </Button>
-          </form>
+          <PauseButton id={m.id} paused={m.status === 'paused'} />
           <Button
             href={`/monitors/${m.id}/edit`}
             icon="pencil-simple"

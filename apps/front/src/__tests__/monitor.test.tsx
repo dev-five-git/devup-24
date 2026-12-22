@@ -8,7 +8,7 @@ import {
   mock,
   setSystemTime,
 } from 'bun:test'
-import { render } from 'bun-test-env-dom'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 import { refresh, revalidatePath } from 'next/cache'
 
 import { cookieJar, requestHeaders } from '../../test-preload'
@@ -37,6 +37,9 @@ const { default: MonitorPage } =
   await import('@/app/(admin)/monitors/[id]/page')
 const { deleteMonitor, rotateToken, togglePause } =
   await import('@/actions/monitor')
+const { initialPauseState, pauseToast } = await import('@/actions/pause-state')
+const { PauseButton } =
+  await import('@/components/pages/monitors/[id]/PauseButton')
 const { requestOrigin } = await import('@/lib/origin')
 const { loadMonitor, loadResponse } = await import('@/lib/monitor')
 
@@ -378,16 +381,71 @@ describe('monitor actions', () => {
     return data
   }
 
-  it('pauses or resumes, then refreshes', async () => {
-    await togglePause(form({ id: '4', paused: 'false' }))
-    expect(post).toHaveBeenCalledWith('/api/monitors/{id}/pause', {
+  const CLOSED =
+    '진행 중이던 장애를 감시 중지로 종료했습니다. 회복 알림은 보내지 않습니다.'
+  it.each([
+    ['pause', { closedIncidents: 0 }, '일시 정지했습니다', undefined],
+    ['pause', { closedIncidents: 1 }, '일시 정지했습니다', CLOSED],
+    [
+      'pause',
+      undefined,
+      '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      undefined,
+    ],
+    // The badge and the button say it.
+    ['resume', { id: 4 }, undefined, undefined],
+    [
+      'resume',
+      undefined,
+      '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      undefined,
+    ],
+  ])('%s, answered %j: %s', async (kind, data, text, detail) => {
+    const redrawn = revalidatePath as ReturnType<typeof mock>
+    redrawn.mockClear()
+    post.mockResolvedValueOnce({ data })
+    const state = await togglePause(
+      { id: 2 },
+      form({ id: '4', paused: String(kind === 'resume') }),
+    )
+    expect(post).toHaveBeenCalledWith(`/api/monitors/{id}/${kind}`, {
       params: { id: 4 },
     })
-    await togglePause(form({ id: '4', paused: 'true' }))
-    expect(post).toHaveBeenCalledWith('/api/monitors/{id}/resume', {
-      params: { id: 4 },
+    expect(state.id).toBe(3)
+    expect([pauseToast(state)?.text, pauseToast(state)?.detail]).toEqual([
+      text,
+      detail,
+    ])
+    // The layout (sidebar 장애 이력 count) is drawn again too, when something changed.
+    expect(redrawn.mock.calls).toEqual(data ? [['/', 'layout']] : [])
+  })
+
+  it('shows the toast by the button: 8 seconds, or until it is closed (04-7)', async () => {
+    const { container } = render(<PauseButton id={4} paused={false} />)
+    const toast = () => container.querySelector('output')
+    expect(toast()?.textContent).toBe('')
+    const press = async (answer: object) => {
+      post.mockResolvedValueOnce(answer)
+      await act(async () => {
+        fireEvent.submit(container.querySelector('form') as HTMLFormElement)
+      })
+    }
+    await press({ data: { closedIncidents: 1 } })
+    expect(toast()?.textContent).toBe(`일시 정지했습니다${CLOSED}`)
+    expect(toast()?.innerHTML).toContain('8000ms')
+    await press({ data: { closedIncidents: 0 } })
+    expect(toast()?.textContent).toBe('일시 정지했습니다')
+    expect(toast()?.innerHTML).toContain('4000ms')
+    await press({})
+    expect(toast()?.textContent).toContain('일시 정지하지 못했습니다.')
+    await act(async () => {
+      fireEvent.click(toast()?.querySelector('button') as HTMLElement)
     })
-    expect(refresh).toHaveBeenCalled()
+    expect(toast()?.textContent).toBe('')
+  })
+
+  it('says nothing before the first press', () => {
+    expect(pauseToast(initialPauseState)).toBeNull()
   })
 
   it('deletes and goes to the dashboard with 삭제했습니다', async () => {
@@ -411,7 +469,7 @@ describe('monitor actions', () => {
 
   it('ignores a form without a valid id', async () => {
     await rotateToken(form({ id: '-1' }))
-    await togglePause(form({ id: 'x' }))
+    expect(await togglePause({ id: 2 }, form({ id: 'x' }))).toEqual({ id: 2 })
     await deleteMonitor(form({ id: '0' }))
     expect(post).not.toHaveBeenCalled()
     expect(del).not.toHaveBeenCalled()

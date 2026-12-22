@@ -151,6 +151,18 @@ describe('/incidents (SCR-06)', () => {
     ])
   })
 
+  it('says which ones a pause closed, in the table and on the cards', async () => {
+    const [, ended] = api['/api/incidents']
+    serve({ ...api, '/api/incidents': [{ ...ended, closedByPause: true }] })
+    const container = await page()
+    const cells = [...container.querySelectorAll('tbody td')]
+    expect(cells[0]?.textContent).toBe('끝남')
+    expect(cells[3]?.textContent).toBe('11/06 11:20감시 중지로 종료')
+    expect(container.querySelector('ul li')?.textContent).toContain(
+      '11/06 11:16 ~ 11/06 11:20 · 감시 중지로 종료',
+    )
+  })
+
   it('shows them as cards under 768, the reason on its own line and an ongoing time in red (49:50520)', async () => {
     serve(api)
     const cards = [

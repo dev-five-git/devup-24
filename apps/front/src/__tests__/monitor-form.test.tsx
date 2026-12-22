@@ -403,6 +403,80 @@ describe('/monitors/new', () => {
     }).toEqual({ channels: { customerId: 5 }, tags: { customerId: 5 } })
   })
 
+  // 복제 (FR-018, 49:48414): the form filled in, for the original's customer.
+  const copied = {
+    certExpiryAlertDays: [30],
+    channelIds: [2],
+    customerId: 5,
+    failureThreshold: 3,
+    id: 7,
+    intervalSeconds: 60,
+    keywordCaseSensitive: false,
+    kind: 'http',
+    name: '결제 API',
+    recoveryThreshold: 2,
+    requestHeaders: {},
+    tags: ['운영'],
+    target: 'https://pay.example.com',
+    timeoutSeconds: 30,
+  }
+  const NOT_COPIED = '복사되지 않습니다. 다시 넣어 주세요.'
+  it.each([
+    ['no 인증', {}, undefined, null],
+    [
+      'a token',
+      { Authorization: 'Bearer s3cret' },
+      'authToken',
+      `원래 감시의 토큰은 ${NOT_COPIED}`,
+    ],
+    [
+      'a password',
+      { Authorization: `Basic ${btoa('admin:s3cret')}` },
+      'authPassword',
+      `원래 감시의 비밀번호는 ${NOT_COPIED}`,
+    ],
+  ])('copies a monitor with %s', async (_, requestHeaders, field, said) => {
+    serve({
+      ...api,
+      '/api/customers': two,
+      '/api/monitors/{id}': { ...copied, requestHeaders },
+    })
+    const { container } = render(
+      await NewMonitorPage({
+        searchParams: Promise.resolve({ copy: '7' }),
+      }),
+    )
+    const box = (name: string) =>
+      container.querySelector(`[name="${name}"]`) as HTMLInputElement
+    expect(box('name').value).toBe('결제 API (복사본)')
+    expect(box('target').value).toBe('https://pay.example.com')
+    expect(box('customerId').value).toBe(String(copied.customerId))
+    // Not asked for whom; whose it is stands on top.
+    expect(container.textContent).toContain('가나다 복지관알림 채널과 태그는')
+    expect(container.querySelector('input[name=id]')).toBeNull()
+    expect(container.innerHTML).not.toContain('s3cret')
+    // Folded unless there is a secret to type again.
+    expect(container.querySelector('details')?.open).toBe(Boolean(field))
+    if (field) {
+      expect(box(field).value).toBe('')
+      expect(container.querySelector('details')?.textContent).toContain(
+        said ?? '',
+      )
+    }
+  })
+
+  it('opens the empty form when the one to copy is gone', async () => {
+    serve(api)
+    const { container } = render(
+      await NewMonitorPage({
+        searchParams: Promise.resolve({ copy: '7', kind: 'http' }),
+      }),
+    )
+    expect(
+      (container.querySelector('[name=name]') as HTMLInputElement).value,
+    ).toBe('')
+  })
+
   it('falls back when the API has nothing but the customer', async () => {
     serve({ '/api/customers': [{ id: 1 }] })
     const { container } = render(

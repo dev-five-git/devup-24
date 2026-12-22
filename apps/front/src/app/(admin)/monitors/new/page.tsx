@@ -10,25 +10,38 @@ import { AskCustomer } from '@/components/pages/monitors/new/AskCustomer'
 import { KindPicker } from '@/components/pages/monitors/new/KindPicker'
 import { serverApi } from '@/lib/api'
 import { loadScope, newFor } from '@/lib/customer-data'
-import { blankValues } from '@/lib/monitor-form'
+import { getMonitor } from '@/lib/monitor'
+import { blankValues, copyValues } from '@/lib/monitor-form'
 import { loadFormData } from '@/lib/monitor-form-data'
 
 export const metadata: Metadata = { title: '감시 대상 추가' }
 
 interface NewMonitorPageProps {
-  searchParams?: Promise<{ kind?: string; change?: string; customer?: string }>
+  searchParams?: Promise<{
+    kind?: string
+    change?: string
+    customer?: string
+    copy?: string
+  }>
 }
 
 /**
  * /monitors/new 감시 대상 추가 (명세 11:13604): first 감시 종류 고르기 (SCR-05 11:11614), then the
  * kind's form (05-2 ~ 05-5-3). [바꾸기] comes back here with the kind picked. In 전체 보기 the
- * customer comes before both and stands on top (05-C1 39:38019, 05-C2).
+ * customer comes before both and stands on top (05-C1 39:38019, 05-C2). ?copy= is [복제]: the form
+ * filled in from that monitor, for its customer, whoever is chosen (49:48414).
  */
 export default async function NewMonitorPage({
   searchParams,
 }: NewMonitorPageProps) {
   const [query, scope] = await Promise.all([searchParams, loadScope()])
-  const { customer, customers } = newFor(scope, query?.customer)
+  const from = Number(query?.copy)
+  const original =
+    Number.isInteger(from) && from > 0 ? (await getMonitor(from)).data : null
+  const { customer, customers } = newFor(
+    scope,
+    original ? String(original.customerId) : query?.customer,
+  )
   if (!customer) {
     const me = await (await serverApi()).get('/api/auth/me')
     return (
@@ -52,7 +65,7 @@ export default async function NewMonitorPage({
   }
   const data = await loadFormData(customer.id)
   const whose = customers ? customer.id : undefined
-  const asked = isKind(query?.kind) ? query.kind : undefined
+  const asked = original?.kind ?? (isKind(query?.kind) ? query.kind : undefined)
   // Ping where this server cannot send it goes back to the picker, Ping greyed out.
   const kind = asked === 'ping' && data.pingOff ? undefined : asked
   const change = isKind(query?.change) ? query.change : 'http'
@@ -93,7 +106,9 @@ export default async function NewMonitorPage({
               message: null,
               peek: null,
               test: null,
-              values: blankValues(kind, data.defaultChannelIds),
+              values: original
+                ? copyValues(original)
+                : blankValues(kind, data.defaultChannelIds),
               version: 0,
             }}
             tagSuggestions={data.tags}

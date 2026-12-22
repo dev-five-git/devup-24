@@ -5,11 +5,12 @@ import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { IncidentBadge } from '@/components/common/IncidentBadge'
 import { TextLink } from '@/components/common/TextLink'
+import { clock } from '@/lib/format'
 import { incidentLength, incidentSpan } from '@/lib/incident-text'
 
 /**
  * Top of 장애 상세 (SCR-06-2 11:14187): back to 장애 이력, the monitor (its name opens 감시
- * 상세), 진행 중 / 끝남, [상태 페이지 공지 보기] to the notice posted for it — or [공지 올리기]
+ * 상세), 진행 중 / 끝남 / 감시 중지로 종료, [상태 페이지 공지 보기] to the notice posted for it — or [공지 올리기]
  * on the status page that shows the monitor (명세 11:14793) — then when, how long and why.
  */
 export function IncidentHeading({
@@ -25,6 +26,7 @@ export function IncidentHeading({
     monitorName: string
     startedAt: string
     resolvedAt?: string | null
+    closedByPause: boolean
     durationSeconds: number
     cause?: string | null
   }
@@ -43,6 +45,15 @@ export function IncidentHeading({
       icon: 'warning-circle',
       text: `첫 실패 이유: ${incident.cause ?? '접속 실패'}`,
     },
+    // 06-5 49:47690.
+    ...(incident.closedByPause && incident.resolvedAt
+      ? [
+          {
+            icon: 'pause' as const,
+            text: `${clock(incident.resolvedAt, timezone)}에 일시 정지하면서 닫힘`,
+          },
+        ]
+      : []),
   ]
   return (
     <VStack gap="12px">
@@ -75,7 +86,10 @@ export function IncidentHeading({
           </Text>
           <Icon bg="$link" name="caret-right" size="20px" />
         </Flex>
-        <IncidentBadge open={!incident.resolvedAt} />
+        <IncidentBadge
+          byPause={incident.closedByPause}
+          open={!incident.resolvedAt}
+        />
         <Flex flex="1" />
         {notice ? (
           <Button

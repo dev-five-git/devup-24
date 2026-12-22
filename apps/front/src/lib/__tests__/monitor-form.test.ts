@@ -2,10 +2,12 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   blankValues,
+  copyValues,
   headersOf,
   isIp,
   parseHeaders,
   readValues,
+  type SavedMonitor,
   secondsLabel,
   toInput,
   validate,
@@ -259,6 +261,84 @@ describe('monitor form values', () => {
       failureThreshold: 1,
       recoveryThreshold: 1,
     })
+  })
+
+  // FR-018, 49:48414.
+  const original: SavedMonitor = {
+    ...blankValues('http', []),
+    certExpiryAlertDays: [7],
+    channelIds: [1, 2],
+    failureThreshold: 4,
+    intervalSeconds: 120,
+    maxRedirects: 10,
+    name: '결제 API',
+    pingCount: 1,
+    port: null,
+    recoveryThreshold: 2,
+    renotifyMinutes: 30,
+    requestHeaders: {},
+    tags: ['운영'],
+    target: 'https://pay.example.com',
+    timeoutSeconds: 30,
+  }
+  it('copies a monitor for 복제, all but its secret', () => {
+    const copy = copyValues({
+      ...original,
+      requestHeaders: { Authorization: 'Bearer s3cret', 'X-Key': '1' },
+    })
+    expect(copy).toMatchObject({
+      authCopied: 'bearer',
+      authKind: 'bearer',
+      authSaved: '',
+      authToken: '',
+      channelIds: ['1', '2'],
+      failureThreshold: '4',
+      intervalSeconds: '120',
+      name: '결제 API (복사본)',
+      renotifyMinutes: '30',
+      requestHeaders: 'X-Key: 1',
+      tags: ['운영'],
+      target: 'https://pay.example.com',
+    })
+    expect(JSON.stringify(copy)).not.toContain('s3cret')
+    expect(copyValues(original).authCopied).toBe('')
+  })
+
+  it.each([
+    ['가'.repeat(94), '가'.repeat(94)],
+    ['가'.repeat(95), '가'.repeat(94)],
+    ['가'.repeat(100), '가'.repeat(94)],
+    // An emoji is one character of the 100, not two.
+    ['🚀'.repeat(100), '🚀'.repeat(94)],
+  ])('names a copy within 100 characters: %s', (name, kept) => {
+    const copy = copyValues({ ...original, name }).name
+    expect(copy).toBe(`${kept} (복사본)`)
+    expect([...copy].length).toBe(100)
+  })
+
+  const NEW = { authCopied: '', authSaved: '' }
+  const COPY = { authCopied: 'basic', authSaved: '' }
+  it.each([
+    ['no token', { ...NEW, authKind: 'bearer' }, ['authToken']],
+    ['a token', { ...NEW, authKind: 'bearer', authToken: 't' }, []],
+    ['the saved token', { authKind: 'bearer', authSaved: 'bearer' }, []],
+    ['no 아이디', { ...NEW, authKind: 'basic' }, ['authUser']],
+    // A key as 아이디 and no password is some services' way.
+    ['아이디 alone', { ...NEW, authKind: 'basic', authUser: 'key' }, []],
+    [
+      '아이디 alone, copied',
+      { ...COPY, authKind: 'basic', authUser: 'key' },
+      ['authPassword'],
+    ],
+    [
+      'both, copied',
+      { ...COPY, authKind: 'basic', authPassword: 'p', authUser: 'key' },
+      [],
+    ],
+    ['인증 off after 복제', { ...COPY, authKind: 'none' }, []],
+  ])('인증 with %s', (_, auth, wrong) => {
+    const v = { ...blankValues('http', []), name: 'x', target: 'https://a.b' }
+    expect(Object.keys(validate({ ...v, ...auth }))).toEqual(wrong)
   })
 
   it('opens a saved monitor for 수정 (05-7)', () => {

@@ -101,6 +101,9 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
     auth::ensure_setup_code(&db)
         .await
         .expect("first-run setup code must be stored");
+    if let Err(e) = services::incidents::close_left_open(&db).await {
+        say_err!("[장애] 정지한 감시의 장애를 닫지 못했습니다. 다음에 켤 때 다시 합니다: {e}");
+    }
     let engine = engine::start(db.clone());
     let state = AppState {
         db,

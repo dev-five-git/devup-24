@@ -1,6 +1,6 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 
 import { serverApi } from '@/lib/api'
 
@@ -24,10 +24,12 @@ export async function bulkAction(
   })
   const sent = { id: previous.id + 1, kind, total: ids.length }
   if (result.isError || !result.data) return { ...sent, failedIds: ids }
-  refresh()
+  // The sidebar's 장애 이력 count too: a pause closes the outage going on.
+  revalidatePath('/', 'layout')
   return {
     ...sent,
     changed: result.data.changed,
+    closed: result.data.closedIncidents,
     failedIds: result.data.failed,
   }
 }

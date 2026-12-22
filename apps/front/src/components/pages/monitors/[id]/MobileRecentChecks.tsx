@@ -45,7 +45,9 @@ export function mobileDetail(
 
 /**
  * 최근 확인 on Mobile 360 (04-M 11:11364): the latest checks as rows — time, result and
- * 실패 이유 or 응답 시간 — with 확인 기록 더 보기 adding ten more under them each press.
+ * 실패 이유 or 응답 시간 — with 확인 기록 더 보기 adding ten more under them each press. A row is 48
+ * high; a long 실패 이유 takes a second line, so what is added at its end (본문 앞 1MB만 검사) shows
+ * (검수 16:23).
  */
 export function MobileRecentChecks({
   monitorId,
@@ -69,20 +71,23 @@ export function MobileRecentChecks({
     return (
       <Flex
         key={item.checkedAt}
-        alignItems="center"
+        alignItems="flex-start"
         borderTop="solid 1px $borderDefault"
         gap="8px"
-        h="48px"
+        pb="14px"
+        pt="13px"
         px="16px"
       >
         <Text color="$title" typography="devup24Body14Medium" whiteSpace="pre">
           {eventTime(item.checkedAt, timezone, now)}
         </Text>
-        <Icon
-          bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
-          name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
-          size="16px"
-        />
+        <Center h="20px">
+          <Icon
+            bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
+            name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
+            size="16px"
+          />
+        </Center>
         <Text
           color={item.ok ? '$statusUpFg' : '$statusDownFg'}
           typography="devup24Body14SemiBold"
@@ -92,12 +97,15 @@ export function MobileRecentChecks({
         </Text>
         <Text
           color="$sub"
+          display="-webkit-box"
           flex="1"
           minW="0"
           overflow="hidden"
-          textOverflow="ellipsis"
+          overflowWrap="anywhere"
           typography="devup24Body14Regular"
-          whiteSpace="nowrap"
+          WebkitBoxOrient="vertical"
+          WebkitLineClamp="2"
+          wordBreak="keep-all"
         >
           {mobileDetail(item, job)}
         </Text>

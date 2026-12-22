@@ -2175,7 +2175,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MonitorDetail"
+                  "$ref": "#/components/schemas/PauseResult"
                 }
               }
             }
@@ -4315,6 +4315,11 @@
             "type": "integer",
             "format": "int32"
           },
+          "closedIncidents": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outages the pauses closed (감시 중지로 종료)."
+          },
           "failed": {
             "type": "array",
             "description": "Monitors that could not be changed (e.g. deleted meanwhile); the rest still apply.",
@@ -4326,7 +4331,8 @@
         },
         "required": [
           "changed",
-          "failed"
+          "failed",
+          "closedIncidents"
         ]
       },
       "Capabilities": {
@@ -5433,6 +5439,10 @@
               "null"
             ]
           },
+          "closedByPause": {
+            "type": "boolean",
+            "description": "감시 중지로 종료: the monitor was paused at resolved_at; it may not have recovered."
+          },
           "durationSeconds": {
             "type": "integer",
             "format": "int64"
@@ -5472,6 +5482,7 @@
           "monitorName",
           "startedAt",
           "resolvedAt",
+          "closedByPause",
           "durationSeconds",
           "cause",
           "note",
@@ -6767,6 +6778,19 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ]
+      },
+      "PauseResult": {
+        "type": "object",
+        "properties": {
+          "closedIncidents": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outages the pause closed (감시 중지로 종료), for the second line of the toast."
+          }
+        },
+        "required": [
+          "closedIncidents"
         ]
       },
       "PreviewService": {

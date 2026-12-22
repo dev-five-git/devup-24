@@ -15,6 +15,7 @@ use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
 
 use crate::error::{ApiError, ApiResult};
+use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{check_result, incident, monitor, status_notice, status_page_monitor};
@@ -49,6 +50,8 @@ pub struct IncidentItem {
     pub monitor_name: String,
     pub started_at: DateTime<Utc>,
     pub resolved_at: Option<DateTime<Utc>>,
+    /// 감시 중지로 종료: the monitor was paused at resolved_at; it may not have recovered.
+    pub closed_by_pause: bool,
     pub duration_seconds: i64,
     pub cause: Option<String>,
     pub note: Option<String>,
@@ -68,6 +71,7 @@ fn item(i: incident::Model, name: String, alerts_sent: i64) -> IncidentItem {
         monitor_name: name,
         started_at: started,
         resolved_at: resolved,
+        closed_by_pause: i.closed_by_pause == Some(true),
         cause: i.cause,
         note: i.note,
         alerts_sent,
@@ -334,7 +338,8 @@ pub struct NoticeLink {
     pub notice_id: i32,
 }
 
-/// The checks from the last success before `started` to `until` (oldest first).
+/// The checks from the last success before `started` to `until` (oldest first), but not from
+/// before a pause: those failures are of the outage it closed, and the count began again.
 async fn checks_around(
     db: &sea_orm::DatabaseConnection,
     monitor_id: i32,
@@ -349,9 +354,20 @@ async fn checks_around(
         .order_by_desc(check_result::Column::CheckedAt)
         .one(db)
         .await?;
-    let from = last_ok.map_or(started - Duration::hours(1), |r| {
-        r.checked_at.with_timezone(&Utc)
-    });
+    let paused = monitor_event::Entity::find()
+        .filter(monitor_event::Column::MonitorId.eq(monitor_id))
+        .filter(monitor_event::Column::Kind.eq(MonitorEventKind::Paused))
+        .filter(monitor_event::Column::OccurredAt.lt(started.fixed_offset()))
+        .order_by_desc(monitor_event::Column::OccurredAt)
+        .one(db)
+        .await?;
+    let from = last_ok
+        .map_or(started - Duration::hours(1), |r| {
+            r.checked_at.with_timezone(&Utc)
+        })
+        .max(paused.map_or(DateTime::<Utc>::MIN_UTC, |e| {
+            e.occurred_at.with_timezone(&Utc)
+        }));
     let mut q = of_monitor().filter(check_result::Column::CheckedAt.gte(from.fixed_offset()));
     if let Some(end) = until {
         q = q.filter(check_result::Column::CheckedAt.lte(end.fixed_offset()));
@@ -523,6 +539,47 @@ mod tests {
             note: None,
             duration_seconds: None,
         }
+    }
+
+    /// Minutes before the outage: the checks (ok or not) and the last pause.
+    #[rstest::rstest]
+    #[case::after_a_success(&[(9, false), (5, true), (1, false)], None, &[5, 1, 0])]
+    #[case::never_ok(&[(70, false), (9, false), (1, false)], None, &[9, 1, 0])]
+    // What failed before the pause is the record of the outage it closed.
+    #[case::after_a_pause(&[(9, false), (5, false), (1, false)], Some(3), &[1, 0])]
+    #[case::ok_since_the_pause(&[(9, false), (2, true), (1, false)], Some(3), &[2, 1, 0])]
+    #[tokio::test]
+    async fn the_record_begins_after_the_last_success_or_pause(
+        #[case] checks: &[(i64, bool)],
+        #[case] paused: Option<i64>,
+        #[case] shown: &[i64],
+    ) {
+        use crate::services::summaries::testing;
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let start = Utc::now();
+        let ago = |minutes| start - Duration::minutes(minutes);
+        for (minutes, ok) in checks.iter().chain(&[(0, false)]) {
+            testing::check(&db, m.id, ago(*minutes), ok.then_some(120), false).await;
+        }
+        if let Some(minutes) = paused {
+            monitor_event::ActiveModel {
+                customer_id: Set(m.customer_id),
+                monitor_id: Set(m.id),
+                kind: Set(MonitorEventKind::Paused),
+                occurred_at: Set(ago(minutes).fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&db)
+            .await
+            .unwrap();
+        }
+        let rows = checks_around(&db, m.id, start, None).await.unwrap();
+        let minutes: Vec<i64> = rows
+            .iter()
+            .map(|r| (start - r.checked_at.with_timezone(&Utc)).num_minutes())
+            .collect();
+        assert_eq!(minutes, shown);
     }
 
     #[test]

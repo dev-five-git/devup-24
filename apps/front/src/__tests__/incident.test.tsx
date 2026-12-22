@@ -317,6 +317,34 @@ describe('/incidents/:id (SCR-06-2)', () => {
     ).toBe('')
   })
 
+  it('says a pause closed it, and ends the record with the pause (06-5)', async () => {
+    serve({
+      ...api,
+      '/api/incidents/{id}': {
+        checks: api['/api/incidents/{id}'].checks.slice(0, 3),
+        incident: { ...incident, closedByPause: true },
+      },
+    })
+    const container = await page()
+    const said = container.textContent
+    expect(said).toContain('감시 중지로 종료')
+    expect(said).not.toContain('끝남')
+    expect(said).toContain('11:20에 일시 정지하면서 닫힘')
+    const last = [...container.querySelectorAll('tbody')][0]?.lastElementChild
+    expect(
+      [...(last?.querySelectorAll('td') ?? [])].map((td) => td.textContent),
+    ).toEqual([
+      '11:20:20',
+      '일시 정지',
+      '-',
+      '감시를 일시 정지해서 장애를 닫았습니다',
+    ])
+    // The same row as a card under 768.
+    expect(
+      [...container.querySelectorAll('ul')][0]?.lastElementChild?.textContent,
+    ).toBe('11:20:20일시 정지감시를 일시 정지해서 장애를 닫았습니다')
+  })
+
   it('is not found for a missing incident or a bad id', async () => {
     serve({ ...api, '/api/incidents/{id}': undefined })
     await expect(page()).rejects.toThrow('notFound')
