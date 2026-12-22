@@ -144,6 +144,15 @@ describe('LiveStatus', () => {
       expect(refresh).toHaveBeenCalledTimes(1)
     })
 
+    it('does not wait for a button pressed long before', () => {
+      pressed((root) => fireEvent.click(get(root, 'button')))
+      jest.advanceTimersByTime(MOVE_MS + 100)
+      expect(refresh).toHaveBeenCalledTimes(1)
+      act(() => latest().emit('check'))
+      jest.advanceTimersByTime(REFRESH_DELAY_MS)
+      expect(refresh).toHaveBeenCalledTimes(2)
+    })
+
     it('does not wait for a press that opens nothing', () => {
       pressed((root) => fireEvent.click(get(root, 'p')))
       jest.advanceTimersByTime(1)
