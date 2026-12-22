@@ -53,7 +53,7 @@ const other = {
   statusPageCount: 1,
   timezone: 'Europe/London',
 }
-const NONE = { channels: 0, monitors: 0, statusPages: 0 }
+const NONE = { channels: 0, maintenances: 0, monitors: 0, statusPages: 0 }
 
 function serve(customers: unknown, impact?: unknown) {
   get.mockImplementation(async (path: string) => ({
@@ -311,8 +311,13 @@ describe('고객 삭제 (11-3)', () => {
 
   it.each([
     [
-      { channels: 2, monitors: 6, statusPages: 1 },
-      ['감시 대상 6개와 확인 기록', '상태 페이지 1개', '알림 채널 2개'],
+      { channels: 2, maintenances: 3, monitors: 6, statusPages: 1 },
+      [
+        '감시 대상 6개와 확인 기록',
+        '상태 페이지 1개',
+        '점검 일정 3개',
+        '알림 채널 2개',
+      ],
     ],
     [{ ...NONE, channels: 1 }, ['알림 채널 1개']],
     [NONE, []],
@@ -327,7 +332,11 @@ describe('고객 삭제 (11-3)', () => {
       '함께 지워지는 것:· 감시 대상 4개와 확인 기록',
     ],
     ['none', NONE, '지우면 되돌릴 수 없습니다.확인을'],
-    ['not counted', undefined, '함께 지워지는 것을 세지 못했습니다.'],
+    [
+      'not counted',
+      undefined,
+      '함께 지워지는 것을 세지 못했습니다. 이 고객의 감시 대상, 상태 페이지, 점검 일정, 알림 채널이 모두 지워지고 되돌릴 수 없습니다.',
+    ],
   ])('says so: %s', async (_, impact, says) => {
     await open(impact)
     expect(box().textContent).toContain(says)
