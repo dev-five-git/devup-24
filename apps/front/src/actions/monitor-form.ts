@@ -183,11 +183,14 @@ export async function monitorAction(
   const version = prev.version + 1
   const intent = data.get('intent')
   const testing = intent === 'test' || intent === 'peek'
-  // [응답 보기] only needs the address: the path is what the person is looking for.
+  // [응답 보기] only needs the address and the headers sent there: the path is what the person is
+  // looking for.
   const errors =
     intent === 'peek'
       ? Object.fromEntries(
-          Object.entries(validate(values)).filter(([k]) => k === 'target'),
+          Object.entries(validate(values)).filter(
+            ([k]) => k === 'target' || k === 'requestHeaders',
+          ),
         )
       : validate(values)
   if (Object.keys(errors).length)

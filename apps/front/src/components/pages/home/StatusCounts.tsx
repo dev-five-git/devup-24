@@ -52,7 +52,7 @@ export interface StatusCountsProps {
  * 상태별 개수 (Figma 4:2096), PC. The 장애 card is outlined while anything is down. Each card
  * sets the status filter; the chosen one returns to 전체 (명세 11:11591). Card states as the
  * mobile monitor card: hover bg/subtle, pressed bg/muted, focus ring on the 12 corners. 확인 멈춤
- * is there only while some are; the six are then four and two under 1280 (명세 30:18821).
+ * is there only while some are; the six are then two rows of three under 1280 (검수 16:51).
  */
 export function StatusCounts({ counts, filter }: StatusCountsProps) {
   const stopped = counts.unchecked > 0
@@ -112,7 +112,7 @@ export function StatusCounts({ counts, filter }: StatusCountsProps) {
       display={['none', null, 'grid']}
       gap="16px"
       gridTemplateColumns={[
-        'repeat(4, minmax(0, 1fr))',
+        'repeat(3, minmax(0, 1fr))',
         null,
         null,
         null,

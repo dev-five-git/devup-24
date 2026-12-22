@@ -261,7 +261,7 @@ export const DOTS = '••••••••'
 function blankHeader(v: MonitorValues): string | undefined {
   const headers = parseHeaders(v.requestHeaders) ?? {}
   return v.headersBlank
-    .split('\n')
+    .split(/\r?\n/) // A posted form ends its lines with \r\n.
     .find(
       (name) =>
         headers[name] === '' &&
@@ -330,8 +330,8 @@ export function validate(v: MonitorValues): FieldErrors {
   const interval = Number(v.intervalSeconds)
   if (v.kind !== 'heartbeat' && Number(v.timeoutSeconds) >= interval)
     e.timeoutSeconds = `확인 주기(${secondsLabel(interval)})보다 짧아야 합니다`
-  if (v.kind === 'http' && parseHeaders(v.requestHeaders) === null)
-    e.requestHeaders = "한 줄에 하나씩 '이름: 값'으로 넣어 주세요"
+  if (URL_KINDS.includes(v.kind) && parseHeaders(v.requestHeaders) === null)
+    e.requestHeaders = '한 줄에 하나씩 ‘이름: 값’으로 넣어 주세요'
   const blank = blankHeader(v)
   if (URL_KINDS.includes(v.kind) && blank)
     e.requestHeaders = `${blank} 값을 넣어 주세요`

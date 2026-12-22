@@ -21,8 +21,8 @@ import { type Customer, nameOf } from '@/lib/customer'
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '이름' },
   { label: '종류', w: '88px' },
-  { label: '기본', w: '72px' },
-  { label: '연결된 감시', w: '96px' },
+  { label: '기본', w: '60px' },
+  { label: '연결된 감시', w: '84px' },
   // '보낼 수 없음 · 메일 비밀번호를 읽지 못함' and room before [시험].
   { label: '최근 발송', w: '284px' },
 ]
