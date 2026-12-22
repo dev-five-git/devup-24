@@ -86,6 +86,26 @@ describe('LiveStatus', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
+  it('closes the stream of a page left behind, and goes on when it is back', () => {
+    screen()
+    const first = latest()
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    expect(first.closed).toBe(true)
+    const shown = (persisted: boolean) =>
+      act(() => {
+        window.dispatchEvent(
+          Object.assign(new Event('pageshow'), { persisted }),
+        )
+      })
+    shown(false)
+    expect(FakeEventSource.instances).toHaveLength(1)
+    shown(true)
+    expect(FakeEventSource.instances).toHaveLength(2)
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
   it('shows SCR-03-7 when the stream drops, keeps 마지막 갱신 through failed retries', () => {
     const spy = spyOn(globalThis, 'setTimeout')
     timers = spy

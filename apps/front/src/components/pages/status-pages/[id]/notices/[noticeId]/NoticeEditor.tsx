@@ -12,6 +12,7 @@ import { useConfirm } from '@/components/common/useConfirm'
 import { NoticeBodyField } from '@/components/notices/NoticeBodyField'
 import { NoticePreview } from '@/components/notices/NoticePreview'
 import { StateChoice } from '@/components/notices/StateChoice'
+import { leaving } from '@/lib/leave-for'
 import {
   type AdminNotice,
   NOTICE_MAX,
@@ -19,6 +20,7 @@ import {
   previewNotice,
 } from '@/lib/notices'
 import type { NoticeState } from '@/lib/public-status'
+import { useMove } from '@/lib/useMove'
 
 import { NoticeRecord } from './NoticeRecord'
 
@@ -38,6 +40,7 @@ export function NoticeEditor({
   timezone: string
 }) {
   const router = useRouter()
+  const move = useMove()
   const [state, setState] = useState<NoticeState>(notice.state)
   const [body, setBody] = useState('')
   const [error, setError] = useState<string | undefined>()
@@ -78,9 +81,8 @@ export function NoticeEditor({
     })
     if (!yes) return
     startPosting(async () => {
-      const result = await deleteNotice(pageId, notice.id)
-      // A deleted notice leaves for the tab (redirect); only a refusal comes back.
-      if (result) setFailed(result.message)
+      const result = await leaving(deleteNotice)(pageId, notice.id)
+      setFailed(result.message)
     })
   }
 
@@ -180,7 +182,7 @@ export function NoticeEditor({
           </Button>
           <Box flex="1" />
           <Button
-            onClick={() => router.push(`/status-pages/${pageId}/notices`)}
+            onClick={() => move(`/status-pages/${pageId}/notices`)}
             variant="ghost"
           >
             취소

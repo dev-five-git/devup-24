@@ -1,7 +1,7 @@
 import { Flex, Grid, Text, VStack } from '@devup-ui/react'
-import Form from 'next/form'
 
 import { Button } from '@/components/common/Button'
+import { Form } from '@/components/common/Form'
 import { KINDS } from '@/components/monitor-form/kinds'
 import type { MonitorKind } from '@/lib/labels'
 

@@ -9,13 +9,12 @@ import {
 } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 
-import { cookieJar } from '../../test-preload'
+import { cookieJar, leftFor } from '../../test-preload'
 
 const get = mock()
 const post = mock()
 const put = mock()
 const del = mock()
-const redirect = mock()
 mock.module('@/lib/api', () => ({
   serverApi: async () => ({ delete: del, get, post, put }),
 }))
@@ -24,7 +23,7 @@ mock.module('next/navigation', () => ({
   notFound: () => {
     throw new Error('notFound')
   },
-  redirect,
+  redirect: mock(),
   usePathname: () => '/customers',
   useRouter: () => ({ push: mock(), refresh: mock(), replace: mock() }),
   useSearchParams: () => new URLSearchParams(),
@@ -92,7 +91,7 @@ const field = (name: string) =>
 let opened: { mockRestore: () => void }
 let closed: { mockRestore: () => void }
 beforeEach(() => {
-  for (const m of [get, post, put, del, redirect, cookieJar.set]) m.mockReset()
+  for (const m of [get, post, put, del, cookieJar.set]) m.mockReset()
   opened = spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(
     function (this: HTMLDialogElement) {
       this.setAttribute('open', '')
@@ -172,7 +171,7 @@ describe('/customers (SCR-11)', () => {
       'devup24_customer',
       '2',
     ])
-    expect(redirect).toHaveBeenCalledWith('/')
+    expect(leftFor()).toBe('/')
   })
 })
 
@@ -203,7 +202,7 @@ describe('고객 추가 (11-2)', () => {
       },
     })
     expect(cookieJar.set.mock.calls[0]?.[1]).toBe('7')
-    expect(redirect).toHaveBeenCalledWith('/')
+    expect(leftFor()).toBe('/')
   })
 
   it.each([
@@ -232,7 +231,7 @@ describe('고객 추가 (11-2)', () => {
       await add()
       expect(box().textContent).toContain(says)
       expect(field('name').value).toBe(name)
-      expect(redirect).not.toHaveBeenCalled()
+      expect(leftFor()).toBeUndefined()
       expect(post).toHaveBeenCalledTimes(answer ? 1 : 0)
     },
   )
@@ -299,7 +298,7 @@ describe('고객 수정', () => {
     })
     expect(box()).toBeNull()
     expect(toasts()).toContain('저장했습니다')
-    expect(redirect).not.toHaveBeenCalled()
+    expect(leftFor()).toBeUndefined()
   })
 })
 

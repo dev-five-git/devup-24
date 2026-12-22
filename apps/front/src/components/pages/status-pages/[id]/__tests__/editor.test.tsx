@@ -643,10 +643,17 @@ describe('로고', () => {
     Object.defineProperty(input, 'files', { configurable: true, value: [f] })
     fireEvent.change(input)
   }
-  const settle = () =>
-    act(async () => {
-      await new Promise((r) => setTimeout(r, 20))
-    })
+  /** How long reading a file takes depends on the machine, so wait for what comes of it. */
+  const until = async (happened: () => unknown) => {
+    while (!happened())
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 5))
+      })
+  }
+  const sending = () => until(() => FakeXhr.last)
+  beforeEach(() => {
+    FakeXhr.last = null
+  })
 
   it('uploads, shows how far, then the logo with 바꾸기 and 지우기', async () => {
     globalThis.XMLHttpRequest = FakeXhr as never
@@ -658,7 +665,7 @@ describe('로고', () => {
         ?.closest('div')?.parentElement as HTMLElement
     fireEvent.click(button('바꾸기'))
     pick(file('new-logo.svg', 'image/svg+xml'))
-    await settle()
+    await sending()
     expect(logoCard().textContent).toContain('new-logo.svg0%')
     act(() => (FakeXhr.last as FakeXhr).progress(6, 10))
     expect(logoCard().textContent).toContain('60%')
@@ -682,14 +689,15 @@ describe('로고', () => {
       container.querySelector('[inert] header img')?.getAttribute('src'),
     ).toBe('/api/public/files/9')
     // 취소 while sending leaves the logo as it was.
+    FakeXhr.last = null
     pick(file('other.png', 'image/png'))
-    await settle()
+    await sending()
     fireEvent.click(button('취소'))
-    await settle()
+    await until(() => logoCard().textContent?.includes('new-logo.svg'))
     expect(logoCard().textContent).toContain('new-logo.svg2KB')
     // A refused file keeps the logo and says why under it.
     pick(file('photo.jpg', 'image/jpeg'))
-    await settle()
+    await until(() => logoCard().querySelector('[role=alert]'))
     expect(logoCard().querySelector('[role=alert]')?.textContent).toBe(
       'PNG나 SVG 파일만 올릴 수 있습니다',
     )
@@ -725,14 +733,14 @@ describe('로고', () => {
         files: [file('huge.png', 'image/png', 2.4 * 1024 * 1024)],
       },
     })
-    await settle()
+    await until(() => container.querySelector('[role=alert]'))
     expect(container.querySelector('[role=alert]')?.textContent).toBe(
       '1MB가 넘는 파일은 올릴 수 없습니다 (2.4MB). 크기를 줄여 다시 올려 주세요.',
     )
     fireEvent.drop(zone, {
       dataTransfer: { files: [file('logo.png', 'image/png')] },
     })
-    await settle()
+    await sending()
     await act(async () => {
       ;(FakeXhr.last as FakeXhr).answer(
         422,

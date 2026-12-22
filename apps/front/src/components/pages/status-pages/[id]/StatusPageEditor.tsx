@@ -2,7 +2,7 @@
 
 import { Flex, VStack } from '@devup-ui/react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useMemo, useRef, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 
 import { savePage } from '@/actions/status-page-editor'
 import { Button } from '@/components/common/Button'
@@ -22,6 +22,7 @@ import {
   toInput,
 } from '@/lib/status-page-editor'
 import { publicAddress } from '@/lib/status-pages'
+import { useMove } from '@/lib/useMove'
 
 import { EditorPreview } from './EditorPreview'
 import { LogoField } from './LogoField'
@@ -64,8 +65,8 @@ export function StatusPageEditor({
   const top = useRef<HTMLDivElement>(null)
   const dirty = JSON.stringify(state) !== JSON.stringify(saved)
   const { confirm, dialog: asking } = useConfirm()
-  const go = useCallback((href: string) => router.push(href), [router])
-  useLeaveGuard(dirty, confirm, go)
+  const move = useMove()
+  useLeaveGuard(dirty, confirm, move)
   const shown = useMemo(
     () => (preview ? previewPage(state, preview) : null),
     [state, preview],
@@ -110,7 +111,7 @@ export function StatusPageEditor({
   async function cancel() {
     if (dirty && !(await confirm(LEAVE))) return
     setState(saved)
-    router.push('/status-pages')
+    move('/status-pages')
   }
 
   return (

@@ -1,9 +1,9 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { IncidentBadge } from '@/components/common/IncidentBadge'
+import { Link } from '@/components/common/Link'
 import { TextLink } from '@/components/common/TextLink'
 import { clock } from '@/lib/format'
 import { incidentLength, incidentSpan } from '@/lib/incident-text'

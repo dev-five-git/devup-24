@@ -1,7 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
 import { Checkbox } from '@/components/common/Checkbox'
+import { Link } from '@/components/common/Link'
 import {
   type MonitorStatus,
   StatusBadge,

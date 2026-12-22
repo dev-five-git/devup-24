@@ -301,9 +301,7 @@ describe('createPage', () => {
   it('makes it and opens 08-2, or says why not', async () => {
     const ok = form({ customerId: '2', slug: 'golden5', title: 'Golden5' })
     post.mockResolvedValueOnce({ data: { id: 9 } })
-    await expect(createPage(start, ok)).rejects.toThrow(
-      'redirect:/status-pages/9',
-    )
+    expect((await createPage(start, ok)).to).toBe('/status-pages/9')
     expect(post).toHaveBeenCalledWith('/api/status-pages', {
       body: { customerId: 2, monitors: [], slug: 'golden5', title: 'Golden5' },
     })

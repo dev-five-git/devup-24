@@ -9,7 +9,6 @@ import {
   setSystemTime,
 } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
-import { revalidatePath } from 'next/cache'
 
 const get = mock()
 const post = mock()
@@ -202,23 +201,22 @@ describe('monitorAction (SCR-05)', () => {
 
   it('creates, then opens 감시 상세 with the 04-4 toast', async () => {
     post.mockResolvedValueOnce({ data: { id: 27 } })
-    await expect(monitorAction(initial, form(filled))).rejects.toThrow(
-      'redirect:/monitors/27?created=1',
-    )
+    const made = await monitorAction(initial, form(filled))
+    expect(made.to).toBe('/monitors/27?created=1')
+    // Drawn until the page opens: nothing typed goes away.
+    expect(made.values.name).toBe('블로그')
     expect(post.mock.calls[0][0]).toBe('/api/monitors')
     expect(post.mock.calls[0][1].body).toMatchObject({
       customerId: 1,
       kind: 'http',
       name: '블로그',
     })
-    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
   it('updates when editing (05-7)', async () => {
     put.mockResolvedValueOnce({ data: { id: 7 } })
-    await expect(
-      monitorAction(initial, form([...filled, ['id', '7']])),
-    ).rejects.toThrow('redirect:/monitors/7?saved=1')
+    const saved = await monitorAction(initial, form([...filled, ['id', '7']]))
+    expect(saved.to).toBe('/monitors/7?saved=1')
     expect(put.mock.calls[0][0]).toBe('/api/monitors/{id}')
     expect(put.mock.calls[0][1].params).toEqual({ id: 7 })
   })
@@ -1458,17 +1456,15 @@ describe('/monitors/:id/edit (05-7)', () => {
     ]
     serve(api(saved))
     put.mockResolvedValueOnce({ data: { id: 7 } })
-    await expect(monitorAction(initial, form(edit))).rejects.toThrow(
-      'redirect:/monitors/7?saved=1',
+    expect((await monitorAction(initial, form(edit))).to).toBe(
+      '/monitors/7?saved=1',
     )
     expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
       Authorization: 'Bearer ••••••••',
     })
     // A new token replaces it; 지금 시험 uses the saved one too (savedId says whose).
     put.mockResolvedValueOnce({ data: { id: 7 } })
-    await expect(
-      monitorAction(initial, form([...edit, ['authToken', 'new']])),
-    ).rejects.toThrow('redirect')
+    await monitorAction(initial, form([...edit, ['authToken', 'new']]))
     expect(put.mock.calls[1][1].body.requestHeaders).toEqual({
       Authorization: 'Bearer new',
     })
@@ -1506,26 +1502,22 @@ describe('/monitors/:id/edit (05-7)', () => {
     })
     expect(put).not.toHaveBeenCalled()
     put.mockResolvedValueOnce({ data: { id: 7 } })
-    await expect(
-      monitorAction(initial, form([...edit, ['authUser', 'admin']])),
-    ).rejects.toThrow('redirect')
+    await monitorAction(initial, form([...edit, ['authUser', 'admin']]))
     expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
       Authorization: basic,
     })
     // Nothing saved any more (removed on the server): nothing to add.
     serve(api({ ...saved, requestHeaders: {} }))
     put.mockResolvedValueOnce({ data: { id: 7 } })
-    await expect(
-      monitorAction(
-        initial,
-        form([
-          ...filled,
-          ['id', '7'],
-          ['authKind', 'bearer'],
-          ['authSaved', 'bearer'],
-        ]),
-      ),
-    ).rejects.toThrow('redirect')
+    await monitorAction(
+      initial,
+      form([
+        ...filled,
+        ['id', '7'],
+        ['authKind', 'bearer'],
+        ['authSaved', 'bearer'],
+      ]),
+    )
     expect(put.mock.calls[1][1].body.requestHeaders).toEqual({})
   })
 

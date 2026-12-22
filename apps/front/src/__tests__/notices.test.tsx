@@ -18,8 +18,6 @@ const put = mock()
 const del = mock()
 const push = mock()
 const refresh = mock()
-// Next ends the action at redirect(); here it is only recorded.
-const redirect = mock((_url: string) => undefined)
 
 mock.module('@/lib/api', () => ({
   serverApi: async () => ({ delete: del, get, post, put }),
@@ -29,7 +27,7 @@ mock.module('next/navigation', () => ({
   notFound: () => {
     throw new Error('notFound')
   },
-  redirect,
+  redirect: mock(),
   usePathname: () => '/status-pages/2/notices',
   useRouter: () => ({ push, refresh }),
 }))
@@ -41,6 +39,7 @@ const { default: NewNoticePage } =
 const { default: NoticePage } =
   await import('@/app/(admin)/status-pages/[id]/notices/[noticeId]/page')
 const actions = await import('@/actions/notices')
+const { leftFor } = await import('../../test-preload')
 
 // 2026-12-21 14:30 KST.
 const NOW = new Date('2026-12-21T05:30:00Z')
@@ -137,7 +136,7 @@ const ask = () =>
 let opened: ReturnType<typeof spyOn>
 let closed: ReturnType<typeof spyOn>
 beforeEach(() => {
-  for (const m of [get, post, put, del, push, refresh, redirect]) m.mockClear()
+  for (const m of [get, post, put, del, push, refresh]) m.mockClear()
   opened = spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(
     function (this: HTMLDialogElement) {
       this.setAttribute('open', '')
@@ -262,7 +261,7 @@ describe('08-4 새 장애 공지', () => {
       },
       params: { id: 2 },
     })
-    expect(redirect).toHaveBeenCalledWith('/status-pages/2/notices?posted=1')
+    expect(leftFor()).toBe('/status-pages/2/notices?posted=1')
   })
 
   it('checks before posting and says why it was not posted', async () => {
@@ -559,7 +558,7 @@ describe('08-5 공지', () => {
     await act(async () => {
       fireEvent.click(button('삭제', ask()))
     })
-    expect(redirect).toHaveBeenCalledWith('/status-pages/2/notices?deleted=1')
+    expect(leftFor()).toBe('/status-pages/2/notices?deleted=1')
   })
 
   it('is not there for a missing notice or page', async () => {

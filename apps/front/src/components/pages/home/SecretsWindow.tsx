@@ -1,11 +1,11 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import { useState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { Modal } from '@/components/common/Modal'
 import { lostNames, type SecretsWarning } from '@/lib/lost'
 

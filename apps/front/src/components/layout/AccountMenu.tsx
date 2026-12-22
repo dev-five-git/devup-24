@@ -15,6 +15,7 @@ import { PASSWORD_CHANGED } from '@/actions/account-state'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { leaveFor } from '@/lib/leave-for'
 
 import { PasswordDialog } from './PasswordDialog'
 
@@ -270,7 +271,7 @@ export function AccountMenu({ username, variant }: AccountMenuProps) {
         >
           {item('key', '비밀번호 바꾸기')}
         </Flex>
-        <form action={logout}>
+        <form action={async () => leaveFor(await logout())}>
           <Flex
             _active={{ bg: '$muted' }}
             _focusVisible={{

@@ -494,14 +494,12 @@ describe('monitor actions', () => {
   })
 
   it('deletes and goes to the dashboard with 삭제했습니다', async () => {
-    await expect(deleteMonitor(form({ id: '4' }))).rejects.toThrow(
-      'redirect:/?deleted=1',
-    )
+    expect(await deleteMonitor(form({ id: '4' }))).toEqual({
+      to: '/?deleted=1',
+    })
     expect(del).toHaveBeenCalledWith('/api/monitors/{id}', {
       params: { id: 4 },
     })
-    // The layout (sidebar 장애 이력 count) is drawn again too.
-    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
   it('makes a new push address, then refreshes (04-3)', async () => {
