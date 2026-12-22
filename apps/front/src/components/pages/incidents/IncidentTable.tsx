@@ -5,6 +5,7 @@ import { IncidentBadge } from '@/components/common/IncidentBadge'
 import { Link } from '@/components/common/Link'
 import { ListCard } from '@/components/common/ListCard'
 import { TableScroll } from '@/components/common/TableScroll'
+import { ThreeLines } from '@/components/common/ThreeLines'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
@@ -210,6 +211,7 @@ export function IncidentTable({
                         <Text
                           color="$textDefault"
                           display="block"
+                          fontVariantLigatures="none"
                           overflow="hidden"
                           textOverflow="ellipsis"
                           title={i.cause ?? '접속 실패'}
@@ -276,7 +278,12 @@ export function IncidentTable({
                       ),
                     ],
                     ['보낸 알림', `${i.alertsSent}건`],
-                    ['첫 실패 이유', i.cause ?? '접속 실패'],
+                    [
+                      '첫 실패 이유',
+                      <ThreeLines key="why">
+                        {i.cause ?? '접속 실패'}
+                      </ThreeLines>,
+                    ],
                   ]}
                   href={`/incidents/${i.id}`}
                   lastFactAlone

@@ -111,6 +111,7 @@ export function MobileRecentChecks({
             color="$sub"
             display="-webkit-box"
             flex="1"
+            fontVariantLigatures="none"
             minW="0"
             overflow="hidden"
             overflowWrap="anywhere"

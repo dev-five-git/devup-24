@@ -190,11 +190,16 @@ describe('MonitorPage (SCR-04)', () => {
         a.getAttribute('href'),
       ]),
     ).toEqual([
+      // Across the banner under 768, and beside the text over it.
+      ['이 장애 보기', '/incidents/9'],
       ['이 장애 보기', '/incidents/9'],
       ['상태 페이지에 공지 올리기', '/status-pages/2/notices/new?incident=9'],
     ])
-    // 최근 장애 says the same as the banner.
+    // 최근 장애 says the same as the banner; cut with … when it is long, the whole is on hover.
     expect(container.textContent).toContain('진행 중12분째응답 코드 503')
+    expect(
+      container.querySelector('td [title="응답 코드 503"]')?.textContent,
+    ).toBe('응답 코드 503')
     expect(container.textContent).toContain('상태 페이지에 공지 올리기')
     // http:// has no certificate to watch.
     expect(container.textContent).not.toContain('인증서 만료')

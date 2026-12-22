@@ -51,6 +51,7 @@ export function KeywordFields({
           <TextField
             defaultValue={values.keyword}
             error={errors.keyword}
+            exact
             helper="응답 본문(HTML·텍스트)에서 찾습니다"
             label="찾을 글자"
             name="keyword"
