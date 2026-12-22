@@ -730,8 +730,21 @@ pub fn keyword_verdict(
     }
 }
 
+/// How much of a JSON value is kept with a check: `items` as a whole may be megabytes, and is there
+/// with every check (유진 12/23 03:06).
+const VALUE_KEPT: usize = 1000;
+
+/// A JSON value for the 확인 기록 and the 실패 이유. It is compared whole.
+fn kept(value: &str) -> String {
+    match value.char_indices().nth(VALUE_KEPT) {
+        Some((end, _)) => format!("{}…", &value[..end]),
+        None => value.to_string(),
+    }
+}
+
 /// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text (05-3
-/// 비교 방법). Returns the verdict, Ok(message) when the check passes, and the value found.
+/// 비교 방법). Returns the verdict, Ok(message) when the check passes, and the value found, both
+/// with no more of the value than is kept.
 pub fn json_verdict(
     body: &str,
     path: Option<&str>,
@@ -752,10 +765,11 @@ pub fn json_verdict(
         other => other.to_string(),
     };
     let verdict = match expected.map(str::trim).filter(|e| !e.is_empty()) {
-        Some(exp) => json_compare(&actual, operator, exp).map(|()| format!("{path} = {actual}")),
-        None => Ok(format!("{path} = {actual}")),
+        Some(exp) => json_compare(&actual, operator, exp),
+        None => Ok(()),
     };
-    (verdict, Some(actual))
+    let actual = kept(&actual);
+    (verdict.map(|()| format!("{path} = {actual}")), Some(actual))
 }
 
 /// Compares the value found with 기대값. The failure text is the 실패 이유 shown on screens:
@@ -767,7 +781,7 @@ pub fn json_compare(actual: &str, operator: &JsonOperator, expected: &str) -> Re
         JsonOperator::Contains => (actual.contains(expected), " 포함".to_string()),
         JsonOperator::Gt | JsonOperator::Lt => {
             let (Ok(a), Ok(e)) = (actual.parse::<f64>(), expected.parse::<f64>()) else {
-                return Err(format!("실제 값 {actual} (숫자가 아님)"));
+                return Err(format!("실제 값 {} (숫자가 아님)", kept(actual)));
             };
             if *operator == JsonOperator::Gt {
                 (a > e, " 초과".to_string())
@@ -779,7 +793,7 @@ pub fn json_compare(actual: &str, operator: &JsonOperator, expected: &str) -> Re
     if passes {
         Ok(())
     } else {
-        Err(format!("실제 값 {actual} (기대 {expected}{rule})"))
+        Err(format!("실제 값 {} (기대 {expected}{rule})", kept(actual)))
     }
 }
 
@@ -1192,6 +1206,40 @@ mod tests {
         assert_eq!(
             json_verdict(body, Some("nope"), &JsonOperator::Eq, None).1,
             None
+        );
+    }
+
+    /// `items` as a whole: 1,000 letters of it are kept, and all of it is compared.
+    #[rstest::rstest]
+    #[case::just(1000, false)]
+    #[case::longer(1001, true)]
+    fn a_long_json_value_is_kept_in_part(#[case] letters: usize, #[case] cut: bool) {
+        let value = "가".repeat(letters);
+        let body = serde_json::json!({ "items": value }).to_string();
+        let shown = if cut {
+            format!("{}…", "가".repeat(1000))
+        } else {
+            value.clone()
+        };
+        let verdict = |operator: JsonOperator, expected: Option<&str>| {
+            json_verdict(&body, Some("items"), &operator, expected)
+        };
+        let found = Some(shown.clone());
+        assert_eq!(
+            verdict(JsonOperator::Eq, None),
+            (Ok(format!("items = {shown}")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Eq, Some(value.as_str())),
+            (Ok(format!("items = {shown}")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Eq, Some("나")),
+            (Err(format!("실제 값 {shown} (기대 나)")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Gt, Some("1")),
+            (Err(format!("실제 값 {shown} (숫자가 아님)")), found)
         );
     }
 

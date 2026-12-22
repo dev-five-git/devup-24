@@ -35,6 +35,9 @@ export function TestResultBox({
       <VStack flex="1" gap="2px">
         <Text
           color={test.ok ? '$statusUpFg' : '$statusDownFg'}
+          // What was found, as it came.
+          fontVariantLigatures="none"
+          overflowWrap="anywhere"
           typography="devup24Body14SemiBold"
           wordBreak="keep-all"
         >
@@ -42,6 +45,8 @@ export function TestResultBox({
         </Text>
         <Text
           color="$textDefault"
+          fontVariantLigatures="none"
+          overflowWrap="anywhere"
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
