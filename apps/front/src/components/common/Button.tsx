@@ -23,6 +23,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    * the line that explains the list.
    */
   wide?: boolean
+  /** A field's own button, which goes under the field below 768: 48 high there. */
+  stacked?: boolean
   /** 44 high on every width, for a lone link on a public page (09-6-4). */
   tall?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
@@ -41,6 +43,7 @@ export function Button({
   iconColor,
   touch = false,
   wide = false,
+  stacked = false,
   tall = false,
   href,
   external = false,
@@ -102,11 +105,13 @@ export function Button({
           ? '44px'
           : wide
             ? ['48px', '40px']
-            : touch
-              ? size === 'md'
-                ? ['48px', null, null, '40px']
-                : ['44px', null, null, '32px']
-              : { md: '40px', sm: '32px' }[size]
+            : stacked
+              ? ['48px', null, '40px']
+              : touch
+                ? size === 'md'
+                  ? ['48px', null, null, '40px']
+                  : ['44px', null, null, '32px']
+                : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={

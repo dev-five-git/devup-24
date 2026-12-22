@@ -39,6 +39,8 @@ mock.module('next/navigation', () => ({
 const { monitorAction } = await import('@/actions/monitor-form')
 const { default: NewMonitorPage } =
   await import('@/app/(admin)/monitors/new/page')
+const { focusFirstError } =
+  await import('@/components/monitor-form/ErrorSummary')
 const { MonitorForm } = await import('@/components/monitor-form/MonitorForm')
 const { blankValues } = await import('@/lib/monitor-form')
 const { SelectField } = await import('@/components/common/SelectField')
@@ -506,8 +508,8 @@ describe('/monitors/new', () => {
         '/api/monitors/{id}': { ...copied, ...m },
       })
       const { container } = render(await open())
-      const box = container.querySelector('[name=requestHeaders]')
-      expect((box as HTMLInputElement).value).toBe(line)
+      const box = container.querySelector('textarea[name=requestHeaders]')
+      expect((box as HTMLTextAreaElement).value).toBe(line)
       expect(container.querySelector('details')?.open).toBe(unfolded)
       expect(container.querySelector('details')?.textContent).toContain(said)
     },
@@ -539,6 +541,42 @@ describe('/monitors/new', () => {
       )
       // Nothing was refused yet: no 고칠 곳 above the form.
       expect(container.textContent).not.toContain('고칠 곳이')
+    },
+  )
+
+  it.each([
+    [
+      'after the first name without a value',
+      { Accept: 'text/plain', 'X-Api-Key': '', 'X-Site': '' },
+      ['X-Api-Key', 'X-Site'],
+      'Accept: text/plain\nX-Api-Key: '.length,
+    ],
+    ['where the browser puts it, none blank', { Accept: 'a' }, ['Accept'], 0],
+  ])(
+    'the caret in 요청 머리글 waits %s',
+    async (_, requestHeaders, headers, at) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': {
+          ...copied,
+          lost: { auth: null, headers },
+          requestHeaders,
+        },
+      })
+      const { container } = render(
+        await EditMonitorPage({
+          params: Promise.resolve({ id: '7' }),
+          searchParams: Promise.resolve({}),
+        }),
+      )
+      const box = container.querySelector(
+        'textarea[name=requestHeaders]',
+      ) as HTMLTextAreaElement
+      box.setSelectionRange(0, 0)
+      focusFirstError()
+      expect(document.activeElement).toBe(box)
+      expect([box.selectionStart, box.selectionEnd]).toEqual([at, at])
     },
   )
 
@@ -783,10 +821,17 @@ describe('form parts', () => {
         '[id$=-message]',
       ),
     ).toBeNull()
-    expect(
-      render(<TextAreaField helper="2000자까지" label="설명" />).container
-        .textContent,
-    ).toContain('2000자까지')
+    const area = render(<TextAreaField helper="2000자까지" label="설명" />)
+    expect(area.container.textContent).toContain('2000자까지')
+    // The error takes the helper's place, and the field says it is wrong (56:57304).
+    area.rerender(
+      <TextAreaField error="틀림" helper="2000자까지" label="설명" />,
+    )
+    const field = area.container.querySelector('textarea')
+    expect(field?.getAttribute('aria-invalid')).toBe('true')
+    const said = field?.getAttribute('aria-describedby') as string
+    expect(document.getElementById(said)?.textContent).toBe('틀림')
+    expect(area.container.textContent).not.toContain('2000자까지')
   })
 })
 
@@ -1012,6 +1057,14 @@ describe('응답 보기 (05-3)', () => {
     )
     expect(Object.keys(noAddress.errors)).toEqual(['target'])
     expect(noAddress.peek).toBe(before)
+    // A header that would not be sent as typed is asked for first.
+    const asked = post.mock.calls.length
+    const badHeader = await monitorAction(
+      initial,
+      form([...json, ['requestHeaders', 'X-Site-Id 1024']]),
+    )
+    expect(Object.keys(badHeader.errors)).toEqual(['requestHeaders'])
+    expect(post.mock.calls).toHaveLength(asked)
   })
 
   const values = {

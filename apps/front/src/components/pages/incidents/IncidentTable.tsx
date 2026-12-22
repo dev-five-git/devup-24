@@ -267,14 +267,20 @@ export function IncidentTable({
                   facts={[
                     [
                       '지속 시간',
-                      open
-                        ? ongoingFor(i.startedAt, now)
-                        : duration(i.durationSeconds),
+                      open ? (
+                        // Red as in the table (명세 49:50520).
+                        <Box key="for" as="span" color="$statusDownFg">
+                          {ongoingFor(i.startedAt, now)}
+                        </Box>
+                      ) : (
+                        duration(i.durationSeconds)
+                      ),
                     ],
                     ['보낸 알림', `${i.alertsSent}건`],
                     ['첫 실패 이유', i.cause ?? '접속 실패'],
                   ]}
                   href={`/incidents/${i.id}`}
+                  lastFactAlone
                   owner={owners?.get(i.monitorId)}
                   // An ongoing one says when it began, as the 장애 띠 does (00:28부터).
                   sub={

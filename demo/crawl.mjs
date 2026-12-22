@@ -19,6 +19,8 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import { changeRows, pageData, readRows } from './flight.mjs'
+
 const [base, cookie, out] = process.argv.slice(2)
 if (!base || !cookie || !out) {
   process.stderr.write(
@@ -124,16 +126,14 @@ async function screenData(url) {
   const headers = { 'content-type': type }
   for (const [k, v] of res.headers)
     if (k.startsWith('x-vinext-')) headers[k] = v
-  const body = await res.text()
-  // Long texts carry their length ('1a:T5f3,...'): an address replaced inside one would break it.
-  for (const m of body.matchAll(/(?:^|\n)[0-9a-f]+:T([0-9a-f]+),/g)) {
-    const from = m.index + m[0].length
-    const long = Buffer.from(body.slice(from))
-      .subarray(0, parseInt(m[1], 16))
-      .toString()
-    if (long !== local(long)) failed.push('address in a long text ' + url)
+  try {
+    data.set(
+      url,
+      JSON.stringify(headers) + '\n' + changeRows(await res.text(), local),
+    )
+  } catch (error) {
+    failed.push('data ' + url + ' ' + error.message)
   }
-  data.set(url, JSON.stringify(headers) + '\n' + local(body))
 }
 
 // GET forms (장애 이력 조건, 감시 종류 고르기): every combination of their choices, as the browser
@@ -256,6 +256,11 @@ for (const [url, html] of [...pages, ...signedOut]) {
       '</script>'
     : ''
   const doc = local(html).replace(/<head>/, '<head>' + self + shim)
+  try {
+    readRows(pageData(doc))
+  } catch (error) {
+    failed.push('page ' + url + ' ' + error.message)
+  }
   const file = url.includes('?')
     ? join(out, queries[full(url)].slice(BASE.length))
     : join(out, url === '/' ? 'index.html' : url.slice(1) + '/index.html')
@@ -378,3 +383,5 @@ process.stdout.write(
     1,
   ) + '\n',
 )
+// Anything missing or unreadable is a screen that stops: better yesterday's 체험판 than that.
+if (failed.length) process.exit(1)

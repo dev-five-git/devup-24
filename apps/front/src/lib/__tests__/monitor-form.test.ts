@@ -101,7 +101,7 @@ describe('monitor form values', () => {
       }),
     ).toEqual({
       name: '이름은 100자까지 쓸 수 있습니다',
-      requestHeaders: "한 줄에 하나씩 '이름: 값'으로 넣어 주세요",
+      requestHeaders: '한 줄에 하나씩 ‘이름: 값’으로 넣어 주세요',
     })
     expect(validate({ ...blankValues('dns', []), name: 'x' }).target).toBe(
       '도메인을 넣어 주세요',
@@ -396,6 +396,25 @@ describe('monitor form values', () => {
     })
   })
 
+  it.each(['http', 'json'] as const)(
+    'refuses a header line without a colon: %s',
+    (kind) => {
+      const v = {
+        ...blankValues(kind, []),
+        jsonExpected: '1',
+        jsonPath: 'a',
+        name: 'x',
+        requestHeaders: 'Accept: application/json\r\nX-Site-Id 1024',
+        target: 'https://a.b',
+      }
+      expect(validate(v)).toEqual({
+        requestHeaders: '한 줄에 하나씩 ‘이름: 값’으로 넣어 주세요',
+      })
+      const requestHeaders = v.requestHeaders.replace('Id ', 'Id: ')
+      expect(validate({ ...v, requestHeaders })).toEqual({})
+    },
+  )
+
   it.each([
     ['still blank', 'X-Api-Key: ', 'none', 'X-Api-Key 값을 넣어 주세요'],
     ['typed', 'X-Api-Key: k', 'none', undefined],
@@ -412,7 +431,8 @@ describe('monitor form values', () => {
       ...blankValues('http', []),
       authKind,
       authToken: 't',
-      headersBlank: 'X-Api-Key\nAuthorization',
+      // As the browser posts it.
+      headersBlank: 'X-Api-Key\r\nAuthorization',
       name: 'x',
       requestHeaders: lines,
       target: 'https://a.b',

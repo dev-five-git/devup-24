@@ -189,7 +189,8 @@ impl Stored {
             self.sealed += 1;
             return true;
         }
-        if !opens {
+        // Once, however many of its headers are lost.
+        if !opens && self.unreadable.last().is_none_or(|last| last != whose) {
             self.unreadable.push(whose.to_string());
         }
         false
@@ -340,6 +341,15 @@ mod tests {
             content
         );
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_monitor_with_two_lost_headers_is_named_once() {
+        let mut found = Stored::default();
+        for whose in ["a", "a", "b"] {
+            found.check(Secret::Header, &mut json!("enc:v1:AAAA"), whose);
+        }
+        assert_eq!(found.unreadable, ["a", "b"]);
     }
 
     #[tokio::test]

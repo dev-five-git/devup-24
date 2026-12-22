@@ -140,7 +140,7 @@ export function ChannelsScreen({
   )
 
   return (
-    <VStack gap="24px">
+    <VStack gap={['16px', null, '24px']}>
       {/* 목록 머리 (명세 32:26393): under 600 the line on its own, the button full width under it. */}
       <Flex
         alignItems={['stretch', 'center']}

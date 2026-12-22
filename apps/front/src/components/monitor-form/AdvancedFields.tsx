@@ -31,13 +31,16 @@ const KEEP = '비워 두면 저장된 값을 그대로 씁니다'
 const notCopied = (what: string) =>
   `원래 감시의 ${what} 복사되지 않습니다. 다시 넣어 주세요.`
 
-/** 요청 머리글 (명세 49:48414, 31:57640): what became of the secret values in it. A lost one is an error. */
-function headersHelper(values: MonitorValues): string | undefined {
+/**
+ * Under 요청 머리글 (명세 56:57327): how to type it, or what became of the secret values in it
+ * (49:48414, 31:57640). A lost one is an error.
+ */
+function headersHelper(values: MonitorValues): string {
   if (values.headersWhy === 'copied')
     return '원래 감시의 비밀값은 복사되지 않습니다. 값을 다시 넣어 주세요.'
   return values.requestHeaders.includes(DOTS)
     ? '점으로 보이는 값은 저장되어 있습니다. 바꿀 때만 새로 넣어 주세요.'
-    : undefined
+    : '한 줄에 하나씩 넣어 주세요'
 }
 
 export function AdvancedFields({
@@ -135,14 +138,13 @@ export function AdvancedFields({
           />
         </Grid>
         <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
-          <TextField
+          <TextAreaField
             defaultValue={values.requestHeaders}
             error={errors.requestHeaders}
             helper={headersHelper(values)}
             label="요청 머리글 (선택)"
             name="requestHeaders"
             placeholder="이름: 값"
-            w="100%"
           />
           <SelectField
             defaultValue={values.authKind}

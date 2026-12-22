@@ -5,6 +5,7 @@ export const SHARED_LIMIT = 600
 export const WINDOW_MS = 60_000
 /** 09-6-3. Here, not beside its component: metadata cannot read a 'use client' file. */
 export const TOO_MANY_TITLE = '잠시 후 다시 열어 주세요'
+export const TOO_MANY_WHY = '요청이 많아 잠시 멈췄습니다.'
 /** Keys kept at once, so made-up addresses cannot fill the memory. */
 export const MAX_KEYS = 10_000
 
