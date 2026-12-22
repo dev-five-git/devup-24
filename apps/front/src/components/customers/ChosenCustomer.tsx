@@ -6,16 +6,7 @@ import { Icon } from '@/components/common/Icon'
  * 고른 고객 (05-C1 39:38195): whose thing this is; it cannot be changed here. On a phone the
  * note goes under the name (04-C1-M 48:46884).
  */
-export function ChosenCustomer({
-  name,
-  note,
-  mobileNote = note,
-}: {
-  name: string
-  note: string
-  /** On a phone, where the sidebar is not in sight. */
-  mobileNote?: string
-}) {
+export function ChosenCustomer({ name, note }: { name: string; note: string }) {
   return (
     <Flex
       alignItems="flex-start"
@@ -56,7 +47,7 @@ export function ChosenCustomer({
           typography="devup24Caption12Regular"
           wordBreak="keep-all"
         >
-          {mobileNote}
+          {note}
         </Text>
       </Flex>
     </Flex>

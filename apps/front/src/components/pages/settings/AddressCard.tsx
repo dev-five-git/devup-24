@@ -1,7 +1,7 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import { type FormEvent, useState, useTransition } from 'react'
+import { type FormEvent, useRef, useState, useTransition } from 'react'
 
 import { checkAddress, saveAddress } from '@/actions/settings'
 import type { AddressCheck } from '@/actions/settings-state'
@@ -41,9 +41,12 @@ export function AddressCard({
   const [checking, startCheck] = useTransition()
   const [saving, startSave] = useTransition()
   const next = tidyAddress(value)
+  // What stands in the field when an answer comes: one about another address is thrown away.
+  const latest = useRef(next)
 
   function typed(text: string) {
     setValue(text)
+    latest.current = tidyAddress(text)
     setError(undefined)
     setFailed(null)
     setCheck(null)
@@ -60,6 +63,7 @@ export function AddressCard({
     if (!usable()) return
     startCheck(async () => {
       const answer = await checkAddress(next)
+      if (latest.current !== next) return
       setCheck(answer)
       setFailed(
         answer ? null : '확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
@@ -129,7 +133,10 @@ export function AddressCard({
               w="100%"
             />
           </Box>
-          <Flex pt={['0', null, '28px']}>
+          <Flex
+            pt={['0', null, '28px']}
+            selectors={{ '& > button': { h: ['48px', null, '40px'] } }}
+          >
             <Button
               disabled={checking}
               icon="plugs-connected"
@@ -140,7 +147,8 @@ export function AddressCard({
             </Button>
           </Flex>
         </Flex>
-        <Box aria-live="polite" display={check ? 'block' : 'none'}>
+        {/* Always there, so a screen reader hears what comes into it; empty, it takes no gap. */}
+        <Box aria-live="polite" mt={check ? '0' : '-20px'}>
           {check && <AddressResult check={check} timezone={timezone} />}
         </Box>
         {!next && (
@@ -154,7 +162,7 @@ export function AddressCard({
               typography="devup24Body14Regular"
               wordBreak="keep-all"
             >
-              비어 있으면 알림 메일과 Slack 메시지에 링크를 넣지 않습니다.
+              비어 있으면 알림에 링크를 넣지 않습니다.
             </Text>
           </Flex>
         )}

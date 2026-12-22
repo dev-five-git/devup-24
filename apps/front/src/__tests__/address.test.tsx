@@ -58,7 +58,7 @@ const url = () => document.getElementById('external-url') as HTMLInputElement
 const card = (saved: string | null, jobs = 3) =>
   render(<AddressCard jobs={jobs} saved={saved} timezone="Asia/Seoul" />)
     .container
-const EMPTY = '비어 있으면 알림 메일과 Slack 메시지에 링크를 넣지 않습니다.'
+const EMPTY = '비어 있으면 알림에 링크를 넣지 않습니다.'
 let opened: { mockRestore: () => void }
 let closed: { mockRestore: () => void }
 beforeEach(() => {
@@ -118,6 +118,21 @@ describe('외부 접속 주소 (SCR-13-7)', () => {
     // The answer is about the address that was asked.
     await type(url(), 'https://b.com')
     expect(live()).toBe('')
+  })
+
+  it('throws away an answer about an address no longer in the field', async () => {
+    const container = card('https://a.com')
+    let answer: (v: unknown) => void = () => undefined
+    post.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    await press(button(container, '연결 확인'))
+    await type(url(), 'https://b.com')
+    await act(async () =>
+      answer({
+        data: { checkedAt: '2026-12-22T06:10:00Z', result: 'reachable' },
+      }),
+    )
+    expect(container.querySelector('[aria-live]')?.textContent).toBe('')
+    expect(button(container, '연결 확인').disabled).toBe(false)
   })
 
   it.each(['연결 확인', '저장'])(
@@ -208,26 +223,47 @@ describe('외부 접속 주소 띠 (SCR-03-D2)', () => {
   })
 })
 
-describe('바꾸기 확인 (SCR-13-8)', () => {
+const KEPT = '· 이미 보낸 알림 속 링크는 바뀌지 않습니다.'
+describe('바꾸기 확인 (SCR-13-8, 13-8-2)', () => {
   it.each([
-    ['another address', 'https://b.com', 3, 'https://b.com', true],
-    ['no batch jobs', 'https://b.com', 0, 'https://b.com', false],
-    ['taking it away', '', 3, '비워 둠', true],
-  ])('asks before %s', async (_, next, jobs, shown, tells) => {
+    [
+      'another address',
+      'https://b.com',
+      3,
+      '바꾸기',
+      `외부 접속 주소를 바꿀까요?https://a.comhttps://b.com· 배치 작업 3개의 신호 주소가 바뀝니다. 예약 작업에 새 주소를 넣어 주세요.${KEPT}`,
+    ],
+    [
+      'another address, no batch jobs',
+      'https://b.com',
+      0,
+      '바꾸기',
+      `외부 접속 주소를 바꿀까요?https://a.comhttps://b.com${KEPT}`,
+    ],
+    [
+      'taking it away',
+      '',
+      3,
+      '비우기',
+      `외부 접속 주소를 비울까요?https://a.com비워 둠· 앞으로 보내는 알림에는 링크를 넣지 않습니다.· 배치 작업 3개의 신호 주소는 관리 화면을 연 주소로 보입니다. 예약 작업에 넣은 주소를 확인해 주세요.${KEPT}`,
+    ],
+    [
+      'taking it away, no batch jobs',
+      '',
+      0,
+      '비우기',
+      `외부 접속 주소를 비울까요?https://a.com비워 둠· 앞으로 보내는 알림에는 링크를 넣지 않습니다.${KEPT}`,
+    ],
+  ])('asks before %s', async (_, next, jobs, action, says) => {
     const container = card('https://a.com', jobs)
     put.mockResolvedValue({ data: {} })
     await type(url(), next)
     await press(button(container, '저장'))
-    expect(box().textContent).toContain(`https://a.com${shown}`)
-    expect(
-      box().textContent?.includes(
-        `배치 작업 ${jobs}개의 신호 주소가 바뀝니다. 예약 작업에 새 주소를 넣어 주세요.`,
-      ),
-    ).toBe(tells)
+    expect(box().textContent).toBe(`${says}취소${action}`)
     await press(button(box(), '취소'))
     expect(put).not.toHaveBeenCalled()
     await press(button(container, '저장'))
-    await press(button(box(), '바꾸기'))
+    await press(button(box(), action))
     expect(put).toHaveBeenCalledWith('/api/settings/external-url', {
       body: { url: next || null },
     })

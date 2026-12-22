@@ -73,9 +73,8 @@ export default async function MonitorPage({
       >
         {data.whose?.other && (
           <ChosenCustomer
-            mobileNote="지금 고른 고객과 다른 고객의 감시 대상입니다."
             name={data.whose.name}
-            note="사이드바에서 고른 고객과 다른 고객의 감시 대상입니다."
+            note="지금 고른 고객과 다른 고객의 감시 대상입니다."
           />
         )}
         <MonitorHeading

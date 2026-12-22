@@ -236,7 +236,7 @@ describe('MonitorPage (SCR-04)', () => {
 })
 
 describe('whose 감시 상세 it is (명세 31:57640)', () => {
-  const OTHER = '사이드바에서 고른 고객과 다른 고객의 감시 대상입니다.'
+  const OTHER = '지금 고른 고객과 다른 고객의 감시 대상입니다.'
   it.each([
     ["the chosen customer's own: nothing", '5', false, false],
     ["another's, from an alert (04-C1)", '1', true, true],

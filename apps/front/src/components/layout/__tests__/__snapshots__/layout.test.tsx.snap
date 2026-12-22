@@ -213,7 +213,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
                 <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within_c_not_lp__c_has_lp__lb_aria-invalid_eq__dq_true_dq__rb__rp__rp_-255 border-0-solid_s_1px_s__dl_strong--255">
                   <input aria-describedby="id-3-message" id="id-3" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
                 </div>
-                <div class="display-0-flex--0 align-items-0-center--255 ">
+                <div class="display-0-flex--0 align-items-0-flex-start--255 ">
                   <span id="id-3-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
                     아이디와 다르게 10자 이상
                   </span>
@@ -339,7 +339,7 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
                 <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within_c_not_lp__c_has_lp__lb_aria-invalid_eq__dq_true_dq__rb__rp__rp_-255 border-0-solid_s_1px_s__dl_strong--255">
                   <input aria-describedby="id-7-message" id="id-7" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
                 </div>
-                <div class="display-0-flex--0 align-items-0-center--255 ">
+                <div class="display-0-flex--0 align-items-0-flex-start--255 ">
                   <span id="id-7-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
                     아이디와 다르게 10자 이상
                   </span>

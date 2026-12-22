@@ -362,20 +362,13 @@ describe('AskCustomer', () => {
 })
 
 describe('ChosenCustomer (05-C1)', () => {
-  it.each([
-    ['the same on a phone', undefined, 'PC 안내'],
-    ['its own on a phone', '휴대폰 안내', '휴대폰 안내'],
-  ])('names the customer and what follows: %s', (_, mobileNote, phone) => {
+  it('names the customer and what follows', () => {
     const { container } = render(
-      <ChosenCustomer
-        mobileNote={mobileNote}
-        name="가나다 복지관"
-        note="PC 안내"
-      />,
+      <ChosenCustomer name="가나다 복지관" note="안내" />,
     )
-    // One of the two notes shows at a time (display by width).
+    // The note in the size of a phone and of a PC, one at a time.
     expect(
       [...container.querySelectorAll('span, p')].map((e) => e.textContent),
-    ).toEqual(['가나다 복지관', 'PC 안내', phone])
+    ).toEqual(['가나다 복지관', '안내', '안내'])
   })
 })

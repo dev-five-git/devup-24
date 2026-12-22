@@ -101,7 +101,7 @@ export function TextField({
         box
       )}
       {message && (
-        <Flex alignItems="center" gap={error ? '4px' : undefined}>
+        <Flex alignItems="flex-start" gap={error ? '4px' : undefined}>
           {error && (
             <Icon bg="$statusDownFg" name="warning-circle-fill" size="16px" />
           )}

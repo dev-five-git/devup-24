@@ -7,7 +7,8 @@ import { Icon } from '@/components/common/Icon'
 import { Modal } from '@/components/common/Modal'
 
 /**
- * 외부 접속 주소 바꾸기 확인 (SCR-13-8 31:37724): the old and the new address and what follows.
+ * 외부 접속 주소 바꾸기 확인 (SCR-13-8 31:37724) and 비우기 확인 (13-8-2 49:49825): the old and the
+ * new address and what follows.
  * The line about batch jobs is only there when there are some.
  */
 export function ChangeAddress({
@@ -26,18 +27,18 @@ export function ChangeAddress({
   onChange: () => void
 }) {
   const notes = [
-    ...(jobs > 0
-      ? [
-          `배치 작업 ${jobs}개의 신호 주소가 바뀝니다. 예약 작업에 새 주소를 넣어 주세요.`,
-        ]
-      : []),
-    '이미 보낸 메일 속 링크는 바뀌지 않습니다.',
-  ]
+    !to && '앞으로 보내는 알림에는 링크를 넣지 않습니다.',
+    jobs > 0 &&
+      (to
+        ? `배치 작업 ${jobs}개의 신호 주소가 바뀝니다. 예약 작업에 새 주소를 넣어 주세요.`
+        : `배치 작업 ${jobs}개의 신호 주소는 관리 화면을 연 주소로 보입니다. 예약 작업에 넣은 주소를 확인해 주세요.`),
+    '이미 보낸 알림 속 링크는 바뀌지 않습니다.',
+  ].filter((note) => note !== false)
   return (
     <Modal
       onClose={onClose}
       open
-      title="외부 접속 주소를 바꿀까요?"
+      title={to ? '외부 접속 주소를 바꿀까요?' : '외부 접속 주소를 비울까요?'}
       titleId="change-address-title"
       width="520px"
     >
@@ -81,7 +82,7 @@ export function ChangeAddress({
           취소
         </Button>
         <Button onClick={onChange} touch>
-          바꾸기
+          {to ? '바꾸기' : '비우기'}
         </Button>
       </Flex>
     </Modal>
