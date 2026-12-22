@@ -99,6 +99,12 @@ apps/front/src/
   When a second page needs it, move it to `common/` or to a shared group: a page
   never imports from another page's folder.
 - Tests of components sit beside them in `__tests__/`.
+- **The favicon is the Devup24 app icon**, never the one the template came with (the
+  Vercel triangle). `apps/front/src/app/favicon.ico` and `apps/admin/public/favicon.ico`
+  are copies of `packaging/windows/devup24.ico`: when the icon changes, change all
+  three. `app-files.test.ts` fails otherwise. No sample file of the template
+  (`next.svg`, `vercel.svg`, ...) stays in `public/`. After a deploy, look at the
+  browser tab of the real address: a 200 for `/favicon.ico` does not say which icon it is.
 
 - One component per file. `export default` **only** in `page.tsx`.
 - Page components get a descriptive name ending in `Page` (`HomePage`, not

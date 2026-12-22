@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 import { describe, expect, it } from 'bun:test'
@@ -10,6 +10,16 @@ const RESERVED = [
   /^(icon|apple-icon|opengraph-image|twitter-image)\.(tsx|png|jpg|svg|ico)$/,
   /^favicon\.ico$/,
 ]
+
+const ROOT = join(import.meta.dir, '../../../..')
+
+// The template ships the Vercel triangle: the browser tab has to show our own icon.
+describe('the favicon is the Devup24 app icon', () => {
+  const icon = readFileSync(join(ROOT, 'packaging/windows/devup24.ico'))
+  it.each(['apps/front/src/app', 'apps/admin/public'])('%s', (dir) => {
+    expect(readFileSync(join(ROOT, dir, 'favicon.ico')).equals(icon)).toBe(true)
+  })
+})
 
 describe('app/ holds only the files Next.js reserves', () => {
   it.each(['front', 'admin'])('apps/%s', (app) => {
