@@ -1,7 +1,7 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { ListCard } from '@/components/common/ListCard'
 import { ResultMark } from '@/components/common/ResultMark'
 import { duration } from '@/lib/format'

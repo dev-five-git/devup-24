@@ -1,10 +1,10 @@
 import { Box, Center, Flex } from '@devup-ui/react'
 import Form from 'next/form'
-import Link from 'next/link'
 
 import { AutoSubmit } from '@/components/common/AutoSubmit'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { Select } from '@/components/common/Select'
 import { AddForCustomer } from '@/components/pages/home/AddForCustomer'
 import type { Customer } from '@/lib/customer'

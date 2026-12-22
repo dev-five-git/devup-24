@@ -1,8 +1,8 @@
 'use client'
 
 import { Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
+import { Link } from '@/components/common/Link'
 import { Modal } from '@/components/common/Modal'
 
 /** [연결된 감시] (SCR-07, the 02-6 window frame): the monitors alerting through a channel. */

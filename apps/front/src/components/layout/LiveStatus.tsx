@@ -13,11 +13,17 @@ import { DISCONNECTED, LiveContext, RECONNECTED } from './live-context'
 export const RETRY_MS = 30_000
 /** Several checks finishing together cause one refresh. */
 export const REFRESH_DELAY_MS = 1000
+/** How long a click or a save may take to open the next page; a refresh waits no longer. */
+export const MOVE_MS = 4000
+const LOOK_AGAIN_MS = 100
 
 /**
  * Keeps the signed-in screens live (SCR-03 화면 설명 12: 5초 안에 반영): listens to the API's
  * server-sent "check" events and re-renders the server components; on a dropped connection
  * LiveBadge and ConnectionBanner show SCR-03-7 and it retries every 30 seconds.
+ *
+ * A refresh takes the place of a move still on its way (vinext 1.0 to 1.4): the link pressed does
+ * not open, and a form that was saved comes back empty. So it waits for the address to change.
  * 마지막 갱신 moves only when the screen's data is refreshed, never on a failed attempt.
  */
 export function LiveStatus({
@@ -64,12 +70,33 @@ export function LiveStatus({
     const source = new EventSource(withBase('/api/stream'))
     let refresh: ReturnType<typeof setTimeout> | undefined
     let retry: ReturnType<typeof setTimeout> | undefined
-    source.onopen = () => opened()
-    source.addEventListener('check', () => {
-      refresh ??= setTimeout(() => {
+    // The address when something that may open another page was pressed or sent.
+    let leaving: string | undefined
+    let stayed: ReturnType<typeof setTimeout> | undefined
+    function mayLeave(event: Event) {
+      const { target, type } = event
+      if (type === 'click' && !(target as Element).closest('a, button')) return
+      leaving = window.location.href
+      clearTimeout(stayed)
+      stayed = setTimeout(() => {
+        leaving = undefined
+      }, MOVE_MS)
+    }
+    document.addEventListener('click', mayLeave, true)
+    document.addEventListener('submit', mayLeave, true)
+    function refreshIn(delay: number, patience: number) {
+      refresh = setTimeout(() => {
+        if (patience > 0 && leaving === window.location.href) {
+          refreshIn(LOOK_AGAIN_MS, patience - LOOK_AGAIN_MS)
+          return
+        }
         refresh = undefined
         refreshPage()
-      }, REFRESH_DELAY_MS)
+      }, delay)
+    }
+    source.onopen = () => opened()
+    source.addEventListener('check', () => {
+      if (refresh === undefined) refreshIn(REFRESH_DELAY_MS, MOVE_MS)
     })
     source.onerror = () => {
       source.close()
@@ -81,6 +108,9 @@ export function LiveStatus({
     }
     return () => {
       source.close()
+      document.removeEventListener('click', mayLeave, true)
+      document.removeEventListener('submit', mayLeave, true)
+      clearTimeout(stayed)
       clearTimeout(refresh)
       clearTimeout(retry)
     }

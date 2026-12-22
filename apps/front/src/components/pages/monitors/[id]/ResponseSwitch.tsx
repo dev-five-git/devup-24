@@ -1,10 +1,10 @@
 'use client'
 
 import { Center, Flex, Text } from '@devup-ui/react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type MouseEvent, type ReactNode, useTransition } from 'react'
 
+import { Link } from '@/components/common/Link'
 import { withoutBase } from '@/lib/base-path'
 
 import { ChartPanel } from './ChartPanel'

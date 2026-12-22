@@ -1,6 +1,7 @@
 import { Center, Text } from '@devup-ui/react'
-import Link from 'next/link'
 import type { ComponentProps } from 'react'
+
+import { Link } from '@/components/common/Link'
 
 import { Icon, type IconName } from './Icon'
 

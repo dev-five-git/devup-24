@@ -1,7 +1,7 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { Link } from '@/components/common/Link'
 import { Owner } from '@/components/customers/Owner'
 
 export interface ListCardProps {

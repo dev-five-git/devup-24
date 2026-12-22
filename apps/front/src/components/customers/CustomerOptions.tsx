@@ -1,12 +1,12 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { chooseCustomer } from '@/actions/customers'
 import { Icon } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { type Customer, findCustomers } from '@/lib/customer'
 
 import { CustomerOption } from './CustomerOption'

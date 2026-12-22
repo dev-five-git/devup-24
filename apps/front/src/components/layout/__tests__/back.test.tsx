@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
-import Link from 'next/link'
 
+import { Link } from '@/components/common/Link'
 import { ListMemory } from '@/components/pages/home/ListMemory'
 
 import { BackToList } from '../BackToList'

@@ -1,7 +1,7 @@
 import { Box, Center, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
 import { CLOSED_BY_PAUSE } from '@/lib/incident-text'

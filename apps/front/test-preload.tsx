@@ -43,12 +43,13 @@ mock.module('next/navigation', () => ({
 // Loaded now, so the names are fixed before a test file's own mock.
 await import('next/navigation')
 
-type LinkProps = ComponentProps<'a'> & { scroll?: boolean }
+type LinkProps = ComponentProps<'a'> & { prefetch?: boolean; scroll?: boolean }
 mock.module('next/link', () => ({
-  // scroll is next/link's own option, not an attribute of the anchor.
+  // scroll and prefetch are its own options, not attributes of the anchor.
   default: ({ children, ...props }: LinkProps) => {
     const anchor: LinkProps = { ...props }
     delete anchor.scroll
+    delete anchor.prefetch
     return <a {...anchor}>{children}</a>
   },
 }))
