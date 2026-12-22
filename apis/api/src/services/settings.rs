@@ -5,7 +5,7 @@ use sea_orm::{ActiveModelTrait, ConnectionTrait, DbErr, EntityTrait, Set};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use vespera::Schema;
 
-use crate::models::app_setting;
+use crate::models::{app_setting, customer};
 
 pub const SMTP_KEY: &str = "smtp";
 pub const RETENTION_KEY: &str = "retention";
@@ -77,6 +77,23 @@ pub fn external_origin(input: &str) -> Result<String, BadExternalUrl> {
         return Err(BadExternalUrl::Path);
     }
     Ok(url.origin().ascii_serialization())
+}
+
+/// The customer's time zone, else the install's (FR-044).
+pub async fn timezone_of<C: ConnectionTrait>(
+    db: &C,
+    customer_id: Option<i32>,
+) -> Result<String, DbErr> {
+    if let Some(id) = customer_id
+        && let Some(own) = customer::Entity::find_by_id(id)
+            .one(db)
+            .await?
+            .and_then(|c| c.timezone)
+    {
+        return Ok(own);
+    }
+    let general: Option<General> = get(db, GENERAL_KEY).await?;
+    Ok(general.unwrap_or_default().timezone)
 }
 
 pub async fn external_url<C: ConnectionTrait>(db: &C) -> Result<Option<String>, DbErr> {
