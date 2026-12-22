@@ -171,7 +171,7 @@ pub async fn list(
                 .all(&state.db)
                 .await?
                 .iter()
-                .map(|m| public_state(&m.status))
+                .map(public_state)
                 .collect()
         };
         let active_notice_count = status_notice::Entity::find()

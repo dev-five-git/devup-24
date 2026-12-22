@@ -1,7 +1,7 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import Form from 'next/form'
 
 import { AutoSubmit } from '@/components/common/AutoSubmit'
+import { Form } from '@/components/common/Form'
 import { Icon } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { TableScroll } from '@/components/common/TableScroll'

@@ -82,6 +82,20 @@ pub fn describe(error: &str) -> Failure {
             CHECK_URL,
         );
     }
+    if error.contains(super::WEBHOOK_LOST) {
+        return failure(
+            "저장한 주소를 읽지 못함",
+            "저장한 웹훅 주소를 읽지 못했습니다",
+            "열쇠 파일(secret.key)이 바뀌었습니다. 웹훅 주소를 다시 넣어 주세요.",
+        );
+    }
+    if error.contains(super::PASSWORD_LOST) {
+        return failure(
+            "저장한 비밀번호를 읽지 못함",
+            "저장한 메일 비밀번호를 읽지 못했습니다",
+            "열쇠 파일(secret.key)이 바뀌었습니다. 설정에서 메일 비밀번호를 다시 넣어 주세요.",
+        );
+    }
     if error.contains("메일 서버(SMTP)가 설정되지 않았습니다") {
         return failure(
             "메일 서버 없음",

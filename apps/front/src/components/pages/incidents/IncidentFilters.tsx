@@ -1,7 +1,7 @@
 import { Box, Text } from '@devup-ui/react'
-import Form from 'next/form'
 
 import { AutoSubmit } from '@/components/common/AutoSubmit'
+import { Form } from '@/components/common/Form'
 import { Select } from '@/components/common/Select'
 import {
   INCIDENT_PERIODS,

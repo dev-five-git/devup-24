@@ -12,19 +12,18 @@ import { act, fireEvent, render } from 'bun-test-env-dom'
 
 const push = mock()
 const replace = mock()
-const redirect = mock()
 let pathname = '/monitors/7'
 mock.module('@/lib/api', () => ({ serverApi: async () => ({}) }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
   notFound: mock(),
-  redirect,
+  redirect: mock(),
   usePathname: () => pathname,
   useRouter: () => ({ push, refresh: mock(), replace }),
   useSearchParams: () => new URLSearchParams(),
 }))
 
-const { cookieJar } = await import('../../../../test-preload')
+const { cookieJar, leftFor } = await import('../../../../test-preload')
 const { ADMIN_MENU_ID } = await import('@/components/layout/menu')
 const { AddForCustomer } =
   await import('@/components/pages/home/AddForCustomer')
@@ -58,8 +57,7 @@ beforeAll(() => {
 })
 beforeEach(() => {
   pathname = '/monitors/7'
-  for (const m of [push, replace, redirect, hidePopover, cookieJar.set])
-    m.mockReset()
+  for (const m of [push, replace, hidePopover, cookieJar.set]) m.mockReset()
   opened = spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(
     function (this: HTMLDialogElement) {
       this.setAttribute('open', '')
@@ -142,7 +140,7 @@ describe('CustomerSwitch (03-5)', () => {
         path: '/',
         sameSite: 'lax',
       })
-      expect(redirect).toHaveBeenCalledWith(to)
+      expect(leftFor()).toBe(to)
     },
   )
 
@@ -152,7 +150,7 @@ describe('CustomerSwitch (03-5)', () => {
       <CustomerSwitch current={three[0]} customers={three} />,
     )
     await press(option(container.querySelector('section')!, '라마바'))
-    expect(redirect).toHaveBeenCalledWith('/incidents')
+    expect(leftFor()).toBe('/incidents')
   })
 
   it.each([
@@ -164,7 +162,7 @@ describe('CustomerSwitch (03-5)', () => {
     )
     await press(option(container.querySelector('section')!, name))
     expect(hidePopover).toHaveBeenCalledTimes(1)
-    expect(redirect).not.toHaveBeenCalled()
+    expect(leftFor()).toBeUndefined()
   })
 
   it.each([

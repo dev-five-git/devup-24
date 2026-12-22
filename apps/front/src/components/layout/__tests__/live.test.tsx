@@ -4,14 +4,11 @@ import {
   describe,
   expect,
   it,
-  jest,
   mock,
   setSystemTime,
   spyOn,
 } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
-
-import { Link } from '@/components/common/Link'
 
 import { FakeEventSource } from '../../../../test-preload'
 
@@ -26,8 +23,7 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({ refresh }),
 }))
 
-const { LiveStatus, MOVE_MS, REFRESH_DELAY_MS, RETRY_MS } =
-  await import('../LiveStatus')
+const { LiveStatus, REFRESH_DELAY_MS, RETRY_MS } = await import('../LiveStatus')
 const { LiveBadge } = await import('../LiveBadge')
 const { ConnectionBanner } = await import('../ConnectionBanner')
 
@@ -90,74 +86,24 @@ describe('LiveStatus', () => {
     expect(refresh).toHaveBeenCalledTimes(1)
   })
 
-  describe('while a page may be on its way', () => {
-    beforeEach(() => {
-      jest.useFakeTimers()
+  it('closes the stream of a page left behind, and goes on when it is back', () => {
+    screen()
+    const first = latest()
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'))
     })
-    afterEach(() => {
-      jest.useRealTimers()
-    })
-
-    function pressed(press: (root: HTMLElement) => void) {
-      const { container } = render(
-        <LiveStatus timezone="Asia/Seoul">
-          <Link href="/settings" onClick={(e) => e.preventDefault()}>
-            설정
-          </Link>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <button type="submit">저장</button>
-          </form>
-          <p>글</p>
-        </LiveStatus>,
-      )
-      act(() => latest().emit('check'))
-      jest.advanceTimersByTime(REFRESH_DELAY_MS - 1)
-      press(container)
-    }
-    let moves = 0
-    const get = (root: HTMLElement, name: string) =>
-      root.querySelector(name) as HTMLElement
-
-    it.each([
-      ['a link', (root: HTMLElement) => fireEvent.click(get(root, 'a'))],
-      ['a button', (root: HTMLElement) => fireEvent.click(get(root, 'button'))],
-      ['a form', (root: HTMLElement) => fireEvent.submit(get(root, 'form'))],
-    ])('waits for the page %s opens', (_, press) => {
-      pressed(press)
-      jest.advanceTimersByTime(1000)
-      expect(refresh).not.toHaveBeenCalled()
-      // about:blank here has no path to change.
-      window.location.hash = `opened-${moves++}`
-      jest.advanceTimersByTime(100)
-      expect(refresh).toHaveBeenCalledTimes(1)
-    })
-
-    it('waits four seconds at most, however often it is pressed', () => {
-      pressed((root) => {
-        for (let i = 0; i < 4; i++) {
-          fireEvent.click(get(root, 'button'))
-          jest.advanceTimersByTime(MOVE_MS / 4)
-          expect(refresh).not.toHaveBeenCalled()
-        }
+    expect(first.closed).toBe(true)
+    const shown = (persisted: boolean) =>
+      act(() => {
+        window.dispatchEvent(
+          Object.assign(new Event('pageshow'), { persisted }),
+        )
       })
-      jest.advanceTimersByTime(100)
-      expect(refresh).toHaveBeenCalledTimes(1)
-    })
-
-    it('does not wait for a button pressed long before', () => {
-      pressed((root) => fireEvent.click(get(root, 'button')))
-      jest.advanceTimersByTime(MOVE_MS + 100)
-      expect(refresh).toHaveBeenCalledTimes(1)
-      act(() => latest().emit('check'))
-      jest.advanceTimersByTime(REFRESH_DELAY_MS)
-      expect(refresh).toHaveBeenCalledTimes(2)
-    })
-
-    it('does not wait for a press that opens nothing', () => {
-      pressed((root) => fireEvent.click(get(root, 'p')))
-      jest.advanceTimersByTime(1)
-      expect(refresh).toHaveBeenCalledTimes(1)
-    })
+    shown(false)
+    expect(FakeEventSource.instances).toHaveLength(1)
+    shown(true)
+    expect(FakeEventSource.instances).toHaveLength(2)
+    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it('shows SCR-03-7 when the stream drops, keeps 마지막 갱신 through failed retries', () => {

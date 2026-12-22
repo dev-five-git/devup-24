@@ -15,6 +15,8 @@ use vespera::axum::{Extension, Json};
 
 use crate::auth::CurrentAdmin;
 use crate::models::admin_session;
+use crate::routes::api::channels::webhook_lost;
+use crate::services::headers::{self, LostHeaders};
 use crate::services::settings;
 use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KEY, UpdateCheck};
 
@@ -22,7 +24,7 @@ use crate::engine::check::FAILED;
 use crate::engine::probe;
 use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel::{self, NotificationKind};
-use crate::models::{monitor, notification_log};
+use crate::models::{customer, monitor, notification_log};
 use crate::notify::FINAL_ATTEMPT;
 use crate::utils::AppState;
 
@@ -33,6 +35,31 @@ pub struct SystemWarnings {
     pub probe: Option<ProbeWarning>,
     /// 알림 N건을 보내지 못했습니다 (orange): null when every alert got through.
     pub delivery: Option<DeliveryWarning>,
+    /// Stored secrets that cannot be read any more (orange, of every customer): null when all can.
+    pub secrets: Option<SecretsWarning>,
+}
+
+/// The key file is not the one they were stored with: until they are typed again, or the file is
+/// put back and the server restarted, these are not checked and do not alert.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct SecretsWarning {
+    /// Not checked now; the paused ones will not be once resumed.
+    pub monitors: Vec<LostSecret>,
+    /// Slack and 잔디, whose webhook it is.
+    pub channels: Vec<LostSecret>,
+    /// The mail server's password.
+    pub mail: bool,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct LostSecret {
+    pub id: i32,
+    pub customer_name: String,
+    pub name: String,
+    /// Monitors: which of its headers.
+    pub lost: Option<LostHeaders>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -196,6 +223,53 @@ pub async fn warnings(State(state): State<AppState>) -> ApiResult<SystemWarnings
     Ok(Json(SystemWarnings {
         probe: probe_warning(&state).await?,
         delivery: delivery_warning(&state).await?,
+        secrets: secrets_warning(&state).await?,
+    }))
+}
+
+async fn secrets_warning(state: &AppState) -> Result<Option<SecretsWarning>, ApiError> {
+    let customers: HashMap<i32, String> = customer::Entity::find()
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .map(|c| (c.id, c.name))
+        .collect();
+    let whose = |id: i32| customers.get(&id).cloned().unwrap_or_default();
+    let monitors: Vec<LostSecret> = monitor::Entity::find()
+        .order_by_asc(monitor::Column::Name)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .filter_map(|m| {
+            Some(LostSecret {
+                lost: Some(headers::lost(m.request_headers.as_ref())?),
+                id: m.id,
+                customer_name: whose(m.customer_id),
+                name: m.name,
+            })
+        })
+        .collect();
+    let channels: Vec<LostSecret> = notification_channel::Entity::find()
+        .order_by_asc(notification_channel::Column::Name)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .filter(webhook_lost)
+        .map(|c| LostSecret {
+            id: c.id,
+            customer_name: whose(c.customer_id),
+            name: c.name,
+            lost: None,
+        })
+        .collect();
+    let mail = settings::smtp(&state.db)
+        .await?
+        .is_some_and(|s| s.password_lost);
+    let all_read = monitors.is_empty() && channels.is_empty() && !mail;
+    Ok((!all_read).then_some(SecretsWarning {
+        monitors,
+        channels,
+        mail,
     }))
 }
 

@@ -20,9 +20,9 @@ use crate::models::status_notice::NoticeState;
 use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::day_counts::DayCounts;
-use crate::services::settings;
 use crate::services::stats::{Span, outages_on};
 use crate::services::summaries::{Counts, DayCount};
+use crate::services::{headers, settings};
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
@@ -44,6 +44,8 @@ pub enum PublicState {
     Degraded,
     Outage,
     Maintenance,
+    /// 감시 중지: paused, or its checks are stopped (the page does not say which).
+    Unwatched,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -109,20 +111,27 @@ pub struct PublicStatusPage {
     pub past_notices: Vec<PublicNotice>,
 }
 
-pub fn public_state(s: &MonitorStatus) -> PublicState {
-    match s {
+pub fn public_state(m: &monitor::Model) -> PublicState {
+    if headers::stops_checks(m) {
+        return PublicState::Unwatched;
+    }
+    match m.status {
         MonitorStatus::Down => PublicState::Outage,
         MonitorStatus::Maintenance => PublicState::Maintenance,
         // "확인 중" has not been confirmed as an outage and sends no alert yet.
-        MonitorStatus::Up | MonitorStatus::Pending | MonitorStatus::Paused => {
-            PublicState::Operational
-        }
+        MonitorStatus::Up | MonitorStatus::Pending => PublicState::Operational,
+        MonitorStatus::Paused => PublicState::Unwatched,
     }
 }
 
+/// Of the services watched now; 감시 중지 when there are services and none of them is.
 pub fn overall(states: &[PublicState]) -> PublicState {
-    let down = states.iter().filter(|s| **s == PublicState::Outage).count();
-    if down > 0 && down == states.len() {
+    let count = |state| states.iter().filter(|s| **s == state).count();
+    let down = count(PublicState::Outage);
+    let watched = states.len() - count(PublicState::Unwatched);
+    if watched == 0 && !states.is_empty() {
+        PublicState::Unwatched
+    } else if down > 0 && down == watched {
         PublicState::Outage
     } else if down > 0 {
         PublicState::Degraded
@@ -243,7 +252,7 @@ pub async fn histories<C: ConnectionTrait>(
             (
                 m.id,
                 ServiceHistory {
-                    state: public_state(&m.status),
+                    state: public_state(m),
                     uptime90d,
                     days,
                 },
@@ -417,23 +426,50 @@ pub async fn file(
 mod tests {
     use super::*;
 
-    #[test]
-    fn overall_state_summarises_monitors() {
-        use PublicState::*;
-        assert_eq!(overall(&[]), Operational);
-        assert_eq!(overall(&[Operational, Operational]), Operational);
-        assert_eq!(overall(&[Operational, Outage]), Degraded);
-        assert_eq!(overall(&[Outage, Outage]), Outage);
-        assert_eq!(overall(&[Operational, Maintenance]), Maintenance);
+    use PublicState::*;
+
+    #[rstest::rstest]
+    #[case::no_service(&[], Operational)]
+    #[case::all_fine(&[Operational, Operational], Operational)]
+    #[case::one_down(&[Operational, Outage], Degraded)]
+    #[case::all_down(&[Outage, Outage], Outage)]
+    #[case::maintenance(&[Operational, Maintenance], Maintenance)]
+    // 감시 중지 does not count: the page says what is known of the others.
+    #[case::fine_but_one_unwatched(&[Operational, Unwatched], Operational)]
+    #[case::down_and_unwatched(&[Outage, Unwatched], Outage)]
+    #[case::some_down_and_unwatched(&[Operational, Outage, Unwatched], Degraded)]
+    #[case::none_watched(&[Unwatched, Unwatched], Unwatched)]
+    fn overall_state_summarises_monitors(
+        #[case] states: &[PublicState],
+        #[case] whole: PublicState,
+    ) {
+        assert_eq!(overall(states), whole);
     }
 
-    #[test]
-    fn pending_is_not_shown_as_outage() {
-        assert_eq!(
-            public_state(&MonitorStatus::Pending),
-            PublicState::Operational
-        );
-        assert_eq!(public_state(&MonitorStatus::Down), PublicState::Outage);
+    #[rstest::rstest]
+    #[case::up(MonitorStatus::Up, false, Operational)]
+    #[case::not_yet_an_outage(MonitorStatus::Pending, false, Operational)]
+    #[case::down(MonitorStatus::Down, false, Outage)]
+    #[case::maintenance(MonitorStatus::Maintenance, false, Maintenance)]
+    #[case::paused(MonitorStatus::Paused, false, Unwatched)]
+    // Nobody looks at it now, whatever it last was.
+    #[case::token_lost(MonitorStatus::Up, true, Unwatched)]
+    #[case::token_lost_while_down(MonitorStatus::Down, true, Unwatched)]
+    #[tokio::test]
+    async fn a_service_shows_what_is_known_of_it(
+        #[case] status: MonitorStatus,
+        #[case] token_lost: bool,
+        #[case] shown: PublicState,
+    ) {
+        use crate::services::summaries::testing;
+        let m = testing::monitor(&testing::db().await).await;
+        let m = monitor::Model {
+            status,
+            request_headers: token_lost
+                .then(|| serde_json::json!({ "Authorization": "enc:v1:AAAA" })),
+            ..m
+        };
+        assert_eq!(public_state(&m), shown);
     }
 
     #[test]

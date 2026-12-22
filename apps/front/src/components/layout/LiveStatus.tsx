@@ -1,29 +1,32 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react'
 
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { withBase } from '@/lib/base-path'
 import { eventTime } from '@/lib/timezone'
+import { MoveContext } from '@/lib/useMove'
 
 import { DISCONNECTED, LiveContext, RECONNECTED } from './live-context'
+import { useSureMove } from './useSureMove'
 
 /** SCR-03-7: "30초마다 저절로 다시 연결합니다". */
 export const RETRY_MS = 30_000
 /** Several checks finishing together cause one refresh. */
 export const REFRESH_DELAY_MS = 1000
-/** How long a click or a save may take to open the next page; a refresh waits no longer. */
-export const MOVE_MS = 4000
-const LOOK_AGAIN_MS = 100
 
 /**
  * Keeps the signed-in screens live (SCR-03 화면 설명 12: 5초 안에 반영): listens to the API's
  * server-sent "check" events and re-renders the server components; on a dropped connection
  * LiveBadge and ConnectionBanner show SCR-03-7 and it retries every 30 seconds.
- *
- * A refresh takes the place of a move still on its way (vinext 1.0 to 1.4): the link pressed does
- * not open, and a form that was saved comes back empty. So it waits for the address to change.
+ * While a page is being opened the refresh waits for it: it would take its place (useSureMove).
  * 마지막 갱신 moves only when the screen's data is refreshed, never on a failed attempt.
  */
 export function LiveStatus({
@@ -45,11 +48,21 @@ export function LiveStatus({
     eventTime(new Date().toISOString(), timezone, new Date()),
   )
   const [attempt, setAttempt] = useState(0)
+  const missed = useRef(false)
+  const { move, moving } = useSureMove(() => {
+    if (!missed.current) return
+    missed.current = false
+    refresh()
+  })
 
-  // Effect events read the latest state without reopening the stream.
-  const refreshPage = useEffectEvent(() => {
+  function refresh() {
     router.refresh()
     setLastUpdate(eventTime(new Date().toISOString(), timezone, new Date()))
+  }
+  // Effect events read the latest state without reopening the stream.
+  const refreshPage = useEffectEvent(() => {
+    if (moving) missed.current = true
+    else refresh()
   })
   const opened = useEffectEvent(() => {
     setConnecting(false)
@@ -68,35 +81,14 @@ export function LiveStatus({
 
   useEffect(() => {
     const source = new EventSource(withBase('/api/stream'))
-    let refresh: ReturnType<typeof setTimeout> | undefined
+    let soon: ReturnType<typeof setTimeout> | undefined
     let retry: ReturnType<typeof setTimeout> | undefined
-    // The address when something that may open another page was pressed or sent.
-    let leaving: string | undefined
-    let stayed: ReturnType<typeof setTimeout> | undefined
-    function mayLeave(event: Event) {
-      const { target, type } = event
-      if (type === 'click' && !(target as Element).closest('a, button')) return
-      leaving = window.location.href
-      clearTimeout(stayed)
-      stayed = setTimeout(() => {
-        leaving = undefined
-      }, MOVE_MS)
-    }
-    document.addEventListener('click', mayLeave, true)
-    document.addEventListener('submit', mayLeave, true)
-    function refreshIn(delay: number, patience: number) {
-      refresh = setTimeout(() => {
-        if (patience > 0 && leaving === window.location.href) {
-          refreshIn(LOOK_AGAIN_MS, patience - LOOK_AGAIN_MS)
-          return
-        }
-        refresh = undefined
-        refreshPage()
-      }, delay)
-    }
     source.onopen = () => opened()
     source.addEventListener('check', () => {
-      if (refresh === undefined) refreshIn(REFRESH_DELAY_MS, MOVE_MS)
+      soon ??= setTimeout(() => {
+        soon = undefined
+        refreshPage()
+      }, REFRESH_DELAY_MS)
     })
     source.onerror = () => {
       source.close()
@@ -106,12 +98,23 @@ export function LiveStatus({
         setAttempt((n) => n + 1)
       }, RETRY_MS)
     }
-    return () => {
+    // A page left behind may be kept for Back, and its stream with it: a few of them use up the
+    // browser's six connections to the server.
+    function leave() {
       source.close()
-      document.removeEventListener('click', mayLeave, true)
-      document.removeEventListener('submit', mayLeave, true)
-      clearTimeout(stayed)
-      clearTimeout(refresh)
+    }
+    function back(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      setAttempt((n) => n + 1)
+      refreshPage()
+    }
+    window.addEventListener('pagehide', leave)
+    window.addEventListener('pageshow', back)
+    return () => {
+      window.removeEventListener('pagehide', leave)
+      window.removeEventListener('pageshow', back)
+      source.close()
+      clearTimeout(soon)
       clearTimeout(retry)
     }
   }, [attempt])
@@ -125,7 +128,7 @@ export function LiveStatus({
     <LiveContext value={{ connecting, lastUpdate, online, reconnect }}>
       {/* Before the page: after it, its 1px would make a page that just fits scroll. */}
       <VisuallyHidden as="output">{announcement}</VisuallyHidden>
-      {children}
+      <MoveContext value={move}>{children}</MoveContext>
     </LiveContext>
   )
 }

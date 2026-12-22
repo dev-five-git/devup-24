@@ -374,6 +374,51 @@ describe('loaders', () => {
   })
 })
 
+describe('확인 멈춤 (SCR-04-8)', () => {
+  const stopped = {
+    ...detail,
+    checksStopped: true,
+    lost: { auth: 'bearer', headers: [] },
+  }
+  it.each([
+    ['no outage', { openIncident: null }, false, ' 마지막 확인 14:13'],
+    ['no check yet', { lastCheckedAt: null }, false, '지금 응답 시간'],
+    [
+      'an outage going on',
+      {
+        openIncident: {
+          cause: '응답 코드 503',
+          id: 3,
+          startedAt: '2026-12-21T05:02:00Z',
+        },
+      },
+      true,
+      ' 마지막 확인 14:13',
+    ],
+  ])(
+    'says why and leads to the token, with %s',
+    async (_, now, outage, then) => {
+      serve(api({ '/api/monitors/{id}': { ...stopped, ...now } }))
+      const { container } = render(
+        await MonitorPage({ params: Promise.resolve({ id: '4' }) }),
+      )
+      const text = container.textContent ?? ''
+      expect(text).toContain('Braillify Studio확인 멈춤')
+      expect(text).toContain(
+        '저장한 토큰을 읽지 못해 확인을 멈췄습니다열쇠 파일(secret.key)이 바뀌었습니다. 토큰을 다시 넣으면 바로 확인합니다.',
+      )
+      expect(
+        container.querySelector('a[href="/monitors/4/edit?focus=secret"]')
+          ?.textContent,
+      ).toBe('토큰 다시 넣기')
+      expect(text.split('바로 확인합니다.')[1]).toContain(then)
+      expect(text.includes(' 마지막 확인')).toBe(then.startsWith(' '))
+      expect(text.includes('이 장애 보기')).toBe(outage)
+      expect(text).toContain('지금 응답 시간-')
+    },
+  )
+})
+
 describe('monitor actions', () => {
   const form = (fields: Record<string, string>) => {
     const data = new FormData()
@@ -449,14 +494,12 @@ describe('monitor actions', () => {
   })
 
   it('deletes and goes to the dashboard with 삭제했습니다', async () => {
-    await expect(deleteMonitor(form({ id: '4' }))).rejects.toThrow(
-      'redirect:/?deleted=1',
-    )
+    expect(await deleteMonitor(form({ id: '4' }))).toEqual({
+      to: '/?deleted=1',
+    })
     expect(del).toHaveBeenCalledWith('/api/monitors/{id}', {
       params: { id: 4 },
     })
-    // The layout (sidebar 장애 이력 count) is drawn again too.
-    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
   })
 
   it('makes a new push address, then refreshes (04-3)', async () => {

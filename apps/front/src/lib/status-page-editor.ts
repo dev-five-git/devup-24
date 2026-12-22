@@ -1,5 +1,6 @@
+import type { PageState } from '@/lib/page-state'
 import type { PublicDay, PublicNotice, PublicPage } from '@/lib/public-status'
-import { type PageState, slugError } from '@/lib/status-pages'
+import { slugError } from '@/lib/status-pages'
 
 /** One shown service in the editor (08-2 보여 줄 서비스). */
 export interface EditorItem {
@@ -160,7 +161,9 @@ export function editorErrors(state: EditorState): EditorErrors {
 }
 
 /** 지금 상태 of a page from its services, as the API decides it (public.rs overall). */
-export function overallOf(states: PageState[]): PageState {
+export function overallOf(all: PageState[]): PageState {
+  const states = all.filter((s) => s !== 'unwatched')
+  if (all.length > 0 && states.length === 0) return 'unwatched'
   const down = states.filter((s) => s === 'outage').length
   if (down > 0 && down === states.length) return 'outage'
   if (down > 0) return 'degraded'

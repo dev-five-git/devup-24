@@ -37,7 +37,7 @@ use crate::routes::api::monitors::{self, MonitorInput};
 use crate::routes::api::notices::{self, NoticeUpdateInput};
 use crate::routes::api::setup::DEFAULT_CUSTOMER_NAME;
 use crate::routes::api::status_pages::{self, NoticeInput, PageMonitor, StatusPageInput};
-use crate::services::settings::{self, GENERAL_KEY, General, SMTP_KEY, SmtpSecurity, SmtpSettings};
+use crate::services::settings::{self, GENERAL_KEY, General, SmtpSecurity, SmtpSettings};
 use crate::utils::AppState;
 
 pub const USERNAME: &str = "admin";
@@ -170,6 +170,7 @@ fn examples(customer_id: i32, c: &Channels) -> Vec<Example> {
         accepted_status_codes: None,
         max_redirects: None,
         request_headers: None,
+        saved_id: None,
         request_body: None,
         ignore_tls_errors: false,
         cert_expiry_alert_days: None,
@@ -689,8 +690,9 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
         username: Some("alerts".to_string()),
         password: Some("demo-only".to_string()),
         from: "Devup24 <alerts@example.com>".to_string(),
+        password_lost: false,
     };
-    settings::put(db, SMTP_KEY, &smtp).await?;
+    settings::put_smtp(db, &smtp).await?;
 
     let channel = async |name: &str, kind, webhook: Option<&str>, email_to: &[&str]| {
         let input = ChannelInput {

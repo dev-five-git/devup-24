@@ -1,6 +1,6 @@
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};
 use std::env;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// The 체험판's database (--features demo): made at every start, gone with the process, so it
 /// can never touch a real install's data.
@@ -9,6 +9,8 @@ pub const IN_MEMORY: &str = "sqlite::memory:";
 #[derive(Clone)]
 pub struct Config {
     pub database_url: String,
+    /// Where the SQLite file and the key of the stored secrets are.
+    pub data_dir: PathBuf,
     pub port: u16,
     /// 0.0.0.0, or 127.0.0.1 in an installed copy where only its own screens call the API.
     pub listen: [u8; 4],
@@ -22,22 +24,26 @@ impl Config {
     pub fn from_env(bundled: Option<(&Path, u16)>) -> Self {
         // SQLite in DEVUP24_DATA_DIR (default ./data, or data/ beside an installed binary)
         // unless DATABASE_URL points elsewhere.
+        let data_dir = env::var("DEVUP24_DATA_DIR").map_or_else(
+            |_| match bundled {
+                Some((data, _)) => data.to_path_buf(),
+                None => PathBuf::from("./data"),
+            },
+            PathBuf::from,
+        );
         let database_url = if cfg!(feature = "demo") {
             IN_MEMORY.to_string()
         } else {
             env::var("DATABASE_URL").unwrap_or_else(|_| {
-                let dir = env::var("DEVUP24_DATA_DIR").unwrap_or_else(|_| match bundled {
-                    Some((data, _)) => data.display().to_string(),
-                    None => "./data".to_string(),
-                });
-                std::fs::create_dir_all(&dir).expect("data directory must be writable");
-                format!("sqlite:{dir}/devup24.db?mode=rwc")
+                std::fs::create_dir_all(&data_dir).expect("data directory must be writable");
+                format!("sqlite:{}/devup24.db?mode=rwc", data_dir.display())
             })
         };
         say!("database: {}", redact(&database_url));
 
         Self {
             database_url,
+            data_dir,
             port: match bundled {
                 Some((_, api)) => api,
                 None => env::var("PORT")

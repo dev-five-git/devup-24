@@ -14,7 +14,13 @@ export const metadata: Metadata = { title: '설정' }
  * /settings 설정 (명세 11:23952, 일반 31:38945): 외부 접속 주소, 메일 서버, 확인 기록 보관 기간과
  * 새 버전 확인을 카드마다 따로 저장합니다 (API가 나뉘어 있음).
  */
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  /** focus=password: from [다시 넣기] of the mail server (03-D3-2). */
+  searchParams?: Promise<{ focus?: string }>
+} = {}) {
+  const focus = (await searchParams)?.focus
   const data = await loadSettings()
   return (
     <>
@@ -32,7 +38,7 @@ export default async function SettingsPage() {
           saved={data.externalUrl}
           timezone={data.timezone}
         />
-        <SmtpCard saved={data.smtp} />
+        <SmtpCard focusPassword={focus === 'password'} saved={data.smtp} />
         <RetentionCard days={data.retentionDays} />
         {data.update && (
           <UpdateCard

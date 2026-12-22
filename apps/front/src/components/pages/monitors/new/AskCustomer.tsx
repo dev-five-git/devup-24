@@ -1,9 +1,8 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-
 import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { type Customer, withCustomer } from '@/lib/customer'
+import { useMove } from '@/lib/useMove'
 
 /**
  * /monitors/new opened in 전체 보기 without a customer, or with one that is gone: the window comes
@@ -20,12 +19,12 @@ export function AskCustomer({
   /** Where 취소 goes. */
   back: string
 }) {
-  const router = useRouter()
+  const move = useMove()
   return (
     <CustomerPicker
       customers={customers}
-      onClose={() => router.push(back)}
-      onNext={(id) => router.replace(withCustomer(href, id))}
+      onClose={() => move(back)}
+      onNext={(id) => move(withCustomer(href, id), { replace: true })}
     />
   )
 }

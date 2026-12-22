@@ -6,6 +6,7 @@ import {
   service,
 } from '../../components/public-status/__tests__/fixtures'
 import { API_ORIGIN } from '../api-origin'
+import type { PageState } from '../page-state'
 import {
   barsSummary,
   changeText,
@@ -13,6 +14,7 @@ import {
   groupServices,
   loadPublicPage,
   noticeDay,
+  overallText,
   publicPath,
   resolvedIn,
 } from '../public-status'
@@ -141,6 +143,50 @@ describe('groups and notices', () => {
     expect(noticeDay('2026-12-05T16:00:00Z', 'Asia/Seoul')).toBe('12월 6일')
     expect(resolvedIn(n)).toBe('해결 · 9분')
     expect(resolvedIn({ ...n, resolvedAt: null })).toBe('해결 · 1분 미만')
+  })
+
+  it.each<[PageState, PageState[], string]>([
+    ['operational', ['operational'], '모든 서비스가 정상입니다'],
+    [
+      'operational',
+      ['operational', 'unwatched'],
+      '감시 중인 모든 서비스가 정상입니다',
+    ],
+    ['outage', ['outage'], '모든 서비스에 장애가 있습니다'],
+    [
+      'outage',
+      ['outage', 'unwatched'],
+      '감시 중인 모든 서비스에 장애가 있습니다',
+    ],
+    [
+      'degraded',
+      ['operational', 'outage', 'unwatched'],
+      '일부 서비스에 장애가 있습니다',
+    ],
+    [
+      'maintenance',
+      ['maintenance', 'unwatched'],
+      '일부 서비스가 점검 중입니다',
+    ],
+    ['unwatched', ['unwatched'], '모든 서비스의 감시가 중지되었습니다'],
+  ])('headline of %s with %j (09-7)', (overall, states, said) => {
+    expect(
+      overallText(
+        overall,
+        states.map((state) => ({ state })),
+      ),
+    ).toBe(said)
+  })
+
+  it.each<[PageState, PageState, string]>([
+    ['operational', 'unwatched', '서비스의 감시가 중지되었습니다'],
+    ['unwatched', 'operational', '서비스의 감시를 다시 시작했습니다'],
+    ['unwatched', 'outage', '서비스가 장애 상태로 바뀌었습니다'],
+    ['maintenance', 'operational', '서비스가 정상으로 돌아왔습니다'],
+  ])('toast from %s to %s (09-7)', (from, to, said) => {
+    expect(
+      changeText([service({ state: from })], [service({ state: to })]),
+    ).toBe(`‘데브파이브 홈페이지’ ${said}`)
   })
 
   it('says a changed service once (09-4)', () => {

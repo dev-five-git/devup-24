@@ -1,7 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { type ComponentProps, useId } from 'react'
 
-import { Icon } from './Icon'
+import { FieldMessage } from './FieldMessage'
 
 export interface TextFieldProps extends Omit<
   ComponentProps<'input'>,
@@ -101,22 +101,9 @@ export function TextField({
         box
       )}
       {message && (
-        <Flex alignItems="flex-start" gap={error ? '4px' : undefined}>
-          {error && (
-            <Icon bg="$statusDownFg" name="warning-circle-fill" size="16px" />
-          )}
-          <Text
-            color={error ? '$statusDownFg' : '$sub'}
-            flex="1"
-            id={messageId}
-            overflowWrap="break-word"
-            textWrap="pretty"
-            typography="devup24Caption12Regular"
-            wordBreak="keep-all"
-          >
-            {message}
-          </Text>
-        </Flex>
+        <FieldMessage error={Boolean(error)} id={messageId}>
+          {message}
+        </FieldMessage>
       )}
     </VStack>
   )

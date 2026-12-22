@@ -9,6 +9,7 @@ import { LoadFailed } from '@/components/common/LoadFailed'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 import type { Customer } from '@/lib/customer'
+import { leaveFor } from '@/lib/leave-for'
 
 import { CustomerForm } from './CustomerForm'
 import { CustomerTable } from './CustomerTable'
@@ -67,7 +68,9 @@ export function CustomersScreen({
           installZone={installZone}
           onDelete={(customer) => setOpen({ customer, what: 'delete' })}
           onEdit={(customer) => setOpen({ customer, what: 'form' })}
-          onOpen={(c) => start(() => chooseCustomer(c.id, '/'))}
+          onOpen={(c) =>
+            start(async () => leaveFor(await chooseCustomer(c.id, '/')))
+          }
         />
       ) : (
         <Box

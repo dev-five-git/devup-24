@@ -1,8 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-
 import { serverApi } from '@/lib/api'
 import { slugError } from '@/lib/status-pages'
 
@@ -43,6 +40,5 @@ export async function createPage(
         : '만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     }
   }
-  revalidatePath('/status-pages')
-  redirect(`/status-pages/${result.data.id}`)
+  return { errors: {}, message: null, to: `/status-pages/${result.data.id}` }
 }

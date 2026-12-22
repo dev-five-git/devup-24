@@ -13,6 +13,7 @@ import { MobileStatusCounts } from '@/components/pages/home/MobileStatusCounts'
 import { MonitorCards } from '@/components/pages/home/MonitorCards'
 import { ProbeBanner } from '@/components/pages/home/ProbeBanner'
 import { RecentEvents } from '@/components/pages/home/RecentEvents'
+import { SecretsBanner } from '@/components/pages/home/SecretsBanner'
 import { StatusCounts } from '@/components/pages/home/StatusCounts'
 import { UpdateBanner } from '@/components/pages/home/UpdateBanner'
 import { loadDashboard } from '@/lib/dashboard'
@@ -48,6 +49,9 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             timezone={data.timezone}
             warning={data.warnings.probe}
           />
+        )}
+        {data.warnings.secrets && (
+          <SecretsBanner warning={data.warnings.secrets} />
         )}
         {data.warnings.delivery && (
           <DeliveryBanner

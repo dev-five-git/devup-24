@@ -11,6 +11,8 @@ use serde_json::Value;
 use vespera::axum::http::header::CONTENT_TYPE;
 
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind};
+use crate::services::headers;
+use crate::services::secrets::Unreadable;
 
 /// Keyword condition of a web monitor (stored as monitor.keyword_absent).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize, vespera::Schema)]
@@ -213,6 +215,9 @@ pub const HEARTBEAT_FAILED: &str = "실패 신호를 받았습니다";
 /// "알림": that word is kept for sending alerts.
 pub const JOB_FAILED: &str = "실패 신호 받음";
 
+/// 실패 이유 문구: the key file is not the one the token was stored with.
+const HEADERS_LOST: &str = "저장한 토큰을 읽지 못함";
+
 /// Everything a check needs, independent of the DB row (also built from unsaved input for "지금 시험").
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckSpec {
@@ -224,7 +229,8 @@ pub struct CheckSpec {
     pub http_method: Option<HttpMethod>,
     pub accepted_status_codes: Option<String>,
     pub max_redirects: Option<i32>,
-    pub request_headers: Option<Value>,
+    /// In the clear. Err: stored with another key.
+    pub request_headers: Result<Option<Value>, Unreadable>,
     pub request_body: Option<String>,
     pub ignore_tls_errors: bool,
     pub keyword: Option<String>,
@@ -251,7 +257,7 @@ impl From<&monitor::Model> for CheckSpec {
             http_method: m.http_method.clone(),
             accepted_status_codes: m.accepted_status_codes.clone(),
             max_redirects: m.max_redirects,
-            request_headers: m.request_headers.clone(),
+            request_headers: headers::open(m.request_headers.as_ref()),
             request_body: m.request_body.clone(),
             ignore_tls_errors: m.ignore_tls_errors,
             keyword: m.keyword.clone(),
@@ -349,8 +355,14 @@ impl Checker {
             HttpMethod::Delete => reqwest::Method::DELETE,
             HttpMethod::Head => reqwest::Method::HEAD,
         };
+        let Ok(headers) = &m.request_headers else {
+            return Outcome::fail_as(
+                HEADERS_LOST,
+                "열쇠 파일(secret.key)이 바뀌어 저장한 토큰을 읽지 못했습니다. 감시를 수정해 다시 넣어 주세요",
+            );
+        };
         let mut req = client.request(method, url).timeout(timeout);
-        if let Some(Value::Object(headers)) = &m.request_headers {
+        if let Some(Value::Object(headers)) = headers {
             for (k, v) in headers {
                 if let Some(v) = v.as_str() {
                     req = req.header(k.as_str(), v);
@@ -1230,7 +1242,7 @@ mod tests {
             http_method: None,
             accepted_status_codes: None,
             max_redirects: None,
-            request_headers: None,
+            request_headers: Ok(None),
             request_body: None,
             ignore_tls_errors: false,
             keyword: None,

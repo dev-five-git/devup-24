@@ -8,6 +8,7 @@ import {
 import { serverApi } from '@/lib/api'
 import { whoseDetail, zoneOf } from '@/lib/customer'
 import { loadScope } from '@/lib/customer-data'
+import { shownStatus } from '@/lib/lost'
 import { offsetMinutes } from '@/lib/timezone'
 
 /** Rows Mobile 360 shows before 더 보기, and how many each press adds (04-M 11:11364). */
@@ -79,7 +80,7 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
       pageSize: MOBILE_ROWS,
       total: 0,
     },
-    detail: detail.data,
+    detail: { ...detail.data, status: shownStatus(detail.data) },
     /** The customer's name where the sidebar does not already say it. */
     whose: whoseDetail(scope, detail.data.customerId),
     /** 외부 접속 주소: the 신호 주소 is made from it, else from the address opened (FR-077). */

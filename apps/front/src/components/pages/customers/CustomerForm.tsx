@@ -15,6 +15,7 @@ import {
   CUSTOMER_NAME_MAX,
   CUSTOMER_NOTE_MAX,
 } from '@/lib/customer'
+import { leaving } from '@/lib/leave-for'
 import { submitKeeping } from '@/lib/submit-keeping'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
@@ -37,7 +38,10 @@ export function CustomerForm({
   onClose: () => void
   onSaved: () => void
 }) {
-  const [state, action, saving] = useActionState(saveCustomer, CUSTOMER_FORM)
+  const [state, action, saving] = useActionState(
+    leaving(saveCustomer),
+    CUSTOMER_FORM,
+  )
   const [errors, clearOnInput] = useClearableErrors(state.errors, state)
   const [dirty, setDirty] = useState(false)
   const { confirm, dialog: asking } = useConfirm()
