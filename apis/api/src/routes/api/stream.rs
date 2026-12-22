@@ -31,5 +31,29 @@ pub async fn events(
         }
         Event::default().event("check").json_data(&ev).ok().map(Ok)
     });
-    Sse::new(stream).keep_alive(KeepAlive::default())
+    // A word at once. The web server passes the answer on with its first byte, which was a check or
+    // the keep-alive 15 seconds later: until then a browser was still connecting, and pages left
+    // meanwhile held on to its six connections.
+    let hello = tokio_stream::once(Ok(Event::default().comment("open")));
+    Sse::new(hello.chain(stream)).keep_alive(KeepAlive::default())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::services::summaries::testing;
+    use std::time::Duration;
+    use vespera::axum::response::IntoResponse;
+
+    #[tokio::test]
+    async fn the_stream_says_something_at_once() {
+        let state = testing::state().await;
+        let answer = events(State(state), Query(StreamQuery { customer_id: None }))
+            .await
+            .into_response();
+        let mut body = answer.into_body().into_data_stream();
+        // The keep-alive comes after 15 seconds.
+        let first = tokio::time::timeout(Duration::from_secs(1), body.next()).await;
+        assert_eq!(&first.unwrap().unwrap().unwrap()[..], b": open\n\n");
+    }
 }
