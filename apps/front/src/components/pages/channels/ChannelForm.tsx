@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { Flex, Grid, Text, VStack } from '@devup-ui/react'
 import {
   type FormEvent,
   type ReactNode,
@@ -219,27 +219,42 @@ export function ChannelForm({
           </VStack>
           {!email && <MessagePreview when={preview.when} zone={preview.zone} />}
         </Flex>
-        <Flex alignItems="center" gap="12px">
+        {/* Under 600 the test on a line of its own, then 취소 and 저장 by halves (07-3-M 57:57328). */}
+        <Flex
+          alignItems={['stretch', 'center']}
+          flexDirection={['column', 'row']}
+          gap={['8px', '12px']}
+        >
           <Button
             disabled={trying || wait > 0 || noServer}
             icon="play"
             onClick={tryNow}
             variant="secondary"
+            wide
           >
             {trying ? '보내는 중…' : '시험 보내기'}
           </Button>
           {wait > 0 && (
-            <Text color="$sub" typography="devup24Caption12Regular">
+            <Text
+              color="$sub"
+              textAlign={['center', 'left']}
+              typography="devup24Caption12Regular"
+            >
               {`${wait}초 뒤에 다시 시험할 수 있습니다`}
             </Text>
           )}
-          <Box flex="1" />
-          <Button onClick={cancel} variant="ghost">
-            취소
-          </Button>
-          <Button disabled={saving} type="submit">
-            {saving ? '저장하는 중…' : '저장'}
-          </Button>
+          <Grid
+            gap={['8px', '12px']}
+            gridTemplateColumns={['1fr 1fr', 'auto auto']}
+            ml={[null, 'auto']}
+          >
+            <Button boxed onClick={cancel} variant="ghost" wide>
+              취소
+            </Button>
+            <Button disabled={saving} type="submit" wide>
+              {saving ? '저장하는 중…' : '저장'}
+            </Button>
+          </Grid>
         </Flex>
       </VStack>
       {asking}
