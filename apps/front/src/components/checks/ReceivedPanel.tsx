@@ -23,6 +23,7 @@ export function ReceivedPanel({
       </Text>
       <Text
         color="$textDefault"
+        fontVariantLigatures="none"
         overflowWrap="anywhere"
         typography="devup24Body14Regular"
       >

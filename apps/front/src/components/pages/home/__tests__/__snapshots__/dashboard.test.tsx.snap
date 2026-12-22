@@ -1093,7 +1093,7 @@ exports[`RecentEvents shows today as a time and other days with the date 1`] = `
               </span>
             </td>
             <td class="padding-0-0--255 padding-right-0-20px--255">
-              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
                 응답 없음 (30초 안에 응답하지 않음)
               </span>
             </td>
@@ -1119,7 +1119,7 @@ exports[`RecentEvents shows today as a time and other days with the date 1`] = `
               </span>
             </td>
             <td class="padding-0-0--255 padding-right-0-20px--255">
-              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
               </span>
             </td>
           </tr>
@@ -1144,7 +1144,7 @@ exports[`RecentEvents shows today as a time and other days with the date 1`] = `
               </span>
             </td>
             <td class="padding-0-0--255 padding-right-0-20px--255">
-              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
                 정상으로 돌아왔습니다
               </span>
             </td>

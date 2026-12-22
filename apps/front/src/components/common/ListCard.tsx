@@ -144,6 +144,8 @@ export function ListCard({
       {note && (
         <Text
           color="$textDefault"
+          // What a check saw, as it came.
+          fontVariantLigatures="none"
           overflowWrap="anywhere"
           typography="devup24Caption12Regular"
           wordBreak="keep-all"

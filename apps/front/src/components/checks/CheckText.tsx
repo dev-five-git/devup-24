@@ -6,7 +6,8 @@ import { ToneBadge } from '@/components/common/ToneBadge'
 /**
  * 내용 of a check in a table row, cut with …. With more to it, 값 바뀜 when a DNS answer is not the
  * one before (04 49:47756) or 받은 내용 보기, it is told in full: the new value is at its end. What
- * belongs to it goes under it where the column has no room for both.
+ * belongs to it goes under it where the column has no room for both. Every letter as it came: the
+ * font draws the x of 8x9 as a multiplication sign.
  */
 export function CheckText({
   children,
@@ -25,8 +26,10 @@ export function CheckText({
       <Text
         color={strong ? '$title' : '$textDefault'}
         display="block"
+        fontVariantLigatures="none"
         overflow="hidden"
         textOverflow="ellipsis"
+        title={text}
         typography="devup24Body14Regular"
         whiteSpace="nowrap"
       >
@@ -38,6 +41,7 @@ export function CheckText({
       <Text
         color={strong ? '$title' : '$textDefault'}
         display="-webkit-box"
+        fontVariantLigatures="none"
         maxW="100%"
         overflow="hidden"
         overflowWrap="anywhere"
