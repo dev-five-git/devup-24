@@ -1207,6 +1207,11 @@ describe('배치 작업 (05-4)', () => {
           e.children.length === 2,
       )
       .map((e) => e.textContent)
+  /** The phone's list under the bar (05-4-M). */
+  const parts = (container: HTMLElement) =>
+    [...container.querySelectorAll('ul > li')]
+      .map((e) => e.textContent)
+      .filter((text) => /예상 주기|유예 시간|실패/.test(text ?? ''))
 
   it('has no 지금 시험 and says where the 신호 주소 comes from', () => {
     const { container } = render(<MonitorForm initial={job} {...props} />)
@@ -1238,6 +1243,11 @@ describe('배치 작업 (05-4)', () => {
       '다음 예상내일 14:05',
       '유예 끝내일 14:10',
     ])
+    expect(parts(container)).toEqual([
+      '예상 주기오늘 14:05 ~ 내일 14:05',
+      '유예 시간내일 14:05 ~ 14:10',
+      '신호가 없으면 실패내일 14:10부터',
+    ])
     fireEvent.change(
       container.querySelector('[name=intervalSeconds]') as HTMLSelectElement,
       {
@@ -1254,6 +1264,11 @@ describe('배치 작업 (05-4)', () => {
       '지금14:05',
       '다음 예상15:05',
       '유예 끝내일 15:05',
+    ])
+    expect(parts(container)).toEqual([
+      '예상 주기오늘 14:05 ~ 15:05',
+      '유예 시간오늘 15:05 ~ 내일 15:05',
+      '신호가 없으면 실패내일 15:05부터',
     ])
   })
 
