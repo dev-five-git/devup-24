@@ -1,4 +1,4 @@
-import { Flex, Grid, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Grid, Text, VStack } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
 import { uptimeLabel } from '@/components/dashboard/labels'
@@ -128,16 +128,36 @@ export function MonitorStats({
           >
             {left < 0 ? `${-left}일 지남` : `${left}일 남음`}
           </Text>
-          {/* The issuer goes to a second line where the card is narrower than both (1280~1400). */}
-          <Text
-            color="$textDefault"
-            typography="devup24Caption12Regular"
-            wordBreak="keep-all"
-          >
-            {[isoDate(expiresAt, timezone), cert.issuer]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+          {/* '2027-02-24 · Let's Encrypt R11' on one line; where the card is narrower (1280~1400)
+              the issuer has the second line and the dot goes (검수 12:21). Each part carries its
+              dot 9px before it, and the box cuts off what stands before the start of a line. */}
+          <Box overflow="hidden">
+            <Flex flexWrap="wrap" ml="-9px">
+              {[isoDate(expiresAt, timezone), cert.issuer]
+                .filter((part) => part !== null)
+                .map((part) => (
+                  <Text
+                    key={part}
+                    color="$textDefault"
+                    pl="9px"
+                    pos="relative"
+                    selectors={{
+                      '&::before': {
+                        content: '"·"',
+                        left: '0',
+                        pos: 'absolute',
+                        textAlign: 'center',
+                        w: '9px',
+                      },
+                    }}
+                    typography="devup24Caption12Regular"
+                    wordBreak="keep-all"
+                  >
+                    {part}
+                  </Text>
+                ))}
+            </Flex>
+          </Box>
         </VStack>
       )}
     </Grid>

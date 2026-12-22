@@ -194,7 +194,7 @@ describe('MonitorStats', () => {
       ).container.textContent
     expect(card('2027-05-22T00:00:00Z')).toContain('152일 남음')
     expect(card('2027-01-04T05:14:00Z')).toContain(
-      '14일 남음2027-01-04 · Let’s Encrypt',
+      '14일 남음2027-01-04Let’s Encrypt',
     )
     expect(card('2026-12-19T05:14:00Z')).toContain('2일 지남')
   })

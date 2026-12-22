@@ -118,9 +118,7 @@ describe('MonitorPage (SCR-04)', () => {
     expect(container.querySelector('main h2')?.textContent).toBe(
       'Braillify Studio',
     )
-    expect(container.textContent).toContain(
-      '14일 남음2027-01-04 · Let’s Encrypt',
-    )
+    expect(container.textContent).toContain('14일 남음2027-01-04Let’s Encrypt')
     expect(container.textContent).toContain('14:13:00성공236ms응답 코드 200')
     expect(container.textContent).toContain('지난 90일 동안 장애가 없었습니다.')
     expect(container.textContent).not.toContain('장애 1분째')

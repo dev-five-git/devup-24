@@ -52,17 +52,11 @@ export function HeartbeatStats({
     from + (intervalSeconds + graceSeconds) * 1000,
   ).toISOString()
   return (
-    // Four across from 1280, three at 768~1279 (명세 37:30813), two by two on Mobile 360; one
-    // height per row.
+    // Four across from 1280, two by two under it (명세 37:30813: three left 30일 가용률 alone);
+    // one height per row.
     <Grid
       gap={['8px', null, '16px']}
-      gridTemplateColumns={[
-        '1fr 1fr',
-        null,
-        'repeat(3, minmax(0, 1fr))',
-        null,
-        'repeat(4, 1fr)',
-      ]}
+      gridTemplateColumns={['1fr 1fr', null, null, null, 'repeat(4, 1fr)']}
     >
       <StatCard
         label="마지막 신호"
