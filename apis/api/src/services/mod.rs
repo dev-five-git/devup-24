@@ -2,10 +2,12 @@
 
 pub mod address_lock;
 pub mod day_counts;
+pub mod domain_state;
 pub mod headers;
 pub mod incidents;
 pub mod login_log;
 pub mod maintenance;
+pub mod page_domain;
 pub mod page_door;
 pub mod recurrence;
 pub mod secrets;

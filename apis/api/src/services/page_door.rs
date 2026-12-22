@@ -218,7 +218,9 @@ mod tests {
             let Json(v) = status_pages::set_visibility(
                 State(self.state.clone()),
                 Path(self.page),
+                HeaderMap::new(),
                 Validated(Json(PageVisibilityInput {
+                    domain: None,
                     is_private: private,
                     password: password.map(str::to_string),
                     powered_by: true,
@@ -526,7 +528,13 @@ mod tests {
             .unwrap();
         assert_eq!(
             serde_json::to_value(told).unwrap(),
-            serde_json::json!({ "isPrivate": true, "hasPassword": true, "poweredBy": true })
+            serde_json::json!({
+                "isPrivate": true,
+                "hasPassword": true,
+                "poweredBy": true,
+                "domain": null,
+                "wanted": null,
+            })
         );
     }
 }

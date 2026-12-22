@@ -29,6 +29,7 @@ use crate::models::{
 };
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::day_counts::DayCounts;
+use crate::services::page_domain::{self, DomainAnswer};
 use crate::services::page_door::{Block, BlockKind};
 use crate::services::stats::{Span, outages_on};
 use crate::services::summaries::{Counts, DayCount};
@@ -632,6 +633,38 @@ pub async fn status_page(
         maintenances,
         past_maintenances,
     }))
+}
+
+/// Asked at a 자체 도메인 to see whether it leads to this server (FR-035), by the server itself and
+/// by an admin's browser. The names it was asked by are sealed in, so nobody can make one up.
+#[vespera::route(get, path = "/domain-check", tags = ["public"])]
+pub async fn domain_check(headers: HeaderMap) -> ApiResult<DomainAnswer> {
+    let names = page_domain::names_asked(&headers);
+    Ok(Json(page_domain::answer(&names, Utc::now())))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DomainPage {
+    pub slug: String,
+}
+
+/// The page a 자체 도메인 opens, for the screens' server. One that is not published has an answer
+/// too: its domain must say so, and never show the admin screens.
+#[vespera::route(get, path = "/domains/{name}", tags = ["public"], error_status = [404])]
+pub async fn domain_page(
+    State(state): State<AppState>,
+    Path(name): Path<String>,
+) -> ApiResult<DomainPage> {
+    let nobody = || ApiError::not_found("상태 페이지");
+    let row = page_domain::owner(&state.db, &name.to_lowercase())
+        .await?
+        .ok_or_else(nobody)?;
+    let page = status_page::Entity::find_by_id(row.status_page_id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(nobody)?;
+    Ok(Json(DomainPage { slug: page.slug }))
 }
 
 /// The public page's logo. An SVG never runs as a page here: no scripts, no sniffing.

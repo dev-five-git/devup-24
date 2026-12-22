@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "status_page_domain",
+  "description": "자체 도메인 of a status page (FR-035, SCR-08-6) and what the last look at it found (services/domain_state.rs).",
+  "columns": [
+    {
+      "name": "status_page_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "status_page",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      }
+    },
+    {
+      "name": "domain",
+      "comment": "Lowercase, as the DNS has it, e.g. status.devfive.kr.",
+      "type": {
+        "kind": "varchar",
+        "length": 253
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "connected",
+      "type": "boolean",
+      "nullable": false,
+      "default": false
+    },
+    {
+      "name": "lost_at",
+      "comment": "It was connected and is not any more: when that was first found. The looks after it do not change it.",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "reason",
+      "comment": "Why it is not connected: Reason of services/domain_state.rs, as the API tells it.",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "trying_until",
+      "comment": "Looked at every hour until then.",
+      "type": "timestamptz",
+      "nullable": false
+    },
+    {
+      "name": "checked_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "records",
+      "comment": "Where the DNS led at the last look (지금 값). null: it could not be asked.",
+      "type": "json",
+      "nullable": true
+    },
+    {
+      "name": "seen_from_outside",
+      "comment": "Where it led when an admin's browser found this server there.",
+      "type": "json",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

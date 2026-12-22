@@ -958,7 +958,7 @@ fn dns_outcome(answers: Vec<String>, expected: Option<&str>, latency: Option<i32
     }
 }
 
-fn build_resolver(
+pub fn build_resolver(
     custom: Option<&str>,
     timeout: Duration,
 ) -> Result<hickory_resolver::TokioResolver, String> {

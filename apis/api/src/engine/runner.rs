@@ -195,6 +195,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     }
     tokio::spawn(supervise(engine.shared.clone(), rx));
     tokio::spawn(crate::services::update::run(db.clone()));
+    tokio::spawn(crate::services::page_domain::run(db.clone()));
     tokio::spawn(summaries::fill_in_background(db.clone()));
     let handle = engine.clone();
     tokio::spawn(maintenance::run(db.clone(), move |id| handle.reload(id)));

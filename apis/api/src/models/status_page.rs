@@ -45,6 +45,8 @@ pub struct Model {
     pub status_page_monitors: HasMany<super::status_page_monitor::Entity>,
     #[sea_orm(has_many, via = "status_page_monitor")]
     pub monitors_via_status_page_monitor: HasMany<super::monitor::Entity>,
+    #[sea_orm(has_one)]
+    pub status_page_domain: HasOne<super::status_page_domain::Entity>,
 }
 
 // Index definitions (SeaORM uses Statement builders externally)

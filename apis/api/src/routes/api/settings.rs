@@ -12,9 +12,11 @@ use vespera::axum::http::StatusCode;
 
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorKind};
+use crate::models::status_page;
 use crate::notify::send_mail;
 use crate::routes::api::channels::SendResult;
 use crate::routes::api::health::Health;
+use crate::services::page_domain;
 use crate::services::settings::{
     self, BadExternalUrl, EXTERNAL_URL_KEY, EXTERNAL_URL_NOTICE_KEY, GENERAL_KEY, General,
     Language, RETENTION_KEY, Retention, SmtpSecurity, SmtpSettings, external_origin,
@@ -141,6 +143,36 @@ fn origin_of(text: &str) -> Result<String, ApiError> {
     })
 }
 
+/// A 자체 도메인 opens its status page and nothing else, so the admin screens cannot be there too
+/// (유진 12/22).
+async fn keep_admin_open(state: &AppState, origin: &str) -> Result<(), ApiError> {
+    let Some(domain) = page_domain::external_domain(origin) else {
+        return Ok(());
+    };
+    let Some(row) = page_domain::owner(&state.db, &domain).await? else {
+        return Ok(());
+    };
+    let title = status_page::Entity::find_by_id(row.status_page_id)
+        .one(&state.db)
+        .await?
+        .map_or_else(String::new, |p| p.title);
+    Err(ApiError::new(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "external_url_is_page",
+        format!(
+            "상태 페이지 ‘{title}’{} 쓰는 도메인입니다. 다른 주소를 넣어 주세요.",
+            subject_particle(&title)
+        ),
+    ))
+}
+
+/// 이 after a last letter with a 받침, else 가.
+fn subject_particle(word: &str) -> &'static str {
+    let last = word.trim_end().chars().last().map_or(0, u32::from);
+    let closed = (0xAC00..=0xD7A3).contains(&last) && !(last - 0xAC00).is_multiple_of(28);
+    if closed { "이" } else { "가" }
+}
+
 #[vespera::route(put, path = "/external-url", tags = ["settings"], error_status = [422])]
 pub async fn put_external_url(
     State(state): State<AppState>,
@@ -149,7 +181,9 @@ pub async fn put_external_url(
     match input.url.as_deref().map(str::trim) {
         None | Some("") => settings::remove(&state.db, EXTERNAL_URL_KEY).await?,
         Some(text) => {
-            settings::put(&state.db, EXTERNAL_URL_KEY, &origin_of(text)?).await?;
+            let origin = origin_of(text)?;
+            keep_admin_open(&state, &origin).await?;
+            settings::put(&state.db, EXTERNAL_URL_KEY, &origin).await?;
             // Emptied again later, the notice is new again.
             settings::remove(&state.db, EXTERNAL_URL_NOTICE_KEY).await?;
         }

@@ -13,6 +13,7 @@ use vespera::Schema;
 use vespera::Validated;
 use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
+use vespera::axum::http::{HeaderMap, StatusCode};
 
 use crate::auth;
 use crate::error::{ApiError, ApiResult};
@@ -28,7 +29,10 @@ use crate::routes::api::public::{
     histories, overall, page_maintenances, page_notices, public_state,
 };
 use crate::routes::api::uploads;
+use crate::services::domain_state::{Answer, DomainState, Reason};
+use crate::services::page_domain::{self, Wanted};
 use crate::services::page_door::MIN_PASSWORD_CHARS;
+use crate::services::settings;
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema)]
@@ -111,6 +115,9 @@ pub struct StatusPageItem {
     pub is_published: bool,
     /// 비공개: only with the password (FR-036).
     pub is_private: bool,
+    /// 자체 도메인: connected, its address is the one shown and opened (08-7).
+    pub domain: Option<String>,
+    pub domain_state: Option<DomainState>,
     pub monitor_count: i64,
     pub active_notice_count: i64,
     pub path: String,
@@ -183,7 +190,12 @@ pub async fn list(
             .filter(status_notice::Column::ResolvedAt.is_null())
             .count(&state.db)
             .await? as i64;
+        let domain = page_domain::of_page(&state.db, p.id).await?;
         out.push(StatusPageItem {
+            domain_state: domain
+                .as_ref()
+                .map(|d| page_domain::connection_of(d).state(Utc::now())),
+            domain: domain.map(|d| d.domain),
             path: format!("/status/{}", p.slug),
             id: p.id,
             customer_id: p.customer_id,
@@ -511,6 +523,31 @@ pub async fn update(
     Ok(Json(d))
 }
 
+/// 지금 값: where the DNS leads the domain now.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct FoundRecords {
+    pub cname: Option<String>,
+    pub ips: Vec<String>,
+}
+
+/// 자체 도메인 as 공개 설정 shows it (08-6 ~ 08-6-8).
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PageDomain {
+    pub domain: String,
+    pub state: DomainState,
+    /// None: connected, or nobody looked yet.
+    pub reason: Option<Reason>,
+    /// When it was first found not to open any more.
+    pub lost_at: Option<DateTime<Utc>>,
+    pub checked_at: Option<DateTime<Utc>>,
+    /// Still looked at by itself.
+    pub goes_on: bool,
+    /// None: the DNS could not be asked.
+    pub records: Option<FoundRecords>,
+}
+
 /// 공개 설정 (SCR-08-6). The password itself is never told, only that there is one.
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
@@ -519,11 +556,18 @@ pub struct PageVisibility {
     pub has_password: bool,
     /// 'Powered by Devup24' 보이기.
     pub powered_by: bool,
+    pub domain: Option<PageDomain>,
+    /// What the customer puts into the DNS. None: there is no 외부 접속 주소, and a domain can only be
+    /// taken away (08-6-6-2).
+    pub wanted: Option<Wanted>,
 }
 
 #[derive(Debug, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct PageVisibilityInput {
+    /// 자체 도메인; none or empty takes it away.
+    #[garde(length(chars, max = 300))]
+    pub domain: Option<String>,
     #[garde(skip)]
     pub is_private: bool,
     /// A new password; none or empty keeps the one there is. Read only with isPrivate.
@@ -533,12 +577,94 @@ pub struct PageVisibilityInput {
     pub powered_by: bool,
 }
 
-fn visibility_of(p: &status_page::Model) -> PageVisibility {
-    PageVisibility {
+async fn visibility_of<C: ConnectionTrait>(
+    db: &C,
+    p: &status_page::Model,
+) -> Result<PageVisibility, ApiError> {
+    let now = Utc::now();
+    let domain = page_domain::of_page(db, p.id).await?.map(|row| {
+        let c = page_domain::connection_of(&row);
+        PageDomain {
+            state: c.state(now),
+            reason: c.reason,
+            lost_at: c.lost_at,
+            checked_at: c.checked_at,
+            goes_on: c.goes_on(now),
+            records: page_domain::records_at(&row).map(|r| FoundRecords {
+                cname: r.cname,
+                ips: r.ips.iter().map(ToString::to_string).collect(),
+            }),
+            domain: row.domain,
+        }
+    });
+    Ok(PageVisibility {
         is_private: p.is_private == Some(true),
         has_password: p.password_hash.is_some(),
         powered_by: p.powered_by_hidden != Some(true),
+        domain,
+        wanted: settings::external_url(db)
+            .await?
+            .as_deref()
+            .and_then(page_domain::wanted),
+    })
+}
+
+/// Gives the page the typed domain, or takes its own away. The admin screens must stay open: a
+/// domain they are opened at is refused (유진 12/22).
+async fn save_domain<C: ConnectionTrait>(
+    db: &C,
+    page_id: i32,
+    typed: Option<&str>,
+    headers: &HeaderMap,
+) -> Result<(), ApiError> {
+    let refused = |code: &str, message: String| {
+        Err(ApiError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            code,
+            message,
+        ))
+    };
+    let Some(typed) = typed.map(str::trim).filter(|d| !d.is_empty()) else {
+        return Ok(page_domain::take_away(db, page_id).await?);
+    };
+    let Some(domain) = page_domain::domain_of(typed) else {
+        return refused(
+            "domain_shape",
+            "도메인만 넣어 주세요. 예: status.devfive.kr".to_string(),
+        );
+    };
+    // The one it has stays, whatever became of the 외부 접속 주소 since.
+    let own = page_domain::of_page(db, page_id).await?;
+    if own.is_some_and(|row| row.domain == domain) {
+        return Ok(());
     }
+    let Some(external) = settings::external_url(db).await? else {
+        return refused(
+            "external_url_needed",
+            "외부 접속 주소를 먼저 넣어 주세요".to_string(),
+        );
+    };
+    let of_admin = page_domain::external_domain(&external).is_some_and(|d| d == domain)
+        || page_domain::names_asked(headers)
+            .iter()
+            .any(|name| page_domain::is_name(name, &domain));
+    if of_admin {
+        return refused(
+            "domain_of_admin",
+            "관리 화면이 쓰는 도메인입니다. 다른 도메인을 넣어 주세요.".to_string(),
+        );
+    }
+    if let Some(other) = page_domain::owner(db, &domain).await? {
+        let title = status_page::Entity::find_by_id(other.status_page_id)
+            .one(db)
+            .await?
+            .map_or_else(String::new, |p| p.title);
+        return refused(
+            "domain_taken",
+            format!("‘{title}’ 상태 페이지가 이미 쓰는 도메인입니다."),
+        );
+    }
+    Ok(page_domain::give(db, page_id, &domain, Utc::now()).await?)
 }
 
 #[vespera::route(get, path = "/{id}/visibility", tags = ["status-pages"], error_status = [404])]
@@ -550,17 +676,19 @@ pub async fn visibility(
         .one(&state.db)
         .await?
         .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
-    Ok(Json(visibility_of(&p)))
+    Ok(Json(visibility_of(&state.db, &p).await?))
 }
 
 #[vespera::route(put, path = "/{id}/visibility", tags = ["status-pages"], error_status = [404, 422])]
 pub async fn set_visibility(
     State(state): State<AppState>,
     Path(id): Path<i32>,
+    headers: HeaderMap,
     Validated(Json(input)): Validated<Json<PageVisibilityInput>>,
 ) -> ApiResult<PageVisibility> {
+    let txn = state.db.begin().await?;
     let p = status_page::Entity::find_by_id(id)
-        .one(&state.db)
+        .one(&txn)
         .await?
         .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
     let password = input
@@ -575,6 +703,7 @@ pub async fn set_visibility(
             "{MIN_PASSWORD_CHARS}자 이상 넣어 주세요"
         )));
     }
+    save_domain(&txn, id, input.domain.as_deref(), &headers).await?;
     let mut am = p.into_active_model();
     if let Some(password) = password {
         am.password_hash = Set(Some(auth::hash_password(password)?));
@@ -584,7 +713,56 @@ pub async fn set_visibility(
     am.is_private = Set(Some(input.is_private));
     am.powered_by_hidden = Set(Some(!input.powered_by));
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    Ok(Json(visibility_of(&am.update(&state.db).await?)))
+    let saved = visibility_of(&txn, &am.update(&txn).await?).await?;
+    txn.commit().await?;
+    Ok(Json(saved))
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct DomainCheckInput {
+    /// What the admin's browser was answered at https://{domain}/api/public/domain-check. None: it
+    /// did not get there.
+    #[garde(length(max = 2000))]
+    pub proof: Option<String>,
+}
+
+/// [지금 다시 확인], and the first look after saving: this server's look, and what the admin's
+/// browser found. Either one getting here is 연결됨 (유진 12/22).
+#[vespera::route(post, path = "/{id}/domain/check", tags = ["status-pages"], error_status = [404, 422])]
+pub async fn check_domain(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Validated(Json(input)): Validated<Json<DomainCheckInput>>,
+) -> ApiResult<PageVisibility> {
+    let row = page_domain::of_page(&state.db, id)
+        .await?
+        .ok_or_else(|| ApiError::not_found("자체 도메인"))?;
+    let outside = input
+        .proof
+        .as_deref()
+        .map(|proof| page_domain::read_proof(proof, &row.domain, Utc::now()));
+    let external = settings::external_url(&state.db).await?;
+    let mut look = page_domain::look(&row.domain, external.as_deref()).await;
+    // This server cannot get out, but the browser was told that the proxy changes the name.
+    if look.answer == Answer::NoConnection && outside == Some(Answer::OwnByAnotherName) {
+        look.answer = Answer::OwnByAnotherName;
+    }
+    page_domain::keep(
+        &state.db,
+        id,
+        &row.domain,
+        &look,
+        outside == Some(Answer::Own),
+        true,
+        Utc::now(),
+    )
+    .await?;
+    let p = status_page::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
+    Ok(Json(visibility_of(&state.db, &p).await?))
 }
 
 #[vespera::route(delete, path = "/{id}", tags = ["status-pages"], error_status = [404])]
@@ -794,4 +972,217 @@ pub async fn create_notice(
         .find(|x| x.id == n.id)
         .ok_or_else(|| ApiError::not_found("공지"))?;
     Ok(Json(item))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::routes::api::public::{domain_check, domain_page};
+    use crate::routes::api::settings::{ExternalUrlInput, put_external_url};
+    use crate::services::domain_state::Look;
+    use crate::services::summaries::testing;
+    use rstest::rstest;
+    use vespera::axum::http::HeaderValue;
+
+    const EXTERNAL: &str = "https://monitor.devfive.kr";
+
+    struct Install {
+        state: AppState,
+        customer: i32,
+        page: i32,
+    }
+
+    /// Two pages, and the 외부 접속 주소 above.
+    async fn install() -> Install {
+        let state = testing::state().await;
+        let customer = testing::monitor(&state.db).await.customer_id;
+        let mut it = Install {
+            state,
+            customer,
+            page: 0,
+        };
+        it.external(Some(EXTERNAL)).await.unwrap();
+        let other = it.add("internal", "사내 시스템").await;
+        it.save(other, Some("help.devfive.kr")).await.unwrap();
+        it.page = it.add("devfive", "데브파이브 서비스 상태").await;
+        it
+    }
+
+    impl Install {
+        async fn add(&self, slug: &str, title: &str) -> i32 {
+            status_page::ActiveModel {
+                customer_id: Set(self.customer),
+                slug: Set(slug.to_string()),
+                title: Set(title.to_string()),
+                is_published: Set(true),
+                created_at: Set(Utc::now().fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&self.state.db)
+            .await
+            .unwrap()
+            .id
+        }
+
+        async fn external(&self, url: Option<&str>) -> Result<(), ApiError> {
+            put_external_url(
+                State(self.state.clone()),
+                Validated(Json(ExternalUrlInput {
+                    url: url.map(str::to_string),
+                })),
+            )
+            .await
+            .map(|_| ())
+        }
+
+        /// Saved from the admin screens opened at ops.devfive.kr.
+        async fn save(&self, page: i32, domain: Option<&str>) -> Result<PageVisibility, ApiError> {
+            let mut headers = HeaderMap::new();
+            headers.insert(
+                "x-devup24-names",
+                HeaderValue::from_static("ops.devfive.kr, 127.0.0.1:3000"),
+            );
+            set_visibility(
+                State(self.state.clone()),
+                Path(page),
+                headers,
+                Validated(Json(PageVisibilityInput {
+                    domain: domain.map(str::to_string),
+                    is_private: false,
+                    password: None,
+                    powered_by: true,
+                })),
+            )
+            .await
+            .map(|Json(v)| v)
+        }
+
+        async fn connect(&self, domain: &str) {
+            let look = Look {
+                answer: Answer::Own,
+                records: None,
+                leads_here: false,
+            };
+            page_domain::keep(
+                &self.state.db,
+                self.page,
+                domain,
+                &look,
+                false,
+                false,
+                Utc::now(),
+            )
+            .await
+            .unwrap();
+        }
+    }
+
+    #[rstest]
+    #[case::typed("status.devfive.kr", Ok("status.devfive.kr"))]
+    #[case::pasted("https://Status.devfive.kr/", Ok("status.devfive.kr"))]
+    #[case::path(
+        "status.devfive.kr/page",
+        Err("도메인만 넣어 주세요. 예: status.devfive.kr")
+    )]
+    #[case::taken(
+        "help.devfive.kr",
+        Err("‘사내 시스템’ 상태 페이지가 이미 쓰는 도메인입니다.")
+    )]
+    #[case::external(
+        "monitor.devfive.kr",
+        Err("관리 화면이 쓰는 도메인입니다. 다른 도메인을 넣어 주세요.")
+    )]
+    #[case::opened_at(
+        "ops.devfive.kr",
+        Err("관리 화면이 쓰는 도메인입니다. 다른 도메인을 넣어 주세요.")
+    )]
+    #[tokio::test]
+    async fn a_domain_is_taken_or_refused(#[case] typed: &str, #[case] saved: Result<&str, &str>) {
+        let it = install().await;
+        let answer = it.save(it.page, Some(typed)).await;
+        let said = answer
+            .map(|v| v.domain.map(|d| (d.domain, d.state)))
+            .map_err(|e| e.message);
+        assert_eq!(
+            said,
+            saved
+                .map(|d| Some((d.to_string(), DomainState::Checking)))
+                .map_err(str::to_string)
+        );
+    }
+
+    /// 08-6-6-2: without the 외부 접속 주소 the domain stays and goes on opening; it can only be
+    /// taken away.
+    #[rstest]
+    #[case::kept(Some("status.devfive.kr"), Ok(Some("status.devfive.kr")))]
+    #[case::changed(Some("new.devfive.kr"), Err("외부 접속 주소를 먼저 넣어 주세요"))]
+    #[case::taken_away(None, Ok(None))]
+    #[case::emptied(Some(" "), Ok(None))]
+    #[tokio::test]
+    async fn without_an_external_address_it_can_only_go(
+        #[case] typed: Option<&str>,
+        #[case] left: Result<Option<&str>, &str>,
+    ) {
+        let it = install().await;
+        it.save(it.page, Some("status.devfive.kr")).await.unwrap();
+        it.connect("status.devfive.kr").await;
+        it.external(None).await.unwrap();
+        let answer = it.save(it.page, typed).await;
+        assert!(answer.as_ref().map_or(true, |v| v.wanted.is_none()));
+        assert_eq!(
+            answer
+                .map(|v| v.domain.map(|d| (d.domain, d.state)))
+                .map_err(|e| e.message),
+            left.map(|d| d.map(|d| (d.to_string(), DomainState::Connected)))
+                .map_err(str::to_string)
+        );
+    }
+
+    /// The other way round: the admin screens are not moved to a page's domain.
+    #[rstest]
+    #[case::of_a_page(
+        "https://help.devfive.kr",
+        Err("상태 페이지 ‘사내 시스템’이 쓰는 도메인입니다. 다른 주소를 넣어 주세요.")
+    )]
+    #[case::with_a_port(
+        "https://help.devfive.kr:8443",
+        Err("상태 페이지 ‘사내 시스템’이 쓰는 도메인입니다. 다른 주소를 넣어 주세요.")
+    )]
+    #[case::another("https://admin.devfive.kr", Ok(()))]
+    #[case::ip("http://203.0.113.10:3000", Ok(()))]
+    #[tokio::test]
+    async fn the_external_address_is_not_a_pages_domain(
+        #[case] url: &str,
+        #[case] saved: Result<(), &str>,
+    ) {
+        let it = install().await;
+        let answer = it.external(Some(url)).await.map_err(|e| e.message);
+        assert_eq!(answer, saved.map_err(str::to_string));
+    }
+
+    /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.
+    #[tokio::test]
+    async fn a_domain_opens_its_page_before_anybody_looked() {
+        let it = install().await;
+        it.save(it.page, Some("status.devfive.kr")).await.unwrap();
+        let slug = |name: &str| domain_page(State(it.state.clone()), Path(name.to_string()));
+        let Json(page) = slug("Status.devfive.kr").await.unwrap();
+        assert_eq!(page.slug, "devfive");
+        assert_eq!(slug("monitor.devfive.kr").await.unwrap_err().status, 404);
+        it.save(it.page, None).await.unwrap();
+        assert_eq!(slug("status.devfive.kr").await.unwrap_err().status, 404);
+    }
+
+    #[tokio::test]
+    async fn the_check_answers_with_the_names_it_was_asked_by() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "x-devup24-names",
+            HeaderValue::from_static("127.0.0.1:3000,status.devfive.kr"),
+        );
+        let Json(answer) = domain_check(headers).await.unwrap();
+        let told = |domain| page_domain::read_proof(&answer.proof, domain, Utc::now());
+        assert_eq!(told("status.devfive.kr"), Answer::Own);
+        assert_eq!(told("help.devfive.kr"), Answer::OwnByAnotherName);
+    }
 }
