@@ -43,8 +43,9 @@
       var at = address.indexOf('?')
       var key =
         at < 0 ? address : keyOf(address.slice(0, at), address.slice(at))
-      // The path's own screen stays the path's when every condition of another is empty.
-      if (at < 0 || !(key in saved)) keys[key] = saved[address]
+      // An address saved as it is keeps its own screen; one with empty conditions fills in only
+      // where there is none.
+      if (key === address || !(key in saved)) keys[key] = saved[address]
     }
     return keys
   }
