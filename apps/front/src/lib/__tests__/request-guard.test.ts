@@ -3,7 +3,7 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { describe, expect, it, mock } from 'bun:test'
 
 import { register } from '../../instrumentation'
-import { LIMIT } from '../rate-limit'
+import { LIMIT, SHARED_LIMIT } from '../rate-limit'
 import { guardRequest, guardServer, publicPagePath } from '../request-guard'
 import { VISITOR_HEADER } from '../visitor'
 
@@ -83,6 +83,17 @@ describe('guardRequest', () => {
     // Everything else, and everyone else, goes on.
     expect(ask('/api/public/files/1', '198.51.100.1').answered).toBe(false)
     expect(ask('/status/a', '198.51.100.2').answered).toBe(false)
+  })
+
+  it('allows 600 for a nearby address many visitors may share', () => {
+    for (let i = 0; i < SHARED_LIMIT; i++)
+      expect(ask('/status/a', '172.17.0.1').answered).toBe(false)
+    expect(ask('/status/a', '172.17.0.1').answered).toBe(true)
+    // A visitor the proxy names has a count of their own.
+    expect(
+      ask('/status/a', '172.17.0.1', { 'x-forwarded-for': '198.51.100.9' })
+        .answered,
+    ).toBe(false)
   })
 
   it('writes the visitor over a made-up one', () => {

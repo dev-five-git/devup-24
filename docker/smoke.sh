@@ -53,16 +53,21 @@ wait_ready
 docker exec "$name" devup24 setup-code >/dev/null || fail "setup-code after restart"
 echo "ok restart keeps /data"
 
-# NFR-004, through the real server: 60 a minute, then 429.
+# NFR-004, through the real server: 60 a minute for a visitor the proxy names, then 429.
+# Without X-Forwarded-For everyone comes from Docker's one inner address: 600 there.
 last_of_61() {
+  path="$1"
+  shift
   for i in $(seq 1 61); do
-    code=$(curl -s -o /dev/null -w '%{http_code}' "$base$(printf "$1" "$i")")
-    [ "$i" = 61 ] || [ "$code" = 404 ] || fail "$1 request $i: $code" >&2
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$@" "$base$(printf "$path" "$i")")
+    [ "$i" = 61 ] || [ "$code" = 404 ] || fail "$path request $i: $code" >&2
   done
   echo "$code"
 }
-code=$(last_of_61 '/api/public/status/none?n=%d')
+code=$(last_of_61 '/api/public/status/none?n=%d' -H 'X-Forwarded-For: 203.0.113.9')
 [ "$code" = 429 ] || fail "61st status request: $code"
+code=$(last_of_61 '/api/public/status/none?n=%d')
+[ "$code" = 404 ] || fail "61st status request without X-Forwarded-For: $code"
 code=$(last_of_61 '/api/push/%064d')
 [ "$code" = 429 ] || fail "61st unknown signal: $code"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$base/login")

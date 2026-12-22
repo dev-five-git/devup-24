@@ -40,16 +40,25 @@ function network(address: string): string {
   return `${prefix.join(':')}::/64`
 }
 
+export interface Visitor {
+  address: string
+  /**
+   * A nearby connection that says nobody else's address: a proxy without X-Forwarded-For, or
+   * Docker handing every visitor over from one inner address. Many people may be behind it.
+   */
+  shared: boolean
+}
+
 /**
  * Who is asking. X-Forwarded-For counts only when the connection comes from a nearby proxy, and
  * then only the entry `hops` from the right: that one was written by the proxy, the ones before
  * it can be made up by the visitor. null: unknown, not limited.
  */
-export function visitorAddress(
+export function identifyVisitor(
   peer: string | undefined,
   forwardedFor: string | string[] | undefined,
   hops = 1,
-): string | null {
+): Visitor | null {
   const connected = bare(peer)
   if (!connected) return null
   if (nearby.check(connected, isIP(connected) === 6 ? 'ipv6' : 'ipv4')) {
@@ -58,9 +67,11 @@ export function visitorAddress(
         .split(',')
         .at(-hops),
     )
-    if (forwarded) return network(forwarded)
+    return forwarded
+      ? { address: network(forwarded), shared: false }
+      : { address: network(connected), shared: true }
   }
-  return network(connected)
+  return { address: network(connected), shared: false }
 }
 
 /** DEVUP24_PROXY_HOPS: how many proxies stand in front (a CDN before nginx: 2). Default 1. */

@@ -1,5 +1,7 @@
 /** NFR-004: 60 requests a minute for one key (a visitor's address or a 신호 주소). */
 export const LIMIT = 60
+/** For an address many visitors may share (강유진 12-22): a 장애 must not close the page to all. */
+export const SHARED_LIMIT = 600
 export const WINDOW_MS = 60_000
 /** Keys kept at once, so made-up addresses cannot fill the memory. */
 export const MAX_KEYS = 10_000

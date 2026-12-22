@@ -1,10 +1,11 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
 import { BASE_PATH } from './base-path'
-import { createLimiter, tooManyRequests } from './rate-limit'
-import { proxyHops, VISITOR_HEADER, visitorAddress } from './visitor'
+import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
+import { identifyVisitor, proxyHops, VISITOR_HEADER } from './visitor'
 
 const pages = createLimiter()
+const sharedPages = createLimiter(SHARED_LIMIT)
 
 /**
  * 공개 화면 and the data it refreshes with (FR-031). Its logo (/api/public/files), fonts and
@@ -35,17 +36,18 @@ export function guardRequest(
   req: IncomingMessage,
   res: ServerResponse,
 ): boolean {
-  const visitor = visitorAddress(
+  const visitor = identifyVisitor(
     req.socket.remoteAddress,
     req.headers['x-forwarded-for'],
     proxyHops(),
   )
   delete req.headers[VISITOR_HEADER]
   if (!visitor) return false
-  req.headers[VISITOR_HEADER] = visitor
+  req.headers[VISITOR_HEADER] = visitor.address
 
   const kind = publicPagePath(req.url ?? '/')
-  const wait = kind ? pages.hit(visitor) : 0
+  const limiter = visitor.shared ? sharedPages : pages
+  const wait = kind ? limiter.hit(visitor.address) : 0
   if (!wait) return false
   res.writeHead(429, {
     'cache-control': 'no-store',
