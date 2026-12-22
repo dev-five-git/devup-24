@@ -42,7 +42,7 @@ export function DnsValues({
           as="dl"
           flex="1"
           flexDirection={['column', null, 'row']}
-          gap={['8px', null, '16px']}
+          gap={['12px', null, '16px']}
           m="0"
           minW="0"
         >

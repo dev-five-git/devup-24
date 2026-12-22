@@ -30,6 +30,8 @@ globalCss({
   // out of sight, and a sheet on its way in or out made the page longer. Not only :modal, which
   // a dialog stops being as it starts to leave.
   dialog: { position: 'fixed' },
+  // The reset draws a placeholder at 54%: $sub came out at 2.3:1. The element is named to win over it.
+  'input::placeholder, textarea::placeholder': { opacity: '1' },
 })
 
 /**

@@ -8,6 +8,7 @@ import { Notice } from '@/components/common/Notice'
 import { TextField } from '@/components/common/TextField'
 import { TextLink } from '@/components/common/TextLink'
 import {
+  type DomainState,
   domainText,
   type PageDomain,
   tidyDomain,
@@ -21,25 +22,56 @@ export const DOMAIN_DOC =
   'https://github.com/dev-five-git/devup-24/blob/main/docs/custom-domain.md'
 
 const BADGE = {
-  checking: {
-    bg: '$statusPendingBg',
-    color: '$statusPendingFg',
-    icon: 'warning-fill',
-    label: '연결 확인 중',
-  },
-  connected: {
-    bg: '$statusUpBg',
-    color: '$statusUpFg',
-    icon: 'check-circle-fill',
-    label: '연결됨',
-  },
-  needsSetup: {
-    bg: '$statusDownBg',
-    color: '$statusDownFg',
-    icon: 'x-circle-fill',
-    label: '설정이 필요합니다',
-  },
+  checking: { icon: 'warning-fill', label: '연결 확인 중' },
+  connected: { icon: 'check-circle-fill', label: '연결됨' },
+  needsSetup: { icon: 'x-circle-fill', label: '설정이 필요합니다' },
 } as const
+
+/** The colours are written where they are used, or devup-ui makes no class of them. */
+function StateBadge({ state }: { state: DomainState }) {
+  const { icon, label } = BADGE[state]
+  return (
+    <Flex
+      alignItems="center"
+      bg={
+        {
+          checking: '$statusPendingBg',
+          connected: '$statusUpBg',
+          needsSetup: '$statusDownBg',
+        }[state]
+      }
+      borderRadius="12px"
+      gap="4px"
+      h="24px"
+      pl="6px"
+      pr="10px"
+    >
+      <Icon
+        bg={
+          {
+            checking: '$statusPendingFg',
+            connected: '$statusUpFg',
+            needsSetup: '$statusDownFg',
+          }[state]
+        }
+        name={icon}
+        size="16px"
+      />
+      <Text
+        color={
+          {
+            checking: '$statusPendingFg',
+            connected: '$statusUpFg',
+            needsSetup: '$statusDownFg',
+          }[state]
+        }
+        typography="devup24Caption12SemiBold"
+      >
+        {label}
+      </Text>
+    </Flex>
+  )
+}
 
 /**
  * 자체 도메인 of 공개 설정 (08-6 31:46568 ~ 08-6-8). What was found is about the saved domain, so it is
@@ -74,7 +106,6 @@ export function DomainCard({
 }) {
   const same = saved !== null && tidyDomain(value) === saved.domain
   const text = same && domainText(saved, { address, now, timezone, wanted })
-  const badge = same && BADGE[saved.state]
   const needsAddress = (
     <Notice
       action={
@@ -90,19 +121,20 @@ export function DomainCard({
       title="외부 접속 주소를 먼저 넣어 주세요"
       tone="warning"
     >
-      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${saved?.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
+      {/* Not once it is taken out of the box: saving then ends it. */}
+      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${same && saved.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
     </Notice>
   )
   const again = text && text.note && (
     <Flex
       alignItems={['stretch', null, 'center']}
       flexDirection={['column', null, 'row']}
-      gap="12px"
+      gap={['4px', null, '12px']}
     >
       {/* Not disabled while it looks: the focus stays here (명세 31:50742). */}
       <Button
         aria-busy={checking}
-        icon="arrow-clockwise"
+        icon="arrows-clockwise"
         onClick={onCheck}
         size="sm"
         stacked
@@ -111,7 +143,7 @@ export function DomainCard({
         {checking ? '확인하는 중…' : '지금 다시 확인'}
       </Button>
       <Flex>
-        <TextLink external href={DOMAIN_DOC} size="md">
+        <TextLink external href={DOMAIN_DOC} size="touch">
           보안 인증서(HTTPS) 설정 안내 보기
         </TextLink>
       </Flex>
@@ -155,22 +187,7 @@ export function DomainCard({
           gridColumn={['1', null, '2']}
           gridRow={['2', null, '1 / span 2']}
         >
-          {badge && (
-            <Flex
-              alignItems="center"
-              bg={badge.bg}
-              borderRadius="12px"
-              gap="4px"
-              h="24px"
-              pl="6px"
-              pr="10px"
-            >
-              <Icon bg={badge.color} name={badge.icon} size="16px" />
-              <Text color={badge.color} typography="devup24Caption12SemiBold">
-                {badge.label}
-              </Text>
-            </Flex>
-          )}
+          {same && <StateBadge state={saved.state} />}
         </Flex>
         <Text
           color="$sub"
@@ -236,7 +253,7 @@ export function DomainCard({
         </Flex>
       )}
       {text && text.checked && (
-        <VStack gap="4px">
+        <VStack gap="20px">
           <Flex alignItems="flex-start" gap="6px">
             <Flex alignItems="center" flexShrink="0" h="20px">
               <Icon bg="$statusUpFg" name="check-circle-fill" size="16px" />
@@ -274,7 +291,12 @@ export function DomainCard({
       )}
       {!wanted && saved && needsAddress}
       {text && text.dns && wanted ? (
-        <VStack bg="$subtle" borderRadius="8px" gap="8px" p="16px">
+        <VStack
+          bg="$subtle"
+          borderRadius="8px"
+          gap={['12px', null, '8px']}
+          p="16px"
+        >
           <Text color="$title" typography="devup24Body14SemiBold">
             고객 DNS에 이 값을 넣어 주세요
           </Text>
@@ -284,7 +306,7 @@ export function DomainCard({
         </VStack>
       ) : (
         again && (
-          <VStack gap="12px">
+          <VStack gap="20px">
             {again}
             {note}
           </VStack>

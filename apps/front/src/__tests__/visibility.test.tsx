@@ -246,6 +246,7 @@ describe('자체 도메인', () => {
     await press('지우기')
     expect(box('도메인').value).toBe('')
     expect(says('도메인')).toBe('저장하면 연결을 끊습니다.')
+    expect(document.body.textContent).not.toContain('계속 열립니다.')
     await press('되돌리기')
     expect([box('도메인').value, button('지우기').textContent]).toEqual([
       'status.devfive.kr',
