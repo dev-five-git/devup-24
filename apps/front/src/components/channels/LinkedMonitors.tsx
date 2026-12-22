@@ -45,6 +45,7 @@ export function LinkedMonitors({
           {monitors.map((m) => (
             <li key={m.id}>
               <Text
+                _active={{ bg: '$muted' }}
                 _focusVisible={{
                   outline: '2px solid $ring',
                   outlineOffset: '2px',

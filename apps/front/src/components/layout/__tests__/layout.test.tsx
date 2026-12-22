@@ -16,7 +16,7 @@ mock.module('next/navigation', () => ({
 
 const { isCurrent, SidebarNav } = await import('../SidebarNav')
 const { AdminSidebar } = await import('../AdminSidebar')
-const { AdminHeader, HELP_URL } = await import('../AdminHeader')
+const { AdminHeader, GITHUB_URL, HELP_URL } = await import('../AdminHeader')
 const { AdminDrawer } = await import('../AdminDrawer')
 const { ADMIN_MENU_ID } = await import('../menu')
 
@@ -79,6 +79,11 @@ describe('AdminHeader', () => {
     expect(container.textContent).toContain('실시간')
     const help = container.querySelector('a[aria-label="도움말"]')
     expect(help?.getAttribute('href')).toBe(HELP_URL)
+    // The public repository right after 도움말, in a new tab (대표 13:16).
+    const github = help?.nextElementSibling
+    expect(github?.getAttribute('aria-label')).toBe('GitHub 저장소')
+    expect(github?.getAttribute('href')).toBe(GITHUB_URL)
+    expect(github?.getAttribute('target')).toBe('_blank')
     expect(help?.getAttribute('rel')).toBe('noreferrer')
     expect(container.textContent).toContain('admin')
     // Mobile 360: menu button and the account icon, named for screen readers.

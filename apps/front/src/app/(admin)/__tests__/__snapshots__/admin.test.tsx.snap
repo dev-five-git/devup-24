@@ -138,6 +138,10 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/question.svg);">
       </div>
     </a>
+    <a aria-label="GitHub 저장소" href="https://github.com/dev-five-git/devup-24" rel="noreferrer" target="_blank" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 border-radius-0-8px--255 height-0-36px--255 width-0-36px--255 display-0-none--255 display-3-flex--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/github-logo.svg);">
+      </div>
+    </a>
     <div class="display-0-none--255 display-3-block--255">
       <div class="position-0-relative--255">
         <button aria-controls="id-5" aria-expanded="false" aria-haspopup="menu" type="button" class="display-0-flex--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 color-0-inherit--255 cursor-0-pointer--255 font-family-0-inherit--255 font-size-0-inherit--255 gap-0-8px--255 height-0-36px--255 padding-left-0-8px--255 padding-right-0-12px--255 padding-bottom-0-0--255 padding-top-0-0--255 outline-0-2px_s_solid_s__dl_ring-_a__lb_aria-expanded_eq__dq_true_dq__rb_-255 outline-offset-0--1px-_a__lb_aria-expanded_eq__dq_true_dq__rb_-255">
@@ -497,7 +501,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 </tr>
               </thead>
               <tbody>
-                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
+                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
                   <td class="padding-0-0--255 padding-left-0-16px--255">
                     <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                       <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -631,7 +635,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                     </div>
                   </td>
                 </tr>
-                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
+                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
                   <td class="padding-0-0--255 padding-left-0-16px--255">
                     <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                       <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -770,7 +774,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                     </div>
                   </td>
                 </tr>
-                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
+                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
                   <td class="padding-0-0--255 padding-left-0-16px--255">
                     <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                       <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -904,7 +908,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                     </div>
                   </td>
                 </tr>
-                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
+                <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
                   <td class="padding-0-0--255 padding-left-0-16px--255">
                     <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                       <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">

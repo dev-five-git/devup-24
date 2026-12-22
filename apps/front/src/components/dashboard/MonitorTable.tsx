@@ -133,6 +133,10 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                   '&:hover:not(:has(input[name="ids"]:checked))': {
                     bg: '$subtle',
                   },
+                  // Pressed (대표 13:16): one step darker, as the cards and menus.
+                  '&:has(a:active):not(:has(input[name="ids"]:checked))': {
+                    bg: '$muted',
+                  },
                   '&:last-child': { borderBottom: 'none' },
                 }}
               >

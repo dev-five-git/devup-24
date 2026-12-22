@@ -105,6 +105,13 @@ export function IncidentTable({
                       h="52px"
                       pos="relative"
                       selectors={{
+                        // Pressed (대표 13:16). The red row of an ongoing outage keeps its colour,
+                        // a little deeper.
+                        '&:has(a:active)': {
+                          bg: open
+                            ? 'color-mix(in srgb, var(--statusDownFg) 8%, var(--statusDownBg))'
+                            : '$muted',
+                        },
                         '&:focus-within': {
                           outline: '2px solid $ring',
                           outlineOffset: '-2px',
