@@ -9,7 +9,10 @@ export interface CheckboxProps extends Omit<
   'color' | 'size' | 'type' | 'width'
 > {
   label: ReactNode
-  /** Table rows: the label is read by screen readers but not shown (SCR-03-9 선택 칸). */
+  /**
+   * Table rows: the label is read by screen readers but not shown (SCR-03-9 선택 칸), and the
+   * whole kept cell around it is pressed and hovered as the checkbox (명세 42:42658).
+   */
   hideLabel?: boolean
 }
 
@@ -79,7 +82,11 @@ export function Checkbox({
         </Center>
       </Center>
       {hideLabel ? (
-        <VisuallyHidden>{label}</VisuallyHidden>
+        <>
+          <VisuallyHidden>{label}</VisuallyHidden>
+          {/* Part of the label, over all of its positioned cell (TableScroll keeps it in place). */}
+          <Box aria-hidden inset="0" pos="absolute" />
+        </>
       ) : (
         <Text
           overflowWrap="break-word"

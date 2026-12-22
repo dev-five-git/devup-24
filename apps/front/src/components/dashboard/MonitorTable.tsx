@@ -47,7 +47,9 @@ export interface MonitorTableProps {
 
 /**
  * 감시 목록 (Figma 4:2151, 11:3826): a native table. The first column holds the row
- * checkboxes (name="ids") and the select-all box read by SelectionScope (SCR-03-9).
+ * checkboxes (name="ids") and the select-all box read by SelectionScope (SCR-03-9). A row turns
+ * bg/subtle under the pointer; its first 56 is the checkbox and the rest opens 감시 상세
+ * (명세 42:42657, 42:42658).
  */
 export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
   return (
@@ -116,6 +118,9 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                 h="60px"
                 selectors={{
                   '&:has(input[name="ids"]:checked)': { bg: '$primarySubtle' },
+                  '&:hover:not(:has(input[name="ids"]:checked))': {
+                    bg: '$subtle',
+                  },
                   '&:last-child': { borderBottom: 'none' },
                 }}
               >
@@ -135,12 +140,23 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                         outline: '2px solid $ring',
                         outlineOffset: '2px',
                       }}
-                      _hover={{ textDecorationLine: 'underline' }}
                       alignSelf="flex-start"
                       as={Link}
                       borderRadius="4px"
                       color="$title"
                       props={{ href: `/monitors/${m.id}` }}
+                      selectors={{
+                        // The row in view after the checkbox: this cell is kept 56 from the left
+                        // (TableScroll), so the two areas meet there with no gap.
+                        '&::after': {
+                          bottom: '0',
+                          content: '""',
+                          left: '0',
+                          pos: 'absolute',
+                          top: '0',
+                          w: 'calc(100cqw - 56px)',
+                        },
+                      }}
                       textDecoration="none"
                       typography="devup24Body14SemiBold"
                       whiteSpace="pre"

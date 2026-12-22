@@ -79,6 +79,8 @@ exports[`Checkbox for table rows keeps the label for screen readers only and dra
     <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
       모두 선택
     </span>
+    <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+    </div>
   </label>
 </div>"
 `;

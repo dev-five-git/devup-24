@@ -163,6 +163,8 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   모두 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </th>
             <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
@@ -203,7 +205,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           </tr>
         </thead>
         <tbody>
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
             <td class="padding-0-0--255 padding-left-0-16px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -220,11 +222,13 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   Golden5 API 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </td>
             <td class="padding-0-0--255">
               <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
-                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
                   Golden5 API
                 </a>
                 <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
@@ -335,7 +339,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
               </div>
             </td>
           </tr>
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
             <td class="padding-0-0--255 padding-left-0-16px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -352,11 +356,13 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   Braillify Studio 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </td>
             <td class="padding-0-0--255">
               <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
-                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
                   Braillify Studio
                 </a>
                 <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
@@ -472,7 +478,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
               </div>
             </td>
           </tr>
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
             <td class="padding-0-0--255 padding-left-0-16px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -489,11 +495,13 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   야간 정산 배치 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </td>
             <td class="padding-0-0--255">
               <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
-                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
                   야간 정산 배치
                 </a>
                 <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
@@ -604,7 +612,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
               </div>
             </td>
           </tr>
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 border-bottom-0-none-_a__c_last-child-255">
             <td class="padding-0-0--255 padding-left-0-16px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -621,11 +629,13 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   사내 NAS 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </td>
             <td class="padding-0-0--255">
               <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
-                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 text-decoration-line-0-underline-_a__c_hover-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
                   사내 NAS
                 </a>
                 <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
@@ -764,6 +774,8 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
                 <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                   모두 선택
                 </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
               </label>
             </th>
             <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">

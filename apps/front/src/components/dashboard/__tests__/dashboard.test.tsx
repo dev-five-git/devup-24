@@ -311,6 +311,12 @@ describe('MonitorTable', () => {
       container.querySelector('input[data-select-all]')?.closest('label')
         ?.textContent,
     ).toBe('모두 선택')
+    // Pressing the cell beside the box is pressing the box (명세 42:42658).
+    const beside = boxes[0].closest('label')?.lastElementChild as HTMLElement
+    fireEvent.click(beside)
+    expect(boxes[0].checked).toBe(true)
+    fireEvent.click(beside)
+    expect(boxes[0].checked).toBe(false)
     expect(boxes[0].closest('label')?.textContent).toBe('Golden5 API 선택')
     expect(container.querySelector('caption')?.textContent).toBe('감시 목록')
     expect(container.querySelector('a')?.getAttribute('href')).toBe(
