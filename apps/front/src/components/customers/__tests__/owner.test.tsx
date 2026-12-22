@@ -6,6 +6,7 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { CurrentCustomer } from '@/components/layout/CurrentCustomer'
 import { ADMIN_MENU_ID } from '@/components/layout/menu'
 import { ChannelTable } from '@/components/pages/channels/ChannelTable'
+import { ChannelWindows } from '@/components/pages/channels/ChannelWindows'
 import {
   events,
   monitors,
@@ -32,7 +33,6 @@ const customer = (id: number, name: string): Customer => ({
 })
 const two = [customer(1, '데브파이브(사내)'), customer(2, '가나다 복지관')]
 const ids = [{ customerId: 2, id: 1 }]
-const nothing = () => undefined
 
 const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
   [
@@ -88,26 +88,27 @@ const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
   [
     '알림 채널',
     (customers) => (
-      <ChannelTable
-        {...view}
-        channels={[
-          {
-            customerId: 2,
-            id: 3,
-            isDefault: false,
-            kind: 'slack',
-            monitorCount: 1,
-            name: '#장애알림',
-          } as Channel,
-        ]}
+      <ChannelWindows
+        customer={null}
         customers={customers}
-        onAdd={nothing}
-        onDelete={nothing}
-        onEdit={nothing}
-        onMonitors={nothing}
-        onTest={nothing}
-        testing={null}
-      />
+        preview={{ when: '', zone: '' }}
+        smtp={null}
+      >
+        <ChannelTable
+          {...view}
+          channels={[
+            {
+              customerId: 2,
+              id: 3,
+              isDefault: false,
+              kind: 'slack',
+              monitorCount: 1,
+              name: '#장애알림',
+            } as Channel,
+          ]}
+          customers={customers}
+        />
+      </ChannelWindows>
     ),
   ],
   [

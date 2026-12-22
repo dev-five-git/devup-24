@@ -18,6 +18,8 @@ import {
 } from '@/lib/channels'
 import { type Customer, nameOf } from '@/lib/customer'
 
+import { useChannelActions } from './actions'
+
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '이름' },
   { label: '종류', w: '88px' },
@@ -36,26 +38,14 @@ export function ChannelTable({
   customers,
   timezone,
   now,
-  testing,
-  onTest,
-  onEdit,
-  onDelete,
-  onMonitors,
-  onAdd,
 }: {
   channels: Channel[]
   /** 전체 보기: whose each one is, under its name and on its card (07-2-4-M). */
   customers: Customer[] | null
   timezone: string
   now: Date
-  /** The channel whose test is on its way. */
-  testing: number | null
-  onTest: (c: Channel) => void
-  onEdit: (c: Channel) => void
-  onDelete: (c: Channel) => void
-  onMonitors: (c: Channel) => void
-  onAdd: () => void
 }) {
+  const { add, edit, remove, showMonitors, test, testing } = useChannelActions()
   const empty = (
     <VStack alignItems="center" gap="16px" px="24px" py="56px">
       <Center bg="$subtle" borderRadius="28px" boxSize="56px">
@@ -75,7 +65,7 @@ export function ChannelTable({
           장애가 나면 알림을 받을 Slack·잔디·이메일을 더해 주세요.
         </Text>
       </VStack>
-      <Button icon="plus" onClick={onAdd}>
+      <Button icon="plus" onClick={add}>
         알림 채널 추가
       </Button>
     </VStack>
@@ -231,7 +221,7 @@ export function ChannelTable({
                         borderRadius="4px"
                         color="$link"
                         cursor="pointer"
-                        onClick={() => onMonitors(c)}
+                        onClick={() => showMonitors(c)}
                         p="0"
                         textUnderlineOffset="4px"
                         type="button"
@@ -287,18 +277,18 @@ export function ChannelTable({
                               disabled: testing === c.id,
                               icon: 'play',
                               label: '시험',
-                              onSelect: () => onTest(c),
+                              onSelect: () => test(c),
                             },
                             {
                               icon: 'pencil-simple',
                               label: '수정',
-                              onSelect: () => onEdit(c),
+                              onSelect: () => edit(c),
                             },
                             {
                               danger: true,
                               icon: 'trash',
                               label: '삭제',
-                              onSelect: () => onDelete(c),
+                              onSelect: () => remove(c),
                             },
                           ]}
                           label={c.name}
@@ -313,7 +303,7 @@ export function ChannelTable({
                           aria-label={`${c.name} 시험 보내기`}
                           disabled={testing === c.id}
                           icon="play"
-                          onClick={() => onTest(c)}
+                          onClick={() => test(c)}
                           size="sm"
                           variant="secondary"
                         >
@@ -322,7 +312,7 @@ export function ChannelTable({
                         <Button
                           aria-label={`${c.name} 수정`}
                           icon="pencil-simple"
-                          onClick={() => onEdit(c)}
+                          onClick={() => edit(c)}
                           size="sm"
                           variant="secondary"
                         >
@@ -331,7 +321,7 @@ export function ChannelTable({
                         <Button
                           aria-label={`${c.name} 삭제`}
                           icon="trash"
-                          onClick={() => onDelete(c)}
+                          onClick={() => remove(c)}
                           size="sm"
                           variant="ghost"
                         >
@@ -391,18 +381,18 @@ export function ChannelTable({
                           disabled: testing === c.id,
                           icon: 'play',
                           label: '시험',
-                          onSelect: () => onTest(c),
+                          onSelect: () => test(c),
                         },
                         {
                           icon: 'pencil-simple',
                           label: '수정',
-                          onSelect: () => onEdit(c),
+                          onSelect: () => edit(c),
                         },
                         {
                           danger: true,
                           icon: 'trash',
                           label: '삭제',
-                          onSelect: () => onDelete(c),
+                          onSelect: () => remove(c),
                         },
                       ]}
                       label={c.name}
