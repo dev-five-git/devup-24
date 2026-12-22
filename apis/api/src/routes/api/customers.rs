@@ -383,7 +383,8 @@ mod tests {
             "a refused delete removes nothing"
         );
 
-        remove(&state, m.customer_id, " 요약 시험 ").await.unwrap();
+        let Json(deleted) = remove(&state, m.customer_id, " 요약 시험 ").await.unwrap();
+        assert_eq!(deleted.id, m.customer_id);
         let Json(all) = list(State(state.clone())).await.unwrap();
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].id, all[0].monitor_count), (other.id, 0));

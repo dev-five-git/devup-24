@@ -792,6 +792,218 @@
         }
       }
     },
+    "/api/customers/{id}": {
+      "put": {
+        "operationId": "api_customers_update",
+        "tags": [
+          "customers"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "api_customers_delete",
+        "tags": [
+          "customers"
+        ],
+        "summary": "Deletes the customer with everything it has, or nothing at all (FR-003). The last customer stays.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "The customer's name typed again, to confirm.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customers/{id}/impact": {
+      "get": {
+        "operationId": "api_customers_impact",
+        "tags": [
+          "customers"
+        ],
+        "summary": "SCR-11-3: what deleting the customer removes with it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerImpact"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/events": {
       "get": {
         "operationId": "api_events_list",
@@ -836,6 +1048,36 @@
                   "items": {
                     "$ref": "#/components/schemas/EventItem"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "api_health_health",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
                 }
               }
             }
@@ -1870,7 +2112,7 @@
     },
     "/api/monitors/{id}/impact": {
       "get": {
-        "operationId": "impact",
+        "operationId": "api_monitors_impact",
         "tags": [
           "monitors"
         ],
@@ -2577,6 +2819,147 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/external-url": {
+      "put": {
+        "operationId": "put_external_url",
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalUrlInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/external-url/check": {
+      "post": {
+        "operationId": "check_external_url",
+        "tags": [
+          "settings"
+        ],
+        "summary": "[연결 확인]: asks the address for /api/health. Nothing is saved, and an address that does not answer can be saved too.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalUrlInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExternalUrlCheck"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -3807,7 +4190,7 @@
     },
     "/health": {
       "get": {
-        "operationId": "health",
+        "operationId": "routes_health",
         "responses": {
           "200": {
             "description": "Successful response",
@@ -4159,13 +4542,65 @@
           "points"
         ]
       },
-      "CustomerInput": {
+      "CustomerDelete": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
+            "description": "The customer's name typed again, to confirm."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CustomerImpact": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "monitors": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "statusPages": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "monitors",
+          "statusPages",
+          "channels"
+        ]
+      },
+      "CustomerInput": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 50
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "IANA time zone, e.g. \"Asia/Seoul\"; null uses the install's.",
+            "maxLength": 64
           }
         },
         "required": [
@@ -4175,6 +4610,17 @@
       "CustomerItem": {
         "type": "object",
         "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "downCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Monitors in 장애 now (지금 장애)."
+          },
           "id": {
             "type": "integer",
             "format": "int32"
@@ -4188,13 +4634,28 @@
           },
           "name": {
             "type": "string"
+          },
+          "statusPageCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "IANA time zone of its screens; null uses the install's."
           }
         },
         "required": [
           "id",
           "name",
+          "description",
+          "timezone",
           "isDefault",
-          "monitorCount"
+          "monitorCount",
+          "downCount",
+          "statusPageCount"
         ]
       },
       "DailyQuery": {
@@ -4617,6 +5078,35 @@
           "limit"
         ]
       },
+      "ExternalUrlCheck": {
+        "type": "object",
+        "properties": {
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Reach"
+          }
+        },
+        "required": [
+          "result",
+          "checkedAt"
+        ]
+      },
+      "ExternalUrlInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "https://host(:port). Empty or null takes the address away.",
+            "maxLength": 255
+          }
+        }
+      },
       "FailedTarget": {
         "type": "object",
         "properties": {
@@ -4658,6 +5148,23 @@
         "required": [
           "language",
           "timezone"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "installId": {
+            "type": "string",
+            "description": "설치 번호, made up at the first start."
+          },
+          "status": {
+            "type": "string",
+            "description": "Always \"ok\"."
+          }
+        },
+        "required": [
+          "status",
+          "installId"
         ]
       },
       "HistoryItem": {
@@ -6551,6 +7058,15 @@
           "ping"
         ]
       },
+      "Reach": {
+        "type": "string",
+        "description": "What answered at the 외부 접속 주소 (SCR-13-7, 13-7-3, 13-7-4).",
+        "enum": [
+          "reachable",
+          "unreachable",
+          "otherServer"
+        ]
+      },
       "RecentCheck": {
         "type": "object",
         "properties": {
@@ -6698,6 +7214,19 @@
       "SettingsView": {
         "type": "object",
         "properties": {
+          "externalUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "외부 접속 주소: an origin such as \"https://monitor.devfive.kr\"; null while it is empty."
+          },
+          "heartbeatCount": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "Batch jobs, whose 신호 주소 is made from it (이 주소를 쓰는 곳).",
+            "minimum": 0
+          },
           "language": {
             "$ref": "#/components/schemas/Language"
           },
@@ -6725,7 +7254,9 @@
           "language",
           "timezone",
           "smtp",
-          "retentionDays"
+          "retentionDays",
+          "externalUrl",
+          "heartbeatCount"
         ]
       },
       "SetupRequest": {
