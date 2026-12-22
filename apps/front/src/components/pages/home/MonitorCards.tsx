@@ -6,13 +6,14 @@ import { type Customer, nameOf } from '@/lib/customer'
 import { MonitorCard } from './MonitorCard'
 import type { MonitorRow } from './MonitorTable'
 
-/** 명세 11:11591: 장애 → 확인 중 → 점검 중 → 정상; 일시 정지 sits where 점검 중 would. */
+/** 명세 11:11591: 장애 → 확인 멈춤 → 확인 중 → 점검 중 → 정상; 일시 정지 sits where 점검 중 would. */
 const ORDER: Record<MonitorStatus, number> = {
   down: 0,
-  maintenance: 2,
-  paused: 2,
-  pending: 1,
-  up: 3,
+  maintenance: 3,
+  paused: 3,
+  pending: 2,
+  unchecked: 1,
+  up: 4,
 }
 
 export function byStatus(rows: MonitorRow[]): MonitorRow[] {

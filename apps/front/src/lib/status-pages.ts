@@ -4,19 +4,6 @@ import { loadScope, newFor } from '@/lib/customer-data'
 import { requestOrigin } from '@/lib/origin'
 import { offsetMinutes } from '@/lib/timezone'
 
-export type PageState = 'operational' | 'degraded' | 'outage' | 'maintenance'
-
-/** 지금 상태 (SCR-08 11:17361): the public page's top line in one word. */
-export const PAGE_STATE: Record<
-  PageState,
-  { label: string; tone: 'up' | 'down' | 'maintenance' }
-> = {
-  degraded: { label: '일부 장애', tone: 'down' },
-  maintenance: { label: '점검 중', tone: 'maintenance' },
-  operational: { label: '정상', tone: 'up' },
-  outage: { label: '장애', tone: 'down' },
-}
-
 /** "monitor.devfive.kr/status/devfive": the public address without its scheme. */
 export function publicAddress(origin: string, slug: string): string {
   return `${origin.replace(/^https?:\/\//, '')}/status/${slug}`

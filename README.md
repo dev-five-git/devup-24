@@ -48,7 +48,7 @@ tar -xzf devup24-0.1.1-linux-x64.tar.gz && cd devup24-0.1.1-linux-x64
 ```
 
 - `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
-- 데이터는 폴더 안 `data/devup24.db`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
+- 데이터는 폴더 안 `data/devup24.db`, 비밀값을 여는 열쇠는 `data/secret.key`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
 - Windows: `devup24-0.1.1-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
@@ -60,8 +60,9 @@ tar -xzf devup24-0.1.1-linux-x64.tar.gz && cd devup24-0.1.1-linux-x64
 |---|---|---|
 | `PORT` | `3000` | 화면 포트. Docker에서는 대신 `-p 8080:3000`처럼 바깥 포트를 바꿉니다. |
 | `DEVUP24_API_PORT` | `8000` | API 포트. 같은 서버(127.0.0.1)에서만 받습니다. Docker에서는 쓰지 않습니다. |
-| `DEVUP24_DATA_DIR` | `data` 폴더 | `devup24.db`를 두는 곳. Docker는 `/data`, Linux 서비스는 `/var/lib/devup24` |
+| `DEVUP24_DATA_DIR` | `data` 폴더 | `devup24.db`와 `secret.key`를 두는 곳. Docker는 `/data`, Linux 서비스는 `/var/lib/devup24` |
 | `DATABASE_URL` | 없음 | Postgres를 쓸 때의 주소: `postgres://사용자:비밀번호@서버:5432/devup24` |
+| `DEVUP24_SECRET_KEY` | 없음 | 비밀값을 여는 열쇠를 파일 대신 직접 줄 때: 32바이트를 base64로 적은 값(`openssl rand -base64 32`). 넣으면 `secret.key`를 쓰지 않습니다. |
 | `DEVUP24_SECURE_COOKIES` | 꺼짐 | `1`이면 로그인 쿠키를 HTTPS로만 보냅니다. |
 | `DEVUP24_PROXY_HOPS` | `1` | 앞에 있는 리버스 프록시 수 ([요청 제한](#요청-제한)) |
 
@@ -91,9 +92,11 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 
 ## 업데이트
 
-업데이트하기 전에 백업하세요. 데이터는 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 `devup24.db` 하나에 있습니다. Postgres를 쓰면 `pg_dump`로 백업합니다.
+업데이트하기 전에 백업하세요. 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 **`devup24.db`와 `secret.key` 두 파일을 함께** 복사합니다. Postgres를 쓰면 `pg_dump`와 `secret.key`입니다.
 
-1. 서버를 멈추고 `devup24.db`를 다른 곳에 복사합니다.
+메일 비밀번호, 알림 웹훅 주소, 감시에 넣은 토큰과 요청 머리글은 암호화해서 저장하고, `secret.key`로만 열 수 있습니다. 이 파일을 잃어버리면 그 값들을 되살릴 수 없어 하나씩 다시 넣어야 합니다. 두 파일을 같이 가진 사람은 값을 볼 수 있으니 백업은 서버 관리자만 볼 수 있는 곳에 두세요. v0.1.1까지는 `secret.key`가 없고, 새 버전을 처음 켤 때 만들어지면서 이미 저장된 값도 암호화됩니다.
+
+1. 서버를 멈추고 두 파일을 다른 곳에 복사합니다.
 2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
 3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
@@ -103,6 +106,7 @@ Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.1.1` 자리에 받
 git fetch --tags && git checkout v0.1.1
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
+docker cp devup24:/data/secret.key ./devup24-secret.key   # v0.1.1까지는 없는 파일입니다
 docker build -t devup24 .
 docker rm -f devup24
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24

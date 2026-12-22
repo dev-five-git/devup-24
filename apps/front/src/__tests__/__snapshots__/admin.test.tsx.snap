@@ -319,7 +319,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
     </section>
     <div class="display-0-block--255 display-2-none--255">
       <section aria-label="상태별 개수" class="display-0-grid--0 gap-0-8px--255 grid-template-columns-0-repeat_lp_2_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255">
-        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-13px--255 padding-left-0-13px--255 padding-bottom-0-11px--255 padding-top-0-11px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_2px_s__dl_statusDownFg--255  padding-right-0-13px--255 padding-left-0-13px--255 padding-bottom-0-11px--255 padding-top-0-11px--255">
           <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
             <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
             </div>
@@ -331,7 +331,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             1
           </span>
         </div>
-        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255  padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
           <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
             <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
             </div>
@@ -343,7 +343,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             1
           </span>
         </div>
-        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255  padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
           <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
             <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
             </div>
@@ -355,7 +355,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
             1
           </span>
         </div>
-        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255  padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
           <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
             <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
             </div>
@@ -391,6 +391,9 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 </option>
                 <option value="pending">
                   상태: 확인 중
+                </option>
+                <option value="unchecked">
+                  상태: 확인 멈춤
                 </option>
                 <option value="paused">
                   상태: 일시 정지

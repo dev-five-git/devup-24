@@ -24,6 +24,7 @@ use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::system_event::{self, SystemEventKind};
 use crate::models::{admin_session, check_result, incident, notification_log};
 use crate::notify::{Alert, AlertKind, Notifier};
+use crate::services::headers;
 use crate::services::settings::{self, RETENTION_KEY, Retention};
 use crate::services::summaries;
 
@@ -329,7 +330,8 @@ async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
                 continue;
             }
         };
-        if m.status == MonitorStatus::Paused {
+        // 확인 멈춤 too: typing the token again reloads it, another key file takes a restart.
+        if m.status == MonitorStatus::Paused || headers::stops_checks(&m) {
             return;
         }
         let interval = Duration::from_secs(
@@ -727,6 +729,48 @@ mod tests {
             .await
             .unwrap();
         assert_eq!((counts.ok, counts.failed, counts.maintenance), (1, 1, 1));
+    }
+
+    /// Its token cannot be read (another secret.key): not one check until it is typed again, and
+    /// the outage going on stays as it is.
+    #[rstest::rstest]
+    #[case::token_lost("enc:v1:AAAA", 0)]
+    #[case::token_read("Bearer x", 1)]
+    #[tokio::test]
+    async fn a_monitor_without_its_token_is_not_checked(#[case] stored: &str, #[case] checks: u64) {
+        use super::*;
+        use crate::services::summaries::testing;
+        use sea_orm::PaginatorTrait;
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let id = m.id;
+        let mut am = m.into_active_model();
+        am.kind = Set(MonitorKind::Http);
+        am.target = Set(Some("not an address".to_string()));
+        am.status = Set(MonitorStatus::Down);
+        am.request_headers = Set(Some(serde_json::json!({ "Authorization": stored })));
+        am.update(&db).await.unwrap();
+        incident::ActiveModel {
+            monitor_id: Set(id),
+            started_at: Set(Utc::now().fixed_offset()),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        let engine = handle(db.clone()).0;
+        // Returns at once without a token; else it goes on, one check in.
+        let once = run_monitor(engine.shared.clone(), id, Duration::ZERO);
+        let ended = tokio::time::timeout(Duration::from_secs(2), once)
+            .await
+            .is_ok();
+        assert_eq!(ended, checks == 0);
+        assert_eq!(
+            check_result::Entity::find().count(&db).await.unwrap(),
+            checks
+        );
+        let open = incident::Entity::find().one(&db).await.unwrap().unwrap();
+        assert_eq!((open.resolved_at, open.last_notified_at), (None, None));
     }
 
     /// The check was on its way when the monitor was paused (or deleted): nothing of it is kept.

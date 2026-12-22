@@ -23,6 +23,12 @@ const CARDS: {
   },
   {
     color: '$statusPausedFg',
+    icon: 'warning-circle-fill',
+    key: 'unchecked',
+    label: '확인 멈춤',
+  },
+  {
+    color: '$statusPausedFg',
     icon: 'pause-circle-fill',
     key: 'paused',
     label: '일시 정지',
@@ -30,8 +36,12 @@ const CARDS: {
   { color: '$statusUpFg', icon: 'check-circle-fill', key: 'up', label: '정상' },
 ]
 
-/** 상태별 개수 of Mobile 360 (11:8112): four cards in two rows; 장애 is outlined while anything is down. */
+/**
+ * 상태별 개수 of Mobile 360 (11:8112): four cards in two rows; 장애 is outlined while anything is
+ * down. While some are in 확인 멈춤 it is the third of five, and 정상 takes the last row (55:52951).
+ */
 export function MobileStatusCounts({ counts }: { counts: Counts }) {
+  const stopped = counts.unchecked > 0
   return (
     <Grid
       aria-label="상태별 개수"
@@ -39,40 +49,43 @@ export function MobileStatusCounts({ counts }: { counts: Counts }) {
       gap="8px"
       gridTemplateColumns="repeat(2, minmax(0, 1fr))"
     >
-      {CARDS.map((card) => {
-        const alert = card.key === 'down' && counts.down > 0
-        return (
-          <VStack
-            key={card.key}
-            bg="$surface"
-            border={
-              alert ? 'solid 2px $statusDownFg' : 'solid 1px $borderDefault'
-            }
-            borderRadius="12px"
-            gap="4px"
-            px={alert ? '13px' : '14px'}
-            py={alert ? '11px' : '12px'}
-          >
-            <Flex alignItems="center" gap="6px">
-              <Icon bg={card.color} name={card.icon} size="16px" />
+      {CARDS.filter((card) => card.key !== 'unchecked' || stopped).map(
+        (card) => {
+          const alert = card.key === 'down' && counts.down > 0
+          return (
+            <VStack
+              key={card.key}
+              bg="$surface"
+              border={
+                alert ? 'solid 2px $statusDownFg' : 'solid 1px $borderDefault'
+              }
+              borderRadius="12px"
+              gap="4px"
+              gridColumn={stopped && card.key === 'up' ? '1 / -1' : undefined}
+              px={alert ? '13px' : '14px'}
+              py={alert ? '11px' : '12px'}
+            >
+              <Flex alignItems="center" gap="6px">
+                <Icon bg={card.color} name={card.icon} size="16px" />
+                <Text
+                  color="$textDefault"
+                  typography="devup24Body14Medium"
+                  whiteSpace="pre"
+                >
+                  {card.label}
+                </Text>
+              </Flex>
               <Text
-                color="$textDefault"
-                typography="devup24Body14Medium"
+                color={alert ? '$statusDownFg' : '$title'}
+                typography="devup24Number20Bold"
                 whiteSpace="pre"
               >
-                {card.label}
+                {counts[card.key]}
               </Text>
-            </Flex>
-            <Text
-              color={alert ? '$statusDownFg' : '$title'}
-              typography="devup24Number20Bold"
-              whiteSpace="pre"
-            >
-              {counts[card.key]}
-            </Text>
-          </VStack>
-        )
-      })}
+            </VStack>
+          )
+        },
+      )}
     </Grid>
   )
 }

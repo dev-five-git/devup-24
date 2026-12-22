@@ -19,6 +19,7 @@ use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::MonitorStatus;
 use crate::models::{customer, monitor, notification_channel, status_page};
 use crate::routes::api::monitors::Deleted;
+use crate::services::headers;
 use crate::services::settings::valid_timezone;
 use crate::utils::AppState;
 
@@ -97,19 +98,15 @@ async fn items<C: ConnectionTrait>(
     db: &C,
     rows: Vec<customer::Model>,
 ) -> Result<Vec<CustomerItem>, ApiError> {
-    let by_status: Vec<(i32, MonitorStatus, i64)> = monitor::Entity::find()
-        .select_only()
-        .column(monitor::Column::CustomerId)
-        .column(monitor::Column::Status)
-        .column_as(
-            SimpleExpr::from(Func::count(Expr::col(monitor::Column::Id))),
-            "n",
-        )
-        .group_by(monitor::Column::CustomerId)
-        .group_by(monitor::Column::Status)
-        .into_tuple()
-        .all(db)
-        .await?;
+    // As the dashboard counts them: 확인 멈춤 is not 장애.
+    let mut counts: HashMap<i32, (i64, i64)> = HashMap::new();
+    for m in monitor::Entity::find().all(db).await? {
+        let (all, down) = counts.entry(m.customer_id).or_default();
+        *all += 1;
+        if m.status == MonitorStatus::Down && !headers::stops_checks(&m) {
+            *down += 1;
+        }
+    }
     let pages: HashMap<i32, i64> = status_page::Entity::find()
         .select_only()
         .column(status_page::Column::CustomerId)
@@ -123,18 +120,12 @@ async fn items<C: ConnectionTrait>(
         .await?
         .into_iter()
         .collect();
-    let monitors = |id: i32, only: Option<MonitorStatus>| -> i64 {
-        by_status
-            .iter()
-            .filter(|(c, status, _)| *c == id && only.as_ref().is_none_or(|s| s == status))
-            .map(|(_, _, n)| n)
-            .sum()
-    };
+    let of = |id: i32| counts.get(&id).copied().unwrap_or_default();
     Ok(rows
         .into_iter()
         .map(|c| CustomerItem {
-            monitor_count: monitors(c.id, None),
-            down_count: monitors(c.id, Some(MonitorStatus::Down)),
+            monitor_count: of(c.id).0,
+            down_count: of(c.id).1,
             status_page_count: pages.get(&c.id).copied().unwrap_or(0),
             id: c.id,
             name: c.name,

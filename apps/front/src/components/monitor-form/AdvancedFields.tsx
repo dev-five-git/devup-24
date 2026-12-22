@@ -12,6 +12,7 @@ import { Toggle } from '@/components/common/Toggle'
 import {
   AUTH_KINDS,
   CERT_DAYS,
+  DOTS,
   type FieldErrors,
   METHODS,
   type MonitorValues,
@@ -30,6 +31,18 @@ const KEEP = '비워 두면 저장된 값을 그대로 씁니다'
 const notCopied = (what: string) =>
   `원래 감시의 ${what} 복사되지 않습니다. 다시 넣어 주세요.`
 
+/**
+ * Under 요청 머리글 (명세 56:57327): how to type it, or what became of the secret values in it
+ * (49:48414, 31:57640). A lost one is an error.
+ */
+function headersHelper(values: MonitorValues): string {
+  if (values.headersWhy === 'copied')
+    return '원래 감시의 비밀값은 복사되지 않습니다. 값을 다시 넣어 주세요.'
+  return values.requestHeaders.includes(DOTS)
+    ? '점으로 보이는 값은 저장되어 있습니다. 바꿀 때만 새로 넣어 주세요.'
+    : '한 줄에 하나씩 넣어 주세요'
+}
+
 export function AdvancedFields({
   values,
   errors,
@@ -41,10 +54,12 @@ export function AdvancedFields({
     Boolean(
       errors.acceptedStatusCodes ||
       errors.requestHeaders ||
+      errors.authKind ||
       errors.authToken ||
       errors.authUser ||
       errors.authPassword ||
-      values.authCopied,
+      values.authCopied ||
+      values.headersBlank,
     ),
   )
   const [method, setMethod] = useState(values.httpMethod)
@@ -123,16 +138,17 @@ export function AdvancedFields({
           />
         </Grid>
         <Grid gap="16px" gridTemplateColumns={['1fr', null, 'repeat(2, 1fr)']}>
-          <TextField
+          <TextAreaField
             defaultValue={values.requestHeaders}
             error={errors.requestHeaders}
+            helper={headersHelper(values)}
             label="요청 머리글 (선택)"
             name="requestHeaders"
             placeholder="이름: 값"
-            w="100%"
           />
           <SelectField
             defaultValue={values.authKind}
+            error={errors.authKind}
             label="인증"
             name="authKind"
             onChange={pickAuth}
@@ -141,6 +157,16 @@ export function AdvancedFields({
         </Grid>
         {values.authSaved && (
           <input name="authSaved" type="hidden" value={values.authSaved} />
+        )}
+        {values.headersBlank && (
+          <>
+            <input
+              name="headersBlank"
+              type="hidden"
+              value={values.headersBlank}
+            />
+            <input name="headersWhy" type="hidden" value={values.headersWhy} />
+          </>
         )}
         {values.authCopied && (
           <input name="authCopied" type="hidden" value={values.authCopied} />

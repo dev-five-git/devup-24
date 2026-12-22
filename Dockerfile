@@ -1,5 +1,5 @@
 # Devup24 product image: one container named devup24 with the screens (vinext, port 3000) and
-# the API (127.0.0.1:8000, not published). Data lives in /data (SQLite devup24.db).
+# the API (127.0.0.1:8000, not published). Data lives in /data (SQLite devup24.db, secret.key).
 #
 #   docker run -d --name devup24 -p 3000:3000 -v devup24-data:/data devup24
 #   docker exec devup24 devup24 setup-code

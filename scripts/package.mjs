@@ -124,7 +124,7 @@ writeFileSync(
 첫 설정 코드 다시:   ${command} setup-code
 비밀번호 다시 정하기: ${command} reset-password <아이디>
 
-데이터는 이 폴더의 data/devup24.db 하나입니다. 업데이트 전에 복사해 두세요.
+데이터는 이 폴더의 data/devup24.db와 data/secret.key입니다. 업데이트 전에 두 파일을 함께 복사해 두세요.
 포트를 바꾸려면 PORT(화면, 기본 3000), DEVUP24_API_PORT(내부 API, 기본 8000)를 정하세요.
 데이터 위치를 바꾸려면 DEVUP24_DATA_DIR을 정하세요.
 ${linux ? '\n서비스로 설치(systemd): sudo ./install.sh  (지우기: sudo ./install.sh --uninstall)\n설치한 뒤 명령은 sudo devup24 setup-code 처럼 sudo를 붙입니다.\n' : ''}`.replaceAll(

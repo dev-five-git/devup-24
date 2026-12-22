@@ -17,7 +17,7 @@ use crate::routes::api::channels::SendResult;
 use crate::routes::api::health::Health;
 use crate::services::settings::{
     self, BadExternalUrl, EXTERNAL_URL_KEY, EXTERNAL_URL_NOTICE_KEY, GENERAL_KEY, General,
-    Language, RETENTION_KEY, Retention, SMTP_KEY, SmtpSecurity, SmtpSettings, external_origin,
+    Language, RETENTION_KEY, Retention, SmtpSecurity, SmtpSettings, external_origin,
     valid_timezone,
 };
 use crate::utils::AppState;
@@ -30,6 +30,8 @@ pub struct SmtpView {
     pub security: SmtpSecurity,
     pub username: Option<String>,
     pub has_password: bool,
+    /// A password is stored but cannot be read any more (secret.key): to be typed again.
+    pub password_lost: bool,
     pub from: String,
 }
 
@@ -51,7 +53,7 @@ pub struct SettingsView {
 }
 
 async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
-    let smtp: Option<SmtpSettings> = settings::get(&state.db, SMTP_KEY).await?;
+    let smtp = settings::smtp(&state.db).await?;
     let retention: Retention = settings::get(&state.db, RETENTION_KEY)
         .await?
         .unwrap_or_default();
@@ -64,6 +66,7 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
         language: general.language,
         timezone: general.timezone,
         smtp: smtp.map(|s| SmtpView {
+            password_lost: s.password_lost,
             has_password: s.password.as_deref().is_some_and(|p| !p.is_empty()),
             host: s.host,
             port: s.port,
@@ -249,7 +252,17 @@ pub async fn put_smtp(
     if input.from.parse::<lettre::message::Mailbox>().is_err() {
         return Err(ApiError::invalid("보내는 주소 형식이 틀렸습니다"));
     }
-    let previous: Option<SmtpSettings> = settings::get(&state.db, SMTP_KEY).await?;
+    let previous = settings::smtp(&state.db).await?;
+    // One that cannot be read any more is not dropped in silence: mail would stop signing in.
+    if input.password.is_none()
+        && previous.as_ref().is_some_and(|p| p.password_lost)
+        && input
+            .username
+            .as_deref()
+            .is_some_and(|u| !u.trim().is_empty())
+    {
+        return Err(ApiError::invalid("메일 비밀번호를 다시 넣어 주세요"));
+    }
     let password = match input.password {
         Some(p) => Some(p).filter(|p| !p.is_empty()),
         None => previous.and_then(|p| p.password),
@@ -264,8 +277,9 @@ pub async fn put_smtp(
             .filter(|u| !u.is_empty()),
         password,
         from: input.from.trim().to_string(),
+        password_lost: false,
     };
-    settings::put(&state.db, SMTP_KEY, &value).await?;
+    settings::put_smtp(&state.db, &value).await?;
     Ok(Json(view(&state).await?))
 }
 
@@ -304,7 +318,7 @@ pub async fn test_smtp(
     State(state): State<AppState>,
     Validated(Json(input)): Validated<Json<MailTestInput>>,
 ) -> ApiResult<SendResult> {
-    let Some(smtp) = settings::get::<_, SmtpSettings>(&state.db, SMTP_KEY).await? else {
+    let Some(smtp) = settings::smtp(&state.db).await? else {
         return Err(ApiError::invalid("메일 서버(SMTP)를 먼저 저장해 주세요"));
     };
     let result = send_mail(

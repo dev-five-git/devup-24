@@ -50,6 +50,7 @@ done
 echo "ok static files"
 
 [ -f "$dir/data/devup24.db" ] || fail "no data/devup24.db beside the binary"
+[ -f "$dir/data/secret.key" ] || fail "no data/secret.key beside the binary"
 out=$(cd / && "$exe" setup-code) || fail "setup-code from another folder exited $?"
 grep -q "첫 설정 코드" <<< "$out" || fail "setup-code from another folder: $out"
 echo "ok setup-code uses the folder's data/"

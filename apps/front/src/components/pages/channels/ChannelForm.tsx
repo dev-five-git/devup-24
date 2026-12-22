@@ -122,12 +122,15 @@ export function ChannelForm({
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   const email = kind === 'email'
+  // 07-9-2 (56:54963): the box is empty and has to be filled.
+  const lost = !email && Boolean(channel?.secretLost)
   const noServer = email && !smtp
   const failedHere = result && !result.ok && !email
   const title = channel ? channel.name : `${CHANNEL_LABEL[kind]} 알림 채널`
   return (
     <Modal
       dirty={dirty}
+      focus={lost ? 'webhookUrl' : undefined}
       onClose={onClose}
       open
       title={title}
@@ -186,17 +189,23 @@ export function ChannelForm({
                   autoComplete="off"
                   error={
                     state.errors.webhookUrl ??
-                    (failedHere ? '이 주소로 보내지 못했습니다' : undefined)
+                    (failedHere
+                      ? '이 주소로 보내지 못했습니다'
+                      : lost && !dirty
+                        ? '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.'
+                        : undefined)
                   }
                   helper={
-                    channel
+                    channel && !lost
                       ? '비워 두면 저장된 주소를 그대로 씁니다'
                       : '저장하면 앞 4자리만 보입니다'
                   }
                   inputMode="url"
                   label="웹훅 주소"
                   name="webhookUrl"
-                  placeholder={channel ? channel.destination : 'https://'}
+                  placeholder={
+                    channel && !lost ? channel.destination : 'https://'
+                  }
                   w="100%"
                 />
                 <TextLink

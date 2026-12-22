@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'bun:test'
 
+import type { LostHeaders } from '../lost'
 import {
   blankValues,
   copyValues,
+  DOTS,
+  type FieldErrors,
   headersOf,
   isIp,
+  lostErrors,
   parseHeaders,
   readValues,
   type SavedMonitor,
@@ -97,7 +101,7 @@ describe('monitor form values', () => {
       }),
     ).toEqual({
       name: '이름은 100자까지 쓸 수 있습니다',
-      requestHeaders: "한 줄에 하나씩 '이름: 값'으로 넣어 주세요",
+      requestHeaders: '한 줄에 하나씩 ‘이름: 값’으로 넣어 주세요',
     })
     expect(validate({ ...blankValues('dns', []), name: 'x' }).target).toBe(
       '도메인을 넣어 주세요',
@@ -284,7 +288,7 @@ describe('monitor form values', () => {
   it('copies a monitor for 복제, all but its secret', () => {
     const copy = copyValues({
       ...original,
-      requestHeaders: { Authorization: 'Bearer s3cret', 'X-Key': '1' },
+      requestHeaders: { Authorization: 'Bearer ••••••••', 'X-Key': '1' },
     })
     expect(copy).toMatchObject({
       authCopied: 'bearer',
@@ -300,7 +304,6 @@ describe('monitor form values', () => {
       tags: ['운영'],
       target: 'https://pay.example.com',
     })
-    expect(JSON.stringify(copy)).not.toContain('s3cret')
     expect(copyValues(original).authCopied).toBe('')
   })
 
@@ -314,6 +317,129 @@ describe('monitor form values', () => {
     const copy = copyValues({ ...original, name }).name
     expect(copy).toBe(`${kept} (복사본)`)
     expect([...copy].length).toBe(100)
+  })
+
+  // NFR-004: a header the server shows as dots, or cannot read.
+  it.each([
+    [
+      '수정',
+      valuesOf,
+      { 'X-Api-Key': DOTS, 'X-Env': 'prod' },
+      [],
+      [`X-Api-Key: ${DOTS}\nX-Env: prod`, '', ''],
+    ],
+    [
+      '복제',
+      copyValues,
+      { 'X-Api-Key': DOTS, 'X-Env': 'prod' },
+      [],
+      ['X-Api-Key: \nX-Env: prod', 'X-Api-Key', 'copied'],
+    ],
+    [
+      '수정, value lost',
+      valuesOf,
+      { Cookie: '' },
+      ['Cookie'],
+      ['Cookie: ', 'Cookie', ''],
+    ],
+    [
+      '복제, value lost',
+      copyValues,
+      { Cookie: '' },
+      ['Cookie'],
+      ['Cookie: ', 'Cookie', 'copied'],
+    ],
+    ['복제, none secret', copyValues, { A: 'b' }, [], ['A: b', '', '']],
+  ])('secret header values, %s', (_, open, requestHeaders, lost, shown) => {
+    const v = open({
+      ...original,
+      lost: lost.length ? { auth: null, headers: lost } : null,
+      requestHeaders,
+    })
+    expect([v.requestHeaders, v.headersBlank, v.headersWhy]).toEqual(shown)
+  })
+
+  // 05-7-2: which box, though not what was in it.
+  it.each<[NonNullable<LostHeaders['auth']>, string, FieldErrors]>([
+    [
+      'bearer',
+      'bearer',
+      { authToken: '저장한 토큰을 읽지 못했습니다. 다시 넣어 주세요.' },
+    ],
+    [
+      'basic',
+      'basic',
+      { authPassword: '저장한 비밀번호를 읽지 못했습니다. 다시 넣어 주세요.' },
+    ],
+    [
+      'unknown',
+      'none',
+      {
+        authKind:
+          '저장한 인증 값을 읽지 못했습니다. 방식을 고르고 다시 넣어 주세요.',
+      },
+    ],
+  ])('수정 with its %s lost', (auth, authKind, errors) => {
+    const m = {
+      ...original,
+      lost: { auth, headers: ['X-Api-Key'] },
+      requestHeaders: { Authorization: '', 'X-Api-Key': '' },
+    }
+    expect(valuesOf(m)).toMatchObject({
+      authKind,
+      authSaved: '',
+      requestHeaders: 'X-Api-Key: ',
+    })
+    expect(lostErrors(m)).toEqual({
+      ...errors,
+      requestHeaders: 'X-Api-Key 값을 읽지 못했습니다. 다시 넣어 주세요.',
+    })
+  })
+
+  it.each(['http', 'json'] as const)(
+    'refuses a header line without a colon: %s',
+    (kind) => {
+      const v = {
+        ...blankValues(kind, []),
+        jsonExpected: '1',
+        jsonPath: 'a',
+        name: 'x',
+        requestHeaders: 'Accept: application/json\r\nX-Site-Id 1024',
+        target: 'https://a.b',
+      }
+      expect(validate(v)).toEqual({
+        requestHeaders: '한 줄에 하나씩 ‘이름: 값’으로 넣어 주세요',
+      })
+      const requestHeaders = v.requestHeaders.replace('Id ', 'Id: ')
+      expect(validate({ ...v, requestHeaders })).toEqual({})
+    },
+  )
+
+  it.each([
+    ['still blank', 'X-Api-Key: ', 'none', 'X-Api-Key 값을 넣어 주세요'],
+    ['typed', 'X-Api-Key: k', 'none', undefined],
+    ['taken away', '', 'none', undefined],
+    [
+      'Authorization blank',
+      'Authorization: ',
+      'none',
+      'Authorization 값을 넣어 주세요',
+    ],
+    ['Authorization by 인증', 'Authorization: ', 'bearer', undefined],
+  ])('asks for a header value left behind: %s', (_, lines, authKind, said) => {
+    const v = {
+      ...blankValues('http', []),
+      authKind,
+      authToken: 't',
+      // As the browser posts it.
+      headersBlank: 'X-Api-Key\r\nAuthorization',
+      name: 'x',
+      requestHeaders: lines,
+      target: 'https://a.b',
+    }
+    expect(validate(v).requestHeaders).toBe(said)
+    if (authKind === 'bearer')
+      expect(headersOf(v)).toEqual({ Authorization: 'Bearer t' })
   })
 
   const NEW = { authCopied: '', authSaved: '' }
@@ -352,10 +478,8 @@ describe('monitor form values', () => {
       kind: 'http' as const,
       name: '블로그',
       recoveryThreshold: 1,
-      requestHeaders: {
-        Authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode('admin:비번')))}`,
-        'X-Key': '1',
-      },
+      authUser: 'admin',
+      requestHeaders: { Authorization: 'Basic ••••••••', 'X-Key': '1' },
       tags: ['운영'],
       timeoutSeconds: 15,
     }
@@ -382,14 +506,14 @@ describe('monitor form values', () => {
     })
     const bearer = valuesOf({
       ...saved,
-      requestHeaders: { Authorization: 'Bearer s3cret' },
+      requestHeaders: { Authorization: 'Bearer ••••••••' },
     })
     expect(bearer).toMatchObject({
       authKind: 'bearer',
       authSaved: 'bearer',
       authToken: '',
+      requestHeaders: '',
     })
-    expect(JSON.stringify(bearer)).not.toContain('s3cret')
     const full = valuesOf({
       ...saved,
       acceptedStatusCodes: '200',
@@ -398,7 +522,8 @@ describe('monitor form values', () => {
       pingCount: 3,
       port: 587,
       renotifyMinutes: 60,
-      requestHeaders: { Authorization: 'Basic !!!' },
+      authUser: null,
+      requestHeaders: { Authorization: 'Basic ••••••••' },
     })
     expect(full).toMatchObject({
       acceptedStatusCodes: '200',
@@ -409,13 +534,8 @@ describe('monitor form values', () => {
       port: '587',
       renotifyMinutes: '60',
       // Not a readable 기본 인증: kept as a header line rather than lost.
-      requestHeaders: 'Authorization: Basic !!!',
+      requestHeaders: 'Authorization: Basic ••••••••',
     })
     expect(full.authSaved).toBe('')
-    const noColon = valuesOf({
-      ...saved,
-      requestHeaders: { Authorization: `Basic ${btoa('admin')}` },
-    })
-    expect(noColon.authKind).toBe('none')
   })
 })
