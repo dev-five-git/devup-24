@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
-import { TooManyRequests } from '@/components/public-status/TooManyRequests'
+import { TooManyRequests } from '@/components/pages/status-wait/TooManyRequests'
 import { withoutBase } from '@/lib/base-path'
 import { TOO_MANY_TITLE } from '@/lib/rate-limit'
 import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor'

@@ -1,0 +1,1403 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`StatusCounts outlines 장애 only while something is down 1`] = `
+"<div>
+  <section aria-label="상태별 개수" class="display-0-flex--0 display-0-none--255 display-2-flex--255 gap-0-16px--255 width-0-100_pc_--255">
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/heartbeat.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          전체
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
+        4
+      </span>
+    </a>
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=up">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          정상
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
+        1
+      </span>
+    </a>
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-19px--255 padding-left-0-19px--255 padding-bottom-0-15px--255 padding-top-0-15px--255" href="/?status=down">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          장애
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
+        1
+      </span>
+    </a>
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=pending">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          확인 중
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
+        1
+      </span>
+    </a>
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=paused">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          일시 정지
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
+        1
+      </span>
+    </a>
+  </section>
+</div>"
+`;
+
+exports[`RecentBars pads to 30 slots and reports failures to screen readers 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
+    <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+      최근 5회 중 3회 실패
+    </span>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
+"<div>
+  <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
+    <div data-sticky-second="56" data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
+      <table class="border-collapse-0-collapse--255 min-width-0-960px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+        <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+          감시 목록
+        </caption>
+        <thead class="background-0-_dl_subtle--255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-52px--255 height-3-40px--255 background-0-_dl_primarySubtle-_a__c_has_lp__lb_data-selection-bar_rb__rp_-255">
+            <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-select-all="" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  모두 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </th>
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                이름 · 주소
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                종류
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                상태
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                최근 30회 확인
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                24시간 가용률
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                응답 시간
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                태그
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_primarySubtlePressed-_a__c_has_lp_a_c_active_rp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+            <td class="padding-0-0--255 padding-left-0-16px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="1" name="ids">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  Golden5 API 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
+                  Golden5 API
+                </a>
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                  https://api.golden5.kr/health
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                JSON 값
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0">
+                <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusDownBg--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+                  </div>
+                  <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusDownFg--255">
+                    장애
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  최근 30회 중 3회 실패
+                </span>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-4px--255">
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="white-space-0-pre--255 color-0-_dl_statusDownFg--255 typo-devup24Body14Medium">
+                97.50%
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                -
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-16px--255">
+              <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
+                <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
+                  <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
+                    외부 API
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_primarySubtlePressed-_a__c_has_lp_a_c_active_rp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+            <td class="padding-0-0--255 padding-left-0-16px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="2" name="ids">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  Braillify Studio 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
+                  Braillify Studio
+                </a>
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                  https://studio.braillify.kr
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                웹
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0">
+                <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusUpBg--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+                  </div>
+                  <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusUpFg--255">
+                    정상
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  최근 30회 중 0회 실패
+                </span>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="white-space-0-pre--255 color-0-_dl_title--255 typo-devup24Body14Medium">
+                100%
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                182ms
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-16px--255">
+              <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
+                <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
+                  <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
+                    운영
+                  </span>
+                </div>
+                <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
+                  <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
+                    웹
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_primarySubtlePressed-_a__c_has_lp_a_c_active_rp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+            <td class="padding-0-0--255 padding-left-0-16px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-paused="false" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="3" name="ids">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  야간 정산 배치 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
+                  야간 정산 배치
+                </a>
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                  아직 신호 없음
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                배치 작업
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0">
+                <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusPendingBg--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
+                  </div>
+                  <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
+                    확인 중
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  최근 0회 중 0회 실패
+                </span>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="white-space-0-pre--255 color-0-_dl_textDefault--255 typo-devup24Body14Regular">
+                -
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                -
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-16px--255">
+              <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
+                <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
+                  <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
+                    배치
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-60px--255 background-0-_dl_primarySubtle-_a__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_muted-_a__c_has_lp_a_c_active_rp__c_not_lp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp__rp_-255 background-0-_dl_primarySubtlePressed-_a__c_has_lp_a_c_active_rp__c_has_lp_input_lb_name_eq__dq_ids_dq__rb__c_checked_rp_-255 border-bottom-0-none-_a__c_last-child-255">
+            <td class="padding-0-0--255 padding-left-0-16px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-paused="true" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" value="4" name="ids">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  사내 NAS 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 justify-content-0-center--255 min-width-0-0--255">
+                <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
+                  사내 NAS
+                </a>
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                  10.0.0.12
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                Ping
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0">
+                <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusPausedBg--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
+                  </div>
+                  <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusPausedFg--255">
+                    일시 정지
+                  </span>
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 ">
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  최근 5회 중 0회 실패
+                </span>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="background-0-_dl_statusEmptyBar--255 border-radius-0-1px--255 height-0-24px--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+                <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-4px--255">
+                </div>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="white-space-0-pre--255 color-0-_dl_title--255 typo-devup24Body14Medium">
+                99.90%
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                -
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-16px--255">
+              <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
+"<div>
+  <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
+    <div data-sticky-second="56" data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
+      <table class="border-collapse-0-collapse--255 min-width-0-960px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+        <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+          감시 목록
+        </caption>
+        <thead class="background-0-_dl_subtle--255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-52px--255 height-3-40px--255 background-0-_dl_primarySubtle-_a__c_has_lp__lb_data-selection-bar_rb__rp_-255">
+            <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
+              <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+                  <input data-select-all="" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox">
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+                    </div>
+                  </div>
+                  <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+                    <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+                    </div>
+                  </div>
+                </div>
+                <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+                  모두 선택
+                </span>
+                <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
+                </div>
+              </label>
+            </th>
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                이름 · 주소
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                종류
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                상태
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                최근 30회 확인
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                24시간 가용률
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                응답 시간
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                태그
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="8" class="padding-0-0--255">
+              <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-16px--255 padding-right-0-24px--255 padding-left-0-24px--255 padding-bottom-0-56px--255 padding-top-0-56px--255 width-0-100_pc_--255">
+                <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_subtle--255 border-radius-0-28px--255 height-0-56px--255 width-0-56px--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 28px; --width-0-: 28px; --mask-image-0-: url(/icons/magnifying-glass.svg);">
+                  </div>
+                </div>
+                <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-6px--255">
+                  <span class="color-0-_dl_title--255 typo-devup24Heading16SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+                    조건에 맞는 감시 대상이 없습니다
+                  </span>
+                  <span class="color-0-_dl_sub--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+                    검색어를 바꾸거나 필터를 지워 보세요.
+                  </span>
+                </div>
+                <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/">
+                  <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+                    필터 지우기
+                  </span>
+                </a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
+"<div>
+  <section aria-labelledby="getting-started" class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-32px--255 padding-right-0-48px--255 padding-left-0-48px--255 padding-bottom-0-56px--255 padding-top-0-56px--255 width-0-100_pc_--255">
+    <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_primarySubtle--255 border-radius-0-36px--255 height-0-72px--255 width-0-72px--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 36px; --width-0-: 36px; --mask-image-0-: url(/icons/heartbeat.svg);">
+      </div>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 align-items-0-center--255 gap-0-8px--255">
+      <h2 id="getting-started" class="color-0-_dl_title--255 margin-0-0--255 typo-devup24Heading20SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+        아직 감시하는 대상이 없습니다
+      </h2>
+      <span class="color-0-_dl_sub--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+        웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
+      </span>
+    </div>
+    <ol class="display-0-flex--0 flex-wrap-0-wrap--255 gap-0-16px--255 list-style-0-none--255 margin-0-0--255 max-width-0-872px--255 padding-0-0--255 width-0-100_pc_--255">
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            1
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            감시 대상 추가
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            웹사이트·API·서버·배치 작업
+          </span>
+        </div>
+      </li>
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            2
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            알림 채널 연결
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            Slack·잔디·메일
+          </span>
+        </div>
+      </li>
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+            3
+          </span>
+        </div>
+        <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+          <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+            상태 페이지 만들기
+          </span>
+          <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
+            고객에게 보여 줄 공개 화면
+          </span>
+        </div>
+      </li>
+    </ol>
+    <div class="display-0-flex--0 gap-0-12px--255">
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/monitors/new">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/plus.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          첫 감시 대상 추가
+        </span>
+      </a>
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/channels">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/bell.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          알림 채널 연결
+        </span>
+      </a>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
+"<div>
+  <div class="display-0-flex--0 align-items-0-center--255 flex-wrap-0-wrap--255 gap-0-8px--255 width-0-100_pc_--255">
+    <div class="display-0-contents--255">
+      <form aria-label="감시 대상 찾기" class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-8px--255" action="/">
+        <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 padding-left-0-11px-_a__c_focus-within-255 padding-right-0-11px-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-0-0_s_1_s_320px--255 gap-0-8px--255 height-0-40px--255 min-width-0-200px--255 padding-right-0-12px--255 padding-left-0-12px--255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/magnifying-glass.svg);">
+          </div>
+          <input aria-label="이름이나 주소로 찾기" placeholder="이름이나 주소로 찾기" class="color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular" type="search" value="golden" name="q">
+          <a aria-label="검색어 지우기" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 border-radius-0-6px--255 height-0-24px--255 width-0-24px--255 flex-shrink-0-0--255" href="/?status=down&amp;tag=%EC%9A%B4%EC%98%81">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x.svg);">
+            </div>
+          </a>
+        </div>
+        <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 border-0-solid_s_1px_s__dl_strong--255" style="--width-0-: 160px;">
+          <select aria-label="상태" name="status" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 padding-left-0-12px--255 padding-right-0-34px--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255 ">
+            <option value="">
+              상태: 전체
+            </option>
+            <option value="up">
+              상태: 정상
+            </option>
+            <option value="down">
+              상태: 장애
+            </option>
+            <option value="pending">
+              상태: 확인 중
+            </option>
+            <option value="paused">
+              상태: 일시 정지
+            </option>
+          </select>
+          <div class="pointer-events-0-none--255 position-0-absolute--255 right-0-10px--255">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+            </div>
+          </div>
+        </div>
+        <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 flex-shrink-0-0--255 height-0-40px--255 max-width-0-100_pc_--255 position-0-relative--255 background-0-_dl_muted-_a__c_has_lp_select_c_disabled_rp_-255 transition-0-160ms_s_ease-out--255 transition-property-0-background_cm_border--255 width-0---255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 border-0-solid_s_1px_s__dl_strong--255" style="--width-0-: 160px;">
+          <select aria-label="태그" name="tag" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 cursor-0-pointer--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 padding-left-0-12px--255 padding-right-0-34px--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255 ">
+            <option value="">
+              태그: 전체
+            </option>
+            <option value="배치">
+              태그: 배치
+            </option>
+            <option value="외부 API">
+              태그: 외부 API
+            </option>
+            <option value="운영">
+              태그: 운영
+            </option>
+            <option value="웹">
+              태그: 웹
+            </option>
+          </select>
+          <div class="pointer-events-0-none--255 position-0-absolute--255 right-0-10px--255">
+            <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x.svg);">
+      </div>
+      <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+        필터 지우기
+      </span>
+    </a>
+    <div class="margin-left-0-auto--255">
+      <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_primary--255 border-0-none--255 color-0-_h_FFF--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_primaryHover-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_primaryPressed-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/monitors/new">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/plus.svg);">
+        </div>
+        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+          감시 대상 추가
+        </span>
+      </a>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`RecentEvents shows today as a time and other days with the date 1`] = `
+"<div>
+  <section aria-labelledby="recent-events" class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
+    <div class="display-0-flex--0 align-items-0-center--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
+      <h2 id="recent-events" class="color-0-_dl_title--255 margin-0-0--255 typo-devup24Heading16SemiBold white-space-0-pre--255">
+        최근 이벤트
+      </h2>
+      <div class="flex-0-1--255">
+      </div>
+      <a href="/incidents" class="display-0-flex--0 color-0-_dl_linkHover-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 color-0-_dl_linkHover-_a__c_hover-255 align-items-0-center--255 border-radius-0-4px--255 color-0-_dl_link--255 cursor-0-pointer--255 gap-0-4px--255 padding-right-0-2px--255 padding-left-0-2px--255 text-decoration-line-0-underline-_a__c_active_s__gt__s_span-255 text-decoration-line-0-underline-_a__c_hover_s__gt__s_span-255 text-decoration-0-none--255 min-height-0-24px--255">
+        <span class="overflow-wrap-0-break-word--255 text-underline-offset-0-4px--255 typo-devup24Body14SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
+          모두 보기
+        </span>
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: currentColor; --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-right.svg);">
+        </div>
+      </a>
+    </div>
+    <div data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
+      <table class="border-collapse-0-collapse--255 min-width-0-800px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+        <thead class="background-0-_dl_subtle--255">
+          <tr class="height-0-36px--255">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-20px--255 padding-right-0-0--255" style="--width-0-: 140px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                시각
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 180px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                이벤트
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-0--255" style="--width-0-: 240px;">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                감시 대상
+              </span>
+            </th>
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-left-0-0--255 padding-right-0-20px--255">
+              <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                내용
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-top-0-solid_s_1px_s__dl_borderDefault--255 height-0-44px--255">
+            <td class="padding-0-0--255 padding-left-0-20px--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+                14:02
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+                </div>
+                <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+                  장애 시작
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+                Golden5 API
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-20px--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+                응답 없음 (30초 안에 응답하지 않음)
+              </span>
+            </td>
+          </tr>
+          <tr class="border-top-0-solid_s_1px_s__dl_borderDefault--255 height-0-44px--255">
+            <td class="padding-0-0--255 padding-left-0-20px--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+                11/05 18:30
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/warning-fill.svg);">
+                </div>
+                <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+                  인증서 만료 경고
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+                Braillify Studio
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-20px--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+              </span>
+            </td>
+          </tr>
+          <tr class="border-top-0-solid_s_1px_s__dl_borderDefault--255 height-0-44px--255">
+            <td class="padding-0-0--255 padding-left-0-20px--255">
+              <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+                10:10
+              </span>
+            </td>
+            <td class="padding-0-0--255">
+              <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+                </div>
+                <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+                  회복
+                </span>
+              </div>
+            </td>
+            <td class="padding-0-0--255">
+              <span class="color-0-_dl_textDefault--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+                사내 NAS
+              </span>
+            </td>
+            <td class="padding-0-0--255 padding-right-0-20px--255">
+              <span class="color-0-_dl_sub--255 display-0-block--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Regular white-space-0-nowrap--255">
+                정상으로 돌아왔습니다
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`MobileStatusCounts shows four cards worst first and outlines 장애 while anything is down 1`] = `
+"<div>
+  <section aria-label="상태별 개수" class="display-0-grid--0 gap-0-8px--255 grid-template-columns-0-repeat_lp_2_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_2px_s__dl_statusDownFg--255 padding-right-0-13px--255 padding-left-0-13px--255 padding-bottom-0-11px--255 padding-top-0-11px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          장애
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
+        1
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/clock-countdown-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          확인 중
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        0
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPausedFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          일시 정지
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        2
+      </span>
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-12px--255 gap-0-4px--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-14px--255 padding-left-0-14px--255 padding-bottom-0-12px--255 padding-top-0-12px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          정상
+        </span>
+      </div>
+      <span class="typo-devup24Number20Bold white-space-0-pre--255 color-0-_dl_title--255">
+        3
+      </span>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`MonitorCards lists one card per monitor, each opening the monitor 1`] = `
+"<a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 gap-0-12px--255 padding-0-16px--255 text-decoration-0-none--255" href="/monitors/1">
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
+      <span class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+        Golden5 API
+      </span>
+      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+        https://api.golden5.kr/health
+      </span>
+    </div>
+    <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-4px--255 padding-left-0-10px--255 padding-right-0-12px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusDownBg--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/x-circle-fill.svg);">
+      </div>
+      <span class="overflow-wrap-0-break-word--255 typo-devup24Caption12SemiBold white-space-0-pre--255 word-break-0-keep-all--255 color-0-_dl_statusDownFg--255">
+        장애
+      </span>
+    </div>
+  </div>
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-2px--255 justify-content-0-space-between--255">
+    <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+      최근 30회 중 3회 실패
+    </span>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusUpBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+    <div aria-hidden="true" class="border-radius-0-1px--255 height-0-24px--255 background-0-_dl_statusDownBar--255 width-0-6px--255">
+    </div>
+  </div>
+  <div class="display-0-flex--0 align-items-0-center--255 gap-0-4px--255">
+    <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+      24시간 가용률
+    </span>
+    <span class="typo-devup24Caption12SemiBold white-space-0-pre--255 color-0-_dl_statusDownFg--255">
+      97.50%
+    </span>
+    <div class="display-0-flex--0 flex-0-1--255">
+    </div>
+  </div>
+</a>"
+`;
+
+exports[`SCR-03-8 banners says when the shared failure began and how many failed 1`] = `
+"<div class="display-0-flex--0 align-items-0-stretch--255 align-items-2-center--255 border-radius-0-8px--255 flex-direction-0-column--255 flex-direction-2-row--255 gap-0-12px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-16px--255 padding-bottom-2-12px--255 padding-top-0-16px--255 padding-top-2-12px--255 width-0-100_pc_--255 background-0-_dl_statusDownBg--255 border-0-solid_s_1px_s__dl_statusDownFg--255">
+  <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-2-center--255 flex-0-1--255 gap-0-10px--255 gap-2-12px--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-circle-fill.svg);">
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+      <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusDownFg--255">
+        감시 서버의 인터넷 연결을 확인해 주세요
+      </span>
+      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+        13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.
+      </span>
+    </div>
+  </div>
+  <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+      자세히
+    </span>
+  </button>
+  <dialog aria-labelledby="probe-details-title" class="background-0-_dl_surface--255 border-0-none--255 border-radius-0-16px--255 box-shadow-0-0_s_16px_s_48px_s_0_s__h_12121A33--255 max-width-0-calc_lp_100_pc__s_-_s_32px_rp_--255 padding-0-24px--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-560px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255">
+        <h2 id="probe-details-title" class="color-0-_dl_title--255 flex-0-1--255 margin-0-0--255 typo-devup24Heading20SemiBold word-break-0-keep-all--255">
+          함께 실패한 대상 1개
+        </h2>
+        <button aria-label="닫기" type="button" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 height-0-44px--255 height-3-36px--255 width-0-44px--255 width-3-36px--255 cursor-0-pointer--255 flex-shrink-0-0--255 padding-0-0--255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/x.svg);">
+          </div>
+        </button>
+      </div>
+      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+        감시 서버의 인터넷이 돌아오면 경고는 저절로 사라집니다.
+      </span>
+      <div class="border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 max-height-0-50dvh--255 overflow-y-0-auto--255">
+        <table class="border-collapse-0-collapse--255 width-0-100_pc_--255">
+          <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+            함께 실패한 대상
+          </caption>
+          <thead class="background-0-_dl_subtle--255">
+            <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
+              <th scope="col" class="padding-0-0--255 padding-right-0-16px--255 padding-left-0-16px--255 text-align-0-left--255">
+                <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                  이름
+                </span>
+              </th>
+              <th scope="col" class="padding-0-0--255 padding-right-0-16px--255 padding-left-0-16px--255 text-align-0-left--255">
+                <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                  실패 시각
+                </span>
+              </th>
+              <th scope="col" class="padding-0-0--255 padding-right-0-16px--255 padding-left-0-16px--255 text-align-0-left--255">
+                <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
+                  이유
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-44px--255 border-bottom-0-none-_a__c_last-child-255">
+              <td class="padding-right-0-16px--255 padding-left-0-16px--255">
+                <span class="color-0-_dl_title--255 typo-devup24Body14Medium word-break-0-keep-all--255">
+                  Golden5 API
+                </span>
+              </td>
+              <td class="padding-right-0-16px--255 padding-left-0-16px--255">
+                <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular white-space-0-pre--255">
+                  13:58
+                </span>
+              </td>
+              <td class="padding-right-0-16px--255 padding-left-0-16px--255">
+                <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+                  시간 초과 30초
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="display-0-flex--0 align-items-0-center--255 justify-content-0-flex-end--255">
+        <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 height-0-40px--255 padding-right-0-20px--255 padding-left-0-20px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+          <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
+            닫기
+          </span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>"
+`;
+
+exports[`SCR-03-8 banners names the latest failed channel, the others and the time 1`] = `
+"<div class="display-0-flex--0 align-items-0-stretch--255 align-items-2-center--255 border-radius-0-8px--255 flex-direction-0-column--255 flex-direction-2-row--255 gap-0-12px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-16px--255 padding-bottom-2-12px--255 padding-top-0-16px--255 padding-top-2-12px--255 width-0-100_pc_--255 background-0-_dl_statusPendingBg--255 border-0-solid_s_1px_s__dl_statusPendingFg--255">
+  <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-2-center--255 flex-0-1--255 gap-0-10px--255 gap-2-12px--255">
+    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-fill.svg);">
+    </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+      <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
+        알림 1건을 보내지 못했습니다
+      </span>
+      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+        Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.
+      </span>
+    </div>
+  </div>
+  <a class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255 text-decoration-0-none--255 " href="/channels">
+    <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+      알림 채널 확인
+    </span>
+  </a>
+</div>"
+`;

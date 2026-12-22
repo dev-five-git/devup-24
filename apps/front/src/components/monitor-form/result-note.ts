@@ -1,4 +1,4 @@
-import type { TestLine } from '@/app/(admin)/monitors/form-state'
+import type { TestLine } from '@/actions/monitor-form-state'
 
 /**
  * The line under the headline (명세 11:13604, every kind): the kind's sentence when it has one

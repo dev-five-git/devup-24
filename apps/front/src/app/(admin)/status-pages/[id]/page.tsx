@@ -1,13 +1,13 @@
 import { VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
-import { timezoneOptions } from '@/app/setup/timezones'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { StatusPageEditor } from '@/components/pages/status-pages/[id]/StatusPageEditor'
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
-import { StatusPageEditor } from '@/components/status-page-editor/StatusPageEditor'
 import { fromDetail } from '@/lib/status-page-editor'
 import { loadEditor } from '@/lib/status-pages'
+import { timezoneOptions } from '@/lib/timezone-options'
 
 interface EditPageProps {
   params: Promise<{ id: string }>

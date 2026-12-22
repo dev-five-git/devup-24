@@ -34,7 +34,8 @@ export function NavItem({
       props={{ href, 'aria-current': current ? 'page' : undefined }}
       px="12px"
       selectors={{
-        '&:hover:not([aria-current=page])': { bg: '$muted' },
+        '&:hover:not([aria-current=page]):not(:active)': { bg: '$muted' },
+        '&:active:not([aria-current=page])': { bg: '$pressed' },
         '&[aria-current=page]': { bg: '$primarySubtle', color: '$primary' },
       }}
       textDecoration="none"

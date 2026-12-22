@@ -1,5 +1,6 @@
-import { allTags } from '@/components/dashboard/filter'
 import { serverApi } from '@/lib/api'
+
+import { allTags } from './filter'
 
 /** What 감시 대상 추가·수정 needs besides the monitor: who, where alerts go, tags in use. */
 export async function loadFormData() {

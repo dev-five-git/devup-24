@@ -4,6 +4,7 @@ import { Box, Flex, VStack } from '@devup-ui/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/common/Button'
+import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
 import type { Peek } from '@/lib/json-peek'
@@ -13,7 +14,6 @@ import {
   type MonitorValues,
 } from '@/lib/monitor-form'
 
-import { FormCard } from './FormCard'
 import { PeekBox } from './PeekBox'
 
 /**

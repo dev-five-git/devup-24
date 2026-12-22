@@ -4,11 +4,10 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 import { type ChangeEvent, useState } from 'react'
 
 import { Checkbox } from '@/components/common/Checkbox'
+import { FormCard } from '@/components/common/FormCard'
 import { TextField } from '@/components/common/TextField'
 import { Toggle } from '@/components/common/Toggle'
 import type { FieldErrors, MonitorValues } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 const RULES = [
   { label: '글자가 있으면 정상', value: 'present' },

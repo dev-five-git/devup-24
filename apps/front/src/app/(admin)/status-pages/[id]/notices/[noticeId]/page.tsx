@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { EditNoticeTitle } from '@/components/notices/EditNoticeTitle'
-import { NoticeEditor } from '@/components/notices/NoticeEditor'
 import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
+import { EditNoticeTitle } from '@/components/pages/status-pages/[id]/notices/[noticeId]/EditNoticeTitle'
+import { NoticeEditor } from '@/components/pages/status-pages/[id]/notices/[noticeId]/NoticeEditor'
 import { loadNotices } from '@/lib/notices'
 
 interface NoticePageProps {

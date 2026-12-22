@@ -85,7 +85,8 @@ describe('Checkbox for table rows', () => {
     )
     const input = container.querySelector('input') as HTMLInputElement
     expect(input.closest('label')?.textContent).toBe('모두 선택')
-    expect(container.querySelectorAll('label > *')).toHaveLength(2)
+    // The box, the hidden label and the part that covers the whole cell (명세 42:42658).
+    expect(container.querySelectorAll('label > *')).toHaveLength(3)
     // input, check mark, indeterminate bar (11:3828)
     expect(input.parentElement?.children).toHaveLength(3)
     expect(container).toMatchSnapshot()

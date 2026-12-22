@@ -10,6 +10,7 @@ import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
 export const HELP_URL = 'https://github.com/dev-five-git/devup-24#readme'
+export const GITHUB_URL = 'https://github.com/dev-five-git/devup-24'
 /** The page title: where 본문으로 건너뛰기 lands on every admin screen (app/(admin)/layout). */
 export const PAGE_TITLE_ID = 'admin-title'
 
@@ -24,7 +25,7 @@ export interface AdminHeaderProps {
   mobileAction?: ReactNode
 }
 
-/** Admin / Header (Figma 4:1119): page title, live badge, language, help, account. */
+/** Admin / Header (Figma 4:1119): page title, live badge, language, help, GitHub, account. */
 export function AdminHeader({
   title,
   username,
@@ -123,6 +124,22 @@ export function AdminHeader({
         target="_blank"
       >
         <Icon bg="$sub" name="question" size="20px" />
+      </Center>
+      {/* The public repository, beside 도움말 (대표 13:16). */}
+      <Center
+        _active={{ bg: '$pressed' }}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+        _hover={{ bg: '$muted' }}
+        aria-label="GitHub 저장소"
+        as="a"
+        borderRadius="8px"
+        boxSize="36px"
+        display={['none', null, null, 'flex']}
+        href={GITHUB_URL}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <Icon bg="$sub" name="github-logo" size="20px" />
       </Center>
       <Box display={['none', null, null, 'block']}>
         <AccountMenu username={username} variant="chip" />

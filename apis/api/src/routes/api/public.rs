@@ -1,6 +1,6 @@
 //! Public status page data (SCR-09). No session; only published pages, no targets or raw errors.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, FixedOffset, NaiveDate, Utc};
 use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder};
@@ -19,9 +19,10 @@ use crate::models::monitor::{self, MonitorStatus};
 use crate::models::status_notice::NoticeState;
 use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
-use crate::services::day_counts::{DayCount, DayCounts};
+use crate::services::day_counts::DayCounts;
 use crate::services::settings;
 use crate::services::stats::{Span, outages_on};
+use crate::services::summaries::{Counts, DayCount};
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
@@ -139,41 +140,24 @@ pub fn bars(
     now: DateTime<Utc>,
 ) -> (Vec<DayBar>, Option<f64>) {
     let today = now.with_timezone(&offset).date_naive();
-    let mut per_day: BTreeMap<String, (i64, i64)> = BTreeMap::new();
-    let mut maintenance: BTreeSet<&str> = BTreeSet::new();
-    for c in rows {
-        // Checks in maintenance do not count for or against 가용률; they mark the day 점검.
-        if c.maintenance {
-            maintenance.insert(&c.day);
-            continue;
-        }
-        let e = per_day.entry(c.day.clone()).or_insert((0, 0));
-        e.1 += c.n;
-        if c.ok {
-            e.0 += c.n;
-        }
-    }
-    let pct = |ok: i64, total: i64| ((ok as f64) * 10000.0 / (total as f64)).floor() / 100.0;
-    let (mut ok_all, mut total_all) = (0, 0);
+    let per_day: HashMap<NaiveDate, Counts> = rows.iter().map(|d| (d.date, d.counts)).collect();
+    let mut all = Counts::default();
     let mut out = Vec::with_capacity(DAYS as usize);
     for back in (0..DAYS).rev() {
         let date = today - Duration::days(back);
-        let key = date.format("%Y-%m-%d").to_string();
-        let uptime = per_day.get(&key).filter(|(_, t)| *t > 0).map(|(ok, t)| {
-            ok_all += ok;
-            total_all += t;
-            pct(*ok, *t)
-        });
+        // Checks in maintenance do not count for or against 가용률; they mark the day 점검.
+        let counts = per_day.get(&date).copied().unwrap_or_default();
+        all += counts;
         let (incident_seconds, incidents) = outages_on(spans, date, offset, now);
         out.push(DayBar {
             date,
-            uptime,
-            maintenance: maintenance.contains(key.as_str()),
+            uptime: counts.uptime(),
+            maintenance: counts.maintenance > 0,
             incident_seconds,
             incidents,
         });
     }
-    (out, (total_all > 0).then(|| pct(ok_all, total_all)))
+    (out, all.uptime())
 }
 
 fn public_notice(n: NoticeItem, affected: Vec<String>) -> PublicNotice {
@@ -224,7 +208,7 @@ pub async fn histories<C: ConnectionTrait>(
         .unwrap_or(now - Duration::days(DAYS));
     let mut by_monitor: HashMap<i32, Vec<DayCount>> = HashMap::new();
     for (mid, count) in counts.get(db, &ids, since, offset_minutes).await?.iter() {
-        by_monitor.entry(*mid).or_default().push(count.clone());
+        by_monitor.entry(*mid).or_default().push(*count);
     }
     let incidents = if ids.is_empty() {
         vec![]
@@ -462,18 +446,16 @@ mod tests {
                 .unwrap()
                 .with_timezone(&Utc)
         };
-        let count = |day: &str, ok: bool, maintenance: bool, n: i64| DayCount {
-            day: day.to_string(),
-            ok,
-            maintenance,
-            n,
+        let count = |back: i64, ok, failed, maintenance| DayCount {
+            date: today - Duration::days(back),
+            counts: Counts {
+                ok,
+                failed,
+                maintenance,
+                ..Counts::default()
+            },
         };
-        let rows = vec![
-            count("2026-12-21", true, false, 99),
-            count("2026-12-21", false, false, 1),
-            count("2026-12-20", true, false, 100),
-            count("2026-12-20", false, true, 5),
-        ];
+        let rows = vec![count(0, 99, 1, 0), count(1, 100, 0, 5)];
         let outage = Span {
             started_at: at(14, 10),
             resolved_at: Some(at(14, 12)),

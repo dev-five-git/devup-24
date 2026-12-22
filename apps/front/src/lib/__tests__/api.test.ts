@@ -1,9 +1,9 @@
 import { DevupApi } from '@devup-api/fetch'
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
-import { cookieJar } from '../../../test-preload'
+import { cookieJar, realApi } from '../../../test-preload'
 
-const { API_ORIGIN, forwardCookie, serverApi } = await import('../api')
+const { API_ORIGIN, forwardCookie, serverApi } = realApi
 const { proxyToApi } = await import('../proxy')
 
 const realFetch = globalThis.fetch

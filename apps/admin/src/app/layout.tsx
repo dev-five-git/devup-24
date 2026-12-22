@@ -1,7 +1,7 @@
 import { globalCss, ThemeScript } from '@devup-ui/react'
 import { resetCss } from '@devup-ui/reset-css'
 
-import { Provider } from './provider'
+import { Provider } from '@/components/provider'
 
 resetCss()
 globalCss({

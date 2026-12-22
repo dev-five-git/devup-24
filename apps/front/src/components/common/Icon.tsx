@@ -34,6 +34,7 @@ export const iconNames = [
   'flask',
   'funnel-simple',
   'gear-six',
+  'github-logo',
   'globe-simple',
   'heartbeat',
   'hourglass-medium',

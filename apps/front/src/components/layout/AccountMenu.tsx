@@ -10,8 +10,8 @@ import {
   useState,
 } from 'react'
 
-import { logout } from '@/app/(admin)/account'
-import { PASSWORD_CHANGED } from '@/app/(admin)/account-state'
+import { logout } from '@/actions/account'
+import { PASSWORD_CHANGED } from '@/actions/account-state'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'

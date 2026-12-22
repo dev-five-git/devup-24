@@ -1,8 +1,8 @@
 import { Box, Text } from '@devup-ui/react'
 
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
-import { uptimeLabel } from '@/components/dashboard/labels'
-import { dayOutage, monthDay } from '@/components/monitor/format'
+import { dayOutage, monthDay } from '@/lib/format'
+import { uptimeLabel } from '@/lib/labels'
 import type { PublicDay } from '@/lib/public-status'
 
 /**

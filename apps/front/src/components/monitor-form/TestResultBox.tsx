@@ -1,6 +1,6 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
-import type { TestLine } from '@/app/(admin)/monitors/form-state'
+import type { TestLine } from '@/actions/monitor-form-state'
 import { Icon } from '@/components/common/Icon'
 
 import { resultNote } from './result-note'

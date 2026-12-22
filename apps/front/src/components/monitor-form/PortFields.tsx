@@ -1,9 +1,8 @@
 import { Box, Flex } from '@devup-ui/react'
 
+import { FormCard } from '@/components/common/FormCard'
 import { TextField } from '@/components/common/TextField'
 import type { FieldErrors, MonitorValues } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 /** 포트 연결 (SCR-05-5-2 11:13070): the server and the port that must accept a connection. */
 export function PortFields({

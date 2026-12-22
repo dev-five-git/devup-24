@@ -1,8 +1,8 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Checkbox } from '@/components/common/Checkbox'
+import { FormCard } from '@/components/common/FormCard'
 
-import { FormCard } from './FormCard'
 import { NewChannelLink } from './NewChannelLink'
 
 export interface ChannelChoice {

@@ -2,9 +2,9 @@ import { VStack } from '@devup-ui/react'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
-import { KindPicker } from '@/components/monitor-form/KindPicker'
 import { isKind } from '@/components/monitor-form/kinds'
 import { MonitorForm } from '@/components/monitor-form/MonitorForm'
+import { KindPicker } from '@/components/pages/monitors/new/KindPicker'
 import { blankValues } from '@/lib/monitor-form'
 import { loadFormData } from '@/lib/monitor-form-data'
 

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "check_summary",
+  "description": "Checks added up per 15 minutes of UTC, so any time zone's day is cut exactly (FR-045). Written with each check_result and kept for two years, after the checks themselves are gone.",
+  "columns": [
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      }
+    },
+    {
+      "name": "quarter",
+      "type": "big_int",
+      "nullable": false,
+      "primary_key": true,
+      "comment": "Unix time / 900: the number of the 15 minutes. A number, not a time, so both databases group and compare it alike."
+    },
+    {
+      "name": "ok",
+      "type": "integer",
+      "nullable": false,
+      "default": 0,
+      "comment": "Successful checks outside maintenance."
+    },
+    {
+      "name": "failed",
+      "type": "integer",
+      "nullable": false,
+      "default": 0,
+      "comment": "Failed checks outside maintenance."
+    },
+    {
+      "name": "maintenance",
+      "type": "integer",
+      "nullable": false,
+      "default": 0,
+      "comment": "Checks in maintenance: they mark the day 점검 and do not count for or against 가용률."
+    },
+    {
+      "name": "latency_sum",
+      "type": "big_int",
+      "nullable": false,
+      "default": 0,
+      "comment": "Milliseconds of the successful checks that measured one; the average is latency_sum / latency_count."
+    },
+    {
+      "name": "latency_count",
+      "type": "integer",
+      "nullable": false,
+      "default": 0
+    }
+  ]
+}
