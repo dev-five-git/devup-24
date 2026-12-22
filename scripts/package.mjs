@@ -96,6 +96,8 @@ cpSync(
 )
 cpSync(join(unpacked, 'LICENSE'), join(out, 'web/NODE-LICENSE'))
 
+cpSync(join(root, 'LICENSE'), join(out, 'LICENSE'))
+
 // 3. The API binary as devup24.
 const api = option('--api') ?? join(root, 'target/release', `api${exe}`)
 if (!existsSync(api))

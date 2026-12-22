@@ -75,6 +75,7 @@ rm -rf "$PREFIX"
 mkdir -p "$PREFIX"
 cp -R "$here/devup24" "$here/web" "$PREFIX/"
 [ -f "$here/README.txt" ] && cp "$here/README.txt" "$PREFIX/"
+[ -f "$here/LICENSE" ] && cp "$here/LICENSE" "$PREFIX/"
 chown -R root:root "$PREFIX"
 chmod -R a+rX "$PREFIX"
 

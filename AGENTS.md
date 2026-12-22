@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Conventions for agents working in a repository created from `service-template`.
+Conventions for agents working in a repository created from `service-template`
+(@ f35f741cdd7e361a0a6cfae0e65cfc2cd7d8556a, 2026-12-21).
 Read this before writing code. The rules here are the ones that have actually
 been broken, not a general style guide.
 

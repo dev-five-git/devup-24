@@ -16,9 +16,8 @@ concurrency:
 
 jobs:
   check:
-    runs-on:
-      group: default
-      labels: linux
+    # Not the organization's own runners: anyone can open a pull request on a public repository.
+    runs-on: ubuntu-latest
     services:
       postgres:
         image: postgres
@@ -70,8 +69,6 @@ jobs:
       - name: Typecheck front
         # After the build: the devup-api client types come from it.
         run: cd apps/front && ../../node_modules/.bin/tsc6 --noEmit -p .
-      - uses: atos-actions/clean-self-hosted-runner@v1
-        if: ${{ always() }}
 
   image:
     # The product image users run: build it and check first run, setup-code, restart, stop.
@@ -99,7 +96,5 @@ jobs:
       - uses: actions/checkout@v7
       - uses: changepacks/action@main
         id: changepacks
-      - uses: atos-actions/clean-self-hosted-runner@v1
-        if: ${{ always() }}
     outputs:
       changepacks: ${{ steps.changepacks.outputs.changepacks }}

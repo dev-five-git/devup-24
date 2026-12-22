@@ -1,12 +1,16 @@
-# devup-24
+# Devup24
 
-Devup24: self-hosted service health-check and uptime monitoring by DevFive.
+직접 설치해서 쓰는 서비스 감시 도구입니다. Self-hosted service health-check and uptime monitoring by DevFive.
 
-> Base: dev-five-git/service-template @ f35f741cdd7e361a0a6cfae0e65cfc2cd7d8556a (tree 68dff9a04aa29e28cb6d91bce9cb2f900d142374), created 2026-12-21.
+- 웹 사이트, JSON API, 포트, Ping, DNS, 배치 작업을 정한 주기로 확인합니다.
+- 장애가 나거나 회복하면 Slack, 잔디, 메일로 알립니다.
+- 이용자에게 보여 줄 공개 상태 페이지와 장애 공지를 만듭니다.
 
-<!-- template README follows -->
+둘러보기: [체험판](https://dev-five-git.github.io/devup-24/) · 설치: [Docker](#설치-docker), [내려받기](#설치-내려받기) · 라이선스: [Apache-2.0](LICENSE)
 
-데브파이브 서비스 프로젝트 템플릿입니다. 프론트 앱 두 개(`apps/front`, `apps/admin`)와 Rust API(`apis/api`)가 한 저장소에 있습니다.
+## 구성
+
+프론트 앱 두 개(`apps/front`, `apps/admin`)와 Rust API(`apis/api`)가 한 저장소에 있습니다.
 
 | 영역 | 스택 |
 |---|---|
@@ -16,7 +20,7 @@ Devup24: self-hosted service health-check and uptime monitoring by DevFive.
 | `apis/api` | Rust / Axum ([vespera](https://github.com/dev-five-git/vespera)), DB 스키마는 [vespertide](https://github.com/dev-five-git/vespertide) |
 | 도구 | bun workspaces, oxlint + eslint-plugin-devup, TypeScript 7 |
 
-코드를 쓰기 전에 [AGENTS.md](AGENTS.md)를 읽으세요. 이 템플릿에서 실제로 자주 틀리는 규칙을 모아 두었습니다.
+코드를 쓰기 전에 [AGENTS.md](AGENTS.md)를 읽으세요. 실제로 자주 틀리는 규칙을 모아 두었습니다.
 
 ## 개발
 
@@ -43,7 +47,7 @@ bun run build    # 두 앱 standalone 빌드
 
 ## devup-mcp로 개발하기
 
-이 템플릿은 [devup-mcp](https://github.com/dev-five-git/devup-mcp)로 개발하는 것을 전제로 합니다. devup-mcp는 프로젝트의 실제 `devup.json`, `openapi.json`, vespertide 모델과 Figma 파일을 읽어 주는 MCP 서버입니다. 그래서 토큰 이름이나 API 모양을 에이전트가 추측하지 않아도 됩니다.
+이 저장소는 [devup-mcp](https://github.com/dev-five-git/devup-mcp)로 개발하는 것을 전제로 합니다. devup-mcp는 프로젝트의 실제 `devup.json`, `openapi.json`, vespertide 모델과 Figma 파일을 읽어 주는 MCP 서버입니다. 그래서 토큰 이름이나 API 모양을 에이전트가 추측하지 않아도 됩니다.
 
 1. [Releases](https://github.com/dev-five-git/devup-mcp/releases)에서 받습니다. `.mcpb`를 지원하는 앱(예: Claude 데스크톱)은 `devup-mcp-<version>.mcpb`를 열면 설치되고, 그 밖에는 OS별 바이너리를 받습니다.
 2. 사용하는 에이전트에 stdio MCP 서버로 등록합니다. 아래는 `mcpServers` 형식의 예이고, 설정 형식은 에이전트마다 다릅니다. devup-mcp는 `--allow-write-root`로 지정한 폴더 안에만 파일을 씁니다.
@@ -73,11 +77,9 @@ bun run build    # 두 앱 standalone 빌드
 
 ## 배포
 
-`.github/workflows/deploy.yml`이 PR과 `main` push마다 lint, test, build를 실행하고, `main`에 push되면 배포까지 합니다. 배포 환경(DEV/PROD)은 워크플로가 changepacks 결과와 실행 방식에 따라 고릅니다.
-
-- `Dockerfile.build`가 두 앱의 standalone 빌드와 API 릴리스 바이너리를 만듭니다.
-- 서버에서는 `docker compose`가 nginx, node(pm2로 front 3000·admin 3001), api(8000) 컨테이너를 띄웁니다.
-- 도메인별 라우팅은 `nginx.conf`에 있습니다.
+- `.github/workflows/deploy.yml`(CI): PR과 `main` push마다 lint, test, build를 실행하고 Docker 이미지를 만들어 확인합니다.
+- `.github/workflows/release.yml`: `v*` 태그를 올리면 플랫폼별 설치 파일을 만들고 확인해 릴리스 초안에 붙입니다.
+- `.github/workflows/demo.yml`: 매일 아침 체험판을 다시 만들어 올립니다.
 
 ## 버전 관리
 
@@ -105,7 +107,7 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 
 ## 설치 (내려받기)
 
-컨테이너를 쓰지 않는 서버에는 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). `v*` 태그를 올리면 `.github/workflows/release.yml`이 만들어 릴리스에 붙입니다. 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다.
+컨테이너를 쓰지 않는 서버에는 [릴리스](https://github.com/dev-five-git/devup-24/releases/latest)에서 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다.
 
 ```bash
 tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64

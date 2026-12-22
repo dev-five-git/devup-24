@@ -1,6 +1,7 @@
 {
   "version": "0.1.0",
   "description": "Devup24: self-hosted service health-check and uptime monitoring",
+  "license": "Apache-2.0",
   "type": "module",
   "devDependencies": {
     "eslint-plugin-devup": "^2.1.0",

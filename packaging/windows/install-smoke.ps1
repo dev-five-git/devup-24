@@ -131,6 +131,7 @@ if ($p.ExitCode -ne 0) { Fail "uninstaller exited $($p.ExitCode)" }
 Start-Sleep 3
 if (Get-Service devup24 -ErrorAction SilentlyContinue) { Fail 'service left after uninstall' }
 if (Test-Path (Join-Path $app 'devup24.exe')) { Fail 'program left after uninstall' }
+if (Test-Path (Join-Path $app 'LICENSE')) { Fail 'LICENSE left after uninstall' }
 if (-not (Test-Path (Join-Path $app 'data\devup24.db'))) { Fail 'uninstall removed the data' }
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 if ($machinePath -split ';' -contains $app) { Fail 'folder still on PATH' }
