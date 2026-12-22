@@ -187,6 +187,10 @@ describe('/incidents/:id (SCR-06-2)', () => {
     expect(container.textContent).toContain('11/06 11:17 ~ 11:20')
     expect(container.textContent).toContain('지속 4분')
     expect(container.textContent).toContain('첫 실패 이유: 시간 초과 30초')
+    // A long 내용 is cut with …; the whole is on hover.
+    for (const cell of container.querySelectorAll('td [title]'))
+      expect(cell.getAttribute('title')).toBe(cell.textContent)
+    expect(container.querySelectorAll('td [title]').length).toBeGreaterThan(0)
   })
 
   it('opens the notice posted for the outage', async () => {

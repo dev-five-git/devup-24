@@ -6,6 +6,7 @@ import { Banner } from '@/components/common/Banner'
 import { Button } from '@/components/common/Button'
 import { CopyField } from '@/components/common/CopyField'
 import { FlashToast } from '@/components/common/FlashToast'
+import { ThreeLines } from '@/components/common/ThreeLines'
 import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
@@ -173,10 +174,12 @@ export default async function MonitorPage({
             title={`장애 ${ongoingFor(m.openIncident.startedAt, now)} · ${eventTime(m.openIncident.startedAt, timezone, now)}부터`}
             tone="danger"
           >
-            <Box as="span" display={['none', null, 'inline']}>
-              첫 실패 이유:{' '}
-            </Box>
-            {m.openIncident.cause ?? '접속 실패'}
+            <ThreeLines>
+              <Box as="span" display={['none', null, 'inline']}>
+                첫 실패 이유:{' '}
+              </Box>
+              {m.openIncident.cause ?? '접속 실패'}
+            </ThreeLines>
           </Banner>
         )}
         {job ? (

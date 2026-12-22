@@ -140,11 +140,16 @@ export function RecentIncidents({
                     : ongoingFor(i.startedAt, now)}
                 </Text>
               </Box>
-              <Box as="td" p="0">
+              {/* One line with … , as in 장애 이력: it went on under the button. */}
+              <Box as="td" p="0" pr="12px">
                 <Text
                   color="$textDefault"
+                  display="block"
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                  title={i.cause ?? '접속 실패'}
                   typography="devup24Body14Regular"
-                  whiteSpace="pre"
+                  whiteSpace="nowrap"
                 >
                   {i.cause ?? '접속 실패'}
                 </Text>
