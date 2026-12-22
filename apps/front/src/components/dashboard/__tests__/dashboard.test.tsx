@@ -12,7 +12,6 @@ import {
 import { fireEvent, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
-import { routerQuery } from '../../../../test-preload'
 import { AutoSubmit } from '../AutoSubmit'
 import { DeliveryBanner } from '../DeliveryBanner'
 import {
@@ -31,6 +30,17 @@ import { barTone, RecentBars, SLOTS } from '../RecentBars'
 import { currentLatency, latencyLabel, subtitle } from '../rowText'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
+
+// The query the router is at, for DashboardList. Its own mock, so another file's does not take
+// useSearchParams away (test-preload.tsx).
+let query = ''
+mock.module('next/navigation', () => ({
+  notFound: mock(),
+  redirect: mock(),
+  usePathname: mock().mockReturnValue('/'),
+  useRouter: mock().mockReturnValue({ refresh: mock() }),
+  useSearchParams: () => new URLSearchParams(query),
+}))
 
 const { byStatus, MonitorCards } = await import('../MonitorCards')
 const { MonitorTable } = await import('../MonitorTable')
@@ -701,7 +711,7 @@ describe('barTone', () => {
 
 describe('DashboardList', () => {
   afterEach(() => {
-    routerQuery.value = ''
+    query = ''
   })
   const now = new Date('2026-12-21T05:14:00Z')
   const names = (container: Element) =>
@@ -722,7 +732,7 @@ describe('DashboardList', () => {
     )
     expect(html).toContain('Braillify Studio')
     // Saved without a search, opened at ?q=golden: the list narrows in the browser.
-    routerQuery.value = 'q=golden'
+    query = 'q=golden'
     const list = () => (
       <DashboardList
         filter={{}}
@@ -740,7 +750,7 @@ describe('DashboardList', () => {
       (container.querySelector('input[name=q]') as HTMLInputElement).value,
     ).toBe('golden')
     // The next search shows its own rows, not the ones of the search before.
-    routerQuery.value = 'q=braillify'
+    query = 'q=braillify'
     rerender(list())
     expect(names(container).every((n) => n.startsWith('Braillify'))).toBe(true)
     expect(

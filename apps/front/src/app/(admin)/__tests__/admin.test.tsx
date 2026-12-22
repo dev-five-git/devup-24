@@ -28,6 +28,7 @@ mock.module('next/navigation', () => ({
   redirect,
   usePathname: () => '/',
   useRouter: () => ({ refresh: () => undefined }),
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 // After the mocks: AdminHeader → AccountMenu → account.ts needs next/navigation, which only

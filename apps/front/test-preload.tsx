@@ -25,16 +25,15 @@ mock.module('next/headers', () => ({
   headers: async () => requestHeaders,
 }))
 
-/** The query the router is at, for useSearchParams(); tests set it and clear it after. */
-export const routerQuery = { value: '' }
-// next/navigation: every name the screens import, here first. A test file may mock the module
-// again with its own router, which replaces the names it gives and cannot add new ones.
+// next/navigation: every name the screens import, here first. A test file that mocks the module
+// again gives every name its screens use: Bun 1.4 cannot add a name later, Bun 1.5 (CI) drops
+// the ones left out.
 mock.module('next/navigation', () => ({
   notFound: mock(),
   redirect: mock(),
   usePathname: mock().mockReturnValue('/'),
   useRouter: mock().mockReturnValue({ push: mock(), refresh: mock() }),
-  useSearchParams: () => new URLSearchParams(routerQuery.value),
+  useSearchParams: mock().mockReturnValue(new URLSearchParams()),
 }))
 // Loaded now, so the names are fixed before a test file's own mock.
 await import('next/navigation')
