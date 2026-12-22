@@ -97,8 +97,11 @@ pub struct Outcome {
     pub body: Option<String>,
 }
 
-/// How much of an answer is read for the keyword or the JSON value (FR-010).
+/// How much of a page is read for the keyword (FR-010).
 pub const READ_BYTES: usize = 1024 * 1024;
+/// How much of a JSON answer is read: cut short, its value cannot be told at all.
+pub const JSON_BYTES: usize = 5 * READ_BYTES;
+const JSON_TOO_LONG: &str = "응답이 5MB를 넘어 값을 확인하지 못했습니다";
 
 /// How much of a JSON body [응답 보기] gets: enough to read 꺼낸 값 from any usual answer.
 pub const BODY_BYTES: usize = 256 * 1024;
@@ -386,7 +389,8 @@ impl Checker {
         if let Some(done) = judge_code(m, &accepted, status, &base) {
             return done;
         }
-        let (body, cut) = match read_body(resp).await {
+        let json = m.kind == MonitorKind::Json;
+        let (body, cut) = match read_body(resp, if json { JSON_BYTES } else { READ_BYTES }).await {
             Ok(read) => read,
             Err(e) => {
                 return Outcome {
@@ -395,19 +399,30 @@ impl Checker {
                 };
             }
         };
+        if cut && json {
+            // Not '응답이 JSON이 아닙니다': the API is fine, its answer is too long.
+            return Outcome {
+                body: Some(body_for_screen(&body)),
+                ..Outcome {
+                    message: Some(JSON_TOO_LONG.to_string()),
+                    summary: Some(JSON_TOO_LONG.to_string()),
+                    ..base
+                }
+            };
+        }
         let judged = judge_body(m, &body, base);
         if cut { only_first_part(judged) } else { judged }
     }
 }
 
 /// The start of the body as text, and whether there was more: the rest is neither kept in memory
-/// nor waited for, so watching a page that turns out to be a huge file costs no more than 1MB.
-async fn read_body(mut resp: reqwest::Response) -> reqwest::Result<(String, bool)> {
+/// nor waited for, so watching a page that turns out to be a huge file costs no more than `limit`.
+async fn read_body(mut resp: reqwest::Response, limit: usize) -> reqwest::Result<(String, bool)> {
     let kind = resp.headers().get(CONTENT_TYPE).cloned();
     let mut bytes = Vec::new();
     let mut cut = false;
     while let Some(chunk) = resp.chunk().await? {
-        let room = READ_BYTES - bytes.len();
+        let room = limit - bytes.len();
         cut = chunk.len() > room;
         bytes.extend_from_slice(&chunk[..chunk.len().min(room)]);
         if cut {
@@ -1439,6 +1454,37 @@ mod tests {
         assert_eq!((o.ok, o.message), (ok, Some(format!("{verdict}{part}"))));
         // What alerts and 장애 이력 say of a failure.
         assert_eq!(o.summary, (!ok).then(|| format!("{verdict}{part}")));
+    }
+
+    /// {"status":"up","pad":"…"} of `size` bytes.
+    fn answer(size: usize) -> Vec<u8> {
+        let (head, tail) = (r#"{"status":"up","pad":""#, r#""}"#);
+        let pad = ".".repeat(size - head.len() - tail.len());
+        format!("{head}{pad}{tail}").into_bytes()
+    }
+
+    #[rstest::rstest]
+    #[case::small(answer(100), false, Ok("$.status = up"))]
+    #[case::over_1mb(answer(2 * READ_BYTES), false, Ok("$.status = up"))]
+    #[case::just_5mb(answer(JSON_BYTES), false, Ok("$.status = up"))]
+    #[case::over_5mb(answer(JSON_BYTES + 1), false, Err(JSON_TOO_LONG))]
+    #[case::never_ends(answer(100), true, Err(JSON_TOO_LONG))]
+    #[case::not_json(b"<html>".to_vec(), false, Err("응답이 JSON이 아닙니다"))]
+    #[tokio::test]
+    async fn a_json_value_is_read_from_up_to_5mb(
+        #[case] body: Vec<u8>,
+        #[case] endless: bool,
+        #[case] verdict: Result<&str, &str>,
+    ) {
+        let url = serve("application/json", body, endless).await;
+        let mut s = spec(MonitorKind::Json, &url, None, 10);
+        s.json_path = Some("$.status".to_string());
+        s.json_expected = Some("up".to_string());
+        let o = Checker::default().run(&s, None).await;
+        let said = o.message.as_deref().unwrap();
+        assert_eq!(if o.ok { Ok(said) } else { Err(said) }, verdict);
+        assert_eq!(o.summary.as_deref(), verdict.err());
+        assert!(o.body.unwrap().len() <= BODY_BYTES, "for [응답 보기]");
     }
 
     #[tokio::test]
