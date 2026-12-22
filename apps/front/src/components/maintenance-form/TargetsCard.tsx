@@ -9,11 +9,14 @@ import { FormCard } from '@/components/common/FormCard'
 import { Icon } from '@/components/common/Icon'
 import { Radio } from '@/components/common/Radio'
 import { SelectField } from '@/components/common/SelectField'
+import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { allTags } from '@/lib/filter'
 import {
   type Draft,
   type FormPage,
   type FormTarget,
+  overlapText,
+  type Plan,
   showsAny,
 } from '@/lib/maintenance-form'
 
@@ -37,6 +40,7 @@ export function TargetsCard({
   error,
   targets,
   chosen,
+  overlap,
   pages,
   pageIds,
   onChange,
@@ -46,6 +50,8 @@ export function TargetsCard({
   targets: FormTarget[]
   /** targetsOf(draft): those it is for now. */
   chosen: FormTarget[]
+  /** Another 점검 at the same time for some of them. */
+  overlap: Plan['overlap']
   pages: FormPage[]
   pageIds: number[]
   onChange: (patch: Partial<Draft>) => void
@@ -54,6 +60,7 @@ export function TargetsCard({
   const [open, setOpen] = useState(false)
   // A saved tag that no monitor has any more is still there to be taken off.
   const tags = allTags([...targets, { tags: draft.tagNames }])
+  const met = overlap ? overlapText(overlap) : null
   const errorId = error ? `${id}-error` : undefined
   function choose(on: boolean, value: string) {
     onChange({
@@ -228,6 +235,39 @@ export function TargetsCard({
           </FieldMessage>
         )}
       </VStack>
+      {/* Said once as it appears, by a line that is always there; the box itself is for the eyes. */}
+      <VisuallyHidden as="output">{met?.join('. ')}</VisuallyHidden>
+      {met && (
+        <Flex
+          aria-hidden
+          bg="$statusPendingBg"
+          border="solid 1px $statusPendingFg"
+          borderRadius="8px"
+          gap="10px"
+          px="16px"
+          py="12px"
+        >
+          <Icon bg="$statusPendingFg" name="warning-fill" size="20px" />
+          <VStack flex="1" gap="2px" minW="0">
+            <Text
+              color="$statusPendingFg"
+              overflowWrap="anywhere"
+              typography="devup24Body14SemiBold"
+              wordBreak="keep-all"
+            >
+              {met[0]}
+            </Text>
+            <Text
+              color="$textDefault"
+              overflowWrap="anywhere"
+              typography="devup24Body14Regular"
+              wordBreak="keep-all"
+            >
+              {met[1]}
+            </Text>
+          </VStack>
+        </Flex>
+      )}
       <VStack
         aria-labelledby={`${id}-pages`}
         as="fieldset"

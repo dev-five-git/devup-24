@@ -789,6 +789,8 @@ pub struct PlannedTurn {
 pub struct Overlap {
     pub day: NaiveDate,
     pub title: String,
+    /// The monitors both are for, by name.
+    pub targets: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -796,7 +798,7 @@ pub struct Overlap {
 pub struct Plan {
     /// 앞으로 5번, the skipped ones too.
     pub turns: Vec<PlannedTurn>,
-    /// The first day it meets another 점검 of the customer.
+    /// The first time it meets another 점검 for some of the same monitors.
     pub overlap: Option<Overlap>,
 }
 
@@ -848,6 +850,43 @@ pub async fn plan(
             })
             .collect()
     });
+    Ok(Json(Plan {
+        turns,
+        overlap: overlap(&state.db, &input, &m, now).await?,
+    }))
+}
+
+/// The monitors the form has chosen: by tag, those that have one of the tags now.
+async fn chosen<C: ConnectionTrait>(
+    db: &C,
+    input: &MaintenanceInput,
+) -> Result<HashSet<i32>, ApiError> {
+    if !input.by_tag {
+        return Ok(input.monitor_ids.iter().copied().collect());
+    }
+    let tags = tag::Entity::find()
+        .filter(tag::Column::Name.is_in(input.tag_names.clone()))
+        .filter(tag::Column::CustomerId.eq(input.customer_id))
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|t| t.id)
+        .collect();
+    Ok(service::tagged(db, tags).await?.into_iter().collect())
+}
+
+/// Told only when both are for some of the same monitors (유진 12/22): others at the same time are
+/// no concern of this one. A turn going on has the monitors it began with.
+async fn overlap<C: ConnectionTrait>(
+    db: &C,
+    input: &PlanInput,
+    m: &maintenance::Model,
+    now: DateTime<Utc>,
+) -> Result<Option<Overlap>, ApiError> {
+    let chosen = chosen(db, &input.schedule).await?;
+    if chosen.is_empty() {
+        return Ok(None);
+    }
     let horizon = now + Duration::days(COMPARED_DAYS);
     let ahead = |m: &maintenance::Model| -> Vec<Turn> {
         service::turns(m, now, COMPARED_DAYS as usize)
@@ -855,32 +894,61 @@ pub async fn plan(
             .take_while(|t| t.start < horizon)
             .collect()
     };
-    let mine = ahead(&m);
-    let mut overlap: Option<(DateTime<Utc>, Overlap)> = None;
+    let mine = ahead(m);
+    let mut first: Option<(&Turn, String, Vec<i32>)> = None;
     for other in maintenance::Entity::find()
         .filter(maintenance::Column::CustomerId.eq(input.schedule.customer_id))
         .filter(maintenance::Column::Id.ne(input.id.unwrap_or(0)))
         .order_by_asc(maintenance::Column::Id)
-        .all(&state.db)
+        .all(db)
         .await?
     {
-        let theirs = ahead(&other);
-        let first = mine.iter().find(|t| theirs.iter().any(|o| t.overlaps(o)));
-        if let Some(t) = first
-            && overlap.as_ref().is_none_or(|(at, _)| t.start < *at)
+        let to_come = ahead(&other).into_iter().filter(|t| t.start > now);
+        let mut theirs = vec![(
+            to_come.collect::<Vec<_>>(),
+            service::targets(db, &other).await?,
+        )];
+        if let Some(going) = maintenance_turn::Entity::find()
+            .filter(maintenance_turn::Column::MaintenanceId.eq(other.id))
+            .filter(maintenance_turn::Column::EndedAt.is_null())
+            .one(db)
+            .await?
         {
-            overlap = Some((
-                t.start,
-                Overlap {
-                    day: t.date,
-                    title: other.title,
-                },
-            ));
+            let turn = Turn {
+                date: going.day,
+                start: going.starts_at.with_timezone(&Utc),
+                end: going.ends_at.with_timezone(&Utc),
+            };
+            theirs.push((vec![turn], service::of_turn(db, going.id).await?));
+        }
+        for (turns, monitors) in theirs {
+            let shared: Vec<i32> = monitors
+                .into_iter()
+                .filter(|id| chosen.contains(id))
+                .collect();
+            let met = mine.iter().find(|t| turns.iter().any(|o| t.overlaps(o)));
+            if let Some(t) = met.filter(|_| !shared.is_empty())
+                && first.as_ref().is_none_or(|(at, ..)| t.start < at.start)
+            {
+                first = Some((t, other.title.clone(), shared));
+            }
         }
     }
-    Ok(Json(Plan {
-        turns,
-        overlap: overlap.map(|(_, o)| o),
+    let Some((turn, title, shared)) = first else {
+        return Ok(None);
+    };
+    let targets = monitor::Entity::find()
+        .filter(monitor::Column::Id.is_in(shared))
+        .order_by_asc(monitor::Column::Name)
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|m| m.name)
+        .collect();
+    Ok(Some(Overlap {
+        day: turn.date,
+        title,
+        targets,
     }))
 }
 
@@ -1346,6 +1414,7 @@ mod tests {
         sunday.repeat = weekly(&[7]);
         let met = ask(sunday, None).await.overlap.unwrap();
         assert_eq!(met.title, "야간 점검");
+        assert_eq!(met.targets.len(), 2);
         let mut same = it.input(0, 0);
         same.repeat = weekly(&[7]);
         assert!(
@@ -1357,5 +1426,144 @@ mod tests {
             .await
             .unwrap();
         assert!(it.lists().await.upcoming.is_empty());
+    }
+
+    impl Shop {
+        /// What a 점검 from and to these minutes from now would be told it meets.
+        async fn meets(
+            &self,
+            from: i64,
+            to: i64,
+            change: impl FnOnce(&mut MaintenanceInput),
+        ) -> Option<Overlap> {
+            let mut schedule = self.input(from, to);
+            change(&mut schedule);
+            let asked = Validated(Json(PlanInput { id: None, schedule }));
+            plan(State(self.state.clone()), asked)
+                .await
+                .unwrap()
+                .0
+                .overlap
+        }
+
+        /// Gives a monitor a tag of this name, taking the tag off the others.
+        async fn label(&self, name: &str, monitor_id: i32) {
+            let db = &self.state.db;
+            let found = tag::Entity::find()
+                .filter(tag::Column::Name.eq(name))
+                .one(db)
+                .await
+                .unwrap();
+            let id = match found {
+                Some(t) => t.id,
+                None => {
+                    tag::ActiveModel {
+                        customer_id: Set(self.customer),
+                        name: Set(name.to_string()),
+                        created_at: Set(Utc::now().fixed_offset()),
+                        ..Default::default()
+                    }
+                    .insert(db)
+                    .await
+                    .unwrap()
+                    .id
+                }
+            };
+            monitor_tag::Entity::delete_many()
+                .filter(monitor_tag::Column::TagId.eq(id))
+                .exec(db)
+                .await
+                .unwrap();
+            monitor_tag::ActiveModel {
+                monitor_id: Set(monitor_id),
+                tag_id: Set(id),
+            }
+            .insert(db)
+            .await
+            .unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn it_meets_only_what_is_for_the_same_monitors() {
+        let it = shop().await;
+        let [wiki, backup] = it.monitors;
+        let mut other = it.input(120, 180);
+        other.title = "서버 이전 점검".to_string();
+        other.monitor_ids = vec![wiki];
+        it.save(other).await.unwrap();
+
+        assert!(
+            it.meets(130, 140, |i| i.monitor_ids = vec![])
+                .await
+                .is_none()
+        );
+        assert!(
+            it.meets(130, 140, |i| i.monitor_ids = vec![backup])
+                .await
+                .is_none()
+        );
+        assert!(it.meets(200, 260, |_| {}).await.is_none(), "another time");
+        let met = it.meets(130, 140, |_| {}).await.unwrap();
+        assert_eq!(met.title, "서버 이전 점검");
+        assert_eq!(met.targets, ["사내 위키(내부 10.0.0.7)"]);
+
+        // Of several, the one met first: tomorrow's before that of the week after.
+        let day = 24 * 60;
+        for (title, days) in [("다음 주 점검", 8), ("내일 점검", 1)] {
+            let mut another = it.input(days * day, days * day + 60);
+            another.title = title.to_string();
+            it.save(another).await.unwrap();
+        }
+        let met = it
+            .meets(0, 0, |i| {
+                i.repeat = weekly(&[1, 2, 3, 4, 5, 6, 7]).map(|r| Repeat {
+                    length_minutes: 1440,
+                    ..r
+                });
+            })
+            .await
+            .unwrap();
+        assert_ne!(met.title, "다음 주 점검");
+    }
+
+    #[tokio::test]
+    async fn by_tag_it_meets_what_has_the_tags_now_and_a_turn_what_it_began_with() {
+        let it = shop().await;
+        let [wiki, backup] = it.monitors;
+        it.label("운영", wiki).await;
+        it.label("외부", wiki).await;
+        let by = |name: &str| {
+            let name = name.to_string();
+            move |i: &mut MaintenanceInput| {
+                i.by_tag = true;
+                i.monitor_ids = vec![];
+                i.tag_names = vec![name];
+            }
+        };
+        for (from, to) in [(-1, 60), (120, 180)] {
+            let mut other = it.input(from, to);
+            by("운영")(&mut other);
+            it.save(other).await.unwrap();
+        }
+        // Two tags, one monitor with both.
+        assert!(it.meets(130, 140, by("외부")).await.is_some());
+        assert!(it.meets(30, 40, by("외부")).await.is_some());
+
+        // Moved to another monitor: the one to come follows, the turn going on does not.
+        it.label("운영", backup).await;
+        assert!(it.meets(130, 140, by("외부")).await.is_none());
+        assert!(it.meets(30, 40, by("외부")).await.is_some());
+        assert!(
+            it.meets(30, 40, |i| i.monitor_ids = vec![backup])
+                .await
+                .is_none()
+        );
+        assert!(
+            it.meets(130, 140, |i| i.monitor_ids = vec![backup])
+                .await
+                .is_some()
+        );
+        assert!(it.meets(130, 140, by("없는 태그")).await.is_none());
     }
 }

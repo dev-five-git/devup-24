@@ -8254,13 +8254,21 @@
             "type": "string",
             "format": "date"
           },
+          "targets": {
+            "type": "array",
+            "description": "The monitors both are for, by name.",
+            "items": {
+              "type": "string"
+            }
+          },
           "title": {
             "type": "string"
           }
         },
         "required": [
           "day",
-          "title"
+          "title",
+          "targets"
         ]
       },
       "PageMonitor": {
@@ -8473,7 +8481,7 @@
         "type": "object",
         "properties": {
           "overlap": {
-            "description": "The first day it meets another 점검 of the customer.",
+            "description": "The first time it meets another 점검 for some of the same monitors.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Overlap"

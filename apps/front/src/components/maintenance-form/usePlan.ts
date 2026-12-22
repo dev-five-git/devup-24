@@ -6,20 +6,17 @@ import type { DraftBody, Plan } from '@/lib/maintenance-form'
 /** A pause in typing before the server is asked. */
 export const PLAN_WAIT_MS = 300
 
-/** 앞으로 5번 and 겹침 (SCR-10-3) for the times as they stand; null when there is no telling. */
+/** 앞으로 5번 and 겹침 (SCR-10-3) for the times and targets as they stand; null when there is no telling. */
 export function usePlan(
   id: number | null,
   body: DraftBody,
   initial: Plan | null,
 ): Plan | null {
-  // Only what the times depend on, so that writing the title asks nothing.
+  // Only what they depend on, so that writing the title asks nothing.
   const asked = JSON.stringify({
     ...body,
-    byTag: false,
     description: null,
-    monitorIds: [],
     pageIds: [],
-    tagNames: [],
     title: '',
   })
   const [known, setKnown] = useState({

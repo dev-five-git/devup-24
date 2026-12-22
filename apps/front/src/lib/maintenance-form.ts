@@ -1,6 +1,8 @@
 import type { PublicMaintenance } from '@/lib/public-status'
 
-import type { Repeat } from './maintenance-text'
+import { monthDay } from './format'
+import { firstOf, type Repeat } from './maintenance-text'
+import { particle } from './particle'
 import { wallClock, wallInstant } from './timezone'
 
 /** What the form of a 점검 holds (SCR-10-2). Both kinds of time stay when 반복 is changed. */
@@ -229,10 +231,23 @@ export function draftErrors(
   return errors
 }
 
-/** 앞으로 5번 and the first day it meets another 점검 (SCR-10-3). */
+/** 앞으로 5번 (SCR-10-3), and the first 점검 it meets for some of the same monitors. */
 export interface Plan {
   turns: { day: string; startsAt: string; endsAt: string; skipped: boolean }[]
-  overlap?: { day: string; title: string } | null
+  overlap?: { day: string; title: string; targets: string[] } | null
+}
+
+/** The two lines of 겹침 안내 (SCR-10-3 31:41545). */
+export function overlapText({
+  day,
+  title,
+  targets,
+}: NonNullable<Plan['overlap']>): [string, string] {
+  const both = firstOf(targets, '개') ?? '같은 대상'
+  return [
+    `${monthDay(day)}에 ‘${title}’${particle(title, '과', '와')} 겹칩니다`,
+    `${both}${particle(both, '이', '가')} 두 점검에 모두 들어 있습니다. 그래도 저장하면 둘 다 끝날 때까지 점검 중입니다.`,
+  ]
 }
 
 /**

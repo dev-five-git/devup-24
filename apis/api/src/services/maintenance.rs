@@ -110,6 +110,11 @@ pub async fn targets<C: ConnectionTrait>(
         .into_tuple()
         .all(db)
         .await?;
+    tagged(db, tags).await
+}
+
+/// The monitors that have at least one of the tags now.
+pub async fn tagged<C: ConnectionTrait>(db: &C, tags: Vec<i32>) -> Result<Vec<i32>, DbErr> {
     monitor_tag::Entity::find()
         .select_only()
         .column(monitor_tag::Column::MonitorId)

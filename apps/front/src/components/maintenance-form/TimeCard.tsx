@@ -5,11 +5,9 @@ import { useId } from 'react'
 
 import { FieldMessage } from '@/components/common/FieldMessage'
 import { FormCard } from '@/components/common/FormCard'
-import { Icon } from '@/components/common/Icon'
 import { Radio } from '@/components/common/Radio'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
-import { monthDay } from '@/lib/format'
 import {
   type Draft,
   type DraftErrors,
@@ -19,7 +17,6 @@ import {
   type Plan,
 } from '@/lib/maintenance-form'
 import { WEEKDAYS } from '@/lib/maintenance-text'
-import { particle } from '@/lib/particle'
 
 import { NextTurns } from './NextTurns'
 
@@ -236,36 +233,6 @@ export function TimeCard({
           timezone={draft.timezone}
           turns={plan.turns}
         />
-      )}
-      {plan?.overlap && (
-        <Flex
-          as="output"
-          bg="$statusPendingBg"
-          border="solid 1px $statusPendingFg"
-          borderRadius="8px"
-          gap="10px"
-          px="16px"
-          py="12px"
-        >
-          <Icon bg="$statusPendingFg" name="warning-fill" size="20px" />
-          <VStack flex="1" gap="2px" minW="0">
-            <Text
-              color="$statusPendingFg"
-              overflowWrap="anywhere"
-              typography="devup24Body14SemiBold"
-              wordBreak="keep-all"
-            >
-              {`${monthDay(plan.overlap.day)}에 ‘${plan.overlap.title}’${particle(plan.overlap.title, '과', '와')} 겹칩니다`}
-            </Text>
-            <Text
-              color="$textDefault"
-              typography="devup24Body14Regular"
-              wordBreak="keep-all"
-            >
-              그래도 저장하면 두 점검이 함께 진행됩니다.
-            </Text>
-          </VStack>
-        </Flex>
       )}
     </FormCard>
   )

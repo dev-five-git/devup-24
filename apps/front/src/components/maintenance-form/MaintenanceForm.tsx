@@ -213,6 +213,7 @@ export function MaintenanceForm({
           draft={draft}
           error={errors.targets}
           onChange={change}
+          overlap={plan?.overlap ?? null}
           pageIds={pageIds}
           pages={pages}
           targets={targets}

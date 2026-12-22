@@ -285,23 +285,48 @@ describe('/maintenances/new (SCR-10-2)', () => {
     })
   })
 
-  it('tells of an overlap, asked once per change of the times', async () => {
+  it('tells what it meets under the targets, asked as the times or the targets change', async () => {
     await open({
       plan: {
-        overlap: { day: '2027-01-10', title: '서버 이전 점검' },
+        overlap: {
+          day: '2027-01-10',
+          targets: ['사내 위키', '메일 서버'],
+          title: '서버 이전 점검',
+        },
         turns: [],
       },
     })
+    const asked = () =>
+      post.mock.calls.filter((c) => c[0] === '/api/maintenances/plan')
     await type('제목', '점검')
     await planned()
     await type('제목', '점검 2')
     await planned()
-    expect(
-      post.mock.calls.filter((c) => c[0] === '/api/maintenances/plan'),
-    ).toHaveLength(1)
-    expect(main()).toContain(
-      '1월 10일에 ‘서버 이전 점검’과 겹칩니다그래도 저장하면 두 점검이 함께 진행됩니다.',
+    expect(asked()).toHaveLength(1)
+    await pick('사내 위키')
+    await planned()
+    expect(asked()).toHaveLength(2)
+    expect(asked()[1][1]).toMatchObject({
+      body: { schedule: { byTag: false, monitorIds: [1], title: '' } },
+    })
+    await press(field('태그로 고르기'))
+    await press(
+      [...document.querySelectorAll('button[aria-pressed]')].find((b) =>
+        b.textContent?.startsWith('운영'),
+      ) as HTMLElement,
     )
+    await planned()
+    expect(asked().at(-1)?.[1]).toMatchObject({
+      body: { schedule: { byTag: true, tagNames: ['운영'] } },
+    })
+    const title = '1월 10일에 ‘서버 이전 점검’과 겹칩니다'
+    const line =
+      '사내 위키 외 1개가 두 점검에 모두 들어 있습니다. 그래도 저장하면 둘 다 끝날 때까지 점검 중입니다.'
+    expect(main()).toContain(`${title}${line}알릴 상태 페이지`)
+    // Read once, by a line that was there before.
+    expect(
+      [...document.querySelectorAll('main output')].map((o) => o.textContent),
+    ).toEqual([`${title}. ${line}`])
   })
 
   it('what was put in stays when 반복 or 대상 is changed and changed back', async () => {

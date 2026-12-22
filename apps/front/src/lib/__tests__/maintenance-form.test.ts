@@ -7,6 +7,7 @@ import {
   draftErrors,
   draftOf,
   lengthLabel,
+  overlapText,
   pagesOf,
   previewOf,
   targetsOf,
@@ -235,5 +236,22 @@ describe('lengthLabel', () => {
     [1440, '24시간'],
   ])('%p: %s', (minutes, text) => {
     expect(lengthLabel(minutes)).toBe(text)
+  })
+})
+
+describe('overlapText', () => {
+  it.each([
+    [['사내 위키'], '사내 위키가 두 점검에'],
+    [['메일'], '메일이 두 점검에'],
+    [['사내 위키', '메일', '백업'], '사내 위키 외 2개가 두 점검에'],
+    [[], '같은 대상이 두 점검에'],
+  ])('%p', (targets, starts) => {
+    const [title, line] = overlapText({
+      day: '2027-01-10',
+      targets,
+      title: '배포',
+    })
+    expect(title).toBe('1월 10일에 ‘배포’와 겹칩니다')
+    expect(line).toStartWith(starts)
   })
 })
