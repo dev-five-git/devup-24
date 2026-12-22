@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import {
   type ChangeEvent,
   type DragEvent,
@@ -131,16 +131,20 @@ export function KeyFileField({
               </Text>
             )}
           </Flex>
-          <Button
-            aria-describedby={message && `${id}-message`}
-            aria-label="Private Key 바꾸기"
-            data-error={wrong ? '' : undefined}
-            onClick={choose}
-            size="sm"
-            variant="ghost"
-          >
-            바꾸기
-          </Button>
+          {/* 44 to press under 1024, in the 54 of the row (검수 12/23 02:40). */}
+          <Box my={['-6px', null, null, '0']}>
+            <Button
+              aria-describedby={message && `${id}-message`}
+              aria-label="Private Key 바꾸기"
+              data-error={wrong ? '' : undefined}
+              onClick={choose}
+              size="sm"
+              touch
+              variant="ghost"
+            >
+              바꾸기
+            </Button>
+          </Box>
         </Flex>
       ) : (
         <VStack
