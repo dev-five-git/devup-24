@@ -36,7 +36,7 @@ const { RecentIncidents } = await import('../RecentIncidents')
 const { dayTicks, failureBands, rawPoints, rawTicks, ResponseChart } =
   await import('../ResponseChart')
 const { FlashToast } = await import('@/components/common/FlashToast')
-const { MOBILE_MORE, MOBILE_ROWS } = await import('@/lib/monitor')
+const { MOBILE_MAX, MOBILE_MORE, MOBILE_ROWS } = await import('@/lib/monitor')
 const { MobileRecentChecks, mobileDetail } =
   await import('../MobileRecentChecks')
 const { MonitorSheet } = await import('../MonitorSheet')
@@ -971,6 +971,44 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     const jobMore = list(1, 16, true)
     const added = jobMore.querySelector('[data-motion="grow"]')
     expect(added?.querySelectorAll('li')).toHaveLength(10)
+  })
+
+  it.each([
+    ['최근 확인', false],
+    ['신호 기록', true],
+  ])('%s: keeps 기간, and says where it ends', (title, job) => {
+    const items = Array.from({ length: MOBILE_MAX }, (_, i) => ({
+      checkedAt: new Date(NOW.getTime() - i * 60_000).toISOString(),
+      latencyMs: 182,
+      ok: true,
+      text: '응답 코드 200',
+    }))
+    const list = (more: number, total: number) =>
+      render(
+        <MobileRecentChecks
+          items={items.slice(0, MOBILE_ROWS + MOBILE_MORE * more)}
+          job={job}
+          monitorId={1}
+          more={more}
+          now={NOW}
+          period="7d"
+          timezone={TZ}
+          total={total}
+        />,
+      ).container
+    const last = list(9, 5000)
+    expect(last.querySelector('h3')?.textContent).toBe(title)
+    expect(last.querySelector('a')?.getAttribute('href')).toBe(
+      '/monitors/1?period=7d&more=10',
+    )
+    const end = '최근 기록 100건까지 보입니다.'
+    expect(last.textContent).not.toContain(end)
+    const full = list(10, 5000)
+    expect(full.querySelector('a')).toBeNull()
+    expect(full.textContent).toContain(end)
+    // A hundred in all: nothing is left out.
+    expect(list(10, 100).querySelector('a')).toBeNull()
+    expect(list(10, 100).textContent).not.toContain(end)
   })
 
   it('shows a batch job with no signals yet, and how long one ran', () => {
