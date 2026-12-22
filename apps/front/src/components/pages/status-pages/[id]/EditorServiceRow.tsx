@@ -38,6 +38,8 @@ export function EditorServiceRow({
       border={lifted ? 'solid 2px $primary' : 'solid 1px $borderDefault'}
       borderRadius="8px"
       boxShadow={lifted ? '0 12px 32px 0 #12121A2E' : 'none'}
+      // Under 600 표시 이름 has the second line to itself (검수 17:13).
+      flexWrap={['wrap', 'nowrap']}
       gap="8px"
       onDragOver={onDragOver}
       px={lifted ? '7px' : '8px'}
@@ -65,11 +67,7 @@ export function EditorServiceRow({
         <Icon bg={lifted ? '$primary' : '$sub'} name="list" size="24px" />
       </Box>
       {/* Narrow screens: the name gives way so 표시 이름 and 빼기 stay in the row (대표 02:01). */}
-      <VStack
-        flexShrink={['1', null, '0']}
-        minW="0"
-        w={['96px', null, '200px']}
-      >
+      <VStack flex={['1 1 0', '0 1 96px', '0 0 200px']} minW="0">
         <Text
           color="$title"
           overflow="hidden"
@@ -89,11 +87,12 @@ export function EditorServiceRow({
         border="solid 1px $strong"
         borderRadius="8px"
         color="$title"
-        flex="1"
-        h="36px"
+        flex={['1 0 100%', '1']}
+        h={['44px', '36px']}
         maxLength={100}
         minW="0"
         onChange={(e: { target: HTMLInputElement }) => onName(e.target.value)}
+        order={['1', '0']}
         placeholder={item.monitorName}
         px="12px"
         typography="devup24Body14Regular"
