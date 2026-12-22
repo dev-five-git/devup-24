@@ -29,6 +29,11 @@ sha2 = "0.11"
 # Already in the tree through rustls; used directly to encrypt stored secrets.
 aws-lc-rs = "1.20"
 getrandom = "0.4"
+# 2단계 인증 (services/two_factor.rs): RFC 6238 is HMAC-SHA-1 of a base32 secret, shown as a QR code.
+hmac = "0.13"
+sha1 = "0.11"
+data-encoding = "2"
+qrcodegen = "1.8"
 garde = { version = "0.23", features = ["derive"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "pool", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }

@@ -1,3 +1,4 @@
+pub mod admin_recovery_code;
 pub mod admin_session;
 pub mod admin_user;
 pub mod app_setting;
@@ -5,6 +6,8 @@ pub mod check_result;
 pub mod check_summary;
 pub mod customer;
 pub mod incident;
+pub mod login_challenge;
+pub mod login_event;
 pub mod monitor;
 pub mod monitor_channel;
 pub mod monitor_event;

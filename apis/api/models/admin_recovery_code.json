@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "admin_recovery_code",
+  "description": "Recovery codes of 2단계 인증: ten at a time, each works once instead of the authenticator app (FR-005).",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "admin_user_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "admin_user",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "code_hash",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "comment": "SHA-256 of the code without its hyphen. The code itself is shown once and never kept."
+    },
+    {
+      "name": "used_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

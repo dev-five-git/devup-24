@@ -1,12 +1,16 @@
 //! Query helpers shared by routes (kept out of src/routes so vespera does not mount them).
 
+pub mod address_lock;
 pub mod day_counts;
 pub mod headers;
 pub mod incidents;
+pub mod login_log;
 pub mod secrets;
 pub mod settings;
 pub mod stats;
 pub mod summaries;
+pub mod two_factor;
+pub mod unknown_names;
 pub mod update;
 
 use std::collections::HashMap;

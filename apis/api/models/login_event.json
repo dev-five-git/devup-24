@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "login_event",
+  "description": "로그인 기록 in 설정 > 보안 (FR-006): kept for 90 days. A name that is no account is not kept, since people type passwords there.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "admin_user_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "admin_user",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "login_event_kind",
+        "values": [
+          "success",
+          "failed",
+          "locked",
+          "address_blocked",
+          "password_changed",
+          "two_factor_on",
+          "two_factor_off",
+          "recovery_codes_renewed"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "nullable": true,
+      "comment": "What the 내용 column says, e.g. 비밀번호 틀림 (1/5)."
+    },
+    {
+      "name": "address",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": true,
+      "comment": "Where it came from. Shown with its last two parts hidden."
+    },
+    {
+      "name": "occurred_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    }
+  ]
+}

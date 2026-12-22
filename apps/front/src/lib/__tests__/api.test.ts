@@ -1,9 +1,10 @@
 import { DevupApi } from '@devup-api/fetch'
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
-import { cookieJar, realApi } from '../../../test-preload'
+import { cookieJar, realApi, requestHeaders } from '../../../test-preload'
+import { SHARED_HEADER, VISITOR_HEADER } from '../visitor'
 
-const { API_ORIGIN, forwardCookie, serverApi } = realApi
+const { API_ORIGIN, forwardHeaders, serverApi } = realApi
 const { proxyToApi } = await import('../proxy')
 
 const realFetch = globalThis.fetch
@@ -11,6 +12,8 @@ const realFetch = globalThis.fetch
 afterEach(() => {
   globalThis.fetch = realFetch
   cookieJar.header = ''
+  requestHeaders.delete(VISITOR_HEADER)
+  requestHeaders.delete(SHARED_HEADER)
 })
 
 describe('serverApi', () => {
@@ -39,9 +42,28 @@ describe('serverApi', () => {
     use.mockRestore()
   })
 
+  it.each([
+    ['one visitor', { [VISITOR_HEADER]: '211.45.12.7' }],
+    [
+      'an address many share',
+      { [SHARED_HEADER]: '1', [VISITOR_HEADER]: '172.17.0.1' },
+    ],
+  ])('tells the API who asks: %s', async (_, visitor) => {
+    for (const [name, value] of Object.entries(visitor))
+      requestHeaders.set(name, value)
+    const use = spyOn(DevupApi.prototype, 'use')
+    await serverApi()
+    const request = { headers: new Headers() }
+    use.mock.calls[0][0].onRequest?.({ request } as never)
+    expect(Object.fromEntries(request.headers)).toEqual(visitor)
+    use.mockRestore()
+  })
+
   it('replaces a cookie header set by the call', () => {
     const request = { headers: new Headers({ cookie: 'old=1' }) }
-    forwardCookie('devup24_session=x').onRequest?.({ request } as never)
+    forwardHeaders([['cookie', 'devup24_session=x']]).onRequest?.({
+      request,
+    } as never)
     expect(request.headers.get('cookie')).toBe('devup24_session=x')
   })
 })
@@ -70,6 +92,7 @@ describe('proxyToApi', () => {
       headers: new Headers({
         cookie: 'devup24_session=abc',
         host: 'localhost:3000',
+        [VISITOR_HEADER]: '211.45.12.7',
       }),
       method: 'POST',
       url: 'http://localhost:3000/api/monitors?page=2',
@@ -81,6 +104,8 @@ describe('proxyToApi', () => {
     expect(seen[0].init.method).toBe('POST')
     expect(headers.get('cookie')).toBe('devup24_session=abc')
     expect(headers.get('host')).toBeNull()
+    // Written by lib/request-guard.ts: POST /api/auth/login counts wrong tries by it.
+    expect(headers.get(VISITOR_HEADER)).toBe('211.45.12.7')
     expect(headers.get('x-forwarded-host')).toBe('localhost:3000')
     expect(headers.get('x-forwarded-proto')).toBe('http')
     expect(await new Response(seen[0].init.body).text()).toBe('{"name":"x"}')

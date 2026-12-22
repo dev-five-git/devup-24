@@ -122,6 +122,18 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
                 std::process::exit(1);
             }
         },
+        cli::Command::DisableTwoFactor(username) => {
+            match cli::disable_two_factor(&db, &username).await {
+                Ok(()) => say!(
+                    "{username} 계정의 2단계 인증을 껐습니다. 이제 비밀번호만으로 로그인합니다."
+                ),
+                Err(e) => {
+                    say_err!("{e}");
+                    std::process::exit(1);
+                }
+            }
+            return;
+        }
         cli::Command::Serve | cli::Command::Help | cli::Command::Service(_) => {}
     }
     #[cfg(feature = "demo")]
@@ -141,6 +153,8 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         config,
         engine,
         day_counts: Default::default(),
+        address_lock: Default::default(),
+        unknown_names: Default::default(),
     };
     let port = state.config.port;
     let listen = state.config.listen;

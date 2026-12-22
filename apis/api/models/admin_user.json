@@ -53,6 +53,29 @@
       "name": "updated_at",
       "type": "timestamptz",
       "nullable": true
+    },
+    {
+      "name": "totp_secret",
+      "type": "text",
+      "nullable": true,
+      "comment": "The base32 secret shared with the authenticator app while 2단계 인증 is on (FR-005), encrypted (services/secrets.rs). Never exposed after 켜기."
+    },
+    {
+      "name": "totp_pending",
+      "type": "text",
+      "nullable": true,
+      "comment": "The secret 켜기 shows, encrypted too, until a number made from it is typed right."
+    },
+    {
+      "name": "totp_enabled_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "totp_last_step",
+      "type": "big_int",
+      "nullable": true,
+      "comment": "The 30 seconds (unix time / 30) of the last number used, so a number works once."
     }
   ]
 }

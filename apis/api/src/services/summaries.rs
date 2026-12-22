@@ -360,6 +360,8 @@ pub mod testing {
                 secure_cookies: false,
             },
             day_counts: Default::default(),
+            address_lock: Default::default(),
+            unknown_names: Default::default(),
         }
     }
 

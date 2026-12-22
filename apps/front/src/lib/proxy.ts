@@ -1,7 +1,6 @@
 import { API_ORIGIN } from './api-origin'
 import { BASE_PATH } from './base-path'
 import { limitSignal } from './signal-limit'
-import { VISITOR_HEADER } from './visitor'
 
 const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 
@@ -12,7 +11,8 @@ const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 export async function proxyToApi(request: Request): Promise<Response> {
   const url = new URL(request.url)
   const headers = new Headers(request.headers)
-  for (const name of [...HOP_BY_HOP, VISITOR_HEADER]) headers.delete(name)
+  // The visitor headers go along: lib/request-guard.ts wrote them over whatever was sent.
+  for (const name of HOP_BY_HOP) headers.delete(name)
   headers.set('x-forwarded-host', url.host)
   headers.set('x-forwarded-proto', url.protocol.replace(':', ''))
 

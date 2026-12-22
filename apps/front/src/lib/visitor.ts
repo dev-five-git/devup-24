@@ -10,6 +10,9 @@ export const VISITOR_HEADER = 'x-devup24-visitor'
 export const WAIT_SECONDS_HEADER = 'x-devup24-wait'
 export const WAIT_FOR_HEADER = 'x-devup24-wait-for'
 
+/** '1' next to it when many people may be behind that address (Visitor.shared). */
+export const SHARED_HEADER = 'x-devup24-visitor-shared'
+
 /** Where a reverse proxy in front of Devup24 connects from. */
 const nearby = new BlockList()
 nearby.addSubnet('127.0.0.0', 8, 'ipv4')

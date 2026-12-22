@@ -1,0 +1,213 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "admin_user"
+          },
+          "index": true,
+          "name": "admin_user_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "comment": "SHA-256 of the code without its hyphen. The code itself is shown once and never kept.",
+          "name": "code_hash",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "name": "used_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "admin_recovery_code",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "admin_user"
+          },
+          "index": true,
+          "name": "admin_user_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "token_hash",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          },
+          "unique": true
+        },
+        {
+          "comment": "로그인 유지 (7일) as it was ticked with the password.",
+          "name": "remember",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "index": true,
+          "name": "expires_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "login_challenge",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "admin_user"
+          },
+          "index": true,
+          "name": "admin_user_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "login_event_kind",
+            "values": [
+              "success",
+              "failed",
+              "locked",
+              "address_blocked",
+              "password_changed",
+              "two_factor_on",
+              "two_factor_off",
+              "recovery_codes_renewed"
+            ]
+          }
+        },
+        {
+          "comment": "What the 내용 column says, e.g. 비밀번호 틀림 (1/5).",
+          "name": "note",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "comment": "Where it came from. Shown with its last two parts hidden.",
+          "name": "address",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "index": true,
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "login_event",
+      "type": "create_table"
+    },
+    {
+      "column": {
+        "name": "totp_enabled_at",
+        "nullable": true,
+        "type": "timestamptz"
+      },
+      "fill_with": null,
+      "table": "admin_user",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "The 30 seconds (unix time / 30) of the last number used, so a number works once.",
+        "name": "totp_last_step",
+        "nullable": true,
+        "type": "big_int"
+      },
+      "fill_with": null,
+      "table": "admin_user",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "The secret 켜기 shows, encrypted too, until a number made from it is typed right.",
+        "name": "totp_pending",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "admin_user",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "The base32 secret shared with the authenticator app while 2단계 인증 is on (FR-005), encrypted (services/secrets.rs). Never exposed after 켜기.",
+        "name": "totp_secret",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "admin_user",
+      "type": "add_column"
+    }
+  ],
+  "comment": "two factor and login log",
+  "created_at": "2026-12-22T07:55:34Z",
+  "id": "58d8a6f4-80af-471a-a075-b1af7c7c3bc2",
+  "version": 17
+}

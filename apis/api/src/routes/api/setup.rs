@@ -28,6 +28,8 @@ pub struct SetupStatus {
     pub setup_code_command: String,
     /// Server command that prints a temporary password; append the username (SCR-02-6).
     pub reset_password_command: String,
+    /// Server command that turns 2단계 인증 off; append the username (SCR-02-14).
+    pub disable_two_factor_command: String,
     /// Where those commands are typed when it is not a server terminal: the Windows install
     /// says '관리자 권한 명령 프롬프트' (검수 00:16). None reads '서버'.
     pub admin_shell: Option<String>,
@@ -52,20 +54,20 @@ fn locked_until(
         .filter(|until| *until > now)
 }
 
-/// The setup-code and reset-password commands as shown on the screens: DEVUP24_COMMAND when
-/// the install sets it (the Linux service: "sudo devup24"), "docker exec" inside the container
-/// image, the plain binary otherwise.
-pub fn admin_commands(in_container: bool, configured: Option<&str>) -> (String, String) {
+/// An admin command as shown on the screens: after DEVUP24_COMMAND when the install sets it (the
+/// Linux service: "sudo devup24"), "docker exec" inside the container image, the plain binary
+/// otherwise. `asks`: it is typed by a person with a username, so docker gets a terminal.
+pub fn admin_command(
+    command: &str,
+    asks: bool,
+    in_container: bool,
+    configured: Option<&str>,
+) -> String {
     match configured.map(str::trim).filter(|c| !c.is_empty()) {
-        Some(c) => (format!("{c} setup-code"), format!("{c} reset-password")),
-        None if in_container => (
-            "docker exec devup24 devup24 setup-code".to_string(),
-            "docker exec -it devup24 devup24 reset-password".to_string(),
-        ),
-        None => (
-            "devup24 setup-code".to_string(),
-            "devup24 reset-password".to_string(),
-        ),
+        Some(c) => format!("{c} {command}"),
+        None if in_container && asks => format!("docker exec -it devup24 devup24 {command}"),
+        None if in_container => format!("docker exec devup24 devup24 {command}"),
+        None => format!("devup24 {command}"),
     }
 }
 
@@ -109,10 +111,9 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     // The image sets DEVUP24_CONTAINER; /.dockerenv covers images built from other files.
     let in_container = std::env::var_os("DEVUP24_CONTAINER").is_some()
         || std::path::Path::new("/.dockerenv").exists();
-    let (setup_code_command, reset_password_command) = admin_commands(
-        in_container,
-        std::env::var("DEVUP24_COMMAND").ok().as_deref(),
-    );
+    let configured = std::env::var("DEVUP24_COMMAND").ok();
+    let command =
+        |name: &str, asks: bool| admin_command(name, asks, in_container, configured.as_deref());
     let locked = if needs_setup {
         app_setting::Entity::find_by_id(SETUP_KEY.to_string())
             .one(&state.db)
@@ -124,8 +125,9 @@ pub async fn status(State(state): State<AppState>) -> ApiResult<SetupStatus> {
     Ok(Json(SetupStatus {
         needs_setup,
         locked_until: locked,
-        setup_code_command,
-        reset_password_command,
+        setup_code_command: command("setup-code", false),
+        reset_password_command: command("reset-password", true),
+        disable_two_factor_command: command("disable-2fa", true),
         admin_shell: admin_shell(cfg!(windows), in_container),
     }))
 }
@@ -280,8 +282,9 @@ pub async fn complete(
 
 #[cfg(test)]
 mod tests {
-    use super::{admin_commands, admin_shell, locked_until, valid_username};
+    use super::{admin_command, admin_shell, locked_until, valid_username};
     use chrono::{Duration, Utc};
+    use rstest::rstest;
 
     #[test]
     fn lock_lasts_until_its_time() {
@@ -304,32 +307,60 @@ mod tests {
         assert_eq!(admin_shell(false, false), None);
     }
 
-    #[test]
-    fn command_matches_the_install() {
-        let pair = |a: &str, b: &str| (a.to_string(), b.to_string());
-        assert_eq!(
-            admin_commands(true, None),
-            pair(
-                "docker exec devup24 devup24 setup-code",
-                "docker exec -it devup24 devup24 reset-password"
-            )
-        );
-        assert_eq!(
-            admin_commands(false, None),
-            pair("devup24 setup-code", "devup24 reset-password")
-        );
-        // The Linux service sets DEVUP24_COMMAND; it wins, and blank means unset.
-        assert_eq!(
-            admin_commands(false, Some("sudo devup24")),
-            pair("sudo devup24 setup-code", "sudo devup24 reset-password")
-        );
-        assert_eq!(
-            admin_commands(true, Some(" ")),
-            pair(
-                "docker exec devup24 devup24 setup-code",
-                "docker exec -it devup24 devup24 reset-password"
-            )
-        );
+    /// The Linux service sets DEVUP24_COMMAND; it wins, and blank means unset.
+    #[rstest]
+    #[case::container(
+        "setup-code",
+        false,
+        true,
+        None,
+        "docker exec devup24 devup24 setup-code"
+    )]
+    #[case::container_asks(
+        "reset-password",
+        true,
+        true,
+        None,
+        "docker exec -it devup24 devup24 reset-password"
+    )]
+    #[case::container_two_factor(
+        "disable-2fa",
+        true,
+        true,
+        None,
+        "docker exec -it devup24 devup24 disable-2fa"
+    )]
+    #[case::binary("setup-code", false, false, None, "devup24 setup-code")]
+    #[case::binary_asks("reset-password", true, false, None, "devup24 reset-password")]
+    #[case::service(
+        "setup-code",
+        false,
+        false,
+        Some("sudo devup24"),
+        "sudo devup24 setup-code"
+    )]
+    #[case::service_asks(
+        "reset-password",
+        true,
+        false,
+        Some("sudo devup24"),
+        "sudo devup24 reset-password"
+    )]
+    #[case::blank(
+        "setup-code",
+        false,
+        true,
+        Some(" "),
+        "docker exec devup24 devup24 setup-code"
+    )]
+    fn commands_match_the_install(
+        #[case] name: &str,
+        #[case] asks: bool,
+        #[case] in_container: bool,
+        #[case] configured: Option<&str>,
+        #[case] shown: &str,
+    ) {
+        assert_eq!(admin_command(name, asks, in_container, configured), shown);
     }
 
     #[test]
