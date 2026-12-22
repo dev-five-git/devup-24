@@ -59,11 +59,12 @@ export function LiveStatus({
     router.refresh()
     setLastUpdate(eventTime(new Date().toISOString(), timezone, new Date()))
   }
-  // Effect events read the latest state without reopening the stream.
-  const refreshPage = useEffectEvent(() => {
+  function catchUp() {
     if (moving) missed.current = true
     else refresh()
-  })
+  }
+  // Effect events read the latest state without reopening the stream.
+  const refreshPage = useEffectEvent(() => catchUp())
   const opened = useEffectEvent(() => {
     setConnecting(false)
     if (online) return
@@ -125,7 +126,9 @@ export function LiveStatus({
   }
 
   return (
-    <LiveContext value={{ connecting, lastUpdate, online, reconnect }}>
+    <LiveContext
+      value={{ connecting, lastUpdate, online, reconnect, refresh: catchUp }}
+    >
       {/* Before the page: after it, its 1px would make a page that just fits scroll. */}
       <VisuallyHidden as="output">{announcement}</VisuallyHidden>
       <MoveContext value={move}>{children}</MoveContext>

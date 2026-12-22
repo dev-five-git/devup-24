@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 
-import type { ConfirmOptions } from '@/components/common/ConfirmDialog'
 import { withoutBase } from '@/lib/base-path'
+
+import type { ConfirmOptions } from './ConfirmDialog'
 
 /** Leaving 08-2 with unsaved changes (명세 11:20658), asked in the 04-6 frame. */
 export const LEAVE: ConfirmOptions = {
@@ -22,6 +23,7 @@ export function useLeaveGuard(
   dirty: boolean,
   ask: (options: ConfirmOptions) => Promise<boolean>,
   go: (href: string) => void,
+  question: ConfirmOptions = LEAVE,
 ) {
   useEffect(() => {
     if (!dirty) return
@@ -34,7 +36,7 @@ export function useLeaveGuard(
       event.preventDefault()
       event.stopPropagation()
       const href = withoutBase(link.getAttribute('href') as string)
-      void ask(LEAVE).then((yes) => {
+      void ask(question).then((yes) => {
         if (yes) go(href)
       })
     }
@@ -44,5 +46,5 @@ export function useLeaveGuard(
       window.removeEventListener('beforeunload', unload)
       document.removeEventListener('click', click, true)
     }
-  }, [dirty, ask, go])
+  }, [dirty, ask, go, question])
 }

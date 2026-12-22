@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { versionSubject } from '../particle'
+import { particle, versionSubject } from '../particle'
 
 describe('versionSubject', () => {
   it.each([
@@ -17,5 +17,23 @@ describe('versionSubject', () => {
     ['0.1.10', 'v0.1.10이'],
   ])('%s', (version, text) => {
     expect(versionSubject(version)).toBe(text)
+  })
+})
+
+describe('particle', () => {
+  it.each([
+    ['가온', '과'],
+    ['나라', '와'],
+    ['가온 ', '과'],
+    ['Acme', '와'],
+    ['', '와'],
+    ['서버 이전 점검', '과'],
+    // What is read last, past a bracket or a mark.
+    ['위키(내부)', '와'],
+    ['점검!', '과'],
+    ['점검 3', '과'],
+    ['점검 2', '와'],
+  ])('%s: %s', (word, expected) => {
+    expect(particle(word, '과', '와')).toBe(expected as '과' | '와')
   })
 })

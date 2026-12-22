@@ -367,8 +367,19 @@ pub async fn page_maintenances<C: ConnectionTrait>(
             .map(|(_, name)| name.clone())
             .collect()
     };
+    let turns = maintenance_turn::Entity::find()
+        .filter(maintenance_turn::Column::MaintenanceId.is_in(schedules.iter().map(|m| m.id)))
+        .all(db)
+        .await?;
     let mut coming = Vec::new();
     for m in &schedules {
+        // The same title under 점검 중 and 예정된 점검 would read as two (검수 19:42).
+        if turns
+            .iter()
+            .any(|t| t.maintenance_id == m.id && t.ended_at.is_none())
+        {
+            continue;
+        }
         let until = now + Duration::days(i64::from(m.notice_days));
         // The next one only: the turns after it say nothing new.
         let next = schedule::turns(m, now, 2)
@@ -389,11 +400,7 @@ pub async fn page_maintenances<C: ConnectionTrait>(
     coming.sort_by_key(|m| m.starts_at);
     let (mut going, mut past) = (Vec::new(), Vec::new());
     let since = now - Duration::days(schedule::KEPT_DAYS);
-    for t in maintenance_turn::Entity::find()
-        .filter(maintenance_turn::Column::MaintenanceId.is_in(schedules.iter().map(|m| m.id)))
-        .all(db)
-        .await?
-    {
+    for t in turns {
         let targets = on_page(&schedule::of_turn(db, t.id).await?);
         let starts_at = t.starts_at.with_timezone(&Utc);
         match t.ended_at.map(|at| at.with_timezone(&Utc)) {

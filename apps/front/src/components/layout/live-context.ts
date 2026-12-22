@@ -13,6 +13,8 @@ export interface Live {
   /** "14:00" in the install's time zone: when the screen's data was last refreshed. */
   lastUpdate: string
   reconnect: () => void
+  /** Asks for the screen's data again, after a page being opened. */
+  refresh: () => void
 }
 
 /** null outside LiveStatus: the screen then reads as connected and offers no reconnect. */

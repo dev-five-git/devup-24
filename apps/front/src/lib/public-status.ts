@@ -49,6 +49,18 @@ export interface PublicNotice {
   updates: { id: number; state: NoticeState; body: string; createdAt: string }[]
 }
 
+/** 예정된 점검 or 점검 중 (SCR-09-3 31:47137). */
+export interface PublicMaintenance {
+  title: string
+  description?: string | null
+  startsAt: string
+  endsAt: string
+  /** 점검 중, not 예정. */
+  goingOn: boolean
+  /** Services of this page only. */
+  targets: string[]
+}
+
 export interface PublicPage {
   title: string
   description: string | null

@@ -65,7 +65,8 @@ fn once(m: &maintenance::Model) -> Option<Turn> {
     })
 }
 
-/// Up to `n` turns that have not ended at `now`, soonest first, without the skipped ones.
+/// Up to `n` turns that have not ended at `now`, soonest first, without the skipped ones. 요일마다
+/// begins with the first one after it was saved: no alert stops for a time that was past already.
 pub fn turns(m: &maintenance::Model, now: DateTime<Utc>, n: usize) -> Vec<Turn> {
     if m.cancelled_at.is_some() {
         return Vec::new();
@@ -73,9 +74,10 @@ pub fn turns(m: &maintenance::Model, now: DateTime<Utc>, n: usize) -> Vec<Turn> 
     match weekly(m) {
         Some(weekly) => {
             let out = skipped(m);
+            let saved = m.updated_at.unwrap_or(m.created_at);
             weekly
                 .turns(now)
-                .filter(|t| !out.contains(&t.date))
+                .filter(|t| t.start >= saved && !out.contains(&t.date))
                 .take(n)
                 .collect()
         }
@@ -736,6 +738,22 @@ mod tests {
         assert_eq!(left(ended + Duration::days(29)).await.0, 2);
         // 한 번 goes with its turn; the repeating one has more to come.
         assert_eq!(left(ended + Duration::days(31)).await, (0, vec![weekly.id]));
+    }
+
+    #[tokio::test]
+    async fn one_saved_after_its_time_waits_for_the_next() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let schedule = planned(&db, m.customer_id, &[m.id], |am| {
+            every_sunday(am);
+            am.created_at = Set(at(20).fixed_offset());
+        })
+        .await;
+        assert_eq!(turns(&schedule, at(21), 1)[0].start, at(7 * 24 * 60));
+        step(&db, at(21)).await.unwrap();
+        assert_eq!(status(&db, m.id).await, m.status);
+        step(&db, at(7 * 24 * 60)).await.unwrap();
+        assert_eq!(status(&db, m.id).await, MonitorStatus::Maintenance);
     }
 
     #[tokio::test]

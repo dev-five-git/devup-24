@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
 import {
-  andParticle,
   findCustomers,
   listOf,
   nameOf,
@@ -52,18 +51,6 @@ describe('listOf', () => {
     ['https://evil.example', '/'],
   ])('%s goes to %s', (pathname, expected) => {
     expect(listOf(pathname)).toBe(expected)
-  })
-})
-
-describe('andParticle', () => {
-  it.each([
-    ['가온', '과'],
-    ['나라', '와'],
-    ['가온 ', '과'],
-    ['Acme', '와'],
-    ['', '와'],
-  ])('%s: %s', (word, expected) => {
-    expect(andParticle(word)).toBe(expected as '과' | '와')
   })
 })
 

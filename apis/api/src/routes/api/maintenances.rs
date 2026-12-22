@@ -74,13 +74,14 @@ pub struct MaintenanceInput {
     /// 요일마다; null is 한 번.
     #[garde(dive)]
     pub repeat: Option<Repeat>,
-    /// 태그로 고르기: tagIds count, else monitorIds.
+    /// 태그로 고르기: tagNames count, else monitorIds.
     #[garde(skip)]
     pub by_tag: bool,
     #[garde(length(max = 1000))]
     pub monitor_ids: Vec<i32>,
+    /// The customer's tags, by name as on a monitor.
     #[garde(length(max = 200))]
-    pub tag_ids: Vec<i32>,
+    pub tag_names: Vec<String>,
     /// 알릴 상태 페이지.
     #[garde(length(max = 200))]
     pub page_ids: Vec<i32>,
@@ -177,8 +178,8 @@ fn timed(
     Ok(am)
 }
 
-/// All of them the customer's own (FR-003).
-async fn own<C: ConnectionTrait>(db: &C, input: &MaintenanceInput) -> Result<(), ApiError> {
+/// All of them the customer's own (FR-003). Returns the ids of the tags.
+async fn own<C: ConnectionTrait>(db: &C, input: &MaintenanceInput) -> Result<Vec<i32>, ApiError> {
     let all = |ids: &[i32]| ids.iter().collect::<HashSet<_>>().len() as u64;
     if customer::Entity::find_by_id(input.customer_id)
         .one(db)
@@ -192,29 +193,33 @@ async fn own<C: ConnectionTrait>(db: &C, input: &MaintenanceInput) -> Result<(),
         .filter(monitor::Column::CustomerId.eq(input.customer_id))
         .count(db)
         .await?;
-    let tags = tag::Entity::find()
-        .filter(tag::Column::Id.is_in(input.tag_ids.clone()))
+    let tags: Vec<i32> = tag::Entity::find()
+        .filter(tag::Column::Name.is_in(input.tag_names.clone()))
         .filter(tag::Column::CustomerId.eq(input.customer_id))
-        .count(db)
-        .await?;
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|t| t.id)
+        .collect();
     let pages = status_page::Entity::find()
         .filter(status_page::Column::Id.is_in(input.page_ids.clone()))
         .filter(status_page::Column::CustomerId.eq(input.customer_id))
         .count(db)
         .await?;
-    if monitors != all(&input.monitor_ids) || tags != all(&input.tag_ids) {
+    let names: HashSet<&String> = input.tag_names.iter().collect();
+    if monitors != all(&input.monitor_ids) || tags.len() != names.len() {
         return Err(ApiError::not_found("감시 대상"));
     }
     if pages != all(&input.page_ids) {
         return Err(ApiError::not_found("상태 페이지"));
     }
-    if input.by_tag && input.tag_ids.is_empty() {
+    if input.by_tag && tags.is_empty() {
         return Err(wrong("targets", "태그를 하나 이상 골라 주세요"));
     }
     if !input.by_tag && input.monitor_ids.is_empty() {
         return Err(wrong("targets", "감시 대상을 하나 이상 골라 주세요"));
     }
-    Ok(())
+    Ok(tags)
 }
 
 /// Puts the chosen monitors, tags and pages in place of those there were.
@@ -222,6 +227,7 @@ async fn link<C: ConnectionTrait>(
     db: &C,
     id: i32,
     input: &MaintenanceInput,
+    tags: &[i32],
 ) -> Result<(), ApiError> {
     let set = |ids: &[i32]| ids.iter().copied().collect::<HashSet<i32>>();
     maintenance_monitor::Entity::delete_many()
@@ -238,7 +244,7 @@ async fn link<C: ConnectionTrait>(
         .await?;
     // Only the kind that counts: the other would come back with a later change.
     if input.by_tag {
-        for tag_id in set(&input.tag_ids) {
+        for tag_id in set(tags) {
             maintenance_tag::ActiveModel {
                 maintenance_id: Set(id),
                 tag_id: Set(tag_id),
@@ -310,8 +316,18 @@ pub struct TurnItem {
     pub pages: Vec<String>,
     /// The next turn of a repeating one.
     pub next_at: Option<DateTime<Utc>>,
-    /// Another turn goes on for one of its targets: [지금 끝내기] leaves that one 점검 중.
-    pub overlapped: bool,
+    /// Another turn that goes on for some of its targets: [지금 끝내기] leaves those 점검 중.
+    pub still: Option<StillOn>,
+}
+
+/// '‘서버 이전 점검’이 16:00까지 남아 있어 사내 위키는 계속 점검 중입니다' (SCR-10-7-5).
+#[derive(Debug, Clone, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct StillOn {
+    pub title: String,
+    pub ends_at: DateTime<Utc>,
+    /// The shared targets.
+    pub targets: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -455,14 +471,29 @@ pub async fn list(
     }
     upcoming.sort_by_key(|m| (m.starts_at, m.id));
 
-    let going: Vec<i32> = turns
-        .iter()
-        .filter(|t| t.ended_at.is_none())
-        .map(|t| t.id)
-        .collect();
+    // Of every customer's: a monitor belongs to one, so only theirs can share a target.
+    let still = |t: &maintenance_turn::Model| {
+        let mine = of(t.id);
+        turns
+            .iter()
+            .filter(|o| o.id != t.id && o.ended_at.is_none() && t.ended_at.is_none())
+            .filter(|o| of(o.id).iter().any(|id| mine.contains(id)))
+            .max_by_key(|o| o.ends_at)
+            .map(|o| {
+                let shared: Vec<i32> = of(o.id)
+                    .iter()
+                    .copied()
+                    .filter(|id| mine.contains(id))
+                    .collect();
+                StillOn {
+                    title: o.title.clone(),
+                    ends_at: o.ends_at.with_timezone(&Utc),
+                    targets: names.of(&shared),
+                }
+            })
+    };
     let item = |t: &maintenance_turn::Model| {
         let m = &schedules[&t.maintenance_id];
-        let mine = of(t.id);
         TurnItem {
             id: t.id,
             maintenance_id: m.id,
@@ -474,13 +505,11 @@ pub async fn list(
             ends_at: t.ends_at.with_timezone(&Utc),
             ended_at: t.ended_at.map(|at| at.with_timezone(&Utc)),
             repeat: repeat_of(m),
-            targets: names.of(mine),
+            targets: names.of(of(t.id)),
             tags: names.tags.get(&m.id).cloned().unwrap_or_default(),
             pages: names.pages.get(&m.id).cloned().unwrap_or_default(),
             next_at: next(m).map(|t| t.start),
-            overlapped: going
-                .iter()
-                .any(|other| *other != t.id && of(*other).iter().any(|id| mine.contains(id))),
+            still: still(t),
         }
     };
     let (mut running, mut ended): (Vec<TurnItem>, Vec<TurnItem>) =
@@ -512,7 +541,7 @@ pub struct MaintenanceDetail {
     pub repeat: Option<Repeat>,
     pub by_tag: bool,
     pub monitor_ids: Vec<i32>,
-    pub tag_ids: Vec<i32>,
+    pub tag_names: Vec<String>,
     pub page_ids: Vec<i32>,
     pub notice_days: i32,
     /// A turn of it goes on until then.
@@ -567,12 +596,14 @@ async fn detail<C: ConnectionTrait>(
             .into_iter()
             .map(|l| l.monitor_id)
             .collect(),
-        tag_ids: maintenance_tag::Entity::find()
+        tag_names: maintenance_tag::Entity::find()
             .filter(maintenance_tag::Column::MaintenanceId.eq(m.id))
+            .find_also_related(tag::Entity)
+            .order_by_asc(tag::Column::Name)
             .all(db)
             .await?
             .into_iter()
-            .map(|l| l.tag_id)
+            .filter_map(|(_, tag)| tag.map(|t| t.name))
             .collect(),
         page_ids: maintenance_page::Entity::find()
             .filter(maintenance_page::Column::MaintenanceId.eq(m.id))
@@ -625,12 +656,13 @@ pub async fn create(
     let mut am = timed(&input, None, now)?;
     am.created_at = Set(now.fixed_offset());
     let txn = state.db.begin().await?;
-    own(&txn, &input).await?;
+    let tags = own(&txn, &input).await?;
     let m = am.insert(&txn).await?;
-    link(&txn, m.id, &input).await?;
+    link(&txn, m.id, &input, &tags).await?;
     txn.commit().await?;
     begin_due(&state).await?;
-    Ok(Json(detail(&state.db, m, None).await?))
+    let (m, going) = editable(&state.db, m.id, now).await?;
+    Ok(Json(detail(&state.db, m, going).await?))
 }
 
 /// While a turn goes on: 한 번 changes at once, except its start; 요일마다 from the next turn.
@@ -640,6 +672,8 @@ pub async fn update(
     Path(id): Path<i32>,
     Validated(Json(mut input)): Validated<Json<MaintenanceInput>>,
 ) -> ApiResult<MaintenanceDetail> {
+    // One due this very moment begins as it was.
+    begin_due(&state).await?;
     let now = Utc::now();
     let (before, going) = editable(&state.db, id, now).await?;
     // It stays with its customer: its targets and pages are theirs.
@@ -654,13 +688,13 @@ pub async fn update(
     let began = once_going.as_ref().map(|t| t.starts_at.with_timezone(&Utc));
     let mut am = timed(&input, began, now)?;
     let was = detail(&state.db, before.clone(), None).await?;
-    let same =
-        |a: &[i32], b: &[i32]| a.iter().collect::<HashSet<_>>() == b.iter().collect::<HashSet<_>>();
     let same_targets = was.by_tag == input.by_tag
         && if input.by_tag {
-            same(&was.tag_ids, &input.tag_ids)
+            was.tag_names.iter().collect::<HashSet<_>>()
+                == input.tag_names.iter().collect::<HashSet<_>>()
         } else {
-            same(&was.monitor_ids, &input.monitor_ids)
+            was.monitor_ids.iter().collect::<HashSet<_>>()
+                == input.monitor_ids.iter().collect::<HashSet<_>>()
         };
     // The days it may fall on do not move with a change.
     if let (Some(from), true) = (before.repeat_from, input.repeat.is_some()) {
@@ -669,9 +703,9 @@ pub async fn update(
     am.id = Set(id);
     am.updated_at = Set(Some(now.fixed_offset()));
     let txn = state.db.begin().await?;
-    own(&txn, &input).await?;
+    let tags = own(&txn, &input).await?;
     let m = am.update(&txn).await?;
-    link(&txn, id, &input).await?;
+    link(&txn, id, &input, &tags).await?;
     txn.commit().await?;
     if let Some(turn) = once_going {
         let wanted = if same_targets {
@@ -776,7 +810,7 @@ fn drafted(input: &MaintenanceInput, now: DateTime<Utc>) -> Option<maintenance::
         ends: input.ends.clone(),
         repeat: input.repeat.clone(),
         monitor_ids: vec![],
-        tag_ids: vec![],
+        tag_names: vec![],
         page_ids: vec![],
         ..*input
     };
@@ -804,6 +838,7 @@ pub async fn plan(
     let turns = service::weekly(&m).map_or(vec![], |weekly| {
         weekly
             .turns(now)
+            .filter(|t| t.start > now)
             .take(SHOWN_TURNS)
             .map(|t| PlannedTurn {
                 day: t.date,
@@ -931,7 +966,7 @@ mod tests {
                 repeat: None,
                 by_tag: false,
                 monitor_ids: self.monitors.to_vec(),
-                tag_ids: vec![],
+                tag_names: vec![],
                 page_ids: vec![self.page],
                 notice_days: 7,
             }
@@ -1039,7 +1074,7 @@ mod tests {
         let it = shop().await;
         for change in [
             |i: &mut MaintenanceInput| i.monitor_ids.push(999),
-            |i: &mut MaintenanceInput| i.tag_ids.push(999),
+            |i: &mut MaintenanceInput| i.tag_names.push("없는 태그".into()),
             |i: &mut MaintenanceInput| i.page_ids.push(999),
             |i: &mut MaintenanceInput| i.customer_id = 999,
         ] {
@@ -1100,6 +1135,63 @@ mod tests {
         assert!(after.past_maintenances[0].ended_at < after.past_maintenances[0].planned_end);
     }
 
+    /// 검수 19:42: while a turn goes on, a visitor does not see the next one of the same 점검.
+    #[tokio::test]
+    async fn a_page_tells_of_the_next_turn_once_this_one_is_over() {
+        let it = shop().await;
+        // A zone in which it is noon or so: the turn does not cross midnight.
+        let now = Utc::now();
+        let west = i64::from(chrono::Timelike::hour(&now)) - 12;
+        let mut every_day = it.input(0, 0);
+        every_day.title = "매일 점검".to_string();
+        every_day.timezone = match west {
+            0 => "Etc/GMT".to_string(),
+            _ => format!("Etc/GMT{west:+}"),
+        };
+        let there = now - Duration::hours(west) - Duration::minutes(1);
+        every_day.repeat = weekly(&[1, 2, 3, 4, 5, 6, 7]).map(|r| Repeat {
+            at: there.format("%H:%M").to_string(),
+            ..r
+        });
+        let daily = it.save(every_day).await.unwrap();
+        assert!(it.lists().await.running.is_empty(), "its time was past");
+        // As if saved an hour ago.
+        maintenance::ActiveModel {
+            id: Set(daily.id),
+            created_at: Set((now - Duration::hours(1)).fixed_offset()),
+            ..Default::default()
+        }
+        .update(&it.state.db)
+        .await
+        .unwrap();
+        begin_due(&it.state).await.unwrap();
+        let mut other = it.input(600, 660);
+        other.title = "다른 점검".to_string();
+        it.save(other).await.unwrap();
+        let told = async || -> Vec<(String, bool)> {
+            let page = it.public().await;
+            page.maintenances
+                .into_iter()
+                .map(|m| (m.title, m.going_on))
+                .collect()
+        };
+        let row = |title: &str, going_on| (title.to_string(), going_on);
+        assert_eq!(
+            told().await,
+            [row("매일 점검", true), row("다른 점검", false)]
+        );
+        // The admin sees both of it.
+        let lists = it.lists().await;
+        assert_eq!((lists.upcoming.len(), lists.running.len()), (2, 1));
+
+        let turn = lists.running[0].id;
+        let _ = end(State(it.state.clone()), Path(turn)).await.unwrap();
+        assert_eq!(
+            told().await,
+            [row("다른 점검", false), row("매일 점검", false)]
+        );
+    }
+
     #[tokio::test]
     async fn from_the_form_to_ended() {
         let it = shop().await;
@@ -1115,7 +1207,9 @@ mod tests {
         assert_eq!(count, (1, 2, 0));
         let first = &lists.running[0];
         assert_eq!(first.maintenance_id, going.id);
-        assert!(first.overlapped);
+        let still = first.still.as_ref().unwrap();
+        assert_eq!(still.targets, ["사내 위키(내부 10.0.0.7)"]);
+        assert_eq!(still.ends_at, lists.running[1].ends_at);
         assert_eq!(first.targets, ["사내 위키(내부 10.0.0.7)", "야간 백업"]);
         assert_eq!(first.pages, ["서비스 상태"]);
 
@@ -1129,7 +1223,7 @@ mod tests {
         assert_eq!(it.status(it.monitors[1]).await, MonitorStatus::Pending);
         let lists = it.lists().await;
         assert_eq!((lists.running.len(), lists.ended.len()), (1, 1));
-        assert!(!lists.running[0].overlapped);
+        assert!(lists.running[0].still.is_none());
         for over in [
             extend(State(it.state.clone()), Path(first.id))
                 .await
@@ -1187,10 +1281,10 @@ mod tests {
         .unwrap();
         let mut input = it.input(60, 120);
         input.by_tag = true;
-        input.tag_ids = vec![label.id];
+        input.tag_names = vec![label.name.clone()];
         let saved = it.save(input).await.unwrap();
         // Not kept beside the tags.
-        assert_eq!((saved.monitor_ids.len(), saved.tag_ids.len()), (0, 1));
+        assert_eq!((saved.monitor_ids.len(), saved.tag_names.len()), (0, 1));
         assert!(it.lists().await.upcoming[0].targets.is_empty());
         assert!(it.public().await.maintenances[0].targets.is_empty());
         monitor_tag::ActiveModel {

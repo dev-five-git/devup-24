@@ -7003,11 +7003,10 @@
               "null"
             ]
           },
-          "tagIds": {
+          "tagNames": {
             "type": "array",
             "items": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             }
           },
           "timezone": {
@@ -7028,7 +7027,7 @@
           "repeat",
           "byTag",
           "monitorIds",
-          "tagIds",
+          "tagNames",
           "pageIds",
           "noticeDays",
           "runningUntil"
@@ -7039,7 +7038,7 @@
         "properties": {
           "byTag": {
             "type": "boolean",
-            "description": "태그로 고르기: tagIds count, else monitorIds."
+            "description": "태그로 고르기: tagNames count, else monitorIds."
           },
           "customerId": {
             "type": "integer",
@@ -7102,11 +7101,11 @@
             "description": "한 번: \"2026-12-27T03:00\" on the clocks of timezone.",
             "maxLength": 19
           },
-          "tagIds": {
+          "tagNames": {
             "type": "array",
+            "description": "The customer's tags, by name as on a monitor.",
             "items": {
-              "type": "integer",
-              "format": "int32"
+              "type": "string"
             },
             "maxItems": 200
           },
@@ -7126,7 +7125,7 @@
           "timezone",
           "byTag",
           "monitorIds",
-          "tagIds",
+          "tagNames",
           "pageIds",
           "noticeDays"
         ]
@@ -9770,6 +9769,31 @@
           "overall"
         ]
       },
+      "StillOn": {
+        "type": "object",
+        "description": "'‘서버 이전 점검’이 16:00까지 남아 있어 사내 위키는 계속 점검 중입니다' (SCR-10-7-5).",
+        "properties": {
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targets": {
+            "type": "array",
+            "description": "The shared targets.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "endsAt",
+          "targets"
+        ]
+      },
       "StreamQuery": {
         "type": "object",
         "properties": {
@@ -9960,10 +9984,6 @@
             "format": "date-time",
             "description": "The next turn of a repeating one."
           },
-          "overlapped": {
-            "type": "boolean",
-            "description": "Another turn goes on for one of its targets: [지금 끝내기] leaves that one 점검 중."
-          },
           "pages": {
             "type": "array",
             "items": {
@@ -9988,6 +10008,17 @@
           "startsAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "still": {
+            "description": "Another turn that goes on for some of its targets: [지금 끝내기] leaves those 점검 중.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StillOn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tags": {
             "type": "array",
@@ -10024,7 +10055,7 @@
           "tags",
           "pages",
           "nextAt",
-          "overlapped"
+          "still"
         ]
       },
       "TurnOffInput": {

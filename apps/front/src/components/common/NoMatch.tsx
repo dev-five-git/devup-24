@@ -1,9 +1,19 @@
 import { Text, VStack } from '@devup-ui/react'
 
-import { andParticle } from '@/lib/customer'
+import { particle } from '@/lib/particle'
 
-/** 찾는 고객이 없을 때 (03-6-6 39:36213). */
-export function NoCustomer({ words }: { words: string }) {
+/** 찾는 고객이나 감시 대상이 없을 때 (03-6-6 39:36213, 10-2-4-2 65:58321). */
+export function NoMatch({
+  words,
+  what,
+  hint,
+}: {
+  words: string
+  /** '고객' */
+  what: string
+  /** '이름을 다시 확인해 주세요.' */
+  hint: string
+}) {
   const asked = words.trim()
   return (
     <VStack
@@ -20,10 +30,10 @@ export function NoCustomer({ words }: { words: string }) {
         typography="devup24Body14SemiBold"
         wordBreak="keep-all"
       >
-        {`‘${asked}’${andParticle(asked)} 맞는 고객이 없습니다`}
+        {`‘${asked}’${particle(asked, '과', '와')} 맞는 ${what}이 없습니다`}
       </Text>
       <Text color="$sub" typography="devup24Body14Regular">
-        이름을 다시 확인해 주세요.
+        {hint}
       </Text>
     </VStack>
   )

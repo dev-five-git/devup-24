@@ -12,12 +12,13 @@ interface Entry {
   label: string
 }
 
-/** The menu (Admin / Sidebar 4:1026): 점검 일정 and API 키 come with their screens (명세 30:18826). */
+/** The menu (Admin / Sidebar 4:1026): API 키 comes with its screen (명세 30:18826). */
 const GROUPS: Entry[][] = [
   [
     { href: '/', icon: 'squares-four', label: '대시보드' },
     { href: '/incidents', icon: 'siren', label: '장애 이력' },
     { href: '/status-pages', icon: 'broadcast', label: '상태 페이지' },
+    { href: '/maintenances', icon: 'calendar-dots', label: '점검 일정' },
   ],
   [
     { href: '/channels', icon: 'bell', label: '알림 채널' },
