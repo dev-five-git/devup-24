@@ -3,9 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use chrono::{DateTime, Duration, FixedOffset, NaiveDate, Utc};
-use sea_orm::{
-    ColumnTrait, ConnectionTrait, DbBackend, EntityTrait, QueryFilter, QueryOrder, Statement,
-};
+use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder};
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
 use vespera::axum::Json;
@@ -21,6 +19,7 @@ use crate::models::monitor::{self, MonitorStatus};
 use crate::models::status_notice::NoticeState;
 use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
+use crate::services::day_counts::{DayCount, DayCounts};
 use crate::services::settings;
 use crate::services::stats::{Span, outages_on};
 use crate::utils::AppState;
@@ -133,65 +132,6 @@ pub fn overall(states: &[PublicState]) -> PublicState {
     }
 }
 
-/// (monitor_id, day, ok, count) rows for the last 90 local days, grouped in SQL.
-async fn daily<C: ConnectionTrait>(
-    db: &C,
-    ids: &[i32],
-    since: DateTime<Utc>,
-    offset_minutes: i32,
-) -> Result<Vec<(i32, DayCount)>, sea_orm::DbErr> {
-    if ids.is_empty() {
-        return Ok(vec![]);
-    }
-    let backend = db.get_database_backend();
-    let list = ids.iter().map(i32::to_string).collect::<Vec<_>>().join(",");
-    let day = match backend {
-        DbBackend::Postgres => format!(
-            "to_char(checked_at AT TIME ZONE 'UTC' + interval '{offset_minutes} minutes', 'YYYY-MM-DD')"
-        ),
-        _ => format!("substr(datetime(checked_at, '{offset_minutes:+} minutes'), 1, 10)"),
-    };
-    let sql = format!(
-        "SELECT monitor_id, {day} AS day, ok, in_maintenance, COUNT(*) AS n FROM check_result \
-         WHERE monitor_id IN ({list}) AND checked_at >= $1 \
-         GROUP BY monitor_id, {day}, ok, in_maintenance"
-    );
-    let sql = if backend == DbBackend::Postgres {
-        sql
-    } else {
-        sql.replace("$1", "?")
-    };
-    let rows = db
-        .query_all_raw(Statement::from_sql_and_values(
-            backend,
-            sql,
-            [since.fixed_offset().into()],
-        ))
-        .await?;
-    rows.into_iter()
-        .map(|r| {
-            Ok((
-                r.try_get::<i32>("", "monitor_id")?,
-                DayCount {
-                    day: r.try_get::<String>("", "day")?,
-                    ok: r.try_get::<bool>("", "ok")?,
-                    maintenance: r.try_get::<bool>("", "in_maintenance")?,
-                    n: r.try_get::<i64>("", "n")?,
-                },
-            ))
-        })
-        .collect()
-}
-
-/// Checks of one local day with one result, counted in SQL.
-#[derive(Debug, Clone)]
-pub struct DayCount {
-    pub day: String,
-    pub ok: bool,
-    pub maintenance: bool,
-    pub n: i64,
-}
-
 pub fn bars(
     rows: &[DayCount],
     spans: &[Span],
@@ -269,6 +209,7 @@ pub fn day_offset(minutes: Option<i32>) -> Result<(i32, FixedOffset), ApiError> 
 /// 90 local days of each monitor: 가용률 from checks counted in SQL, outages from incidents.
 pub async fn histories<C: ConnectionTrait>(
     db: &C,
+    counts: &DayCounts,
     monitors: &[monitor::Model],
     offset_minutes: i32,
     offset: FixedOffset,
@@ -282,8 +223,8 @@ pub async fn histories<C: ConnectionTrait>(
         .map(|d| d.with_timezone(&Utc))
         .unwrap_or(now - Duration::days(DAYS));
     let mut by_monitor: HashMap<i32, Vec<DayCount>> = HashMap::new();
-    for (mid, count) in daily(db, &ids, since, offset_minutes).await? {
-        by_monitor.entry(mid).or_default().push(count);
+    for (mid, count) in counts.get(db, &ids, since, offset_minutes).await?.iter() {
+        by_monitor.entry(*mid).or_default().push(count.clone());
     }
     let incidents = if ids.is_empty() {
         vec![]
@@ -405,7 +346,15 @@ pub async fn status_page(
     };
     let now = Utc::now();
     let (offset_minutes, offset) = day_offset(q.offset_minutes)?;
-    let mut history = histories(&state.db, &monitors, offset_minutes, offset, now).await?;
+    let mut history = histories(
+        &state.db,
+        &state.day_counts,
+        &monitors,
+        offset_minutes,
+        offset,
+        now,
+    )
+    .await?;
     let names: HashMap<i32, &str> = monitors.iter().map(|m| (m.id, m.name.as_str())).collect();
     let mut shown: HashMap<i32, String> = HashMap::new();
     let mut out = Vec::new();

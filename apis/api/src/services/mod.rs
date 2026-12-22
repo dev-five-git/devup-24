@@ -1,5 +1,6 @@
 //! Query helpers shared by routes (kept out of src/routes so vespera does not mount them).
 
+pub mod day_counts;
 pub mod settings;
 pub mod stats;
 pub mod update;
