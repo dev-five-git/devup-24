@@ -114,6 +114,7 @@ $body = @{ setupCode = $code; username = 'admin'; password = 'devup24-pass!' } |
 $me = Invoke-RestMethod "$base/api/setup" -Method Post -Body $body -ContentType 'application/json' -WebSession $session
 if ($me.username -ne 'admin') { Fail "setup: $me" }
 if (-not (Test-Path (Join-Path $app 'data\devup24.db'))) { Fail 'no data\devup24.db' }
+if (-not (Test-Path (Join-Path $app 'data\secret.key'))) { Fail 'no data\secret.key' }
 Write-Host 'ok first setup with devup24 setup-code'
 
 Install
@@ -133,6 +134,7 @@ if (Get-Service devup24 -ErrorAction SilentlyContinue) { Fail 'service left afte
 if (Test-Path (Join-Path $app 'devup24.exe')) { Fail 'program left after uninstall' }
 if (Test-Path (Join-Path $app 'LICENSE')) { Fail 'LICENSE left after uninstall' }
 if (-not (Test-Path (Join-Path $app 'data\devup24.db'))) { Fail 'uninstall removed the data' }
+if (-not (Test-Path (Join-Path $app 'data\secret.key'))) { Fail 'uninstall removed secret.key' }
 $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
 if ($machinePath -split ';' -contains $app) { Fail 'folder still on PATH' }
 Write-Host 'ok uninstall keeps the data, removes service and PATH'

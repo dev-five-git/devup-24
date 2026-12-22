@@ -48,8 +48,10 @@ echo "$setup" | grep -Eq '[0-9A-Z]{8}' || fail "setup-code printed: $setup"
 echo "ok setup-code"
 
 docker exec "$name" ls -l /data/devup24.db >/dev/null || fail "no /data/devup24.db"
+key=$(docker exec "$name" cat /data/secret.key) || fail "no /data/secret.key"
 docker restart "$name" >/dev/null
 wait_ready
+[ "$(docker exec "$name" cat /data/secret.key)" = "$key" ] || fail "another secret.key after restart"
 docker exec "$name" devup24 setup-code >/dev/null || fail "setup-code after restart"
 echo "ok restart keeps /data"
 
