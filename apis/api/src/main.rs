@@ -4,6 +4,8 @@ mod out;
 mod auth;
 mod cli;
 mod config;
+#[cfg(feature = "demo")]
+mod demo;
 mod engine;
 mod error;
 #[cfg(test)]
@@ -92,6 +94,10 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         },
         cli::Command::Serve | cli::Command::Help | cli::Command::Service(_) => {}
     }
+    #[cfg(feature = "demo")]
+    demo::start(&db, &config)
+        .await
+        .expect("the example data must fit the models");
     auth::ensure_setup_code(&db)
         .await
         .expect("first-run setup code must be stored");

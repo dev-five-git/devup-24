@@ -23,6 +23,7 @@ Devup24: self-hosted service health-check and uptime monitoring by DevFive.
 ```bash
 bun install
 bun run api                # Rust API → http://localhost:8000 (DATABASE_URL이 없으면 SQLite test.db)
+cargo run --features demo  # 대신 예시 데이터를 넣은 API ('예시 데이터 API 서버' 참고)
 cd apps/front && bun dev   # → http://localhost:3000
 cd apps/admin && bun dev   # → http://localhost:3001
 ```
@@ -90,7 +91,7 @@ bunx @changepacks/cli --yes --update-type patch --message "변경 이유"
 
 ## 설치 (Docker)
 
-컨테이너 하나에 화면과 API가 함께 딕니다. 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
+컨테이너 하나에 화면과 API가 함께 뜹니다. 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
 docker build -t devup24 .
@@ -126,9 +127,22 @@ tar -xzf devup24-0.1.0-linux-x64.tar.gz && cd devup24-0.1.0-linux-x64
 - 화면 이동, 필터, 막대 풍선, 표 펼치기, 공개 상태 페이지는 그대로 동작합니다. 처음 설정과 로그인 화면도 볼 수 있습니다.
 - 버튼은 그대로 눌립니다. 저장·삭제·일시 정지·시험 보내기·지금 시험·로그인·로그아웃은 보내지 않고 '체험판에서는 저장하거나 보내지 않습니다.'를 띄우며, 입력값과 화면은 그대로 둡니다. 확인 창이 있는 동작은 창까지 열리고 창의 실행 버튼에서 멈춥니다.
 - 예시 데이터: 감시 대상 10개(정상 7, 장애 1, 확인 중 1, 일시 정지 1), 90일 동안 확인 주기마다 빠짐없는 확인 기록, 지난 장애 5건과 진행 중인 장애 1건, 알림 발송 기록. 주소는 모두 예시 도메인(`example.com`)이고, 화면의 시계는 데이터를 넣은 때에 멈춰 있습니다.
-- 로컬에서 만들기: `export DEVUP24_BASE_PATH=/devup-24 && cargo build && (cd apps/front && bun run build) && bash demo/build.sh /tmp/devup24-demo` (약 3분, 결과 약 40MB)
+- 로컬에서 만들기: `export DEVUP24_BASE_PATH=/devup-24 && (cd apps/front && bun run build) && bash demo/build.sh /tmp/devup24-demo` (약 3분, 결과 약 40MB)
 - 로컬에서 보기: `node demo/serve.mjs /tmp/devup24-demo 4173 /devup-24` → <http://localhost:4173/devup-24/> (GitHub Pages처럼 폴더 주소는 `/`를 붙여 다시 엽니다)
-- 구성: `demo/targets.mjs`(감시 대상을 만들 때 엔진의 첫 확인만 받는 자리), `demo/seed.mjs`(예시 데이터), `demo/crawl.mjs`(모든 링크·조건 조합을 따라가 저장), `demo/shim.js`(브라우저에서 저장 막기·주소 되돌리기·체험판 띠·시계 고정)
+- 구성: `apis/api/src/demo.rs`(예시 데이터를 넣은 API 서버, 아래), `demo/crawl.mjs`(모든 링크·조건 조합을 따라가 저장), `demo/shim.js`(브라우저에서 저장 막기·주소 되돌리기·체험판 띠·시계 고정)
+
+### 예시 데이터 API 서버
+
+```bash
+cargo run --features demo   # http://localhost:8000, 로그인 admin / devup24-demo!
+```
+
+설치판과 같은 API 코드에 예시 데이터를 넣어 띄웁니다. 체험판 빌드가 이 서버를 쓰고, 처음 설정이나 감시 대상 없이 화면을 개발할 때도 쓸 수 있습니다.
+
+- 데이터는 메모리에만 있어 끌 때 사라지고, 켤 때마다 지금 시각 기준으로 다시 만듭니다. `DATABASE_URL`과 `DEVUP24_DATA_DIR`은 무시하므로 실제 데이터를 건드리지 않습니다.
+- 저장·수정·삭제·일시 정지는 실제처럼 동작합니다. 감시, 알림 보내기, 새 버전 확인은 밖으로 나가지 않고 정해진 결과를 돌려줍니다.
+- 예시 데이터는 API의 저장 함수와 모델로 만들어, 입력 형식이나 모델이 바뀌면 빌드에서 바로 드러납니다. 확인: `cargo test --features demo demo::`
+- `DEVUP24_DEMO_NOW=<ms>`는 데이터의 기준 시각, `DEVUP24_DEMO_SETUP=1`은 처음 설정 전 상태로 시작합니다.
 
 ## Ping 권한
 

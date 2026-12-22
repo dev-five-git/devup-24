@@ -160,20 +160,59 @@ impl EngineHandle {
     }
 }
 
-pub fn start(db: DatabaseConnection) -> EngineHandle {
+fn handle(db: DatabaseConnection) -> (EngineHandle, mpsc::UnboundedReceiver<Command>) {
     let (tx, rx) = mpsc::unbounded_channel();
     let (events, _) = broadcast::channel(256);
     let shared = Arc::new(Shared {
         db: db.clone(),
         checker: Checker::default(),
-        notifier: Notifier::new(db.clone()),
+        notifier: Notifier::new(db),
         events: events.clone(),
         probe: Mutex::new(ProbeState::default()),
     });
-    tokio::spawn(supervise(shared.clone(), rx));
+    (EngineHandle { tx, events, shared }, rx)
+}
+
+pub fn start(db: DatabaseConnection) -> EngineHandle {
+    let (engine, rx) = handle(db.clone());
+    if cfg!(feature = "demo") {
+        // The 체험판 watches nothing: its example data stays as it was filled in.
+        tokio::spawn(check_on_request(engine.shared.clone(), rx));
+        return engine;
+    }
+    tokio::spawn(supervise(engine.shared.clone(), rx));
     tokio::spawn(crate::services::update::run(db.clone()));
     tokio::spawn(housekeeping(db));
-    EngineHandle { tx, events, shared }
+    engine
+}
+
+/// An engine that never checks, for filling in the example data (src/demo.rs).
+#[cfg(feature = "demo")]
+pub fn idle(db: DatabaseConnection) -> EngineHandle {
+    handle(db).0
+}
+
+/// The 체험판's engine: a monitor added, edited or resumed gets its one check (canned, see
+/// Checker::run), so it leaves 확인 중 as it would in an install.
+async fn check_on_request(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>) {
+    while let Some(cmd) = rx.recv().await {
+        let Command::Reload(id) = cmd else {
+            continue;
+        };
+        let m = match monitor::Entity::find_by_id(id).one(&shared.db).await {
+            Ok(Some(m)) if m.status != MonitorStatus::Paused => m,
+            Ok(_) => continue,
+            Err(e) => {
+                say_err!("[engine] reload {id} failed: {e}");
+                continue;
+            }
+        };
+        let last = last_heartbeat(&shared.db, &m).await;
+        let outcome = shared.checker.run(&CheckSpec::from(&m), last).await;
+        if let Err(e) = apply(&shared, &m, &outcome).await {
+            say_err!("[engine] monitor {id} apply failed: {e}");
+        }
+    }
 }
 
 async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>) {

@@ -15,13 +15,13 @@
     "apps/*"
   ],
   "scripts": {
-    "prelint": "cargo clippy -- -D warnings && cargo fmt --check && cargo check",
+    "prelint": "cargo clippy -- -D warnings && cargo clippy --features demo -- -D warnings && cargo fmt --check && cargo check",
     "build": "bun run -F ./apps/front build && bun run -F ./apps/admin build",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
     "prelint:fix": "cargo clippy --fix --allow-dirty && cargo fmt && cargo check",
     "test": "bun test",
-    "posttest": "cargo tarpaulin --out xml --out stdout --out html --all-targets",
+    "posttest": "cargo tarpaulin --out xml --out stdout --out html --all-targets && cargo test --features demo demo::",
     "dev": "bun run --workspaces dev",
     "api": "cargo run",
     "prepare": "husky",

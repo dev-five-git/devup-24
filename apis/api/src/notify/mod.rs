@@ -334,6 +334,9 @@ pub async fn send_mail(
         _ => transport,
     }
     .build();
+    if cfg!(feature = "demo") {
+        return Ok(());
+    }
     transport
         .send(message)
         .await
@@ -385,6 +388,9 @@ impl Notifier {
     }
 
     async fn post(&self, url: &str, body: &Value, accept: Option<&str>) -> Result<(), String> {
+        if cfg!(feature = "demo") {
+            return Ok(());
+        }
         let mut req = self.http.post(url).json(body);
         if let Some(a) = accept {
             req = req.header(reqwest::header::ACCEPT, a);

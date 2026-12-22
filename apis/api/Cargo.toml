@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+[features]
+# The 체험판 API (src/demo.rs): example data in memory; nothing is watched, sent or fetched.
+demo = []
+
 [dependencies]
 vespera = "0.9.1"
 serde = { version = "1", features = ["derive"] }

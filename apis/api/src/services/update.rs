@@ -136,6 +136,9 @@ pub async fn check(db: &DatabaseConnection, http: &reqwest::Client) -> UpdateChe
         .flatten()
         .unwrap_or_default();
     let fetched = async {
+        if cfg!(feature = "demo") {
+            return Ok(None);
+        }
         let resp = http
             .get(releases_url())
             .header(reqwest::header::ACCEPT, "application/vnd.github+json")

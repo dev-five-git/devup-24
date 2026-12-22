@@ -35,13 +35,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Build
-        run: |
-          cargo build --locked
-          cd apps/front && bun run build
-      - name: Ping without root
-        # The server finds Ping usable, so 감시 종류 shows it as on an ordinary install.
-        run: sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
+      - name: Build the screens
+        run: cd apps/front && bun run build
       - name: Build the 체험판
         run: bash demo/build.sh "$PWD/demo-site"
       - uses: actions/upload-pages-artifact@v5

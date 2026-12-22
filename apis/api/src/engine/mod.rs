@@ -6,3 +6,5 @@ mod runner;
 pub mod state;
 
 pub use runner::{EngineHandle, Signal, start};
+#[cfg(feature = "demo")]
+pub use runner::{idle, lasted};

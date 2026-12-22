@@ -3,7 +3,7 @@
 // Follows the links of every admin and public screen (queries too), saves each page as HTML,
 // copies the built front's static files, snapshots the public status JSON the page polls, and
 // puts demo/shim.js first in every page (see there for what it does in the browser).
-// DEMO_NOW is when the example data stands (demo/seed.mjs); DEMO_SETUP_HTML is 처음 설정 saved
+// DEMO_NOW is when the example data stands (apis/api/src/demo.rs); DEMO_SETUP_HTML is 처음 설정 saved
 // before the setup. 로그인 is saved signed out; the reads the screens make through a server action
 // (연결된 감시 대상) are saved with their answers.
 // DEMO_ORIGIN is the 체험판's own address: the server's address on the screens (신호 주소, 공개

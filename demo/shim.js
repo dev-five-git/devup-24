@@ -1,5 +1,5 @@
 // Devup24 체험판 (static demo) in the browser; the first script of every saved page.
-// - Clock: it stays at the moment the example data stands (demo/seed.mjs), so 'N분 전' and
+// - Clock: it stays at the moment the example data stands (demo/build.sh), so 'N분 전' and
 //   'N시간째' agree with the numbers saved in the page whenever it is opened.
 // - A saved page with a query lives under /__demo/q/: open it, then put the address back.
 // - 체험판 안내 띠 (Figma 32:24071, 명세 32:25986): full width at the very top of every screen,

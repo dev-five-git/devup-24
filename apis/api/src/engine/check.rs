@@ -278,6 +278,9 @@ pub struct Checker {
 impl Checker {
     pub async fn run(&self, m: &CheckSpec, last_heartbeat: Option<DateTime<Utc>>) -> Outcome {
         let timeout = Duration::from_secs(u64::try_from(m.timeout_seconds.max(1)).unwrap_or(30));
+        if cfg!(feature = "demo") && m.kind != MonitorKind::Heartbeat {
+            return canned(m);
+        }
         match m.kind {
             MonitorKind::Http | MonitorKind::Json => self.http(m, timeout).await,
             MonitorKind::Port => port(m, timeout).await,
@@ -376,24 +379,8 @@ impl Checker {
             cert_issuer,
             ..Outcome::default()
         };
-        if !accepted.iter().any(|r| r.contains(&status)) {
-            let text = format!("응답 코드 {status}");
-            return Outcome {
-                summary: Some(text.clone()),
-                message: Some(text),
-                ..base
-            };
-        }
-        let keyword = m
-            .keyword
-            .as_deref()
-            .filter(|k| !k.is_empty() && m.kind == MonitorKind::Http);
-        if m.kind != MonitorKind::Json && keyword.is_none() {
-            return Outcome {
-                ok: true,
-                message: Some(format!("응답 코드 {status}")),
-                ..base
-            };
+        if let Some(done) = judge_code(m, &accepted, status, &base) {
+            return done;
         }
         let body = match resp.text().await {
             Ok(b) => b,
@@ -404,42 +391,144 @@ impl Checker {
                 };
             }
         };
-        let (verdict, observed) = match keyword {
-            Some(k) => (
-                keyword_verdict(
-                    &body,
-                    k,
-                    m.keyword_rule.as_ref().unwrap_or(&KeywordRule::Present),
-                    m.keyword_case_sensitive,
-                ),
-                None,
+        judge_body(m, &body, base)
+    }
+}
+
+/// The text a web monitor looks for, if any.
+fn keyword_of(m: &CheckSpec) -> Option<&str> {
+    m.keyword
+        .as_deref()
+        .filter(|k| !k.is_empty() && m.kind == MonitorKind::Http)
+}
+
+/// The outcome when the status code settles it: not an accepted one, or nothing to read in the
+/// body. None: the body decides.
+fn judge_code(
+    m: &CheckSpec,
+    accepted: &[std::ops::RangeInclusive<u16>],
+    status: u16,
+    base: &Outcome,
+) -> Option<Outcome> {
+    let text = format!("응답 코드 {status}");
+    if !accepted.iter().any(|r| r.contains(&status)) {
+        return Some(Outcome {
+            summary: Some(text.clone()),
+            message: Some(text),
+            ..base.clone()
+        });
+    }
+    (m.kind != MonitorKind::Json && keyword_of(m).is_none()).then(|| Outcome {
+        ok: true,
+        message: Some(text),
+        ..base.clone()
+    })
+}
+
+/// The keyword's or the JSON value's verdict on an accepted answer.
+fn judge_body(m: &CheckSpec, body: &str, base: Outcome) -> Outcome {
+    let (verdict, observed) = match keyword_of(m) {
+        Some(k) => (
+            keyword_verdict(
+                body,
+                k,
+                m.keyword_rule.as_ref().unwrap_or(&KeywordRule::Present),
+                m.keyword_case_sensitive,
             ),
-            None => json_verdict(
-                &body,
-                m.json_path.as_deref(),
-                m.json_operator.as_ref().unwrap_or(&JsonOperator::Eq),
-                m.json_expected.as_deref(),
-            ),
-        };
-        let base = Outcome {
-            observed: observed.into_iter().collect(),
-            body: (m.kind == MonitorKind::Json).then(|| body_for_screen(&body)),
+            None,
+        ),
+        None => json_verdict(
+            body,
+            m.json_path.as_deref(),
+            m.json_operator.as_ref().unwrap_or(&JsonOperator::Eq),
+            m.json_expected.as_deref(),
+        ),
+    };
+    let base = Outcome {
+        observed: observed.into_iter().collect(),
+        body: (m.kind == MonitorKind::Json).then(|| body_for_screen(body)),
+        ..base
+    };
+    // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
+    // 실제 값 degraded (기대 none)), so the failure text doubles as the summary.
+    match verdict {
+        Ok(text) => Outcome {
+            ok: true,
+            message: Some(text),
             ..base
-        };
-        // Keyword and JSON verdicts are already short (‘로그인’ 글자를 찾지 못했습니다,
-        // 실제 값 degraded (기대 none)), so the failure text doubles as the summary.
-        match verdict {
-            Ok(text) => Outcome {
-                ok: true,
-                message: Some(text),
-                ..base
-            },
-            Err(text) => Outcome {
-                summary: Some(text.clone()),
-                message: Some(text),
-                ..base
-            },
+        },
+        Err(text) => Outcome {
+            summary: Some(text.clone()),
+            message: Some(text),
+            ..base
+        },
+    }
+}
+
+/// What every web and JSON target of the 체험판 answers.
+const CANNED_PAGE: &str = "<h1>데브파이브 쇼핑</h1><p>장바구니</p>";
+const CANNED_JSON: &str = r#"{"status":"ok"}"#;
+
+/// The 체험판's check (--features demo): nothing is sent. The target answers the same thing
+/// every time and the usual rules judge it, so a wrong keyword or expected value still fails.
+fn canned(m: &CheckSpec) -> Outcome {
+    let ms = |latency: i32| Outcome {
+        latency_ms: Some(latency),
+        ..Outcome::default()
+    };
+    match m.kind {
+        MonitorKind::Http | MonitorKind::Json => {
+            let accepted = match parse_accepted(
+                m.accepted_status_codes
+                    .as_deref()
+                    .unwrap_or(DEFAULT_ACCEPTED),
+            ) {
+                Ok(a) => a,
+                Err(e) => return Outcome::fail(e),
+            };
+            let secure = m.target.as_deref().is_some_and(|t| t.starts_with("https"));
+            let base = Outcome {
+                status_code: Some(200),
+                cert_expires_at: secure.then(|| Utc::now() + chrono::Duration::days(64)),
+                cert_issuer: secure.then(|| "Let's Encrypt".to_string()),
+                ..ms(184)
+            };
+            judge_code(m, &accepted, 200, &base).unwrap_or_else(|| {
+                let body = if m.kind == MonitorKind::Json {
+                    CANNED_JSON
+                } else {
+                    CANNED_PAGE
+                };
+                judge_body(m, body, base)
+            })
         }
+        MonitorKind::Port => Outcome {
+            ok: true,
+            message: Some(format!("{} 포트 열림", m.port.unwrap_or_default())),
+            ..ms(48)
+        },
+        MonitorKind::Ping => {
+            let sent = m.ping_count.unwrap_or(1).clamp(1, 5);
+            let rtts = vec![Duration::from_millis(31); usize::try_from(sent).unwrap_or(1)];
+            ping_outcome(&rtts, sent, None)
+        }
+        MonitorKind::Dns => {
+            let answer = match m.dns_record_type.as_ref().unwrap_or(&DnsRecordType::A) {
+                DnsRecordType::A => "93.184.215.14",
+                DnsRecordType::Aaaa => "2606:2800:21f:cb07:6820:80da:af6b:8b2c",
+                DnsRecordType::Cname => "www.example.com.",
+                DnsRecordType::Mx => "10 mail.example.com.",
+                DnsRecordType::Ns => "ns1.example.com.",
+                DnsRecordType::Txt => "v=spf1 -all",
+            };
+            dns_outcome(
+                vec![answer.to_string()],
+                m.dns_expected.as_deref(),
+                Some(27),
+            )
+        }
+        // Judged by the signals it received, which needs no network.
+        MonitorKind::Heartbeat => heartbeat(m, None, Utc::now()),
     }
 }
 
@@ -734,7 +823,7 @@ fn permission_denied(error: &str) -> bool {
 /// Whether this server can send Ping at all (05 감시 종류 고르기 greys Ping out otherwise):
 /// surge-ping tries an unprivileged ICMP socket, then a raw one.
 pub fn ping_available() -> bool {
-    surge_ping::Client::new(&surge_ping::Config::default()).is_ok()
+    cfg!(feature = "demo") || surge_ping::Client::new(&surge_ping::Config::default()).is_ok()
 }
 
 async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
@@ -778,8 +867,15 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
                 );
             }
         };
-    let latency = Some(elapsed_ms(started));
-    match dns_verdict(&answers, m.dns_expected.as_deref()) {
+    dns_outcome(
+        answers,
+        m.dns_expected.as_deref(),
+        Some(elapsed_ms(started)),
+    )
+}
+
+fn dns_outcome(answers: Vec<String>, expected: Option<&str>, latency: Option<i32>) -> Outcome {
+    match dns_verdict(&answers, expected) {
         Ok(msg) => Outcome {
             ok: true,
             latency_ms: latency,

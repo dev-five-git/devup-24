@@ -1,6 +1,10 @@
-use sea_orm::{Database, DatabaseConnection};
+use sea_orm::{ConnectOptions, Database, DatabaseConnection};
 use std::env;
 use std::path::Path;
+
+/// The 체험판's database (--features demo): made at every start, gone with the process, so it
+/// can never touch a real install's data.
+pub const IN_MEMORY: &str = "sqlite::memory:";
 
 #[derive(Clone)]
 pub struct Config {
@@ -18,14 +22,18 @@ impl Config {
     pub fn from_env(bundled: Option<(&Path, u16)>) -> Self {
         // SQLite in DEVUP24_DATA_DIR (default ./data, or data/ beside an installed binary)
         // unless DATABASE_URL points elsewhere.
-        let database_url = env::var("DATABASE_URL").unwrap_or_else(|_| {
-            let dir = env::var("DEVUP24_DATA_DIR").unwrap_or_else(|_| match bundled {
-                Some((data, _)) => data.display().to_string(),
-                None => "./data".to_string(),
-            });
-            std::fs::create_dir_all(&dir).expect("data directory must be writable");
-            format!("sqlite:{dir}/devup24.db?mode=rwc")
-        });
+        let database_url = if cfg!(feature = "demo") {
+            IN_MEMORY.to_string()
+        } else {
+            env::var("DATABASE_URL").unwrap_or_else(|_| {
+                let dir = env::var("DEVUP24_DATA_DIR").unwrap_or_else(|_| match bundled {
+                    Some((data, _)) => data.display().to_string(),
+                    None => "./data".to_string(),
+                });
+                std::fs::create_dir_all(&dir).expect("data directory must be writable");
+                format!("sqlite:{dir}/devup24.db?mode=rwc")
+            })
+        };
         say!("database: {}", redact(&database_url));
 
         Self {
@@ -59,7 +67,16 @@ pub fn redact(url: &str) -> String {
 }
 
 pub async fn create_db_connection(database_url: &str) -> DatabaseConnection {
-    Database::connect(database_url)
+    let mut options = ConnectOptions::new(database_url);
+    if database_url == IN_MEMORY {
+        // The data lives as long as its connection: never close it.
+        options
+            .max_connections(1)
+            .min_connections(1)
+            .idle_timeout(None)
+            .max_lifetime(None);
+    }
+    Database::connect(options)
         .await
         .expect("Failed to connect to database")
 }
