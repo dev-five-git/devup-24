@@ -116,6 +116,8 @@ export interface MonitorValues {
    * screen (명세 11:23384); left empty, 저장 keeps it.
    */
   authSaved: string
+  /** 복제: the 인증 (bearer or basic) the original has; its secret has to be typed again. */
+  authCopied: string
   requestBody: string
   ignoreTlsErrors: boolean
   certAlertDays: string[]
@@ -139,6 +141,7 @@ export function blankValues(
   const job = kind === 'heartbeat'
   return {
     acceptedStatusCodes: '200~299',
+    authCopied: '',
     authKind: 'none',
     authPassword: '',
     authSaved: '',
@@ -184,6 +187,7 @@ export function readValues(data: FormData): MonitorValues {
   const kind = text(data, 'kind') as MonitorKind
   return {
     acceptedStatusCodes: text(data, 'acceptedStatusCodes'),
+    authCopied: text(data, 'authCopied'),
     authKind: text(data, 'authKind') || 'none',
     authPassword: String(data.get('authPassword') ?? ''),
     authSaved: text(data, 'authSaved'),
@@ -302,6 +306,17 @@ export function validate(v: MonitorValues): FieldErrors {
     e.timeoutSeconds = `확인 주기(${secondsLabel(interval)})보다 짧아야 합니다`
   if (v.kind === 'http' && parseHeaders(v.requestHeaders) === null)
     e.requestHeaders = "한 줄에 하나씩 '이름: 값'으로 넣어 주세요"
+  if (URL_KINDS.includes(v.kind) && v.authKind !== v.authSaved) {
+    if (v.authKind === 'bearer' && !v.authToken)
+      e.authToken = '토큰을 넣어 주세요'
+    if (v.authKind === 'basic') {
+      if (!v.authUser) e.authUser = '아이디를 넣어 주세요'
+      // Some services take a key as 아이디 and no password, so only a copy, whose original may
+      // have had one, asks for it.
+      if (v.authCopied === 'basic' && !v.authPassword)
+        e.authPassword = '비밀번호를 넣어 주세요'
+    }
+  }
   if (v.kind === 'json' && !v.jsonPath)
     e.jsonPath = '꺼낼 값의 경로를 넣어 주세요'
   if (v.kind === 'json') {
@@ -465,5 +480,22 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
     tags: m.tags,
     target: text(m.target),
     timeoutSeconds: String(m.timeoutSeconds),
+  }
+}
+
+const COPY_MARK = ' (복사본)'
+
+/**
+ * 복제 (FR-018, 49:48414): the saved monitor as a new one, named '… (복사본)' within 100 characters.
+ * Its token or password does not come along and has to be typed again.
+ */
+export function copyValues(m: SavedMonitor): MonitorValues {
+  const values = valuesOf(m)
+  const room = 100 - [...COPY_MARK].length
+  return {
+    ...values,
+    authCopied: values.authSaved,
+    authSaved: '',
+    name: [...m.name].slice(0, room).join('') + COPY_MARK,
   }
 }

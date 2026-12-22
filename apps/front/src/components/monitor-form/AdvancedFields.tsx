@@ -27,6 +27,8 @@ const WITH_BODY = new Set(['post', 'put', 'patch'])
  */
 const SAVED = '••••••••  저장됨'
 const KEEP = '비워 두면 저장된 값을 그대로 씁니다'
+const notCopied = (what: string) =>
+  `원래 감시의 ${what} 복사되지 않습니다. 다시 넣어 주세요.`
 
 export function AdvancedFields({
   values,
@@ -36,12 +38,21 @@ export function AdvancedFields({
   errors: FieldErrors
 }) {
   const [open, setOpen] = useState(
-    Boolean(errors.acceptedStatusCodes || errors.requestHeaders),
+    Boolean(
+      errors.acceptedStatusCodes ||
+      errors.requestHeaders ||
+      errors.authToken ||
+      errors.authUser ||
+      errors.authPassword ||
+      values.authCopied,
+    ),
   )
   const [method, setMethod] = useState(values.httpMethod)
   const [auth, setAuth] = useState(values.authKind)
   // 05-7: a saved secret is never shown; the box says one is there (명세 11:23384).
   const kept = Boolean(values.authSaved) && auth === values.authSaved
+  // 복제: the secret stays with the original (49:48418).
+  const copied = Boolean(values.authCopied) && auth === values.authCopied
 
   function toggle(event: SyntheticEvent<HTMLDetailsElement>) {
     setOpen(event.currentTarget.open)
@@ -131,11 +142,15 @@ export function AdvancedFields({
         {values.authSaved && (
           <input name="authSaved" type="hidden" value={values.authSaved} />
         )}
+        {values.authCopied && (
+          <input name="authCopied" type="hidden" value={values.authCopied} />
+        )}
         {auth === 'bearer' && (
           <TextField
             autoComplete="off"
             defaultValue={values.authToken}
-            helper={kept ? KEEP : undefined}
+            error={errors.authToken}
+            helper={kept ? KEEP : copied ? notCopied('토큰은') : undefined}
             label="토큰"
             name="authToken"
             placeholder={kept ? SAVED : undefined}
@@ -151,6 +166,7 @@ export function AdvancedFields({
             <TextField
               autoComplete="off"
               defaultValue={values.authUser}
+              error={errors.authUser}
               label="아이디"
               name="authUser"
               w="100%"
@@ -159,7 +175,9 @@ export function AdvancedFields({
               autoComplete="new-password"
               defaultValue={values.authPassword}
               error={errors.authPassword}
-              helper={kept ? KEEP : undefined}
+              helper={
+                kept ? KEEP : copied ? notCopied('비밀번호는') : undefined
+              }
               label="비밀번호"
               name="authPassword"
               placeholder={kept ? SAVED : undefined}
