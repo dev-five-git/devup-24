@@ -1,5 +1,5 @@
 import { createLimiter, tooManyRequests } from './rate-limit'
-import { VISITOR_HEADER } from './visitor'
+import { VISITOR_HEADER } from './visitor-headers'
 
 const signals = createLimiter()
 const misses = createLimiter()
