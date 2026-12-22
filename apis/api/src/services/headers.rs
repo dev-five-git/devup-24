@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use vespera::Schema;
 
@@ -135,6 +135,38 @@ pub fn shown(stored: Option<&Value>) -> (BTreeMap<String, String>, Option<String
         })
         .collect();
     (headers, user)
+}
+
+/// A header whose value is not in a 설정 파일. The 인증 방식 is no secret: with it the form knows which
+/// box to ask for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MissingHeader {
+    pub header: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scheme: Option<String>,
+}
+
+/// The headers for a 설정 파일, the secret ones only when asked for. One this key does not open is
+/// missing either way.
+pub fn for_file(
+    stored: Option<&Value>,
+    with_secrets: bool,
+) -> (BTreeMap<String, String>, Vec<MissingHeader>) {
+    let mut told = BTreeMap::new();
+    let mut missing = Vec::new();
+    for (name, sealed) in entries(stored) {
+        match open_value(sealed) {
+            Ok(value) if with_secrets || !is_secret(name) => {
+                told.insert(name.clone(), value);
+            }
+            _ => missing.push(MissingHeader {
+                header: name.clone(),
+                scheme: scheme_of(sealed).map(|(scheme, _)| scheme.to_string()),
+            }),
+        }
+    }
+    (told, missing)
 }
 
 fn basic_user(value: &str) -> Option<String> {

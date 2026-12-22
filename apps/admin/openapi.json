@@ -11,7 +11,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "보안 기록 (최근 90일), newest first (SCR-13-2): those of the account, and everything done with the API 키, which are of no account.",
+        "summary": "보안 기록 (최근 90일), newest first (SCR-13-2): those of the account, and everything done with the API 키 or a 설정 파일, which are of no account.",
         "parameters": [
           {
             "name": "limit",
@@ -890,6 +890,117 @@
             }
           },
           "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config-file/export": {
+      "post": {
+        "operationId": "export",
+        "tags": [
+          "config-file"
+        ],
+        "summary": "Wrong passwords count towards the lock of the login, so a stolen session cannot try them without end (13-5-4-2).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportedFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -6590,6 +6701,13 @@
           "points"
         ]
       },
+      "ConfigEventKind": {
+        "type": "string",
+        "enum": [
+          "secretsExported",
+          "imported"
+        ]
+      },
       "CustomerDelete": {
         "type": "object",
         "properties": {
@@ -7207,6 +7325,50 @@
           "limit"
         ]
       },
+      "ExportInput": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "format": {
+            "$ref": "#/components/schemas/FileFormat"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "secrets": {
+            "type": "boolean",
+            "description": "비밀 값도 넣기: only with the admin's password.",
+            "default": false
+          }
+        },
+        "required": [
+          "customerId",
+          "format"
+        ]
+      },
+      "ExportedFile": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "\"devup24-데브파이브(사내)-20261223.yaml\"; with secrets it ends in \"-secrets\"."
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ]
+      },
       "Extended": {
         "type": "object",
         "properties": {
@@ -7272,6 +7434,13 @@
           "name",
           "failedAt",
           "reason"
+        ]
+      },
+      "FileFormat": {
+        "type": "string",
+        "enum": [
+          "yaml",
+          "json"
         ]
       },
       "FoundRecords": {
@@ -7882,7 +8051,7 @@
           },
           "id": {
             "type": "string",
-            "description": "\"login-7\" or \"key-7\": they come from two tables."
+            "description": "\"login-7\", \"key-7\" or \"config-7\": they come from three tables."
           },
           "kind": {
             "$ref": "#/components/schemas/SecurityEventKind"
@@ -10645,7 +10814,9 @@
           "apiKeyOn",
           "apiKeyOff",
           "apiKeyDeleted",
-          "apiKeyRefused"
+          "apiKeyRefused",
+          "secretsExported",
+          "settingsImported"
         ]
       },
       "SendResult": {
@@ -11913,6 +12084,9 @@
     },
     {
       "name": "channels"
+    },
+    {
+      "name": "config-file"
     },
     {
       "name": "customers"

@@ -35,6 +35,9 @@ sha1 = "0.11"
 data-encoding = "2"
 qrcodegen = "1.8"
 garde = { version = "0.23", features = ["derive"] }
+# 설정 파일 (services/config_file.rs): of the YAML organization, MIT OR Apache-2.0. Its errors tell the line and
+# the path of a wrong value.
+yaml_serde = "0.10"
 tokio-stream = { version = "0.1", features = ["sync"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "pool", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
 chrono-tz = "0.10.4"

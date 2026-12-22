@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod channels;
+pub mod config_file;
 pub mod customers;
 pub mod events;
 pub mod health;

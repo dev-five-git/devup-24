@@ -34,7 +34,7 @@ const SHOWN_TURNS: usize = 5;
 const COMPARED_DAYS: i64 = 90;
 
 /// 요일마다.
-#[derive(Debug, Clone, Serialize, Deserialize, Schema, Validate)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct Repeat {
     /// 1 (월) to 7 (일).
@@ -637,6 +637,32 @@ pub async fn get(
 ) -> ApiResult<MaintenanceDetail> {
     let (m, going) = editable(&state.db, id, Utc::now()).await?;
     Ok(Json(detail(&state.db, m, going).await?))
+}
+
+/// Those of a customer that are not over, as they would be edited (설정 파일).
+pub async fn to_come<C: ConnectionTrait>(
+    db: &C,
+    customer_id: i32,
+    now: DateTime<Utc>,
+) -> Result<Vec<MaintenanceDetail>, ApiError> {
+    let ids: Vec<i32> = maintenance::Entity::find()
+        .filter(maintenance::Column::CustomerId.eq(customer_id))
+        .filter(maintenance::Column::CancelledAt.is_null())
+        .order_by_asc(maintenance::Column::Id)
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|m| m.id)
+        .collect();
+    let mut out = Vec::new();
+    for id in ids {
+        match editable(db, id, now).await {
+            Ok((m, going)) => out.push(detail(db, m, going).await?),
+            Err(over) if over.status == StatusCode::NOT_FOUND.as_u16() => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
 }
 
 /// Begins at once when it is time already, rather than at the next look at the clock.
