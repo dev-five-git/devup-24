@@ -1,25 +1,17 @@
-//! Checks counted per local day, behind the 90 bars of a 상태 페이지. Counting reads every check of
-//! 90 days (one a minute is 130,000 for each monitor), so the result is kept for a minute: many
-//! visitors at once, as in a 장애, cost one count. The state now, outages and notices are not
-//! kept; they are read on every request.
+//! Local days of checks behind the 90 bars of a 상태 페이지, kept for a minute: many visitors at
+//! once, as in a 장애, cost one query. The state now, outages and notices are not kept; they are
+//! read on every request.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
-use sea_orm::{ConnectionTrait, DbBackend, DbErr, Statement};
+use sea_orm::{ConnectionTrait, DbErr};
+
+use super::summaries::{self, DayCount};
 
 const KEPT_FOR: Duration = Duration::from_secs(60);
-
-/// Checks of one local day with one result, counted in SQL.
-#[derive(Debug, Clone)]
-pub struct DayCount {
-    pub day: String,
-    pub ok: bool,
-    pub maintenance: bool,
-    pub n: i64,
-}
 
 type Counts = Arc<Vec<(i32, DayCount)>>;
 /// Monitors, the first moment counted, and the offset days are cut with.
@@ -64,7 +56,7 @@ impl DayCounts {
         {
             return Ok(counts.clone());
         }
-        let counts = Arc::new(daily(db, ids, since, offset_minutes).await?);
+        let counts = Arc::new(summaries::days(db, ids, since, offset_minutes).await?);
         *kept = Some((Instant::now(), counts.clone()));
         Ok(counts)
     }
@@ -83,56 +75,6 @@ impl DayCounts {
     }
 }
 
-/// (monitor_id, day, ok, count) rows for the last 90 local days, grouped in SQL.
-async fn daily<C: ConnectionTrait>(
-    db: &C,
-    ids: &[i32],
-    since: DateTime<Utc>,
-    offset_minutes: i32,
-) -> Result<Vec<(i32, DayCount)>, DbErr> {
-    if ids.is_empty() {
-        return Ok(vec![]);
-    }
-    let backend = db.get_database_backend();
-    let list = ids.iter().map(i32::to_string).collect::<Vec<_>>().join(",");
-    let day = match backend {
-        DbBackend::Postgres => format!(
-            "to_char(checked_at AT TIME ZONE 'UTC' + interval '{offset_minutes} minutes', 'YYYY-MM-DD')"
-        ),
-        _ => format!("substr(datetime(checked_at, '{offset_minutes:+} minutes'), 1, 10)"),
-    };
-    let sql = format!(
-        "SELECT monitor_id, {day} AS day, ok, in_maintenance, COUNT(*) AS n FROM check_result \
-         WHERE monitor_id IN ({list}) AND checked_at >= $1 \
-         GROUP BY monitor_id, {day}, ok, in_maintenance"
-    );
-    let sql = if backend == DbBackend::Postgres {
-        sql
-    } else {
-        sql.replace("$1", "?")
-    };
-    let rows = db
-        .query_all_raw(Statement::from_sql_and_values(
-            backend,
-            sql,
-            [since.fixed_offset().into()],
-        ))
-        .await?;
-    rows.into_iter()
-        .map(|r| {
-            Ok((
-                r.try_get::<i32>("", "monitor_id")?,
-                DayCount {
-                    day: r.try_get::<String>("", "day")?,
-                    ok: r.try_get::<bool>("", "ok")?,
-                    maintenance: r.try_get::<bool>("", "in_maintenance")?,
-                    n: r.try_get::<i64>("", "n")?,
-                },
-            ))
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -143,8 +85,8 @@ mod tests {
         options.max_connections(1);
         let db = Database::connect(options).await.unwrap();
         db.execute_unprepared(
-            "CREATE TABLE check_result (monitor_id INTEGER NOT NULL, checked_at TEXT NOT NULL, \
-             ok BOOLEAN NOT NULL, in_maintenance BOOLEAN NOT NULL)",
+            "CREATE TABLE check_summary (monitor_id INTEGER, quarter INTEGER, ok INTEGER, \
+             failed INTEGER, maintenance INTEGER, latency_sum INTEGER, latency_count INTEGER)",
         )
         .await
         .unwrap();
@@ -152,15 +94,16 @@ mod tests {
     }
 
     async fn check(db: &DatabaseConnection, monitor: i32) {
+        let quarter = summaries::quarter_of("2026-12-21T01:00:00Z".parse().unwrap());
         db.execute_unprepared(&format!(
-            "INSERT INTO check_result VALUES ({monitor}, '2026-12-21T01:00:00+00:00', 1, 0)"
+            "INSERT INTO check_summary VALUES ({monitor}, {quarter}, 1, 0, 0, 0, 0)"
         ))
         .await
         .unwrap();
     }
 
     fn total(counts: &Counts) -> i64 {
-        counts.iter().map(|(_, c)| c.n).sum()
+        counts.iter().map(|(_, d)| d.counts.ok).sum()
     }
 
     fn since() -> DateTime<Utc> {
@@ -174,7 +117,7 @@ mod tests {
         let counts = DayCounts::default();
         let first = counts.get(&db, &[1, 2], since(), 540).await.unwrap();
         assert_eq!(total(&first), 1);
-        assert_eq!(first[0].1.day, "2026-12-21");
+        assert_eq!(first[0].1.date.to_string(), "2026-12-21");
 
         check(&db, 2).await;
         let kept = counts.get(&db, &[2, 1], since(), 540).await.unwrap();
@@ -184,7 +127,7 @@ mod tests {
         assert_eq!(total(&other), 1);
         let elsewhere = counts.get(&db, &[1, 2], since(), -300).await.unwrap();
         assert_eq!(total(&elsewhere), 2);
-        assert_eq!(elsewhere[0].1.day, "2026-12-20");
+        assert_eq!(elsewhere[0].1.date.to_string(), "2026-12-20");
     }
 
     #[tokio::test]

@@ -26,7 +26,8 @@ use crate::models::status_page_monitor;
 use crate::models::{
     check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
 };
-use crate::services::stats::{self, CheckRow, Day, Span};
+use crate::services::stats::{self, Day, Span};
+use crate::services::summaries::{self, DayCount};
 use crate::services::{self, RecentCheck};
 use crate::utils::AppState;
 
@@ -642,8 +643,13 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
         .collect();
     let uptime = Uptime {
         h24: services::uptime(&state.db, id, now - Duration::hours(24)).await?,
-        d7: services::uptime(&state.db, id, now - Duration::days(7)).await?,
-        d30: services::uptime(&state.db, id, now - Duration::days(30)).await?,
+        // From the summaries: 원본 보관 기간 can be shorter than these.
+        d7: summaries::since(&state.db, id, now - Duration::days(7))
+            .await?
+            .uptime(),
+        d30: summaries::since(&state.db, id, now - Duration::days(30))
+            .await?
+            .uptime(),
         avg_latency_24h: stats::average_latency(&latencies),
     };
     Ok(MonitorDetail {
@@ -1203,23 +1209,15 @@ pub async fn daily(
         .await?
         .ok_or_else(|| ApiError::not_found("감시 대상"))?;
     let days = q.days.unwrap_or(30).clamp(1, 90);
-    let offset = chrono::FixedOffset::east_opt(q.offset_minutes.unwrap_or(0).clamp(-840, 840) * 60)
+    let offset_minutes = q.offset_minutes.unwrap_or(0).clamp(-840, 840);
+    let offset = chrono::FixedOffset::east_opt(offset_minutes * 60)
         .ok_or_else(|| ApiError::invalid("시간대가 맞지 않습니다"))?;
     let now = Utc::now();
     let from = now - Duration::days(days + 1);
-    let checks: Vec<CheckRow> = check_result::Entity::find()
-        .filter(check_result::Column::MonitorId.eq(id))
-        .filter(check_result::Column::CheckedAt.gte(from.fixed_offset()))
-        .order_by_asc(check_result::Column::CheckedAt)
-        .all(&state.db)
+    let counted: Vec<DayCount> = summaries::days(&state.db, &[id], from, offset_minutes)
         .await?
         .into_iter()
-        .map(|r| CheckRow {
-            checked_at: r.checked_at.with_timezone(&Utc),
-            ok: r.ok,
-            latency_ms: r.latency_ms,
-            in_maintenance: r.in_maintenance,
-        })
+        .map(|(_, day)| day)
         .collect();
     let spans: Vec<Span> = incident::Entity::find()
         .filter(incident::Column::MonitorId.eq(id))
@@ -1237,7 +1235,7 @@ pub async fn daily(
             resolved_at: i.resolved_at.map(|t| t.with_timezone(&Utc)),
         })
         .collect();
-    let day_list = stats::daily(&checks, &spans, offset, days, now);
+    let day_list = stats::daily(&counted, &spans, offset, days, now);
     // Outages that touch the shown days ("장애 2번").
     let window_start = day_list
         .first()
@@ -1249,23 +1247,14 @@ pub async fn daily(
         .iter()
         .filter(|s| s.resolved_at.unwrap_or(now) > window_start)
         .count();
-    let range_start = now - Duration::days(days);
-    let in_window: Vec<CheckRow> = checks
-        .into_iter()
-        .filter(|c| c.checked_at >= range_start)
-        .collect();
-    let first_checked_at = check_result::Entity::find()
-        .filter(check_result::Column::MonitorId.eq(id))
-        .order_by_asc(check_result::Column::CheckedAt)
-        .one(&state.db)
-        .await?
-        .map(|r| r.checked_at.with_timezone(&Utc));
     Ok(Json(DailyView {
-        uptime: stats::overall_uptime(&in_window),
+        uptime: summaries::since(&state.db, id, now - Duration::days(days))
+            .await?
+            .uptime(),
         incident_count: u32::try_from(in_range).unwrap_or(u32::MAX),
         incident_seconds: day_list.iter().map(|d| d.incident_seconds).sum(),
         days: day_list,
-        first_checked_at,
+        first_checked_at: summaries::first_at(&state.db, id).await?,
     }))
 }
 

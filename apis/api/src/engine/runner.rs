@@ -24,6 +24,7 @@ use crate::models::system_event::{self, SystemEventKind};
 use crate::models::{admin_session, check_result, incident, notification_log};
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::settings::{self, RETENTION_KEY, Retention};
+use crate::services::summaries;
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -261,7 +262,8 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
     }
 }
 
-/// Hourly: prune old checks (setting, default 90 days), old events/logs (1 year), expired sessions.
+/// Hourly: prune old checks (setting, default 90 days), summaries and 발송 기록 (2 years, FR-045),
+/// events (1 year) and expired sessions. 장애 이력 is never pruned.
 async fn housekeeping(db: DatabaseConnection) {
     let mut tick = tokio::time::interval(Duration::from_secs(3600));
     loop {
@@ -278,16 +280,18 @@ pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
     let check_cutoff =
         (now - chrono::Duration::days(retention.check_days.clamp(7, 730))).fixed_offset();
     let year = (now - chrono::Duration::days(365)).fixed_offset();
+    let two_years = (now - chrono::Duration::days(summaries::KEPT_DAYS)).fixed_offset();
     check_result::Entity::delete_many()
         .filter(check_result::Column::CheckedAt.lt(check_cutoff))
         .exec(db)
         .await?;
+    summaries::prune(db, now).await?;
     monitor_event::Entity::delete_many()
         .filter(monitor_event::Column::OccurredAt.lt(year))
         .exec(db)
         .await?;
     notification_log::Entity::delete_many()
-        .filter(notification_log::Column::SentAt.lt(year))
+        .filter(notification_log::Column::SentAt.lt(two_years))
         .exec(db)
         .await?;
     admin_session::Entity::delete_many()
@@ -417,6 +421,15 @@ async fn apply(
         ..Default::default()
     }
     .insert(&txn)
+    .await?;
+    summaries::add(
+        &txn,
+        m.id,
+        now,
+        outcome.ok,
+        m.status == MonitorStatus::Maintenance,
+        outcome.latency_ms,
+    )
     .await?;
 
     let open_incident = incident::Entity::find()
@@ -662,6 +675,60 @@ async fn event<C: sea_orm::ConnectionTrait>(
 mod tests {
     use super::lasted;
     use chrono::Duration;
+
+    #[tokio::test]
+    async fn a_check_is_added_up_as_it_is_stored() {
+        use super::*;
+        use crate::services::summaries::testing;
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let engine = handle(db.clone()).0;
+        let done = Signal {
+            ok: true,
+            ..Signal::default()
+        };
+        engine.heartbeat(&m, done.clone()).await.unwrap();
+        engine.heartbeat(&m, Signal::default()).await.unwrap();
+        let in_maintenance = monitor::Model {
+            status: MonitorStatus::Maintenance,
+            ..m.clone()
+        };
+        engine.heartbeat(&in_maintenance, done).await.unwrap();
+        let counts = summaries::since(&db, m.id, Utc::now() - Duration::from_secs(3600))
+            .await
+            .unwrap();
+        assert_eq!((counts.ok, counts.failed, counts.maintenance), (1, 1, 1));
+    }
+
+    /// 원본 보관 기간 (90 days) takes the checks, not the days they made; two years take those too.
+    #[tokio::test]
+    async fn pruning_keeps_the_days_of_deleted_checks() {
+        use super::*;
+        use crate::services::summaries::testing;
+        use sea_orm::PaginatorTrait;
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let now = Utc::now();
+        let ago = |days| now - chrono::Duration::days(days);
+        for days in [1, 100, 800] {
+            testing::check(&db, m.id, ago(days), Some(120), false).await;
+        }
+        incident::ActiveModel {
+            monitor_id: Set(m.id),
+            started_at: Set(ago(800).fixed_offset()),
+            resolved_at: Set(Some(ago(799).fixed_offset())),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        assert_eq!(summaries::fill(&db).await.unwrap(), 3);
+        prune(&db).await.unwrap();
+        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 1);
+        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 1);
+        let counts = summaries::since(&db, m.id, ago(1000)).await.unwrap();
+        assert_eq!((counts.ok, counts.latency_sum), (2, 240));
+    }
 
     #[test]
     fn outage_length_reads_like_the_design() {

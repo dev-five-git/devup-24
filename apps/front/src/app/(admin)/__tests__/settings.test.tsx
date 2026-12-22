@@ -96,7 +96,7 @@ describe('/settings 설정', () => {
       '보내기 시험은 이메일 알림 채널의 [시험 보내기]로 합니다.',
     )
     expect(main).toContain(
-      '기간이 지난 확인 기록은 한 시간마다 지웁니다. 이벤트·알림 발송 기록은 1년 동안 남깁니다.',
+      '기간이 지난 확인 기록은 한 시간마다 지웁니다. 이벤트는 1년, 알림 발송 기록은 2년 동안 남깁니다.',
     )
     expect(field('host').value).toBe('smtp.devfive.kr')
     expect(field('port').value).toBe('587')

@@ -981,6 +981,22 @@ mod tests {
         assert_eq!(open.len(), 1);
         assert_eq!(open[0].monitor_id, pay.id);
 
+        // The summaries say the same as the checks they are made of.
+        services::summaries::fill(&state.db)
+            .await
+            .expect("summaries");
+        for m in &all {
+            let checks = check_result::Entity::find()
+                .filter(check_result::Column::MonitorId.eq(m.id))
+                .count(&state.db)
+                .await
+                .expect("checks");
+            let counts = services::summaries::since(&state.db, m.id, now - Duration::days(120))
+                .await
+                .expect("summaries");
+            assert_eq!(counts.ok + counts.failed, i64::try_from(checks).unwrap());
+        }
+
         // One check per interval: no gap longer than that in a day of 결제 API.
         let times: Vec<_> = check_result::Entity::find()
             .filter(check_result::Column::MonitorId.eq(pay.id))
