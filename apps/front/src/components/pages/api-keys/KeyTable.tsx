@@ -9,9 +9,9 @@ import { Icon } from '@/components/common/Icon'
 import { ListCard } from '@/components/common/ListCard'
 import { type RowAction, RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
+import { ToneBadge } from '@/components/common/ToneBadge'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
-import { SecurityBadge } from '@/components/pages/settings/security/SecurityBadge'
 import { type ApiKey, keyState, lastUsed, ROLE } from '@/lib/api-keys'
 import { type Customer, nameOf } from '@/lib/customer'
 
@@ -61,7 +61,7 @@ export function KeyTable({
     customers ? nameOf(customers, k.customerId) : undefined
   const badge = (k: ApiKey) => {
     const { label, tone } = keyState(k)
-    return <SecurityBadge tone={tone}>{label}</SecurityBadge>
+    return <ToneBadge tone={tone}>{label}</ToneBadge>
   }
   function actions(k: ApiKey): RowAction[] {
     const off: RowAction = {

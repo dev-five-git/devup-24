@@ -25,6 +25,8 @@ export interface ListCardProps {
   lastFactAlone?: boolean
   /** 3줄 instead of facts: a sentence (a record's 내용). */
   note?: ReactNode
+  /** Under everything else: what opens in the card (받은 내용 보기). */
+  more?: ReactNode
   /** The whole card opens this (장애 이력 → 장애 상세). */
   href?: string
   /** Top right: the card's ⋯ (ActionSheet). */
@@ -50,6 +52,7 @@ export function ListCard({
   facts,
   lastFactAlone = false,
   note,
+  more,
   href,
   menu,
 }: ListCardProps) {
@@ -146,6 +149,7 @@ export function ListCard({
           {note}
         </Text>
       )}
+      {more}
     </>
   )
   return href ? (

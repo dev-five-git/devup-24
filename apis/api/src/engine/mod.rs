@@ -9,4 +9,4 @@ pub mod state;
 pub use runner::idle;
 #[cfg(feature = "demo")]
 pub use runner::lasted;
-pub use runner::{EngineHandle, Signal, start};
+pub use runner::{EngineHandle, Signal, same_lookup, start};

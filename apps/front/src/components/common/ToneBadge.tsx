@@ -2,14 +2,14 @@ import { Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
 
-export type SecurityTone = 'up' | 'down' | 'warning' | 'plain'
+export type Tone = 'up' | 'down' | 'warning' | 'plain'
 
 /** 켜짐 · 꺼짐, the 결과 of 보안 기록 (SCR-13-2 31:34285, 31:34309) and the state of API 키 (SCR-12): plain has no mark. */
-export function SecurityBadge({
+export function ToneBadge({
   tone,
   children,
 }: {
-  tone: SecurityTone
+  tone: Tone
   children: string
 }) {
   return (

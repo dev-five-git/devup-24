@@ -16,6 +16,7 @@ use tokio::task::JoinHandle;
 
 use super::check::{
     CheckSpec, Checker, FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, JOB_FAILED, Outcome,
+    dns_change,
 };
 use super::probe::{self, Outage};
 use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state, renotify_due};
@@ -408,6 +409,14 @@ fn alert_days(m: &monitor::Model) -> Vec<i32> {
         .unwrap_or_else(|| DEFAULT_CERT_ALERT_DAYS.to_vec())
 }
 
+/// Whether both ask the same DNS question, so that their answers can be compared.
+pub fn same_lookup(a: &monitor::Model, b: &monitor::Model) -> bool {
+    a.kind == b.kind
+        && a.target == b.target
+        && a.dns_record_type == b.dns_record_type
+        && a.dns_resolver == b.dns_resolver
+}
+
 /// Persists one outcome atomically, then sends any alerts it caused.
 async fn apply(
     shared: &Shared,
@@ -435,6 +444,15 @@ async fn apply(
         None => CertAlert::None,
     };
 
+    // DNS (FR-014): what this lookup answered, and how that differs from the one before. One that
+    // answered nothing is a failure of its own and leaves the last answer to compare with.
+    let answers = (m.kind == MonitorKind::Dns && !outcome.observed.is_empty())
+        .then_some(outcome.observed.as_slice());
+    let value_change = answers.and_then(|now| {
+        let before = serde_json::from_value::<Vec<String>>(m.dns_answers.clone()?).ok()?;
+        dns_change(&before, now)
+    });
+
     let mut alerts: Vec<Alert> = Vec::new();
     let txn = shared.db.begin().await?;
 
@@ -450,6 +468,8 @@ async fn apply(
         summary: Set(outcome.headline()),
         note: Set(outcome.note.clone()),
         duration_seconds: Set(outcome.duration_seconds),
+        received: Set(outcome.received.clone()),
+        value_change: Set(value_change),
         ..Default::default()
     }
     .insert(&txn)
@@ -583,6 +603,12 @@ async fn apply(
         am.cert_issuer = Set(outcome.cert_issuer.clone());
     }
     am.cert_alerted_days = Set(cert_alerted_days);
+    // Edited while the lookup was on its way: that asks for something else now.
+    if let Some(answers) = answers
+        && same_lookup(&now_is, m)
+    {
+        am.dns_answers = Set(Some(serde_json::json!(answers)));
+    }
     am.update(&txn).await?;
 
     txn.commit().await?;
@@ -752,6 +778,62 @@ mod tests {
             .await
             .unwrap();
         assert_eq!((counts.ok, counts.failed, counts.maintenance), (1, 1, 1));
+    }
+
+    /// 값 바뀜 (FR-014) is told on the check that saw it, whatever failed in between.
+    #[tokio::test]
+    async fn a_dns_answer_is_compared_with_the_one_before() {
+        use super::*;
+        use crate::services::summaries::testing;
+        let db = testing::db().await;
+        let mut am = testing::monitor(&db).await.into_active_model();
+        am.kind = Set(MonitorKind::Dns);
+        am.target = Set(Some("example.com".to_string()));
+        let asked = am.update(&db).await.unwrap();
+        let engine = handle(db.clone()).0;
+        let now_is = || async {
+            monitor::Entity::find_by_id(asked.id)
+                .one(&db)
+                .await
+                .unwrap()
+                .unwrap()
+        };
+        let looked = |answers: &[&str]| Outcome {
+            ok: !answers.is_empty(),
+            observed: answers.iter().map(|a| (*a).to_string()).collect(),
+            ..Outcome::default()
+        };
+        for answers in [
+            &["203.0.113.7", "203.0.113.8"][..],
+            &["203.0.113.8", "203.0.113.7"],
+            &[],
+            &["203.0.113.8", "203.0.113.10"],
+            &["203.0.113.8", "203.0.113.10"],
+        ] {
+            apply(&engine.shared, &now_is().await, &looked(answers))
+                .await
+                .unwrap();
+        }
+        let changes: Vec<Option<String>> = check_result::Entity::find()
+            .order_by_asc(check_result::Column::Id)
+            .all(&db)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|r| r.value_change)
+            .collect();
+        let told = Some("203.0.113.7 → 203.0.113.10".to_string());
+        assert_eq!(changes, [None, None, None, told, None]);
+
+        // Asked for something else while the lookup was on its way: that answer is not kept.
+        let mut am = now_is().await.into_active_model();
+        am.target = Set(Some("example.org".to_string()));
+        am.dns_answers = Set(None);
+        am.update(&db).await.unwrap();
+        apply(&engine.shared, &asked, &looked(&["203.0.113.8"]))
+            .await
+            .unwrap();
+        assert_eq!(now_is().await.dns_answers, None);
     }
 
     /// Its token cannot be read (another secret.key): not one check until it is typed again, and

@@ -94,6 +94,8 @@ export interface CheckLine {
   phase?: 'confirming' | 'started' | 'recovering' | 'recovered' | null
   step?: number | null
   of?: number | null
+  /** DNS: another answer than before; the text has both. */
+  valueChanged?: boolean
 }
 
 /**
@@ -101,15 +103,17 @@ export interface CheckLine {
  * "회복 확인 2/2 → 회복".
  */
 export function checkText(c: CheckLine): string {
+  // Of a success only the step matters, unless its answer changed.
+  const change = c.valueChanged ? ` · ${c.text}` : ''
   switch (c.phase) {
     case 'confirming':
       return `${c.text} (확인 중 ${c.step}/${c.of})`
     case 'started':
       return `${c.text} → 장애 시작`
     case 'recovering':
-      return `회복 확인 ${c.step}/${c.of}`
+      return `회복 확인 ${c.step}/${c.of}${change}`
     case 'recovered':
-      return `회복 확인 ${c.step}/${c.of} → 회복`
+      return `회복 확인 ${c.step}/${c.of} → 회복${change}`
     default:
       return c.text
   }

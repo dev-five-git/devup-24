@@ -18,7 +18,8 @@ use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
 use crate::engine::check::{CheckSpec, JsonOperator, KeywordRule, parse_accepted};
-use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
+use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, with_change};
+use crate::engine::same_lookup;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
@@ -799,6 +800,7 @@ pub async fn update(
     ensure_customer(&txn, input.customer_id).await?;
     let kind_changed = m.kind != input.kind;
     let had_token = m.heartbeat_token.is_some();
+    let before = m.clone();
     let headers = sealed_headers(&input, m.request_headers.as_ref())?;
     let mut am = m.into_active_model();
     fill(&mut am, &input, headers);
@@ -814,7 +816,13 @@ pub async fn update(
         am.cert_alerted_days = Set(None);
     }
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    am.update(&txn).await?;
+    let now = am.update(&txn).await?;
+    if !same_lookup(&before, &now) {
+        // Its next answer is the first one: another question is no 값 바뀜.
+        let mut am = now.into_active_model();
+        am.dns_answers = Set(None);
+        am.update(&txn).await?;
+    }
     link(&txn, id, &input).await?;
     txn.commit().await?;
     state.engine.reload(id);
@@ -1181,6 +1189,11 @@ pub struct HistoryItem {
     pub text: String,
     /// Batch jobs: how long the job ran (소요 시간), from the push's ping.
     pub duration_seconds: Option<i32>,
+    /// The first 200 characters of what was received, when its text or JSON value was not as
+    /// expected. To be shown as text, never as HTML.
+    pub received: Option<String>,
+    /// DNS: the answer is not the one before; `text` has both.
+    pub value_changed: bool,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -1233,11 +1246,13 @@ pub async fn history(
         .into_iter()
         .map(|r| HistoryItem {
             id: r.id,
-            text: history_text(job, &r),
+            text: with_change(history_text(job, &r), r.ok, r.value_change.as_deref()),
             checked_at: r.checked_at.with_timezone(&Utc),
             ok: r.ok,
             latency_ms: r.latency_ms,
             duration_seconds: r.duration_seconds,
+            received: r.received,
+            value_changed: r.value_change.is_some(),
         })
         .collect();
     Ok(Json(HistoryPage {
@@ -1532,6 +1547,61 @@ mod tests {
         .await
         .unwrap();
         m
+    }
+
+    /// 값 바뀜 (FR-014): the record has both values; an edit that asks for something else begins
+    /// anew, any other keeps the last answer.
+    #[rstest::rstest]
+    #[case::another_name("example.org", true)]
+    #[case::the_same("example.com", false)]
+    #[tokio::test]
+    async fn a_dns_answer_is_forgotten_with_its_question(
+        #[case] target: &str,
+        #[case] forgotten: bool,
+    ) {
+        let state = crate::services::summaries::testing::state().await;
+        let m = crate::services::summaries::testing::monitor(&state.db).await;
+        let id = m.id;
+        let mut asked = input(MonitorKind::Dns, Some("example.com"));
+        asked.customer_id = m.customer_id;
+        let mut am = m.into_active_model();
+        am.kind = Set(MonitorKind::Dns);
+        am.target = Set(Some("example.com".to_string()));
+        am.dns_answers = Set(Some(serde_json::json!(["203.0.113.10"])));
+        am.update(&state.db).await.unwrap();
+        check_result::ActiveModel {
+            monitor_id: Set(id),
+            checked_at: Set(Utc::now().fixed_offset()),
+            ok: Set(true),
+            summary: Set(Some("203.0.113.10, 203.0.113.8".to_string())),
+            value_change: Set(Some("203.0.113.7 → 203.0.113.10".to_string())),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await
+        .unwrap();
+        let asks = HistoryQuery {
+            page: None,
+            failed_only: None,
+            page_size: None,
+            before: None,
+        };
+        let Json(told) = history(State(state.clone()), Path(id), Query(asks))
+            .await
+            .unwrap();
+        assert_eq!(told.items[0].text, "203.0.113.7 → 203.0.113.10");
+        assert!(told.items[0].value_changed);
+
+        asked.target = Some(target.to_string());
+        let _ = update(State(state.clone()), Path(id), Validated(Json(asked)))
+            .await
+            .unwrap();
+        let now = monitor::Entity::find_by_id(id)
+            .one(&state.db)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(now.dns_answers.is_none(), forgotten);
     }
 
     #[tokio::test]
