@@ -186,6 +186,22 @@ pub fn error_chain(e: &(dyn std::error::Error + 'static)) -> String {
     parts.join(": ")
 }
 
+/// What is kept of a webhook that got no answer. The address is a secret (NFR-004), and
+/// reqwest writes it into its own text.
+fn not_sent(e: reqwest::Error) -> String {
+    format!("발송 실패: {}", error_chain(&e.without_url()))
+}
+
+/// The same for an error recorded up to v0.1.1: "… for url (https://…): …" without the address.
+pub fn without_address(error: &str) -> Option<String> {
+    let (before, rest) = error.split_once(" for url (")?;
+    let after = rest.split_once("): ").map(|(_, cause)| cause);
+    Some(match after {
+        Some(cause) => format!("{before}: {cause}"),
+        None => before.to_string(),
+    })
+}
+
 pub fn human_duration(d: chrono::Duration) -> String {
     let mins = d.num_minutes().max(0);
     if mins < 1 {
@@ -507,10 +523,7 @@ impl Notifier {
         if let Some(a) = accept {
             req = req.header(reqwest::header::ACCEPT, a);
         }
-        let resp = req
-            .send()
-            .await
-            .map_err(|e| format!("발송 실패: {}", error_chain(&e)))?;
+        let resp = req.send().await.map_err(not_sent)?;
         if resp.status().is_success() {
             return Ok(());
         }
@@ -832,6 +845,36 @@ mod tests {
         fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
             Some(&self.0)
         }
+    }
+
+    #[tokio::test]
+    async fn a_webhook_without_an_answer_keeps_its_address_out_of_the_record() {
+        // Bound and dropped: nothing listens there.
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let url = format!("https://127.0.0.1:{port}/services/T03K9/B000/s3cret");
+        let send = async || reqwest::Client::new().post(&url).send().await.unwrap_err();
+        // What v0.1.1 kept, and what is left of it.
+        let old = format!("발송 실패: {}", error_chain(&send().await));
+        assert!(old.contains("s3cret"), "{old}");
+        for text in [not_sent(send().await), without_address(&old).unwrap()] {
+            assert!(
+                !text.contains("s3cret") && !text.contains("127.0.0.1"),
+                "{text}"
+            );
+            assert_eq!(failure::describe(&text).reason, "연결 거부", "{text}");
+        }
+    }
+
+    #[rstest]
+    #[case::at_the_end("a for url (https://b.kr/c)", Some("a"))]
+    #[case::a_bracket_in_it("a for url (https://b.kr/(c)/d): e: f", Some("a: e: f"))]
+    #[case::none_in_it("발송 실패: 응답 코드 404 (no_service)", None)]
+    fn an_address_leaves_a_recorded_error(#[case] error: &str, #[case] left: Option<&str>) {
+        assert_eq!(without_address(error).as_deref(), left);
     }
 
     #[test]
