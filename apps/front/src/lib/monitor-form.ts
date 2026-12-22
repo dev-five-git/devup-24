@@ -84,6 +84,16 @@ export const DNS_TYPES: Choice[] = [
   'TXT',
   'NS',
 ].map((t) => ({ label: t, value: t.toLowerCase() }))
+/** What may be left out of a 기대값, by record; of the others the whole value is compared. */
+const DNS_PART: Record<string, string> = {
+  mx: '메일 서버 이름만 적어도 됩니다. ',
+  txt: '값의 일부만 적어도 됩니다. ',
+}
+
+/** The line under 기대값 (05-5, 유진 12/23). */
+export function dnsExpectedHelp(type: string): string {
+  return `${DNS_PART[type] ?? ''}여러 값이면 쉼표로 구분합니다. 모두 있어야 성공입니다.`
+}
 /** 보낼 횟수 (05-5-3 11:13338): 1 ~ 5번. */
 export const PING_COUNTS: Choice[] = COUNTS.slice(0, 5)
 /** 인증서 만료 알림. */

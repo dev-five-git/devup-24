@@ -110,6 +110,8 @@ export function ListCard({
               </Text>
               <Text
                 color="$title"
+                minW="0"
+                overflowWrap="anywhere"
                 typography="devup24Caption12SemiBold"
                 wordBreak="keep-all"
               >
