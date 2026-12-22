@@ -36,6 +36,7 @@ export const iconNames = [
   'gear-six',
   'globe-simple',
   'heartbeat',
+  'hourglass-medium',
   'info-fill',
   'info',
   'key',
