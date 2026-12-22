@@ -1,4 +1,4 @@
-import { mock, spyOn } from 'bun:test'
+import { afterEach, mock, spyOn } from 'bun:test'
 import type { ComponentProps } from 'react'
 
 // next/link is provided by vinext at build time and is not resolvable under bun test.
@@ -75,6 +75,11 @@ export function leftFor(): string | undefined {
   window.dispatchEvent(new Event('pageshow'))
   return to
 }
+// A test that does not ask leaves the wait to the next one, in whatever file: its actions would
+// never be drawn. The order of the files differs from one checkout to another.
+afterEach(() => {
+  leftFor()
+})
 
 // next/form (the GET forms: 조건, 검색, 종류 고르기): the plain form it renders.
 type FormProps = ComponentProps<'form'> & {
