@@ -29,6 +29,8 @@ export function SecondStepForm({
     initialSecondStep,
   )
   const form = useRef<HTMLFormElement>(null)
+  /** On its way, or refused as wrong: once more it would count as another try. */
+  const sent = useRef('')
   const { error } = state
 
   useEffect(() => {
@@ -47,6 +49,21 @@ export function SecondStepForm({
     field.select()
   }, [state.tries])
 
+  useEffect(() => {
+    if (state.error?.kind !== 'wrong') sent.current = ''
+  }, [state])
+
+  function once(event: FormEvent<HTMLFormElement>) {
+    const field = event.currentTarget.elements.namedItem('code')
+    if (!(field instanceof HTMLInputElement)) return
+    const code = field.value.replaceAll(/[\s-]/g, '').toLowerCase()
+    if (code && code === sent.current) {
+      event.preventDefault()
+      field.select()
+    }
+    sent.current = code
+  }
+
   function typed(event: FormEvent<HTMLInputElement>) {
     const digits = event.currentTarget.value.replaceAll(/\s/g, '')
     if (!recovery && /^\d{6}$/.test(digits)) form.current?.requestSubmit()
@@ -64,7 +81,14 @@ export function SecondStepForm({
           {`남은 시도 ${error.attemptsLeft}번. 5번 틀리면 15분 동안 잠깁니다.`}
         </Notice>
       )}
-      <VStack ref={form} action={action} as="form" gap="24px" noValidate>
+      <VStack
+        ref={form}
+        action={action}
+        as="form"
+        gap="24px"
+        noValidate
+        onSubmit={once}
+      >
         <input name="username" type="hidden" value={username} />
         <input name="recovery" type="hidden" value={recovery ? '1' : ''} />
         <TextField
