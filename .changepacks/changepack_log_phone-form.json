@@ -1,7 +1,0 @@
-{
-  "changes": {
-    "package.json": "Patch"
-  },
-  "note": "휴대폰에서 JSON·DNS·포트·Ping 감시의 입력칸이 보이지 않던 것을 고친다",
-  "date": "2026-12-22T07:30:00.000000Z"
-}
