@@ -23,7 +23,8 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '종류', w: '88px' },
   { label: '기본', w: '72px' },
   { label: '연결된 감시', w: '96px' },
-  { label: '최근 발송', w: '260px' },
+  // '보낼 수 없음 · 메일 비밀번호를 읽지 못함' and room before [시험].
+  { label: '최근 발송', w: '284px' },
 ]
 
 /**
@@ -108,7 +109,7 @@ export function ChannelTable({
           <Box
             as="table"
             borderCollapse="collapse"
-            minW={['788px', null, null, null, '944px']}
+            minW={['812px', null, null, null, '968px']}
             tableLayout="fixed"
             w="100%"
           >
