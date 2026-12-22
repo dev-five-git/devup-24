@@ -1,11 +1,11 @@
 'use client'
 
 import { Center, Flex, Text } from '@devup-ui/react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { type MouseEvent, type ReactNode, useTransition } from 'react'
 
+import { Link } from '@/components/common/Link'
 import { withoutBase } from '@/lib/base-path'
+import { useMove } from '@/lib/useMove'
 
 import { ChartPanel } from './ChartPanel'
 import { type Period, PERIODS } from './periods'
@@ -32,7 +32,7 @@ export function ResponseSwitch({
   period,
   children,
 }: ResponseSwitchProps) {
-  const router = useRouter()
+  const move = useMove()
   const [pending, startTransition] = useTransition()
 
   function pick(event: MouseEvent<HTMLAnchorElement>) {
@@ -41,7 +41,7 @@ export function ResponseSwitch({
       return
     event.preventDefault()
     const href = withoutBase(event.currentTarget.getAttribute('href') ?? '')
-    startTransition(() => router.push(href, { scroll: false }))
+    startTransition(() => move(href, { scroll: false }))
   }
 
   return (

@@ -1,8 +1,7 @@
 'use server'
 
-import { refresh, revalidatePath } from 'next/cache'
+import { refresh } from 'next/cache'
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 import {
@@ -25,17 +24,18 @@ async function remember(id: number | null) {
     path: '/',
     sameSite: 'lax',
   })
-  // Every screen the browser already holds is the previous customer's.
-  revalidatePath('/', 'layout')
 }
 
-/** 고객 바꾸기 (03-5) and [열기] (11): remembers the customer (null: 전체 보기) and shows it. */
+/**
+ * 고객 바꾸기 (03-5) and [열기] (11): remembers the customer (null: 전체 보기). Answers with the
+ * page to open.
+ */
 export async function chooseCustomer(
   id: number | null,
   pathname: string,
-): Promise<void> {
+): Promise<string> {
   await remember(id)
-  redirect(listOf(pathname))
+  return listOf(pathname)
 }
 
 const FAILED = '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
@@ -82,7 +82,7 @@ export async function saveCustomer(
   }
   if (!id) {
     await remember(result.data.id)
-    redirect('/')
+    return { ...prev, errors: {}, message: null, to: '/' }
   }
   refresh()
   return { errors: {}, message: null, saved: prev.saved + 1 }

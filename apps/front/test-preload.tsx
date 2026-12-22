@@ -1,4 +1,4 @@
-import { mock } from 'bun:test'
+import { mock, spyOn } from 'bun:test'
 import type { ComponentProps } from 'react'
 
 // next/link is provided by vinext at build time and is not resolvable under bun test.
@@ -43,22 +43,49 @@ mock.module('next/navigation', () => ({
 // Loaded now, so the names are fixed before a test file's own mock.
 await import('next/navigation')
 
-type LinkProps = ComponentProps<'a'> & { scroll?: boolean }
+type LinkProps = ComponentProps<'a'> & {
+  onNavigate?: (event: { preventDefault: () => void }) => void
+  prefetch?: boolean
+  scroll?: boolean
+}
 mock.module('next/link', () => ({
-  // scroll is next/link's own option, not an attribute of the anchor.
-  default: ({ children, ...props }: LinkProps) => {
-    const anchor: LinkProps = { ...props }
+  default: ({ children, onClick, onNavigate, ...props }: LinkProps) => {
+    const anchor: LinkProps = {
+      ...props,
+      onClick(event) {
+        onClick?.(event)
+        if (!event.defaultPrevented)
+          onNavigate?.({ preventDefault: () => event.preventDefault() })
+      },
+    }
+    // Its own options, not attributes of the anchor.
     delete anchor.scroll
+    delete anchor.prefetch
     return <a {...anchor}>{children}</a>
   },
 }))
 
+const assign = spyOn(window.location, 'assign').mockImplementation(
+  () => undefined,
+)
+/** Where leaveFor() went, if it did. Its wait ends here, as with Back: React holds every other transition until then. */
+export function leftFor(): string | undefined {
+  const to = assign.mock.calls.at(-1)?.[0] as string | undefined
+  assign.mockClear()
+  window.dispatchEvent(new Event('pageshow'))
+  return to
+}
+
 // next/form (the GET forms: 조건, 검색, 종류 고르기): the plain form it renders.
-type FormProps = ComponentProps<'form'> & { scroll?: boolean }
+type FormProps = ComponentProps<'form'> & {
+  prefetch?: boolean
+  scroll?: boolean
+}
 mock.module('next/form', () => ({
   default: ({ children, ...props }: FormProps) => {
     const form: FormProps = { ...props }
     delete form.scroll
+    delete form.prefetch
     return <form {...form}>{children}</form>
   },
 }))

@@ -11,6 +11,7 @@ import { Icon } from '@/components/common/Icon'
 import { TextAreaField } from '@/components/common/TextAreaField'
 import { TextField } from '@/components/common/TextField'
 import { checkTime } from '@/lib/format'
+import { leaving } from '@/lib/leave-for'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
 import { AdvancedFields } from './AdvancedFields'
@@ -59,7 +60,10 @@ export function MonitorForm({
   toFirstError = false,
   countFrom,
 }: MonitorFormProps) {
-  const [state, formAction, pending] = useActionState(monitorAction, initial)
+  const [state, formAction, pending] = useActionState(
+    leaving(monitorAction),
+    initial,
+  )
   const [errors, clearOnInput] = useClearableErrors(state.errors, state)
   const [intent, setIntent] = useState<'test' | 'save'>('save')
   // Drawn once: the 신호 주기 line counts from the moment the form opened.

@@ -1,6 +1,6 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 
+import { Link } from '@/components/common/Link'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Owner } from '@/components/customers/Owner'
 import { uptimeLabel } from '@/lib/labels'

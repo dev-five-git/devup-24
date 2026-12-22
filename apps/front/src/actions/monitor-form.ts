@@ -1,8 +1,5 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-
 import { serverApi } from '@/lib/api'
 import {
   type FieldErrors,
@@ -270,10 +267,16 @@ export async function monitorAction(
       values,
       version,
     }
-  revalidatePath('/', 'layout')
-  redirect(
-    id > 0
-      ? `/monitors/${id}?saved=1`
-      : `/monitors/${result.data.id}?created=1`,
-  )
+  return {
+    errors: {},
+    message: null,
+    peek: prev.peek,
+    test: prev.test,
+    to:
+      id > 0
+        ? `/monitors/${id}?saved=1`
+        : `/monitors/${result.data.id}?created=1`,
+    values,
+    version,
+  }
 }
