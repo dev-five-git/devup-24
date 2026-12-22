@@ -23,6 +23,7 @@ use crate::models::{customer, monitor, monitor_channel};
 use crate::notify::failure::describe;
 use crate::notify::{Alert, AlertKind};
 use crate::routes::api::monitors::Deleted;
+use crate::services::secrets::{self, Secret};
 use crate::utils::AppState;
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -102,7 +103,9 @@ fn destination(c: &notification_channel::Model) -> String {
             .config
             .get("webhookUrl")
             .and_then(Value::as_str)
-            .map(mask_webhook)
+            // One this key does not open shows as nothing; sending says why.
+            .and_then(|stored| secrets::open(Secret::Webhook, stored).ok())
+            .map(|url| mask_webhook(&url))
             .unwrap_or_default(),
     }
 }
@@ -121,7 +124,16 @@ fn valid_email(s: &str) -> bool {
     }
 }
 
-/// Builds the stored config, keeping the previous webhook when none is sent on update.
+fn typed_webhook(input: &ChannelInput) -> Option<&str> {
+    input
+        .webhook_url
+        .as_deref()
+        .map(str::trim)
+        .filter(|u| !u.is_empty())
+}
+
+/// Builds the stored config, its webhook sealed; the previous one stays when none is sent on
+/// update.
 fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value, ApiError> {
     match input.kind {
         NotificationKind::Email => {
@@ -137,23 +149,18 @@ fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value,
             Ok(json!({ "to": to }))
         }
         NotificationKind::Slack | NotificationKind::Jandi => {
-            let url = match input
-                .webhook_url
-                .as_deref()
-                .map(str::trim)
-                .filter(|u| !u.is_empty())
-            {
-                Some(u) => u.to_string(),
+            let stored = match typed_webhook(input) {
+                Some(u) if u.starts_with("https://") => secrets::seal(Secret::Webhook, u),
+                Some(_) => {
+                    return Err(ApiError::invalid("웹훅 주소는 https://로 시작합니다"));
+                }
                 None => previous
                     .and_then(|p| p.get("webhookUrl"))
                     .and_then(Value::as_str)
                     .map(str::to_string)
                     .ok_or_else(|| ApiError::invalid("웹훅 주소를 입력해 주세요"))?,
             };
-            if !url.starts_with("https://") {
-                return Err(ApiError::invalid("웹훅 주소는 https://로 시작합니다"));
-            }
-            Ok(json!({ "webhookUrl": url }))
+            Ok(json!({ "webhookUrl": stored }))
         }
     }
 }
@@ -414,7 +421,11 @@ pub async fn try_send(
     )?;
     let key = match input.id {
         Some(id) => format!("id:{id}"),
-        None => format!("new:{config}"),
+        // What was typed: the sealed text differs every time.
+        None => match typed_webhook(&input.channel) {
+            Some(url) => format!("new:{url}"),
+            None => format!("new:{config}"),
+        },
     };
     take_turn(&key, Instant::now()).map_err(too_soon)?;
     let c = notification_channel::Model {
@@ -539,5 +550,33 @@ mod tests {
         let prev = json!({"webhookUrl": "https://hooks.slack.com/a"});
         assert_eq!(build_config(&input, Some(&prev)).unwrap(), prev);
         assert!(build_config(&input, None).is_err());
+    }
+
+    #[test]
+    fn a_typed_webhook_is_stored_sealed_and_shown_masked() {
+        let input = ChannelInput {
+            customer_id: 1,
+            name: "x".into(),
+            kind: NotificationKind::Slack,
+            webhook_url: Some(" https://hooks.slack.com/services/T03K9/B000/XXXXabcd ".into()),
+            email_to: vec![],
+            is_default: false,
+        };
+        let config = build_config(&input, None).unwrap();
+        assert!(!config.to_string().contains("hooks.slack.com"));
+        let shown = |config: Value| {
+            destination(&notification_channel::Model {
+                id: 1,
+                customer_id: 1,
+                name: "x".into(),
+                kind: NotificationKind::Slack,
+                config,
+                is_default: false,
+                created_at: Utc::now().fixed_offset(),
+                updated_at: None,
+            })
+        };
+        assert_eq!(shown(config), "https://hooks.slack.com/services/T03K…");
+        assert_eq!(shown(json!({ "webhookUrl": "enc:v1:AAAA" })), "");
     }
 }

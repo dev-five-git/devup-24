@@ -26,6 +26,8 @@ surge-ping = "0.9"
 x509-parser = "0.18"
 argon2 = { version = "0.6", features = ["getrandom"] }
 sha2 = "0.11"
+# Already in the tree through rustls; used directly to encrypt stored secrets.
+aws-lc-rs = "1.20"
 getrandom = "0.4"
 garde = { version = "0.23", features = ["derive"] }
 tokio-stream = { version = "0.1", features = ["sync"] }

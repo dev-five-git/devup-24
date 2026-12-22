@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 import {
-  basicOf,
   type FieldErrors,
   type MonitorValues,
   readValues,
@@ -202,15 +201,17 @@ export async function monitorAction(
     }
   const api = await serverApi()
   const id = Number(data.get('id'))
-  const body = toInput(values, Number(data.get('customerId')))
-  // 05-7: a saved token or password never reaches the form; left empty, the saved header stays.
+  const body = {
+    ...toInput(values, Number(data.get('customerId'))),
+    // [지금 시험]: whose saved headers the dots stand for.
+    savedId: id > 0 ? id : null,
+  }
+  // 05-7: a saved token or password never leaves the server; left empty, its dots go back and it
+  // stays.
   if (id > 0 && keepsSecret(values)) {
     const saved = await api.get('/api/monitors/{id}', { params: { id } })
-    const header = saved.data?.requestHeaders.Authorization ?? ''
-    const savedUser = header.startsWith('Basic ')
-      ? basicOf(header)?.user
-      : undefined
-    if (values.authKind === 'basic' && savedUser !== values.authUser)
+    const header = saved.data?.requestHeaders.Authorization
+    if (values.authKind === 'basic' && saved.data?.authUser !== values.authUser)
       return {
         errors: { authPassword: '아이디를 바꾸면 비밀번호도 새로 넣어 주세요' },
         message: null,

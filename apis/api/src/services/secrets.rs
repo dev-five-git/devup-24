@@ -1,0 +1,381 @@
+//! Secrets at rest (NFR-004): the mail password, webhook addresses and the header values of
+//! monitors are stored encrypted (AES-256-GCM), with the key outside the database: DEVUP24_SECRET_KEY,
+//! or secret.key in the data folder, made at the first start. A copy of the database alone shows
+//! none of them; a backup needs both files.
+
+use std::io::{ErrorKind, Read, Write};
+use std::path::Path;
+use std::sync::OnceLock;
+
+use aws_lc_rs::aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey};
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use sea_orm::{
+    ActiveModelTrait, ConnectionTrait, DatabaseConnection, DbBackend, DbErr, EntityTrait,
+    IntoActiveModel, Set, TransactionTrait,
+};
+use serde_json::Value;
+
+use crate::models::{monitor, notification_channel};
+use crate::services::settings::{self, SMTP_KEY, SmtpSettings};
+
+pub const KEY_FILE: &str = "secret.key";
+const KEY_ENV: &str = "DEVUP24_SECRET_KEY";
+/// Marks a sealed value; anything else was stored before v0.2 and is read as it is.
+const SEALED: &str = "enc:v1:";
+
+/// What a value is, sealed in with it: one put in another's place does not open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Secret {
+    MailPassword,
+    Webhook,
+    Header,
+}
+
+impl Secret {
+    const fn label(self) -> &'static [u8] {
+        match self {
+            Self::MailPassword => b"mail-password",
+            Self::Webhook => b"webhook",
+            Self::Header => b"header",
+        }
+    }
+}
+
+/// Sealed with another key, or damaged: it has to be typed again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Unreadable;
+
+static KEY: OnceLock<LessSafeKey> = OnceLock::new();
+
+fn key_of(bytes: &[u8]) -> Result<LessSafeKey, String> {
+    UnboundKey::new(&AES_256_GCM, bytes)
+        .map(LessSafeKey::new)
+        .map_err(|_| "열쇠는 32바이트를 base64로 적은 값이어야 합니다".to_string())
+}
+
+fn random<const N: usize>() -> [u8; N] {
+    let mut bytes = [0; N];
+    getrandom::fill(&mut bytes).expect("the system's random source must work");
+    bytes
+}
+
+fn key() -> &'static LessSafeKey {
+    KEY.get_or_init(|| {
+        // Tests and the 체험판 keep nothing, so a key of their own will do.
+        if cfg!(any(test, feature = "demo")) {
+            key_of(&random::<32>()).expect("32 bytes")
+        } else {
+            unreachable!("the key is loaded before anything is read")
+        }
+    })
+}
+
+fn decode(text: &str) -> Result<LessSafeKey, String> {
+    let bytes = BASE64
+        .decode(text.trim())
+        .map_err(|_| "열쇠를 읽지 못했습니다(base64가 아닙니다)".to_string())?;
+    key_of(&bytes)
+}
+
+/// The key of this install, made when there is none yet. Only the server calls it: a command run
+/// by another user would leave a file the server cannot read.
+fn load(from_env: Option<&str>, data_dir: &Path) -> Result<LessSafeKey, String> {
+    if let Some(text) = from_env.filter(|t| !t.trim().is_empty()) {
+        return decode(text).map_err(|e| format!("{KEY_ENV}: {e}"));
+    }
+    let path = data_dir.join(KEY_FILE);
+    let failed = |e: std::io::Error| format!("{}: {e}", path.display());
+    std::fs::create_dir_all(data_dir).map_err(failed)?;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    match options.open(&path) {
+        Ok(mut file) => {
+            let bytes = random::<32>();
+            file.write_all(format!("{}\n", BASE64.encode(bytes)).as_bytes())
+                .and_then(|()| file.sync_all())
+                .map_err(failed)?;
+            key_of(&bytes)
+        }
+        Err(e) if e.kind() == ErrorKind::AlreadyExists => {
+            let mut text = String::new();
+            std::fs::File::open(&path)
+                .and_then(|mut f| f.read_to_string(&mut text))
+                .map_err(failed)?;
+            decode(&text).map_err(|e| format!("{}: {e}", path.display()))
+        }
+        Err(e) => Err(failed(e)),
+    }
+}
+
+pub fn init(data_dir: &Path) -> Result<(), String> {
+    let key = load(std::env::var(KEY_ENV).ok().as_deref(), data_dir)?;
+    let _ = KEY.set(key);
+    Ok(())
+}
+
+fn seal_with(key: &LessSafeKey, what: Secret, text: &str) -> String {
+    let nonce = random::<NONCE_LEN>();
+    let mut sealed = text.as_bytes().to_vec();
+    key.seal_in_place_append_tag(
+        Nonce::assume_unique_for_key(nonce),
+        Aad::from(what.label()),
+        &mut sealed,
+    )
+    .expect("a short text always fits");
+    format!("{SEALED}{}", BASE64.encode([&nonce[..], &sealed].concat()))
+}
+
+fn open_with(key: &LessSafeKey, what: Secret, stored: &str) -> Result<String, Unreadable> {
+    let Some(sealed) = stored.strip_prefix(SEALED) else {
+        return Ok(stored.to_string());
+    };
+    let bytes = BASE64.decode(sealed).map_err(|_| Unreadable)?;
+    let (nonce, rest) = bytes.split_at_checked(NONCE_LEN).ok_or(Unreadable)?;
+    let nonce = Nonce::try_assume_unique_for_key(nonce).map_err(|_| Unreadable)?;
+    let mut rest = rest.to_vec();
+    let text = key
+        .open_in_place(nonce, Aad::from(what.label()), &mut rest)
+        .map_err(|_| Unreadable)?;
+    String::from_utf8(text.to_vec()).map_err(|_| Unreadable)
+}
+
+pub fn seal(what: Secret, text: &str) -> String {
+    seal_with(key(), what, text)
+}
+
+pub fn open(what: Secret, stored: &str) -> Result<String, Unreadable> {
+    open_with(key(), what, stored)
+}
+
+/// What a start found among the stored values.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Stored {
+    /// Stored before v0.2 as they were typed; sealed now.
+    pub sealed: usize,
+    /// Whose secret this key does not open, for the log.
+    pub unreadable: Vec<String>,
+}
+
+impl Stored {
+    /// Seals a value still in the clear. Returns whether it changed.
+    fn check(&mut self, what: Secret, value: &mut Value, whose: &str) -> bool {
+        let Some(text) = value.as_str().filter(|t| !t.is_empty()) else {
+            return false;
+        };
+        if !text.starts_with(SEALED) {
+            *value = Value::String(seal(what, text));
+            self.sealed += 1;
+            return true;
+        }
+        if open(what, text).is_err() {
+            self.unreadable.push(whose.to_string());
+        }
+        false
+    }
+}
+
+/// Seals what earlier versions stored in the clear, and looks whether the rest opens.
+pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
+    let mut found = Stored::default();
+    let txn = db.begin().await?;
+    for c in notification_channel::Entity::find().all(&txn).await? {
+        let mut config = c.config.clone();
+        if let Some(url) = config.get_mut("webhookUrl")
+            && found.check(Secret::Webhook, url, &format!("알림 채널 ‘{}’", c.name))
+        {
+            let mut am = c.into_active_model();
+            am.config = Set(config);
+            am.update(&txn).await?;
+        }
+    }
+    for m in monitor::Entity::find().all(&txn).await? {
+        let Some(Value::Object(mut headers)) = m.request_headers.clone() else {
+            continue;
+        };
+        let whose = format!("감시 대상 ‘{}’", m.name);
+        let mut changed = false;
+        for value in headers.values_mut() {
+            changed |= found.check(Secret::Header, value, &whose);
+        }
+        if changed {
+            let mut am = m.into_active_model();
+            am.request_headers = Set(Some(Value::Object(headers)));
+            am.update(&txn).await?;
+        }
+    }
+    let smtp: Option<SmtpSettings> = settings::get(&txn, SMTP_KEY).await?;
+    if let Some(mut smtp) = smtp
+        && let Some(password) = smtp.password.take()
+    {
+        let mut value = Value::String(password);
+        if found.check(Secret::MailPassword, &mut value, "메일 서버") {
+            smtp.password = value.as_str().map(str::to_string);
+            settings::put(&txn, SMTP_KEY, &smtp).await?;
+        }
+    }
+    txn.commit().await?;
+    // SQLite leaves the old text in the file's free space until it is written again.
+    if found.sealed > 0 && db.get_database_backend() == DbBackend::Sqlite {
+        for step in ["VACUUM", "PRAGMA wal_checkpoint(TRUNCATE)"] {
+            db.execute_unprepared(step).await?;
+        }
+    }
+    Ok(found)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::notification_channel::NotificationKind;
+    use crate::services::summaries::testing;
+    use rstest::rstest;
+    use serde_json::json;
+
+    const URL: &str = "https://hooks.slack.com/services/T0/B0/s3cret";
+
+    #[rstest]
+    #[case::mail_password(Secret::MailPassword)]
+    #[case::webhook(Secret::Webhook)]
+    #[case::header(Secret::Header)]
+    fn what_is_sealed_opens_again_and_shows_nothing(#[case] what: Secret) {
+        let sealed = seal(what, "s3cret 비밀");
+        assert!(sealed.starts_with(SEALED) && !sealed.contains("s3cret"));
+        assert_ne!(sealed, seal(what, "s3cret 비밀"), "a new nonce every time");
+        assert_eq!(open(what, &sealed).as_deref(), Ok("s3cret 비밀"));
+    }
+
+    #[rstest]
+    #[case::stored_before_v0_2("s3cret".to_string(), Ok("s3cret".to_string()))]
+    #[case::another_place(seal(Secret::MailPassword, "s3cret"), Err(Unreadable))]
+    #[case::another_key(seal_with(&key_of(&[7; 32]).unwrap(), Secret::Webhook, "s3cret"), Err(Unreadable))]
+    #[case::cut(seal(Secret::Webhook, "s3cret")[..30].to_string(), Err(Unreadable))]
+    #[case::too_short(format!("{SEALED}AAAA"), Err(Unreadable))]
+    #[case::not_base64(format!("{SEALED}!"), Err(Unreadable))]
+    fn a_webhook_opens_only_as_it_was_sealed(
+        #[case] stored: String,
+        #[case] opened: Result<String, Unreadable>,
+    ) {
+        assert_eq!(open(Secret::Webhook, &stored), opened);
+    }
+
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("devup24-key-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    }
+
+    fn same(a: &LessSafeKey, b: &LessSafeKey) -> bool {
+        open_with(b, Secret::Header, &seal_with(a, Secret::Header, "x")).as_deref() == Ok("x")
+    }
+
+    #[test]
+    fn the_key_is_made_once_and_only_the_server_reads_it() {
+        let dir = folder("made");
+        let made = load(None, &dir).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(dir.join(KEY_FILE))
+                .unwrap()
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        assert!(same(&made, &load(None, &dir).unwrap()), "the next start");
+        let given = BASE64.encode([7; 32]);
+        assert!(
+            !same(&made, &load(Some(&given), &dir).unwrap()),
+            "the variable wins"
+        );
+        assert!(
+            same(&made, &load(Some(" "), &dir).unwrap()),
+            "an empty one does not"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[rstest]
+    #[case::empty("", "32바이트")]
+    #[case::short("AAAA", "32바이트")]
+    #[case::not_base64("열쇠", "base64가 아닙니다")]
+    fn a_broken_key_file_stops_the_start(#[case] content: &str, #[case] why: &str) {
+        let dir = folder(&format!("broken-{}", content.len()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join(KEY_FILE), content).unwrap();
+        let said = load(None, &dir).err().unwrap();
+        assert!(said.contains(KEY_FILE) && said.contains(why), "{said}");
+        // Never replaced by a new one: the stored values would be lost for good.
+        assert_eq!(
+            std::fs::read_to_string(dir.join(KEY_FILE)).unwrap(),
+            content
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_update_seals_what_is_stored_in_the_clear() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let customer_id = m.customer_id;
+        let mut am = m.into_active_model();
+        am.request_headers = Set(Some(
+            json!({ "Authorization": "Bearer s3cret", "Accept": "*/*" }),
+        ));
+        am.update(&db).await.unwrap();
+        let channel = async |name: &str, config: Value| {
+            notification_channel::ActiveModel {
+                customer_id: Set(customer_id),
+                name: Set(name.to_string()),
+                kind: Set(NotificationKind::Slack),
+                config: Set(config),
+                is_default: Set(false),
+                created_at: Set(chrono::Utc::now().fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&db)
+            .await
+            .unwrap()
+        };
+        channel("Slack", json!({ "webhookUrl": URL })).await;
+        let mail = json!({ "to": ["ops@example.com"] });
+        channel("메일", mail.clone()).await;
+        let other = seal_with(&key_of(&[7; 32]).unwrap(), Secret::Webhook, URL);
+        channel("옛 열쇠", json!({ "webhookUrl": other })).await;
+        settings::put(
+            &db,
+            SMTP_KEY,
+            &json!({ "host": "smtp.example.com", "port": 587, "security": "starttls",
+                "username": "alerts", "password": "s3cret", "from": "a@example.com" }),
+        )
+        .await
+        .unwrap();
+
+        let unreadable = vec!["알림 채널 ‘옛 열쇠’".to_string()];
+        let found = seal_stored(&db).await.unwrap();
+        assert_eq!((found.sealed, &found.unreadable), (4, &unreadable));
+        let channels = notification_channel::Entity::find().all(&db).await.unwrap();
+        let m = monitor::Entity::find().one(&db).await.unwrap().unwrap();
+        let smtp: Value = settings::get(&db, SMTP_KEY).await.unwrap().unwrap();
+        let stored = format!("{:?} {:?} {smtp}", channels, m.request_headers);
+        assert!(!stored.contains("s3cret"), "{stored}");
+        assert_eq!(channels[1].config, mail);
+        let url = channels[0].config["webhookUrl"].as_str().unwrap();
+        assert_eq!(open(Secret::Webhook, url).as_deref(), Ok(URL));
+        let mail = settings::smtp(&db).await.unwrap().unwrap();
+        assert_eq!(
+            (mail.password.as_deref(), mail.password_lost),
+            (Some("s3cret"), false)
+        );
+        // The next start changes nothing and still says which one is lost.
+        assert_eq!(
+            seal_stored(&db).await.unwrap(),
+            Stored {
+                sealed: 0,
+                unreadable
+            }
+        );
+    }
+}

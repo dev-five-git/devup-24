@@ -284,7 +284,7 @@ describe('monitor form values', () => {
   it('copies a monitor for 복제, all but its secret', () => {
     const copy = copyValues({
       ...original,
-      requestHeaders: { Authorization: 'Bearer s3cret', 'X-Key': '1' },
+      requestHeaders: { Authorization: 'Bearer ••••••••', 'X-Key': '1' },
     })
     expect(copy).toMatchObject({
       authCopied: 'bearer',
@@ -300,7 +300,6 @@ describe('monitor form values', () => {
       tags: ['운영'],
       target: 'https://pay.example.com',
     })
-    expect(JSON.stringify(copy)).not.toContain('s3cret')
     expect(copyValues(original).authCopied).toBe('')
   })
 
@@ -352,10 +351,8 @@ describe('monitor form values', () => {
       kind: 'http' as const,
       name: '블로그',
       recoveryThreshold: 1,
-      requestHeaders: {
-        Authorization: `Basic ${btoa(String.fromCharCode(...new TextEncoder().encode('admin:비번')))}`,
-        'X-Key': '1',
-      },
+      authUser: 'admin',
+      requestHeaders: { Authorization: 'Basic ••••••••', 'X-Key': '1' },
       tags: ['운영'],
       timeoutSeconds: 15,
     }
@@ -382,14 +379,14 @@ describe('monitor form values', () => {
     })
     const bearer = valuesOf({
       ...saved,
-      requestHeaders: { Authorization: 'Bearer s3cret' },
+      requestHeaders: { Authorization: 'Bearer ••••••••' },
     })
     expect(bearer).toMatchObject({
       authKind: 'bearer',
       authSaved: 'bearer',
       authToken: '',
+      requestHeaders: '',
     })
-    expect(JSON.stringify(bearer)).not.toContain('s3cret')
     const full = valuesOf({
       ...saved,
       acceptedStatusCodes: '200',
@@ -398,7 +395,8 @@ describe('monitor form values', () => {
       pingCount: 3,
       port: 587,
       renotifyMinutes: 60,
-      requestHeaders: { Authorization: 'Basic !!!' },
+      authUser: null,
+      requestHeaders: { Authorization: 'Basic ••••••••' },
     })
     expect(full).toMatchObject({
       acceptedStatusCodes: '200',
@@ -409,13 +407,8 @@ describe('monitor form values', () => {
       port: '587',
       renotifyMinutes: '60',
       // Not a readable 기본 인증: kept as a header line rather than lost.
-      requestHeaders: 'Authorization: Basic !!!',
+      requestHeaders: 'Authorization: Basic ••••••••',
     })
     expect(full.authSaved).toBe('')
-    const noColon = valuesOf({
-      ...saved,
-      requestHeaders: { Authorization: `Basic ${btoa('admin')}` },
-    })
-    expect(noColon.authKind).toBe('none')
   })
 })

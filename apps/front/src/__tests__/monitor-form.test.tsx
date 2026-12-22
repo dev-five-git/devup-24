@@ -422,24 +422,27 @@ describe('/monitors/new', () => {
   }
   const NOT_COPIED = '복사되지 않습니다. 다시 넣어 주세요.'
   it.each([
-    ['no 인증', {}, undefined, null],
+    ['no 인증', { requestHeaders: {} }, undefined, null],
     [
       'a token',
-      { Authorization: 'Bearer s3cret' },
+      { requestHeaders: { Authorization: 'Bearer ••••••••' } },
       'authToken',
       `원래 감시의 토큰은 ${NOT_COPIED}`,
     ],
     [
       'a password',
-      { Authorization: `Basic ${btoa('admin:s3cret')}` },
+      {
+        authUser: 'admin',
+        requestHeaders: { Authorization: 'Basic ••••••••' },
+      },
       'authPassword',
       `원래 감시의 비밀번호는 ${NOT_COPIED}`,
     ],
-  ])('copies a monitor with %s', async (_, requestHeaders, field, said) => {
+  ])('copies a monitor with %s', async (_, auth, field, said) => {
     serve({
       ...api,
       '/api/customers': two,
-      '/api/monitors/{id}': { ...copied, requestHeaders },
+      '/api/monitors/{id}': { ...copied, ...auth },
     })
     const { container } = render(
       await NewMonitorPage({
@@ -454,7 +457,8 @@ describe('/monitors/new', () => {
     // Not asked for whom; whose it is stands on top.
     expect(container.textContent).toContain('가나다 복지관알림 채널과 태그는')
     expect(container.querySelector('input[name=id]')).toBeNull()
-    expect(container.innerHTML).not.toContain('s3cret')
+    // The dots of the original's do not go into the form as if they were a token.
+    expect(container.innerHTML).not.toContain('••••••••')
     // Folded unless there is a secret to type again.
     expect(container.querySelector('details')?.open).toBe(Boolean(field))
     if (field) {
@@ -1245,7 +1249,7 @@ describe('/monitors/:id/edit (05-7)', () => {
     kind: 'http',
     name: 'Braillify Studio',
     recoveryThreshold: 2,
-    requestHeaders: { Authorization: 'Bearer abc', 'X-Key': '1' },
+    requestHeaders: { Authorization: 'Bearer ••••••••', 'X-Key': '1' },
     tags: ['운영'],
     target: 'https://studio.braillify.kr',
     timeoutSeconds: 30,
@@ -1288,7 +1292,7 @@ describe('/monitors/:id/edit (05-7)', () => {
       '비워 두면 저장된 값을 그대로 씁니다',
     )
     expect(value('authSaved')).toBe('bearer')
-    expect(container.innerHTML).not.toContain('Bearer abc')
+    expect(container.innerHTML).not.toContain('Bearer ••••••••')
     expect(container.textContent).toContain('체크한 채널로 알림을 보냅니다.')
     expect(value('requestHeaders')).toBe('X-Key: 1')
     expect(
@@ -1332,9 +1336,9 @@ describe('/monitors/:id/edit (05-7)', () => {
       'redirect:/monitors/7?saved=1',
     )
     expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
-      Authorization: 'Bearer abc',
+      Authorization: 'Bearer ••••••••',
     })
-    // A new token replaces it; 지금 시험 uses the saved one too.
+    // A new token replaces it; 지금 시험 uses the saved one too (savedId says whose).
     put.mockResolvedValueOnce({ data: { id: 7 } })
     await expect(
       monitorAction(initial, form([...edit, ['authToken', 'new']])),
@@ -1346,14 +1350,21 @@ describe('/monitors/:id/edit (05-7)', () => {
       data: { ok: true, testedAt: '2026-12-21T05:05:41Z' },
     })
     await monitorAction(initial, form([...edit, ['intent', 'test']]))
-    expect(post.mock.calls[0][1].body.requestHeaders).toEqual({
-      Authorization: 'Bearer abc',
+    expect(post.mock.calls[0][1].body).toMatchObject({
+      requestHeaders: { Authorization: 'Bearer ••••••••' },
+      savedId: 7,
     })
   })
 
   it('asks for the password again when the 기본 인증 user changes', async () => {
-    const basic = `Basic ${btoa('admin:pw')}`
-    serve(api({ ...saved, requestHeaders: { Authorization: basic } }))
+    const basic = 'Basic ••••••••'
+    serve(
+      api({
+        ...saved,
+        authUser: 'admin',
+        requestHeaders: { Authorization: basic },
+      }),
+    )
     const edit: [string, string][] = [
       ...filled,
       ['id', '7'],

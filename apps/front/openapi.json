@@ -5728,6 +5728,13 @@
               "null"
             ]
           },
+          "authUser": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "아이디 of the 기본 인증 in them."
+          },
           "certExpiresAt": {
             "type": [
               "string",
@@ -5948,6 +5955,7 @@
           },
           "requestHeaders": {
             "type": "object",
+            "description": "Secret ones as dots (Bearer ••••••••): they never leave the server.",
             "additionalProperties": {
               "type": "string"
             }
@@ -5991,6 +5999,7 @@
           "acceptedStatusCodes",
           "maxRedirects",
           "requestHeaders",
+          "authUser",
           "requestBody",
           "ignoreTlsErrors",
           "certExpiryAlertDays",
@@ -6224,9 +6233,18 @@
               "object",
               "null"
             ],
+            "description": "A secret one may be left as the dots it came with: the saved value stays.",
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "savedId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "지금 시험 while editing: the monitor whose saved headers the dots stand for."
           },
           "tagNames": {
             "type": "array",

@@ -353,6 +353,7 @@ pub mod testing {
             engine: crate::engine::idle(db.clone()),
             db,
             config: Config {
+                data_dir: std::env::temp_dir(),
                 database_url: IN_MEMORY.to_string(),
                 port: 0,
                 listen: [127, 0, 0, 1],

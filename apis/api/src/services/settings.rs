@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use vespera::Schema;
 
 use crate::models::{app_setting, customer};
+use crate::services::secrets::{self, Secret, Unreadable};
 
 pub const SMTP_KEY: &str = "smtp";
 pub const RETENTION_KEY: &str = "retention";
@@ -131,9 +132,40 @@ pub struct SmtpSettings {
     pub port: u16,
     pub security: SmtpSecurity,
     pub username: Option<String>,
-    /// Stored as given; never returned by the API.
+    /// Sealed in the database (services/secrets.rs); never returned by the API.
     pub password: Option<String>,
     pub from: String,
+    /// A password is stored but this install's key does not open it.
+    #[serde(skip)]
+    pub password_lost: bool,
+}
+
+/// The mail server with its password in the clear, for sending.
+pub async fn smtp<C: ConnectionTrait>(db: &C) -> Result<Option<SmtpSettings>, DbErr> {
+    let stored: Option<SmtpSettings> = get(db, SMTP_KEY).await?;
+    Ok(stored.map(|mut s| {
+        match s
+            .password
+            .take()
+            .map(|p| secrets::open(Secret::MailPassword, &p))
+        {
+            Some(Ok(password)) => s.password = Some(password),
+            Some(Err(Unreadable)) => s.password_lost = true,
+            None => {}
+        }
+        s
+    }))
+}
+
+pub async fn put_smtp<C: ConnectionTrait>(db: &C, value: &SmtpSettings) -> Result<(), DbErr> {
+    let sealed = SmtpSettings {
+        password: value
+            .password
+            .as_deref()
+            .map(|p| secrets::seal(Secret::MailPassword, p)),
+        ..value.clone()
+    };
+    put(db, SMTP_KEY, &sealed).await
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]

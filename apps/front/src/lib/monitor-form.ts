@@ -389,7 +389,10 @@ export interface SavedMonitor {
   httpMethod?: string | null
   acceptedStatusCodes?: string | null
   maxRedirects?: number | null
+  /** Secret ones come as dots: 'Bearer ••••••••'. */
   requestHeaders: Record<string, string>
+  /** 아이디 of the 기본 인증 in them. */
+  authUser?: string | null
   requestBody?: string | null
   ignoreTlsErrors: boolean
   certExpiryAlertDays: number[]
@@ -405,22 +408,6 @@ export interface SavedMonitor {
   pingCount?: number | null
 }
 
-/** "Basic YWRtaW46cHc=" → admin, pw; null when it is not a readable 기본 인증. */
-export function basicOf(
-  header: string,
-): { user: string; password: string } | null {
-  try {
-    const bytes = Uint8Array.from(atob(header.slice(6)), (c) => c.charCodeAt(0))
-    const pair = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    const at = pair.indexOf(':')
-    return at < 0
-      ? null
-      : { password: pair.slice(at + 1), user: pair.slice(0, at) }
-  } catch {
-    return null
-  }
-}
-
 /**
  * A saved monitor back into form values (05-7 11:23071). The Authorization header returns to
  * 인증 (Bearer or 기본 인증) so it is not shown twice; any other header stays a line. The
@@ -432,13 +419,12 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
   const auth = headers.Authorization ?? ''
   let authKind = 'none'
   let authUser = ''
-  const basic = auth.startsWith('Basic ') ? basicOf(auth) : null
   if (auth.startsWith('Bearer ')) {
     authKind = 'bearer'
     delete headers.Authorization
-  } else if (basic) {
+  } else if (auth.startsWith('Basic ') && m.authUser != null) {
     authKind = 'basic'
-    authUser = basic.user
+    authUser = m.authUser
     delete headers.Authorization
   }
   const text = (v: string | null | undefined, fallback = '') => v ?? fallback
