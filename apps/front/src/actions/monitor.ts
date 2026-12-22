@@ -1,7 +1,6 @@
 'use server'
 
 import { refresh, revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 
@@ -43,13 +42,13 @@ export async function rotateToken(formData: FormData): Promise<void> {
   refresh()
 }
 
-/** 04-6 [삭제]: then the dashboard with "삭제했습니다". */
-export async function deleteMonitor(formData: FormData): Promise<void> {
+/** 04-6 [삭제]. Answers with the page to open: the dashboard with "삭제했습니다". */
+export async function deleteMonitor(
+  formData: FormData,
+): Promise<{ to?: string }> {
   const id = idOf(formData)
-  if (id === null) return
+  if (id === null) return {}
   const api = await serverApi()
   await api.delete('/api/monitors/{id}', { params: { id } })
-  // The monitor's outages went with it: the sidebar's 장애 이력 count must drop too.
-  revalidatePath('/', 'layout')
-  redirect('/?deleted=1')
+  return { to: '/?deleted=1' }
 }

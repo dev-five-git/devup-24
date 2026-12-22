@@ -1,8 +1,9 @@
 'use client'
 
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import { type MouseEvent, useRef } from 'react'
+
+import { Link } from '@/components/common/Link'
 
 import { Icon } from './Icon'
 import type { RowAction } from './RowMenu'

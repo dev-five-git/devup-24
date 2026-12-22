@@ -1,7 +1,6 @@
 'use client'
 
 import { Flex, Text, VStack } from '@devup-ui/react'
-import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { createNotice } from '@/actions/notices'
@@ -11,8 +10,10 @@ import { AffectedServices } from '@/components/notices/AffectedServices'
 import { NoticeBodyField } from '@/components/notices/NoticeBodyField'
 import { NoticePreview } from '@/components/notices/NoticePreview'
 import { StateChoice } from '@/components/notices/StateChoice'
+import { leaving } from '@/lib/leave-for'
 import { NOTICE_MAX, type PageService, previewNotice } from '@/lib/notices'
 import type { NoticeState } from '@/lib/public-status'
+import { useMove } from '@/lib/useMove'
 
 /**
  * 08-4 새 장애 공지 (11:20143): 제목, 단계, 내용 and 영향받는 서비스, with the card as the
@@ -32,7 +33,7 @@ export function NewNoticeForm({
   incidentId: number | null
   timezone: string
 }) {
-  const router = useRouter()
+  const move = useMove()
   const [title, setTitle] = useState(start?.title ?? '')
   const [state, setState] = useState<NoticeState>('investigating')
   const [body, setBody] = useState('')
@@ -56,15 +57,14 @@ export function NewNoticeForm({
       return
     }
     startPosting(async () => {
-      const result = await createNotice(pageId, {
+      const result = await leaving(createNotice)(pageId, {
         affected,
         body: body.trim(),
         incidentId,
         state,
         title: title.trim(),
       })
-      // A posted notice leaves for the tab (redirect); only a refusal comes back.
-      if (result) setFailed(result.message)
+      setFailed(result.message)
     })
   }
 
@@ -118,7 +118,7 @@ export function NewNoticeForm({
         </VStack>
         <Flex gap="12px" justifyContent="flex-end" pt="8px">
           <Button
-            onClick={() => router.push(`/status-pages/${pageId}/notices`)}
+            onClick={() => move(`/status-pages/${pageId}/notices`)}
             variant="ghost"
           >
             취소

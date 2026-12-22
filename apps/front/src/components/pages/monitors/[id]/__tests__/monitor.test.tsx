@@ -10,6 +10,8 @@ import {
 import { act, fireEvent, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
+import { leftFor } from '../../../../../../test-preload'
+
 const push = mock()
 mock.module('next/navigation', () => ({
   notFound: () => {
@@ -806,6 +808,16 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
     expect(
       (container.querySelector('input[name=paused]') as HTMLInputElement).value,
     ).toBe('true')
+  })
+
+  it('deletes, then opens the dashboard with 삭제했습니다', async () => {
+    const { container } = render(
+      <DeleteMonitor id={4} impact={impact} name="Braillify Studio" />,
+    )
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLElement)
+    })
+    expect(leftFor()).toBe('/?deleted=1')
   })
 
   it('enables 삭제 only for the exact name, focused on open', () => {

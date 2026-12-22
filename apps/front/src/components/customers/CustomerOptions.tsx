@@ -1,13 +1,14 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useTransition } from 'react'
 
 import { chooseCustomer } from '@/actions/customers'
 import { Icon } from '@/components/common/Icon'
+import { Link } from '@/components/common/Link'
 import { type Customer, findCustomers } from '@/lib/customer'
+import { leaveFor } from '@/lib/leave-for'
 
 import { CustomerOption } from './CustomerOption'
 import { CustomerSearch } from './CustomerSearch'
@@ -38,7 +39,8 @@ export function CustomerOptions({
   const shown = findCustomers(customers, words)
   function pick(id: number | null) {
     onDone()
-    if (id !== (current?.id ?? null)) start(() => chooseCustomer(id, pathname))
+    if (id !== (current?.id ?? null))
+      start(async () => leaveFor(await chooseCustomer(id, pathname)))
   }
   return (
     <VStack maxH="100%" minH="0">

@@ -1,7 +1,6 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 import type { NoticeState } from '@/lib/public-status'
@@ -10,6 +9,8 @@ export interface NoticeResult {
   ok: boolean
   /** Why it was not posted, in Korean. */
   message: string | null
+  /** The page to open now. */
+  to?: string
 }
 
 const FAILED = '게시하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
@@ -36,8 +37,11 @@ export async function createNotice(
     params: { id: pageId },
   })
   if (!result.data) return refused(result.error)
-  revalidatePath('/', 'layout')
-  redirect(`/status-pages/${pageId}/notices?posted=1`)
+  return {
+    message: null,
+    ok: true,
+    to: `/status-pages/${pageId}/notices?posted=1`,
+  }
 }
 
 /** 08-5 새 기록 [게시]. */
@@ -111,6 +115,9 @@ export async function deleteNotice(
       result.error,
       '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     )
-  revalidatePath('/', 'layout')
-  redirect(`/status-pages/${pageId}/notices?deleted=1`)
+  return {
+    message: null,
+    ok: true,
+    to: `/status-pages/${pageId}/notices?deleted=1`,
+  }
 }

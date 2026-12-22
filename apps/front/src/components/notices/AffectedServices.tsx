@@ -26,7 +26,7 @@ export function AffectedServices({
         </Text>
       )}
       {services.map((s) => (
-        <Flex key={s.monitorId} alignItems="center" h="40px">
+        <Flex key={s.monitorId} alignItems="center" minH="40px">
           <Checkbox
             checked={value.includes(s.monitorId)}
             label={s.name}

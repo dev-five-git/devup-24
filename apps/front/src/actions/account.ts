@@ -1,7 +1,6 @@
 'use server'
 
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
 import { SESSION_COOKIE } from '@/lib/session'
@@ -43,11 +42,11 @@ export async function changePassword(
   return { done: true, id }
 }
 
-/** [로그아웃]: straight to the login screen, no confirmation (02-7 명세). */
-export async function logout(): Promise<void> {
+/** [로그아웃]: answers with the login screen, no confirmation (02-7 명세). */
+export async function logout(): Promise<string> {
   const api = await serverApi()
   await api.post('/api/auth/logout')
   const jar = await cookies()
   jar.delete(SESSION_COOKIE)
-  redirect('/login')
+  return '/login'
 }

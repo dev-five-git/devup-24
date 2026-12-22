@@ -1,25 +1,23 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 
-import { cookieJar } from '../../test-preload'
+import { cookieJar, leftFor } from '../../test-preload'
 
 const put = mock()
 const post = mock()
-const redirect = mock((url: string) => {
-  throw new Error(`redirect:${url}`)
-})
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ post, put }) }))
 // Same exports as every other next/navigation mock (Bun patches a mocked module in place).
 mock.module('next/navigation', () => ({
   notFound: () => {
     throw new Error('notFound')
   },
-  redirect,
+  redirect: mock(),
   usePathname: () => '/',
   useRouter: () => ({ refresh: () => undefined }),
 }))
 
-const { changePassword, logout } = await import('@/actions/account')
+const { changePassword } = await import('@/actions/account')
+const { AccountMenu } = await import('@/components/layout/AccountMenu')
 const { CONFIRM_MISMATCH, initialPasswordState, passwordError } =
   await import('@/actions/account-state')
 
@@ -35,7 +33,6 @@ beforeEach(() => {
   put.mockReset()
   post.mockReset()
   cookieJar.delete.mockClear()
-  redirect.mockClear()
 })
 
 describe('changePassword', () => {
@@ -113,7 +110,17 @@ describe('passwordError', () => {
 describe('logout', () => {
   it('ends the session, drops the cookie and goes to the login screen', async () => {
     post.mockResolvedValue({ data: { ok: true }, isError: false })
-    await expect(logout()).rejects.toThrow('redirect:/login')
+    const { container } = render(
+      <AccountMenu username="admin" variant="chip" />,
+    )
+    await act(async () => {
+      fireEvent.submit(
+        [...container.querySelectorAll('form')].find((f) =>
+          f.textContent?.includes('로그아웃'),
+        ) as HTMLElement,
+      )
+    })
+    expect(leftFor()).toBe('/login')
     expect(post).toHaveBeenCalledWith('/api/auth/logout')
     expect(cookieJar.delete).toHaveBeenCalledWith('devup24_session')
   })

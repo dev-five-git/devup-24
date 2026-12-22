@@ -1,6 +1,7 @@
 import { Center, Text } from '@devup-ui/react'
-import Link from 'next/link'
 import type { ComponentProps } from 'react'
+
+import { Link } from '@/components/common/Link'
 
 import { Icon, type IconName } from './Icon'
 
@@ -19,10 +20,12 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    */
   touch?: boolean
   /**
-   * A list's main button (목록 머리, 명세 32:26393): under 600 the full width and 48 high, under
-   * the line that explains the list.
+   * A list's main button (목록 머리, 명세 32:26393) or one at the foot of a window (07-3-M): under
+   * 600 the full width and 48 high.
    */
   wide?: boolean
+  /** With ghost: drawn as secondary under 600, where it shares a line with the main button (07-3-M). */
+  boxed?: boolean
   /** A field's own button, which goes under the field below 768: 48 high there. */
   stacked?: boolean
   /** 44 high on every width, for a lone link on a public page (09-6-4). */
@@ -43,6 +46,7 @@ export function Button({
   iconColor,
   touch = false,
   wide = false,
+  boxed = false,
   stacked = false,
   tall = false,
   href,
@@ -84,17 +88,25 @@ export function Button({
           danger: '$dangerBg',
         }[variant]
       }
-      border={variant === 'secondary' ? 'solid 1px $strong' : 'none'}
+      border={
+        boxed
+          ? ['solid 1px $strong', 'none']
+          : variant === 'secondary'
+            ? 'solid 1px $strong'
+            : 'none'
+      }
       borderRadius="8px"
       color={
-        tone === 'danger'
-          ? '$danger'
-          : {
-              primary: '#FFF',
-              secondary: '$title',
-              ghost: '$textDefault',
-              danger: '#FFF',
-            }[variant]
+        boxed
+          ? ['$title', '$textDefault']
+          : tone === 'danger'
+            ? '$danger'
+            : {
+                primary: '#FFF',
+                secondary: '$title',
+                ghost: '$textDefault',
+                danger: '#FFF',
+              }[variant]
       }
       cursor="pointer"
       gap={

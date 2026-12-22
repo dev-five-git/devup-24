@@ -1,7 +1,6 @@
 'use client'
 
 import { Center, Flex, Text, VStack } from '@devup-ui/react'
-import Link from 'next/link'
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -11,6 +10,8 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+
+import { Link } from '@/components/common/Link'
 
 import { Icon, type IconName } from './Icon'
 

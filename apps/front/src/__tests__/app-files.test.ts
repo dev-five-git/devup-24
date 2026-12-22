@@ -22,6 +22,21 @@ describe('the favicon is the Devup24 app icon', () => {
   })
 })
 
+// components/common/Link.tsx says why.
+describe('pages open through our own Link and Form', () => {
+  it.each(['link', 'form'])('next/%s', (name) => {
+    const dir = join(ROOT, 'apps/front/src')
+    const users = readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.tsx?$/.test(file) && !file.includes('__tests__'))
+      .filter((file) =>
+        readFileSync(join(dir, file), 'utf8').includes(`from 'next/${name}'`),
+      )
+    expect(users).toEqual([
+      `components/common/${name === 'link' ? 'Link' : 'Form'}.tsx`,
+    ])
+  })
+})
+
 describe('app/ holds only the files Next.js reserves', () => {
   it.each(['front', 'admin'])('apps/%s', (app) => {
     const dir = join(import.meta.dir, '../../..', app, 'src/app')

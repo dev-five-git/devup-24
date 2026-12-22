@@ -13,6 +13,7 @@ import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { showAddress } from '@/lib/address'
 import { type Customer, pickCustomer, withCustomer } from '@/lib/customer'
+import { leaving } from '@/lib/leave-for'
 import { publicAddress } from '@/lib/status-pages'
 import { submitKeeping } from '@/lib/submit-keeping'
 
@@ -45,7 +46,7 @@ export function CreateStatusPage({
   const [customer, setCustomer] = useState(asked)
   const [slug, setSlug] = useState('')
   const [dirty, setDirty] = useState(false)
-  const [state, action, pending] = useActionState(createPage, START)
+  const [state, action, pending] = useActionState(leaving(createPage), START)
   function show() {
     // The one chosen for the last window is not this one's.
     if (customers) setCustomer(null)

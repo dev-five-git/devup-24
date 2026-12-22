@@ -1,11 +1,11 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { type Customer, withCustomer } from '@/lib/customer'
+import { useMove } from '@/lib/useMove'
 
 /**
  * [감시 대상 추가] and [첫 감시 대상 추가]: a link, or in 전체 보기 the customer first (03-6-2) and
@@ -21,7 +21,7 @@ export function AddForCustomer({
   href: string
   children: string
 }) {
-  const router = useRouter()
+  const move = useMove()
   const [open, setOpen] = useState(false)
   if (!ask)
     return (
@@ -38,7 +38,7 @@ export function AddForCustomer({
         <CustomerPicker
           customers={ask}
           onClose={() => setOpen(false)}
-          onNext={(id) => router.push(withCustomer(href, id))}
+          onNext={(id) => move(withCustomer(href, id))}
         />
       )}
     </>

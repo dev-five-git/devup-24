@@ -28,4 +28,6 @@ export interface MonitorFormState {
    * it was first drawn with when React resets the form after an action (05-6 keeps values).
    */
   version: number
+  /** Saved: the page to open. */
+  to?: string
 }

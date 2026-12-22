@@ -8,6 +8,7 @@ import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { TextField } from '@/components/common/TextField'
+import { leaving } from '@/lib/leave-for'
 
 export interface DeleteMonitorProps {
   id: number
@@ -85,7 +86,13 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         }}
         w="520px"
       >
-        <VStack action={deleteMonitor} as="form" gap="24px">
+        <VStack
+          action={async (data: FormData) => {
+            await leaving(deleteMonitor)(data)
+          }}
+          as="form"
+          gap="24px"
+        >
           <input name="id" type="hidden" value={id} />
           <Flex alignItems="center" gap="8px">
             <Text
