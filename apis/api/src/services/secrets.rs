@@ -16,9 +16,9 @@ use sea_orm::{
 };
 use serde_json::Value;
 
-use crate::models::{monitor, notification_channel};
-use crate::services::headers;
+use crate::models::{admin_user, monitor, notification_channel};
 use crate::services::settings::{self, SMTP_KEY, SmtpSettings};
+use crate::services::{headers, two_factor};
 
 pub const KEY_FILE: &str = "secret.key";
 const KEY_ENV: &str = "DEVUP24_SECRET_KEY";
@@ -31,6 +31,8 @@ pub enum Secret {
     MailPassword,
     Webhook,
     Header,
+    /// What the authenticator app was given (FR-005).
+    TwoFactor,
 }
 
 impl Secret {
@@ -39,6 +41,7 @@ impl Secret {
             Self::MailPassword => b"mail-password",
             Self::Webhook => b"webhook",
             Self::Header => b"header",
+            Self::TwoFactor => b"two-factor",
         }
     }
 }
@@ -233,6 +236,13 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
             settings::put(&txn, SMTP_KEY, &smtp).await?;
         }
     }
+    for u in admin_user::Entity::find().all(&txn).await? {
+        if two_factor::secret_lost(&u) {
+            found
+                .unreadable
+                .push(format!("‘{}’ 계정 2단계 인증", u.username));
+        }
+    }
     txn.commit().await?;
     // SQLite leaves the old text in the file's free space until it is written again.
     if found.sealed > 0 && db.get_database_backend() == DbBackend::Sqlite {
@@ -257,6 +267,7 @@ mod tests {
     #[case::mail_password(Secret::MailPassword)]
     #[case::webhook(Secret::Webhook)]
     #[case::header(Secret::Header)]
+    #[case::two_factor(Secret::TwoFactor)]
     fn what_is_sealed_opens_again_and_shows_nothing(#[case] what: Secret) {
         let sealed = seal(what, "s3cret 비밀");
         assert!(sealed.starts_with(SEALED) && !sealed.contains("s3cret"));

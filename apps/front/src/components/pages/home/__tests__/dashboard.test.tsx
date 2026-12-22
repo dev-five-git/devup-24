@@ -577,11 +577,16 @@ describe('SecretsBanner (03-D3, 03-D3-2)', () => {
   it('leads to every box to fill again, in the window and as rows on a phone', () => {
     const { container } = render(
       <SecretsBanner
-        warning={{ channels: [jandi], mail: true, monitors: [token, key] }}
+        warning={{
+          channels: [jandi],
+          mail: true,
+          monitors: [token, key],
+          twoFactor: true,
+        }}
       />,
     )
     expect(container.textContent).toContain(
-      '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다.',
+      '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
     )
     const press = (text: string) =>
       fireEvent.click(
@@ -612,9 +617,39 @@ describe('SecretsBanner (03-D3, 03-D3-2)', () => {
         2,
       ],
       ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
+      [
+        '/settings/security',
+        '2단계 인증설정 · 보안로그아웃하면 복구 코드로만 들어올 수 있습니다',
+        2,
+      ],
+    ])
+    expect(
+      [...container.querySelectorAll('dialog li a[aria-label]')].map((a) =>
+        a.getAttribute('aria-label'),
+      ),
+    ).toEqual([
+      '고객 문의 폼 API 다시 넣기',
+      '예약 API 다시 넣기',
+      '잔디 운영팀 다시 넣기',
+      '메일 서버 다시 넣기',
+      '2단계 인증 다시 켜기',
     ])
     press('닫기')
     expect(container.querySelector('dialog li')).toBeNull()
+  })
+
+  it('with only 2단계 인증 left, leads straight to it (03-D3-3)', () => {
+    const { container } = render(
+      <SecretsBanner
+        warning={{ channels: [], mail: false, monitors: [], twoFactor: true }}
+      />,
+    )
+    expect(container.textContent).toBe(
+      '2단계 인증 번호를 확인할 수 없습니다열쇠 파일(secret.key)이 바뀌었습니다. 로그아웃하면 복구 코드로만 들어올 수 있으니 지금 껐다가 다시 켜 주세요.보안 설정 열기',
+    )
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(
+      '/settings/security',
+    )
   })
 })
 

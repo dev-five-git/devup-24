@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "login_challenge",
+  "description": "A login whose password was right and whose 2단계 인증 number is next (/login/2fa). Lives five minutes.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "admin_user_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "admin_user",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "token_hash",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "remember",
+      "type": "boolean",
+      "nullable": false,
+      "comment": "로그인 유지 (7일) as it was ticked with the password."
+    },
+    {
+      "name": "expires_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    }
+  ]
+}

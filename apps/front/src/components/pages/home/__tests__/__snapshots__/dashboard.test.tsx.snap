@@ -857,7 +857,7 @@ exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
       <h2 id="getting-started" class="color-0-_dl_title--255 margin-0-0--255 typo-devup24Heading20SemiBold white-space-0-pre--255 word-break-0-keep-all--255">
         아직 감시하는 대상이 없습니다
       </h2>
-      <span class="color-0-_dl_sub--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
+      <span class="color-0-_dl_sub--255 text-align-0-center--255 typo-devup24Body14Regular word-break-0-keep-all--255">
         웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
       </span>
     </div>

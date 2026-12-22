@@ -6,14 +6,15 @@ import type { IconName } from '@/components/common/Icon'
 import { closeDialog } from '@/components/common/leave'
 import { TextLink } from '@/components/common/TextLink'
 
-import { ForgotPasswordDialog } from './ForgotPasswordDialog'
+import { CommandDialog, type CommandDialogProps } from './CommandDialog'
 
-export interface ForgotPasswordProps {
+export interface CommandHelpProps extends Pick<
+  CommandDialogProps,
+  'title' | 'text' | 'doc'
+> {
   label: string
-  /** Reset command without the username, e.g. "devup24 reset-password". */
-  resetCommand: string
-  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
-  shell?: string | null
+  /** The command without the username, e.g. "devup24 reset-password". */
+  command: string
   icon?: IconName
   size?: 'sm' | 'md' | 'touch'
   /** Username to put in the command, or the id of the input to read it from. */
@@ -21,16 +22,16 @@ export interface ForgotPasswordProps {
   usernameInputId?: string
 }
 
-/** Text link that opens SCR-02-6 (비밀번호를 잊었을 때 안내). */
-export function ForgotPassword({
+/** Text link that opens a command to run on the server (CommandDialog). */
+export function CommandHelp({
   label,
-  resetCommand,
-  shell,
+  command,
   icon,
   size,
   username,
   usernameInputId,
-}: ForgotPasswordProps) {
+  ...shown
+}: CommandHelpProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [forUser, setForUser] = useState(username ?? '')
 
@@ -50,11 +51,11 @@ export function ForgotPassword({
       <TextLink icon={icon} onClick={open} size={size}>
         {label}
       </TextLink>
-      <ForgotPasswordDialog
+      <CommandDialog
         ref={dialog}
-        command={`${resetCommand} ${forUser || 'admin'}`}
+        command={`${command} ${forUser || 'admin'}`}
         onClose={close}
-        shell={shell}
+        {...shown}
       />
     </>
   )

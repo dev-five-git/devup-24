@@ -14,10 +14,11 @@ use vespera::axum::extract::State;
 use vespera::axum::{Extension, Json};
 
 use crate::auth::CurrentAdmin;
-use crate::models::admin_session;
+use crate::models::{admin_session, admin_user};
 use crate::routes::api::channels::webhook_lost;
 use crate::services::headers::{self, LostHeaders};
 use crate::services::settings;
+use crate::services::two_factor;
 use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KEY, UpdateCheck};
 
 use crate::engine::check::FAILED;
@@ -50,6 +51,8 @@ pub struct SecretsWarning {
     pub channels: Vec<LostSecret>,
     /// The mail server's password.
     pub mail: bool,
+    /// The asking admin's 2단계 인증: only a recovery code signs in until it is turned off.
+    pub two_factor: bool,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -219,15 +222,21 @@ pub async fn capabilities() -> ApiResult<Capabilities> {
 
 /// SCR-03-8: the two warnings above the dashboard.
 #[vespera::route(get, path = "/warnings", tags = ["system"])]
-pub async fn warnings(State(state): State<AppState>) -> ApiResult<SystemWarnings> {
+pub async fn warnings(
+    State(state): State<AppState>,
+    Extension(admin): Extension<CurrentAdmin>,
+) -> ApiResult<SystemWarnings> {
     Ok(Json(SystemWarnings {
         probe: probe_warning(&state).await?,
         delivery: delivery_warning(&state).await?,
-        secrets: secrets_warning(&state).await?,
+        secrets: secrets_warning(&state, &admin).await?,
     }))
 }
 
-async fn secrets_warning(state: &AppState) -> Result<Option<SecretsWarning>, ApiError> {
+async fn secrets_warning(
+    state: &AppState,
+    admin: &CurrentAdmin,
+) -> Result<Option<SecretsWarning>, ApiError> {
     let customers: HashMap<i32, String> = customer::Entity::find()
         .all(&state.db)
         .await?
@@ -265,11 +274,16 @@ async fn secrets_warning(state: &AppState) -> Result<Option<SecretsWarning>, Api
     let mail = settings::smtp(&state.db)
         .await?
         .is_some_and(|s| s.password_lost);
-    let all_read = monitors.is_empty() && channels.is_empty() && !mail;
+    let two_factor = admin_user::Entity::find_by_id(admin.id)
+        .one(&state.db)
+        .await?
+        .is_some_and(|user| two_factor::secret_lost(&user));
+    let all_read = monitors.is_empty() && channels.is_empty() && !mail && !two_factor;
     Ok((!all_read).then_some(SecretsWarning {
         monitors,
         channels,
         mail,
+        two_factor,
     }))
 }
 

@@ -22,11 +22,11 @@ use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state,
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::system_event::{self, SystemEventKind};
-use crate::models::{admin_session, check_result, incident, notification_log};
+use crate::models::{admin_session, check_result, incident, login_challenge, notification_log};
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::headers;
 use crate::services::settings::{self, RETENTION_KEY, Retention};
-use crate::services::summaries;
+use crate::services::{login_log, summaries};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -315,6 +315,11 @@ pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
         .filter(admin_session::Column::ExpiresAt.lt(now.fixed_offset()))
         .exec(db)
         .await?;
+    login_challenge::Entity::delete_many()
+        .filter(login_challenge::Column::ExpiresAt.lt(now.fixed_offset()))
+        .exec(db)
+        .await?;
+    login_log::prune(db, now).await?;
     Ok(())
 }
 

@@ -9,6 +9,7 @@ import {
   useRef,
 } from 'react'
 
+import type { ConfirmOptions } from './ConfirmDialog'
 import { Icon } from './Icon'
 import { closeDialog } from './leave'
 import { DISCARD, useConfirm } from './useConfirm'
@@ -18,7 +19,8 @@ import { DISCARD, useConfirm } from './useConfirm'
  * press outside close it; when something was typed (`dirty`) it asks once first, because
  * closing loses it (명세 11:17348). With `sheet` it comes up from the bottom under 768, a handle
  * in place of ✕ (07-2-4-M 39:36733). It opens on ✕, or on the field named `focus`; a sheet, on
- * its title: a field would bring up the keyboard over the list.
+ * its title: a field would bring up the keyboard over the list. So does focus="title", for a window
+ * that follows another: Enter pressed once more must not close it (검수 19:03).
  */
 export function Modal({
   open,
@@ -36,11 +38,13 @@ export function Modal({
   title: ReactNode
   titleId: string
   width?: string
-  dirty?: boolean
+  /** With a question of its own when it is not about something typed. */
+  dirty?: boolean | ConfirmOptions
   sheet?: boolean
   focus?: string
   children: ReactNode
 }) {
+  const onTitle = focus === 'title' || (sheet && !focus)
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -48,14 +52,14 @@ export function Modal({
     if (!d) return
     if (open && !d.open) {
       d.showModal()
-      if (focus) d.querySelector<HTMLElement>(`[name="${focus}"]`)?.focus()
-      else if (sheet) heading.current?.focus()
+      if (onTitle) heading.current?.focus()
+      else if (focus) d.querySelector<HTMLElement>(`[name="${focus}"]`)?.focus()
     }
     if (!open && d.open) d.close()
-  }, [open, focus, sheet])
+  }, [open, focus, onTitle])
   const { confirm, dialog: asking } = useConfirm()
   async function requestClose() {
-    if (dirty && !(await confirm(DISCARD))) return
+    if (dirty && !(await confirm(dirty === true ? DISCARD : dirty))) return
     closeDialog(dialog.current, onClose)
   }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
@@ -109,7 +113,7 @@ export function Modal({
               id={titleId}
               m="0"
               outline="none"
-              tabIndex={sheet ? -1 : undefined}
+              tabIndex={onTitle ? -1 : undefined}
               typography="devup24Heading20SemiBold"
               wordBreak="keep-all"
             >

@@ -13,6 +13,8 @@ export interface TextFieldProps extends Omit<
   w?: string
   /** Shown outside the box on its right, like '일' (설정 11:23741). */
   unit?: string
+  /** A code: every letter as typed. The font draws the x of 2x3 as a multiplication sign. */
+  exact?: boolean
 }
 
 /**
@@ -27,6 +29,7 @@ export function TextField({
   id,
   w = '320px',
   unit,
+  exact = false,
   ...props
 }: TextFieldProps) {
   const autoId = useId()
@@ -60,6 +63,7 @@ export function TextField({
         border="none"
         color="$title"
         flex="1"
+        fontVariantLigatures={exact ? 'none' : undefined}
         h="100%"
         id={inputId}
         minW="0"

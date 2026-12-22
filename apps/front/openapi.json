@@ -5,6 +5,56 @@
     "version": "0.1.1"
   },
   "paths": {
+    "/api/auth/events": {
+      "get": {
+        "operationId": "api_auth_events",
+        "tags": [
+          "auth"
+        ],
+        "summary": "로그인 기록 (최근 90일), newest first (SCR-13-2).",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "1 to 500, default 50.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LoginEventItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/login": {
       "post": {
         "operationId": "login",
@@ -28,7 +78,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeResponse"
+                  "$ref": "#/components/schemas/LoginResponse"
                 }
               }
             }
@@ -84,6 +134,187 @@
             }
           },
           "423": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login/two-factor": {
+      "get": {
+        "operationId": "waiting",
+        "tags": [
+          "auth"
+        ],
+        "summary": "Whether /login/2fa still has a login to finish (SCR-02-12, 02-12-3).",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitingLogin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "finish_login",
+        "tags": [
+          "auth"
+        ],
+        "summary": "The second step: the authenticator app's number, or a recovery code in its place.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "abandon_login",
+        "tags": [
+          "auth"
+        ],
+        "summary": "[다른 계정으로 로그인]: this login is thrown away.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "400": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -3280,7 +3511,7 @@
     },
     "/api/setup": {
       "get": {
-        "operationId": "status",
+        "operationId": "api_setup_status",
         "tags": [
           "setup"
         ],
@@ -3912,7 +4143,7 @@
     },
     "/api/stream": {
       "get": {
-        "operationId": "events",
+        "operationId": "api_stream_events",
         "tags": [
           "monitors"
         ],
@@ -4136,6 +4367,370 @@
             }
           },
           "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor": {
+      "get": {
+        "operationId": "api_two_factor_status",
+        "tags": [
+          "two-factor"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/disable": {
+      "post": {
+        "operationId": "disable",
+        "tags": [
+          "two-factor"
+        ],
+        "summary": "끄기 (SCR-13-3-3): the password and the app's number, both. Wrong ones count towards the lock, so a stolen session cannot try numbers without end. A recovery code stands in for the number when no number can be right any more.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnOffInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/enable": {
+      "post": {
+        "operationId": "enable",
+        "tags": [
+          "two-factor"
+        ],
+        "summary": "켜기 1단계 [다음]: on once the app's number is right. Answers with the recovery codes of 2단계 (SCR-13-3-2).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/recovery-codes": {
+      "post": {
+        "operationId": "renew",
+        "tags": [
+          "two-factor"
+        ],
+        "summary": "[복구 코드 새로 받기]: asks for the password again; the old codes stop working at once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/two-factor/setup": {
+      "post": {
+        "operationId": "setup",
+        "tags": [
+          "two-factor"
+        ],
+        "summary": "켜기 1단계 (SCR-13-3): a new secret to put into the app. Nothing is on yet, and asking again makes another one.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TwoFactorSetup"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -5652,6 +6247,73 @@
           "customerId"
         ]
       },
+      "LoginEventItem": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "\"211.45.xx.xx\": the last two parts are never sent."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LoginEventKind"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "내용, e.g. \"비밀번호 틀림 (1/5)\"."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "note",
+          "address",
+          "occurredAt"
+        ]
+      },
+      "LoginEventKind": {
+        "type": "string",
+        "enum": [
+          "success",
+          "failed",
+          "locked",
+          "addressBlocked",
+          "passwordChanged",
+          "twoFactorOn",
+          "twoFactorOff",
+          "recoveryCodesRenewed"
+        ]
+      },
+      "LoginEventsQuery": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "description": "1 to 500, default 50.",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "limit"
+        ]
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -5676,6 +6338,27 @@
         "required": [
           "username",
           "password"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "twoFactor": {
+            "type": "boolean",
+            "description": "The password was right and the number of 2단계 인증 is next: no session yet (/login/2fa)."
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "twoFactor"
         ]
       },
       "LogoFile": {
@@ -6745,6 +7428,19 @@
           "email"
         ]
       },
+      "NumberInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
       "OpenIncident": {
         "type": "object",
         "properties": {
@@ -6891,6 +7587,19 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ]
+      },
+      "PasswordInput": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password"
         ]
       },
       "PauseResult": {
@@ -7279,6 +7988,21 @@
           "message"
         ]
       },
+      "RecoveryCodes": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "description": "Ten codes, sent this once and never again.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "codes"
+        ]
+      },
       "Release": {
         "type": "object",
         "properties": {
@@ -7314,6 +8038,24 @@
           "checkDays"
         ]
       },
+      "SecondStep": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "recovery": {
+            "type": "boolean",
+            "description": "The code is one of the recovery codes (SCR-02-13), not the app's number."
+          }
+        },
+        "required": [
+          "code",
+          "recovery"
+        ]
+      },
       "SecretsWarning": {
         "type": "object",
         "description": "The key file is not the one they were stored with: until they are typed again, or the file is\nput back and the server restarted, these are not checked and do not alert.",
@@ -7335,12 +8077,17 @@
             "items": {
               "$ref": "#/components/schemas/LostSecret"
             }
+          },
+          "twoFactor": {
+            "type": "boolean",
+            "description": "The asking admin's 2단계 인증: only a recovery code signs in until it is turned off."
           }
         },
         "required": [
           "monitors",
           "channels",
-          "mail"
+          "mail",
+          "twoFactor"
         ]
       },
       "SendResult": {
@@ -7529,6 +8276,10 @@
             ],
             "description": "Where those commands are typed when it is not a server terminal: the Windows install\nsays '관리자 권한 명령 프롬프트' (검수 00:16). None reads '서버'."
           },
+          "disableTwoFactorCommand": {
+            "type": "string",
+            "description": "Server command that turns 2단계 인증 off; append the username (SCR-02-14)."
+          },
           "lockedUntil": {
             "type": [
               "string",
@@ -7554,6 +8305,7 @@
           "lockedUntil",
           "setupCodeCommand",
           "resetPasswordCommand",
+          "disableTwoFactorCommand",
           "adminShell"
         ]
       },
@@ -8094,6 +8846,77 @@
           "testedAt"
         ]
       },
+      "TurnOffInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password",
+          "code"
+        ]
+      },
+      "TwoFactorSetup": {
+        "type": "object",
+        "properties": {
+          "qr": {
+            "type": "array",
+            "description": "The QR code row by row, '1' for a dark square.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secret": {
+            "type": "string",
+            "description": "For typing into the app by hand."
+          }
+        },
+        "required": [
+          "secret",
+          "qr"
+        ]
+      },
+      "TwoFactorStatus": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "enabledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "'2026-11-06부터 켜져 있습니다'."
+          },
+          "recoveryCodesLeft": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "Three or fewer: the screen asks to get new ones (SCR-13-2-3).",
+            "minimum": 0
+          },
+          "secretLost": {
+            "type": "boolean",
+            "description": "secret.key is another one, so no number is right: 끄기 asks for a recovery code instead."
+          }
+        },
+        "required": [
+          "enabled",
+          "enabledAt",
+          "recoveryCodesLeft",
+          "secretLost"
+        ]
+      },
       "UpdateSettings": {
         "type": "object",
         "properties": {
@@ -8249,6 +9072,27 @@
           "d30",
           "avgLatency24h"
         ]
+      },
+      "WaitingLogin": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secretLost": {
+            "type": "boolean",
+            "description": "secret.key is another one, so no number is right: only a recovery code finishes the login."
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "secretLost",
+          "expiresAt"
+        ]
       }
     }
   },
@@ -8288,6 +9132,9 @@
     },
     {
       "name": "system"
+    },
+    {
+      "name": "two-factor"
     },
     {
       "name": "uploads"

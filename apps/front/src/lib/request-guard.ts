@@ -5,6 +5,7 @@ import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
 import {
   identifyVisitor,
   proxyHops,
+  SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
   WAIT_SECONDS_HEADER,
@@ -87,10 +88,16 @@ export function guardRequest(
     req.headers['x-forwarded-for'],
     proxyHops(),
   )
-  for (const name of [VISITOR_HEADER, WAIT_SECONDS_HEADER, WAIT_FOR_HEADER])
+  for (const name of [
+    VISITOR_HEADER,
+    SHARED_HEADER,
+    WAIT_SECONDS_HEADER,
+    WAIT_FOR_HEADER,
+  ])
     setHeader(req, name)
   if (!visitor) return false
   setHeader(req, VISITOR_HEADER, visitor.address)
+  if (visitor.shared) setHeader(req, SHARED_HEADER, '1')
 
   const kind = publicPagePath(req.url ?? '/')
   const limiter = visitor.shared ? sharedPages : pages

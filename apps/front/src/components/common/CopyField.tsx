@@ -1,20 +1,10 @@
 'use client'
 
 import { Flex, Text, VStack } from '@devup-ui/react'
-import { useEffect, useRef, useState } from 'react'
 
 import { Button } from './Button'
 import { Icon } from './Icon'
-
-type CopyState = 'default' | 'copied' | 'failed'
-
-/** The copy shortcut of the visitor's device: ⌘+C on Apple devices, Ctrl+C elsewhere. */
-export function copyShortcut(platform: string): string {
-  return /Mac|iPhone|iPad|iPod/i.test(platform) ? '⌘+C' : 'Ctrl+C'
-}
-
-/** How long "복사됨" stays before the button returns to "복사". */
-export const COPIED_MS = 2000
+import { useCopy } from './useCopy'
 
 /**
  * Copy Field (Figma 18:12714): a command with a copy button.
@@ -28,28 +18,7 @@ export function CopyField({
   /** What the field shows when it differs from what is copied (a shortened token). */
   shown?: string
 }) {
-  const [state, setState] = useState<CopyState>('default')
-  const [shortcut, setShortcut] = useState('Ctrl+C')
-  const commandRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (state !== 'copied') return
-    const timer = setTimeout(() => setState('default'), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [state])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(command)
-      setState('copied')
-    } catch {
-      const node = commandRef.current
-      if (node) window.getSelection()?.selectAllChildren(node)
-      setShortcut(copyShortcut(navigator.platform || navigator.userAgent))
-      setState('failed')
-    }
-  }
-
+  const { copy, shortcut, source, state } = useCopy<HTMLElement>(command)
   const failed = state === 'failed'
   const copied = state === 'copied'
   return (
@@ -66,10 +35,12 @@ export function CopyField({
           px="12px"
         >
           <Text
-            ref={commandRef}
+            ref={source}
             as="code"
             color="$title"
             flex="1"
+            // Every letter as it is: the font draws the x of 2x3 as a multiplication sign.
+            fontVariantLigatures="none"
             overflow="hidden"
             textOverflow="ellipsis"
             title={command}

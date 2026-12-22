@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation'
 
 import { serverApi } from '@/lib/api'
-import { forwardSessionCookie } from '@/lib/session'
+import { forwardCookie, SESSION_COOKIE } from '@/lib/session'
 
 import type { SetupState } from './setup-state'
 
@@ -56,6 +56,6 @@ export async function setupAction(
       values,
     }
   }
-  await forwardSessionCookie(result.response)
+  await forwardCookie(result.response, SESSION_COOKIE)
   redirect('/')
 }

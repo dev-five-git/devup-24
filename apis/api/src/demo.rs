@@ -63,6 +63,8 @@ pub async fn start(db: &DatabaseConnection, config: &Config) -> Result<(), ApiEr
         config: config.clone(),
         engine: engine::idle(db.clone()),
         day_counts: Default::default(),
+        address_lock: Default::default(),
+        unknown_names: Default::default(),
     };
     fill(&state, now).await?;
     crate::services::summaries::fill(db).await?;
@@ -929,6 +931,8 @@ mod tests {
             db,
             config,
             day_counts: Default::default(),
+            address_lock: Default::default(),
+            unknown_names: Default::default(),
         }
     }
 

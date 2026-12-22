@@ -6,6 +6,7 @@ import { register } from '../../instrumentation'
 import { LIMIT, SHARED_LIMIT } from '../rate-limit'
 import { guardRequest, guardServer, publicPagePath } from '../request-guard'
 import {
+  SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
   WAIT_SECONDS_HEADER,
@@ -153,11 +154,24 @@ describe('guardRequest', () => {
     expect(writeHead.mock.calls[0][0]).toBe(429)
   })
 
-  it('writes the visitor over a made-up one', () => {
-    const { headers } = ask('/login', '198.51.100.3', {
+  it.each([
+    ['a visitor', '198.51.100.3', {}, '198.51.100.3', undefined],
+    ['nobody told apart', '172.17.0.1', {}, '172.17.0.1', '1'],
+    [
+      'a visitor the proxy names',
+      '172.17.0.1',
+      { 'x-forwarded-for': '198.51.100.9' },
+      '198.51.100.9',
+      undefined,
+    ],
+  ])('writes over a made-up one: %s', (_, peer, sent, visitor, shared) => {
+    const { headers } = ask('/login', peer, {
+      ...sent,
+      [SHARED_HEADER]: 'x',
       [VISITOR_HEADER]: '1.1.1.1',
     })
-    expect(headers[VISITOR_HEADER]).toBe('198.51.100.3')
+    expect(headers[VISITOR_HEADER]).toBe(visitor)
+    expect(headers[SHARED_HEADER]).toBe(shared as string)
   })
 
   it('limits nobody when the connection has no address', () => {

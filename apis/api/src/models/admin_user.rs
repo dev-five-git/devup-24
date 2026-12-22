@@ -19,6 +19,19 @@ pub struct Model {
     #[sea_orm(default_value = "NOW()")]
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: Option<DateTimeWithTimeZone>,
+    /// The base32 secret shared with the authenticator app while 2단계 인증 is on (FR-005), encrypted (services/secrets.rs). Never exposed after 켜기.
+    pub totp_secret: Option<String>,
+    /// The secret 켜기 shows, encrypted too, until a number made from it is typed right.
+    pub totp_pending: Option<String>,
+    pub totp_enabled_at: Option<DateTimeWithTimeZone>,
+    /// The 30 seconds (unix time / 30) of the last number used, so a number works once.
+    pub totp_last_step: Option<i64>,
+    #[sea_orm(has_many)]
+    pub login_challenges: HasMany<super::login_challenge::Entity>,
+    #[sea_orm(has_many)]
+    pub admin_recovery_codes: HasMany<super::admin_recovery_code::Entity>,
+    #[sea_orm(has_many)]
+    pub login_events: HasMany<super::login_event::Entity>,
     #[sea_orm(has_many)]
     pub admin_sessions: HasMany<super::admin_session::Entity>,
 }

@@ -10,3 +10,13 @@ export interface LoginState {
 export const initialLoginState: LoginState = {
   values: { remember: true, username: '' },
 }
+
+/** The second step (/login/2fa): the number, or a recovery code in its place. */
+export interface SecondStepState {
+  error?: LoginError
+  code: string
+  /** Counts answers, so the same mistake twice is told twice. */
+  tries: number
+}
+
+export const initialSecondStep: SecondStepState = { code: '', tries: 0 }

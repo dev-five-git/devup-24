@@ -1,0 +1,161 @@
+import { Box, Text, VStack } from '@devup-ui/react'
+
+import { ListCard } from '@/components/common/ListCard'
+import { TableScroll } from '@/components/common/TableScroll'
+import { dayTime } from '@/lib/format'
+
+import { SecurityBadge, type SecurityTone } from './SecurityBadge'
+
+export type LoginEventKind =
+  | 'success'
+  | 'failed'
+  | 'locked'
+  | 'addressBlocked'
+  | 'passwordChanged'
+  | 'twoFactorOn'
+  | 'twoFactorOff'
+  | 'recoveryCodesRenewed'
+
+export interface LoginEvent {
+  id: number
+  kind: LoginEventKind
+  note?: string | null
+  /** Its last two parts are hidden by the server. */
+  address?: string | null
+  occurredAt: string
+}
+
+const KIND: Record<LoginEventKind, { label: string; tone: SecurityTone }> = {
+  addressBlocked: { label: '접속 막힘', tone: 'warning' },
+  failed: { label: '실패', tone: 'down' },
+  locked: { label: '잠김', tone: 'warning' },
+  passwordChanged: { label: '비밀번호 바꿈', tone: 'plain' },
+  recoveryCodesRenewed: { label: '복구 코드 받음', tone: 'plain' },
+  success: { label: '성공', tone: 'up' },
+  twoFactorOff: { label: '2단계 인증 끔', tone: 'plain' },
+  twoFactorOn: { label: '2단계 인증 켬', tone: 'plain' },
+}
+
+const COLUMNS = [
+  { label: '시각', w: '176px' },
+  { label: '결과', w: '152px' },
+  { label: '접속 주소', w: '172px' },
+  { label: '내용' },
+]
+
+function badge(event: LoginEvent) {
+  const { label, tone } = KIND[event.kind]
+  return <SecurityBadge tone={tone}>{label}</SecurityBadge>
+}
+
+/** 로그인 기록 as a table (SCR-13-2 31:34292), and under 768 a card each (명세 32:26393). */
+export function LoginEvents({
+  events,
+  timezone,
+}: {
+  events: LoginEvent[]
+  timezone: string
+}) {
+  return (
+    <>
+      <Box display={['none', null, 'block']}>
+        <TableScroll>
+          <Box
+            aria-labelledby="login-events-title"
+            as="table"
+            borderCollapse="collapse"
+            minW="640px"
+            tableLayout="fixed"
+            w="100%"
+          >
+            <Box as="thead" bg="$subtle">
+              <Box as="tr" h="36px">
+                {COLUMNS.map((c, i) => (
+                  <Box
+                    key={c.label}
+                    as="th"
+                    p="0"
+                    pl={i === 0 ? '24px' : '0'}
+                    pr={i === COLUMNS.length - 1 ? '24px' : '12px'}
+                    scope="col"
+                    textAlign="left"
+                    w={c.w}
+                  >
+                    <Text
+                      color="$sub"
+                      typography="devup24Caption12SemiBold"
+                      whiteSpace="pre"
+                    >
+                      {c.label}
+                    </Text>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
+            <Box as="tbody">
+              {events.map((e) => (
+                <Box
+                  key={e.id}
+                  as="tr"
+                  borderTop="solid 1px $borderDefault"
+                  h="48px"
+                >
+                  <Box as="td" p="0" pl="24px" pr="12px">
+                    <Text
+                      color="$textDefault"
+                      typography="devup24Body14Regular"
+                      whiteSpace="pre"
+                    >
+                      {dayTime(e.occurredAt, timezone)}
+                    </Text>
+                  </Box>
+                  <Box as="td" p="0" pr="12px">
+                    {badge(e)}
+                  </Box>
+                  <Box as="td" p="0" pr="12px">
+                    <Text
+                      color="$textDefault"
+                      typography="devup24Body14Regular"
+                      whiteSpace="pre"
+                    >
+                      {e.address ?? '-'}
+                    </Text>
+                  </Box>
+                  <Box as="td" p="0" pr="24px" py="8px">
+                    <Text
+                      color="$textDefault"
+                      typography="devup24Body14Regular"
+                      wordBreak="keep-all"
+                    >
+                      {e.note ?? '-'}
+                    </Text>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        </TableScroll>
+      </Box>
+      <VStack
+        aria-labelledby="login-events-title"
+        as="ul"
+        display={['flex', null, 'none']}
+        gap="8px"
+        listStyle="none"
+        m="0"
+        p="0"
+      >
+        {events.map((e) => (
+          <Box key={e.id} as="li">
+            <ListCard
+              badge={badge(e)}
+              note={e.note}
+              sub={e.address ?? undefined}
+              title={dayTime(e.occurredAt, timezone)}
+            />
+          </Box>
+        ))}
+      </VStack>
+    </>
+  )
+}

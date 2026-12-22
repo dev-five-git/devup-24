@@ -20,6 +20,10 @@ use crate::models::{admin_session, admin_user, app_setting};
 use crate::utils::AppState;
 
 pub const SESSION_COOKIE: &str = "devup24_session";
+/// A login that waits for its 2단계 인증 number (/login/2fa).
+pub const CHALLENGE_COOKIE: &str = "devup24_2fa";
+/// 비밀번호를 맞힌 뒤 5분 안에 인증 번호를 넣어야 한다 (FR-005).
+pub const CHALLENGE_MINUTES: i64 = 5;
 /// "로그인 유지 (7일)" (SCR-02).
 pub const REMEMBER_DAYS: i64 = 7;
 /// Without "로그인 유지" the cookie ends with the browser; the server stops it after this.
@@ -133,34 +137,51 @@ pub fn needs_auth(path: &str) -> bool {
 }
 
 pub fn session_token(headers: &HeaderMap) -> Option<String> {
+    cookie_token(headers, SESSION_COOKIE)
+}
+
+/// The 64-character token in the cookie of this name.
+pub fn cookie_token(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
         .get_all(header::COOKIE)
         .iter()
         .filter_map(|v| v.to_str().ok())
         .flat_map(|v| v.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
-        .find(|(k, _)| *k == SESSION_COOKIE)
+        .find(|(k, _)| *k == name)
         .map(|(_, v)| v.to_string())
         .filter(|v| v.len() == 64)
 }
 
-pub fn session_cookie(token: &str, secure: bool, length: SessionLength) -> HeaderValue {
+/// A cookie only this server reads; without `max_age` it ends with the browser.
+fn cookie(name: &str, token: &str, max_age: Option<i64>, secure: bool) -> HeaderValue {
     let secure = if secure { "; Secure" } else { "" };
-    let max_age = length
-        .max_age()
+    let max_age = max_age
         .map(|s| format!("; Max-Age={s}"))
         .unwrap_or_default();
-    let value =
-        format!("{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax{max_age}{secure}");
+    let value = format!("{name}={token}; Path=/; HttpOnly; SameSite=Lax{max_age}{secure}");
     HeaderValue::from_str(&value).expect("cookie is ASCII")
 }
 
+pub fn session_cookie(token: &str, secure: bool, length: SessionLength) -> HeaderValue {
+    cookie(SESSION_COOKIE, token, length.max_age(), secure)
+}
+
 pub fn clear_cookie(secure: bool) -> HeaderValue {
-    let secure = if secure { "; Secure" } else { "" };
-    HeaderValue::from_str(&format!(
-        "{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{secure}"
-    ))
-    .expect("cookie is ASCII")
+    cookie(SESSION_COOKIE, "", Some(0), secure)
+}
+
+pub fn challenge_cookie(token: &str, secure: bool) -> HeaderValue {
+    cookie(
+        CHALLENGE_COOKIE,
+        token,
+        Some(CHALLENGE_MINUTES * 60),
+        secure,
+    )
+}
+
+pub fn clear_challenge_cookie(secure: bool) -> HeaderValue {
+    cookie(CHALLENGE_COOKIE, "", Some(0), secure)
 }
 
 /// Creates a session row and returns the raw token for the cookie.

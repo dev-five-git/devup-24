@@ -19,6 +19,13 @@ export interface SecretsWarning {
   channels: LostSecret[]
   /** The mail server's password. */
   mail: boolean
+  /** 2단계 인증 of whoever is asking: only a recovery code signs in (03-D3-3). */
+  twoFactor: boolean
+}
+
+/** Nothing else is lost: the banner is about 2단계 인증 (03-D3-3 61:58051). */
+export function onlyTwoFactor(w: SecretsWarning): boolean {
+  return w.twoFactor && !w.mail && !w.monitors.length && !w.channels.length
 }
 
 const AUTH = { basic: '비밀번호', bearer: '토큰', unknown: '인증 값' }
@@ -58,6 +65,7 @@ export function secretsLine(w: SecretsWarning): string {
     '열쇠 파일(secret.key)이 바뀌었습니다.',
     w.monitors.length && `감시 ${w.monitors.length}개의 확인이 멈췄습니다.`,
     to && `${to} 알림을 보낼 수 없습니다.`,
+    w.twoFactor && '2단계 인증 번호도 확인할 수 없습니다.',
   ]
     .filter(Boolean)
     .join(' ')

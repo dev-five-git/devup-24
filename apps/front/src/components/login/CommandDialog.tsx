@@ -7,28 +7,33 @@ import { Icon } from '@/components/common/Icon'
 import { escapeDialog } from '@/components/common/leave'
 import { TextLink } from '@/components/common/TextLink'
 
-export const RESET_PASSWORD_DOC =
-  'https://github.com/dev-five-git/devup-24#비밀번호-다시-정하기'
-
-export interface ForgotPasswordDialogProps {
+export interface CommandDialogProps {
+  title: string
+  /** What the command does. */
+  text: string
   command: string
-  /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
-  shell?: string | null
+  /** The part of the install guide about it. */
+  doc?: { href: string; label: string }
   ref: Ref<HTMLDialogElement>
   onClose: () => void
 }
 
-/** SCR-02-6 비밀번호를 잊었을 때 안내 (Figma 11:1226), a native modal dialog. */
-export function ForgotPasswordDialog({
+/**
+ * A command to run on the server, in a native modal dialog: 비밀번호를 잊었나요? (SCR-02-6, Figma
+ * 11:1226) and 복구 코드도 없나요? (SCR-02-14, 31:65391).
+ */
+export function CommandDialog({
+  title,
+  text,
   command,
-  shell,
+  doc,
   ref,
   onClose,
-}: ForgotPasswordDialogProps) {
+}: CommandDialogProps) {
   return (
     <Box
       ref={ref}
-      aria-labelledby="forgot-title"
+      aria-labelledby="command-title"
       as="dialog"
       bg="$surface"
       border="none"
@@ -50,14 +55,14 @@ export function ForgotPasswordDialog({
             as="h2"
             color="$title"
             flex="1"
-            id="forgot-title"
+            id="command-title"
             m="0"
             overflowWrap="break-word"
             textWrap="pretty"
             typography="devup24Heading20SemiBold"
             wordBreak="keep-all"
           >
-            비밀번호를 잊었나요?
+            {title}
           </Text>
           <Center
             _active={{ bg: '$pressed' }}
@@ -87,22 +92,24 @@ export function ForgotPasswordDialog({
             typography="devup24Body14Regular"
             wordBreak="keep-all"
           >
-            {`${shell ?? '서버'}에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의 로그인은 모두 끊깁니다.`}
+            {text}
           </Text>
           <CopyField command={command} />
-          <Flex>
-            <TextLink
-              external
-              href={RESET_PASSWORD_DOC}
-              icon="arrow-up-right"
-              size="md"
-            >
-              설치 문서: 비밀번호 다시 정하기
-            </TextLink>
-          </Flex>
+          {doc && (
+            <Flex>
+              <TextLink
+                external
+                href={doc.href}
+                icon="arrow-up-right"
+                size="md"
+              >
+                {doc.label}
+              </TextLink>
+            </Flex>
+          )}
         </VStack>
         <Flex alignItems="center" justifyContent="flex-end">
-          <Button onClick={onClose} variant="secondary">
+          <Button onClick={onClose} variant={doc ? 'secondary' : 'primary'}>
             닫기
           </Button>
         </Flex>
