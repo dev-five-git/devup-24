@@ -1,34 +1,36 @@
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it, test } from 'bun:test'
 
 import { createLimiter, LIMIT, tooManyRequests, WINDOW_MS } from '../rate-limit'
 
 describe('createLimiter', () => {
-  it('allows 60 a minute for a key and says how long to wait after that', () => {
+  // The first 61 requests came at 1,000 ms.
+  test.each([
+    ['one more in the same moment', 'a', 1000, 60],
+    ['half a minute later', 'a', 31_000, 30],
+    ['another key', 'b', 31_000, 0],
+    ['a minute after the first', 'a', 1000 + WINDOW_MS, 0],
+  ])('60 a minute for a key: %s', (_name, key, now, wait) => {
     const limiter = createLimiter()
-    for (let i = 0; i < LIMIT; i++) expect(limiter.hit('a', 1000)).toBe(0)
-    expect(limiter.hit('a', 1000)).toBe(60)
-    expect(limiter.hit('a', 31_000)).toBe(30)
-    expect(limiter.hit('b', 31_000)).toBe(0)
-    expect(limiter.hit('a', 1000 + WINDOW_MS)).toBe(0)
+    const first = Array.from({ length: LIMIT }, () => limiter.hit('a', 1000))
+    expect(first).toEqual(Array(LIMIT).fill(0))
+    limiter.hit('a', 1000)
+    expect(limiter.hit(key, now)).toBe(wait)
   })
 
   it('counts from now when no time is given', () => {
     expect(createLimiter(0).hit('a')).toBe(60)
   })
 
-  it('drops ended keys first, then the oldest, when it is full', () => {
-    const ended = createLimiter(1, 2)
-    ended.hit('old', 0)
-    ended.hit('live', 50_000)
-    ended.hit('new', WINDOW_MS)
-    expect(ended.hit('live', WINDOW_MS)).toBe(50)
-
-    const full = createLimiter(1, 2)
-    full.hit('first', 0)
-    full.hit('second', 1)
-    full.hit('third', 2)
-    expect(full.hit('second', 3)).toBe(60)
-    expect(full.hit('first', 4)).toBe(0)
+  // One request a key and room for two keys: a third key came. Asked again, a key that was
+  // kept has used its one request; a key that was dropped starts over.
+  test.each([
+    ['an ended key goes before a live one', [0, 50_000, WINDOW_MS], 1, 50],
+    ['the oldest goes when all are live', [0, 1, 2], 0, 0],
+    ['the newer stays when all are live', [0, 1, 2], 1, 60],
+  ])('full: %s', (_name, times, key, wait) => {
+    const limiter = createLimiter(1, 2)
+    for (const [i, at] of times.entries()) limiter.hit(String(i), at)
+    expect(limiter.hit(String(key), times[2])).toBe(wait)
   })
 })
 

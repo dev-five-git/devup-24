@@ -66,6 +66,11 @@ last_of_61() {
 }
 code=$(last_of_61 '/api/public/status/none?n=%d' -H 'X-Forwarded-For: 203.0.113.9')
 [ "$code" = 429 ] || fail "61st status request: $code"
+page=$(curl -s -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.9' "$base/status/none")
+case "$page" in
+  *'다시 열 수 있습니다'*429) ;;
+  *) fail "status page past the limit: $(echo "$page" | tail -c 300)" ;;
+esac
 code=$(last_of_61 '/api/public/status/none?n=%d')
 [ "$code" = 404 ] || fail "61st status request without X-Forwarded-For: $code"
 code=$(last_of_61 '/api/push/%064d')

@@ -37,6 +37,7 @@ export const iconNames = [
   'github-logo',
   'globe-simple',
   'heartbeat',
+  'hourglass-medium',
   'info-fill',
   'info',
   'key',
