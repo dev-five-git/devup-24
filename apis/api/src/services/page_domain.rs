@@ -220,6 +220,14 @@ async fn ask(domain: &str) -> Answer {
 
 /// One look at the domain from this server. `external`: the 외부 접속 주소, if there is one.
 pub async fn look(domain: &str, external: Option<&str>) -> Look {
+    // The 체험판 asks nobody: every domain opens.
+    if cfg!(feature = "demo") {
+        return Look {
+            answer: Answer::Own,
+            records: None,
+            leads_here: true,
+        };
+    }
     let wanted = external.and_then(wanted);
     let its_ips = async {
         match &wanted {
