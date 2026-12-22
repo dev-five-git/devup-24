@@ -146,6 +146,58 @@ describe('/status-pages (SCR-08)', () => {
     ).toBe('공지 올리기')
   })
 
+  it.each([
+    [
+      '08-7: connected, its own domain',
+      { domain: 'status.devfive.kr', domainState: 'connected' },
+      ['데브파이브 서비스 상태', 'status.devfive.kr'],
+      'https://status.devfive.kr',
+    ],
+    [
+      '08-7: not opening, the first address and why',
+      { domain: 'status.devfive.kr', domainState: 'needsSetup' },
+      [
+        '데브파이브 서비스 상태',
+        'monitor.devfive.kr/status/devfive자체 도메인 설정이 필요합니다',
+      ],
+      'https://monitor.devfive.kr/status/devfive',
+    ],
+    [
+      'being looked at, the first address alone',
+      { domain: 'status.devfive.kr', domainState: 'checking' },
+      ['데브파이브 서비스 상태', 'monitor.devfive.kr/status/devfive'],
+      'https://monitor.devfive.kr/status/devfive',
+    ],
+    [
+      '08-7: 비공개 beside the name',
+      { isPrivate: true },
+      ['데브파이브 서비스 상태비공개', 'monitor.devfive.kr/status/devfive'],
+      'https://monitor.devfive.kr/status/devfive',
+    ],
+  ])('%s', async (_, over, cells, href) => {
+    serve({
+      ...api,
+      '/api/status-pages': [{ ...api['/api/status-pages'][0], ...over }],
+    })
+    const container = await page()
+    expect(
+      [...container.querySelectorAll('tbody td')]
+        .slice(0, 2)
+        .map((td) => td.textContent),
+    ).toEqual(cells)
+    // The card of the phone says and opens the same.
+    const card = container.querySelector('ul[aria-label="상태 페이지"] li')
+    for (const words of cells
+      .join('')
+      .split(/(?=monitor|status\.|자체|비공개)/))
+      expect(card?.textContent).toContain(words)
+    expect(
+      [...container.querySelectorAll('a[target=_blank][aria-label]')]
+        .filter((a) => a.getAttribute('aria-label')?.endsWith('새 탭에서 열기'))
+        .map((a) => a.getAttribute('href')),
+    ).toEqual([href, href])
+  })
+
   it('has an empty state and a failure block', async () => {
     serve({ ...api, '/api/status-pages': [] })
     expect((await page()).textContent).toContain('아직 상태 페이지가 없습니다')

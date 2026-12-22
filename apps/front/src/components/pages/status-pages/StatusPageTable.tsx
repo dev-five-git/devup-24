@@ -9,11 +9,13 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
 import { type Customer, nameOf } from '@/lib/customer'
+import type { DomainState } from '@/lib/domain-text'
 import type { PageState } from '@/lib/page-state'
 import { publicAddress } from '@/lib/status-pages'
 
 import { CreateStatusPage } from './CreateStatusPage'
 import { PageStateBadge } from './PageStateBadge'
+import { PrivateBadge } from './PrivateBadge'
 
 export interface StatusPageRow {
   id: number
@@ -22,6 +24,10 @@ export interface StatusPageRow {
   slug: string
   overall: PageState
   monitorCount: number
+  isPrivate: boolean
+  /** 자체 도메인. */
+  domain?: string | null
+  domainState?: DomainState | null
 }
 
 const COLUMNS: { label: string; w?: string }[] = [
@@ -30,6 +36,22 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '지금 상태', w: '120px' },
   { label: '서비스', w: '72px' },
 ]
+
+/** Its 자체 도메인 once connected, else the first address (08-7 72:62643). */
+function placeOf(page: StatusPageRow, origin: string) {
+  return page.domain && page.domainState === 'connected'
+    ? { address: page.domain, href: `https://${page.domain}` }
+    : {
+        address: publicAddress(origin, page.slug),
+        href: `${origin}/status/${page.slug}`,
+      }
+}
+
+/** No alert goes out when a domain stops opening, so the list says it. */
+const wrongOf = (page: StatusPageRow) =>
+  page.domainState === 'needsSetup'
+    ? '자체 도메인 설정이 필요합니다'
+    : undefined
 
 /**
  * 상태 페이지 목록 (SCR-08 11:17361): the address opens the public page in a new tab; [편집]
@@ -111,7 +133,8 @@ export function StatusPageTable({
               </Box>
               <Box as="tbody">
                 {pages.map((p) => {
-                  const address = publicAddress(origin, p.slug)
+                  const { address, href } = placeOf(p, origin)
+                  const wrong = wrongOf(p)
                   return (
                     <Box
                       key={p.id}
@@ -120,15 +143,18 @@ export function StatusPageTable({
                       h="60px"
                     >
                       <Box as="td" p="0" pl="24px">
-                        <Text
-                          color="$title"
-                          overflow="hidden"
-                          textOverflow="ellipsis"
-                          typography="devup24Body14SemiBold"
-                          whiteSpace="nowrap"
-                        >
-                          {p.title}
-                        </Text>
+                        <Flex alignItems="center" gap="8px">
+                          <Text
+                            color="$title"
+                            overflow="hidden"
+                            textOverflow="ellipsis"
+                            typography="devup24Body14SemiBold"
+                            whiteSpace="nowrap"
+                          >
+                            {p.title}
+                          </Text>
+                          {p.isPrivate && <PrivateBadge />}
+                        </Flex>
                         <Owner name={ownerOf(p)} />
                       </Box>
                       <Box as="td" p="0" pl="12px">
@@ -144,7 +170,7 @@ export function StatusPageTable({
                           borderRadius="4px"
                           color="$link"
                           gap="6px"
-                          href={`${origin}/status/${p.slug}`}
+                          href={href}
                           minW="0"
                           rel="noreferrer"
                           target="_blank"
@@ -167,6 +193,16 @@ export function StatusPageTable({
                           </Text>
                           <Icon bg="$link" name="arrow-up-right" size="16px" />
                         </Flex>
+                        {wrong && (
+                          <Text
+                            color="$statusDownFg"
+                            mt="2px"
+                            typography="devup24Caption12Medium"
+                            whiteSpace="nowrap"
+                          >
+                            {wrong}
+                          </Text>
+                        )}
                       </Box>
                       <Box as="td" p="0" pl="12px">
                         <PageStateBadge state={p.overall} />
@@ -275,53 +311,58 @@ export function StatusPageTable({
           m="0"
           p="0"
         >
-          {pages.map((p) => (
-            <Box key={p.id} as="li">
-              <ListCard
-                badge={<PageStateBadge state={p.overall} />}
-                facts={[['서비스', `${p.monitorCount}개`]]}
-                menu={
-                  <ActionSheet
-                    actions={[
-                      {
-                        href: `/status-pages/${p.id}`,
-                        icon: 'pencil-simple',
-                        label: '편집',
-                      },
-                      {
-                        href: `/status-pages/${p.id}/notices/new`,
-                        icon: 'broadcast',
-                        label: '공지 올리기',
-                      },
-                    ]}
-                    label={p.title}
-                  />
-                }
-                owner={ownerOf(p)}
-                sub={
-                  // The public page in a new tab, as the table's 주소.
-                  <Box
-                    _focusVisible={{
-                      outline: '2px solid $ring',
-                      outlineOffset: '2px',
-                    }}
-                    aria-label={`${publicAddress(origin, p.slug)} 새 탭에서 열기`}
-                    as="a"
-                    borderRadius="4px"
-                    color="$link"
-                    href={`${origin}/status/${p.slug}`}
-                    rel="noreferrer"
-                    target="_blank"
-                    textDecoration="none"
-                  >
-                    {publicAddress(origin, p.slug)}
-                  </Box>
-                }
-                subEnd
-                title={p.title}
-              />
-            </Box>
-          ))}
+          {pages.map((p) => {
+            const { address, href } = placeOf(p, origin)
+            return (
+              <Box key={p.id} as="li">
+                <ListCard
+                  badge={<PageStateBadge state={p.overall} />}
+                  facts={[['서비스', `${p.monitorCount}개`]]}
+                  mark={p.isPrivate && <PrivateBadge />}
+                  menu={
+                    <ActionSheet
+                      actions={[
+                        {
+                          href: `/status-pages/${p.id}`,
+                          icon: 'pencil-simple',
+                          label: '편집',
+                        },
+                        {
+                          href: `/status-pages/${p.id}/notices/new`,
+                          icon: 'broadcast',
+                          label: '공지 올리기',
+                        },
+                      ]}
+                      label={p.title}
+                    />
+                  }
+                  owner={ownerOf(p)}
+                  sub={
+                    // The public page in a new tab, as the table's 주소.
+                    <Box
+                      _focusVisible={{
+                        outline: '2px solid $ring',
+                        outlineOffset: '2px',
+                      }}
+                      aria-label={`${address} 새 탭에서 열기`}
+                      as="a"
+                      borderRadius="4px"
+                      color="$link"
+                      href={href}
+                      rel="noreferrer"
+                      target="_blank"
+                      textDecoration="none"
+                    >
+                      {address}
+                    </Box>
+                  }
+                  subEnd
+                  title={p.title}
+                  wrong={wrongOf(p)}
+                />
+              </Box>
+            )
+          })}
         </VStack>
       )}
     </>

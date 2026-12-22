@@ -118,6 +118,7 @@ export function CustomerSheet({
             current={current}
             customers={customers}
             onDone={done}
+            steady
           />
         </VStack>
       </Box>
