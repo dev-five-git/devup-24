@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import type { ConfirmOptions } from '@/components/common/ConfirmDialog'
 import { withoutBase } from '@/lib/base-path'
@@ -16,13 +16,18 @@ export const LEAVE: ConfirmOptions = {
 /**
  * Asks before leaving with unsaved changes: closing or reloading the tab gets the browser's
  * own question (beforeunload allows no other), a link inside the app gets ours and is
- * followed only on 떠나기.
+ * followed only on 떠나기. So are Back and Forward (검수 19:50), stopped before they happen: by
+ * popstate the router has already drawn the other page. A browser without the Navigation API,
+ * or one that lets no page stop them, goes as before.
  */
 export function useLeaveGuard(
   dirty: boolean,
   ask: (options: ConfirmOptions) => Promise<boolean>,
   go: (href: string) => void,
 ) {
+  // Kept over renders: each one may put the listeners up anew.
+  const asking = useRef(false)
+  const leaving = useRef(false)
   useEffect(() => {
     if (!dirty) return
     function unload(event: BeforeUnloadEvent) {
@@ -38,10 +43,30 @@ export function useLeaveGuard(
         if (yes) go(href)
       })
     }
+    function traverse(event: NavigateEvent) {
+      const { key, sameDocument } = event.destination
+      // To another document the browser asks (beforeunload).
+      if (event.navigationType !== 'traverse' || !sameDocument) return
+      if (!event.cancelable) return
+      if (leaving.current) {
+        leaving.current = false
+        return
+      }
+      event.preventDefault()
+      if (asking.current) return
+      asking.current = true
+      void ask(LEAVE).then((yes) => {
+        asking.current = false
+        leaving.current = yes
+        if (yes) window.navigation.traverseTo(key)
+      })
+    }
     window.addEventListener('beforeunload', unload)
+    window.navigation?.addEventListener('navigate', traverse)
     document.addEventListener('click', click, true)
     return () => {
       window.removeEventListener('beforeunload', unload)
+      window.navigation?.removeEventListener('navigate', traverse)
       document.removeEventListener('click', click, true)
     }
   }, [dirty, ask, go])
