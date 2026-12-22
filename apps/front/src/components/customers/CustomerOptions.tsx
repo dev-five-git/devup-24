@@ -1,0 +1,109 @@
+'use client'
+
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState, useTransition } from 'react'
+
+import { chooseCustomer } from '@/actions/customers'
+import { Icon } from '@/components/common/Icon'
+import { type Customer, findCustomers } from '@/lib/customer'
+
+import { CustomerOption } from './CustomerOption'
+import { CustomerSearch } from './CustomerSearch'
+import { CustomerState } from './CustomerState'
+import { NoCustomer } from './NoCustomer'
+
+/** 고객이 8곳을 넘으면 맨 위에 찾기 칸을 둡니다 (명세 30:18821). */
+const SEARCH_OVER = 8
+
+/**
+ * 고객 바꾸기 (03-5 31:44039): each customer with its monitors and 지금 상태, 전체 보기 and
+ * [고객 관리]. Only the customers scroll. A lone customer has no 전체 보기: it is the same list.
+ */
+export function CustomerOptions({
+  customers,
+  current,
+  onDone,
+}: {
+  customers: Customer[]
+  /** null: 전체 보기. */
+  current: Customer | null
+  /** Closes what holds the list. */
+  onDone: () => void
+}) {
+  const pathname = usePathname()
+  const [words, setWords] = useState('')
+  const [, start] = useTransition()
+  const shown = findCustomers(customers, words)
+  function pick(id: number | null) {
+    onDone()
+    if (id !== (current?.id ?? null)) start(() => chooseCustomer(id, pathname))
+  }
+  return (
+    <VStack maxH="100%" minH="0">
+      {customers.length > SEARCH_OVER && (
+        <Box flexShrink="0" pb="8px">
+          <CustomerSearch onSearch={setWords} words={words} />
+        </Box>
+      )}
+      <VStack
+        aria-label="고객"
+        as="ul"
+        flex="0 1 auto"
+        listStyle="none"
+        m="0"
+        minH="0"
+        overflowY="auto"
+        p="0"
+      >
+        {customers.length > 0 && shown.length === 0 && (
+          <li>
+            <NoCustomer words={words} />
+          </li>
+        )}
+        {shown.map((c) => (
+          <li key={c.id}>
+            <CustomerOption
+              badge={c.monitorCount > 0 && <CustomerState down={c.downCount} />}
+              current={c.id === current?.id}
+              icon="buildings"
+              note={`감시 ${c.monitorCount}개`}
+              onPick={() => pick(c.id)}
+              title={c.name}
+            />
+          </li>
+        ))}
+      </VStack>
+      <Box bg="$borderDefault" flexShrink="0" h="1px" />
+      {customers.length > 1 && (
+        <CustomerOption
+          current={current === null}
+          icon="squares-four"
+          note={`모든 고객 · 감시 ${customers.reduce((n, c) => n + c.monitorCount, 0)}개`}
+          onPick={() => pick(null)}
+          title="전체 보기"
+        />
+      )}
+      <Flex
+        _active={{ bg: '$pressed' }}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
+        _hover={{ bg: '$subtle' }}
+        alignItems="center"
+        as={Link}
+        borderRadius="8px"
+        flexShrink="0"
+        gap="4px"
+        h={['44px', null, '40px']}
+        props={{ href: '/customers', onClick: onDone }}
+        px="12px"
+        textDecoration="none"
+      >
+        <Text color="$link" typography="devup24Body14SemiBold">
+          고객 관리
+        </Text>
+        <Icon bg="$link" name="caret-right" size="16px" />
+      </Flex>
+    </VStack>
+  )
+}

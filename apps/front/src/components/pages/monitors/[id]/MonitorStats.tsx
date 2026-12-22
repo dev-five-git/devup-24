@@ -49,12 +49,13 @@ export function MonitorStats({
           ? 'soon'
           : 'fine'
   return (
-    // One height a row: cards stretch to the tallest (명세 11:11604). Three a row at 768~1279
-    // (명세 37:30813), all of them in one from 1280: five of 170 fit beside the sidebar there.
+    // One height a row: cards stretch to the tallest (명세 11:11604). At 768~1279 five cards are
+    // three a row and four are two (명세 37:30813), so none is left alone; all of them in one from
+    // 1280, where five of 170 fit beside the sidebar.
     <Grid
       gap="16px"
       gridTemplateColumns={[
-        'repeat(3, minmax(0, 1fr))',
+        cert ? 'repeat(3, minmax(0, 1fr))' : 'repeat(2, minmax(0, 1fr))',
         null,
         null,
         null,

@@ -9,7 +9,9 @@ import { ListCard } from '@/components/common/ListCard'
 import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { Owner } from '@/components/customers/Owner'
 import { type Channel, CHANNEL_LABEL, lastSent } from '@/lib/channels'
+import { type Customer, nameOf } from '@/lib/customer'
 
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '이름' },
@@ -25,6 +27,7 @@ const COLUMNS: { label: string; w?: string }[] = [
  */
 export function ChannelTable({
   channels,
+  customers,
   timezone,
   now,
   testing,
@@ -35,6 +38,8 @@ export function ChannelTable({
   onAdd,
 }: {
   channels: Channel[]
+  /** 전체 보기: whose each one is, under its name and on its card (07-2-4-M). */
+  customers: Customer[] | null
   timezone: string
   now: Date
   /** The channel whose test is on its way. */
@@ -56,6 +61,8 @@ export function ChannelTable({
         </Text>
         <Text
           color="$sub"
+          textAlign="center"
+          textWrap="balance"
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
@@ -170,16 +177,21 @@ export function ChannelTable({
                             size="16px"
                           />
                         </Center>
-                        <Text
-                          color="$title"
-                          overflow="hidden"
-                          textOverflow="ellipsis"
-                          title={c.name}
-                          typography="devup24Body14SemiBold"
-                          whiteSpace="nowrap"
-                        >
-                          {c.name}
-                        </Text>
+                        <VStack flex="1" gap="2px" minW="0">
+                          <Text
+                            color="$title"
+                            overflow="hidden"
+                            textOverflow="ellipsis"
+                            title={c.name}
+                            typography="devup24Body14SemiBold"
+                            whiteSpace="nowrap"
+                          >
+                            {c.name}
+                          </Text>
+                          {customers && (
+                            <Owner name={nameOf(customers, c.customerId)} />
+                          )}
+                        </VStack>
                       </Flex>
                     </Box>
                     <Box as="td" p="0" pl="12px">
@@ -390,7 +402,10 @@ export function ChannelTable({
                       label={c.name}
                     />
                   }
-                  sub={CHANNEL_LABEL[c.kind]}
+                  sub={[
+                    CHANNEL_LABEL[c.kind],
+                    ...(customers ? [nameOf(customers, c.customerId)] : []),
+                  ].join(' · ')}
                   title={c.name}
                 />
               </Box>

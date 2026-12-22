@@ -127,6 +127,30 @@ describe('/incidents (SCR-06)', () => {
     ])
   })
 
+  it('tells two of one name apart in 전체 보기', async () => {
+    const customer = (id: number, name: string) => ({
+      downCount: 0,
+      id,
+      monitorCount: 1,
+      name,
+      statusPageCount: 0,
+    })
+    serve({
+      ...api,
+      '/api/customers': [customer(1, '가나다 복지관'), customer(2, '라마바')],
+      '/api/monitors': [
+        { customerId: 1, id: 1, name: '홈페이지' },
+        { customerId: 2, id: 2, name: '홈페이지' },
+      ],
+    })
+    const options = (await page()).querySelectorAll('[name=monitor] option')
+    expect([...options].map((o) => o.textContent)).toEqual([
+      '감시 대상: 전체',
+      '감시 대상: 홈페이지 · 가나다 복지관',
+      '감시 대상: 홈페이지 · 라마바',
+    ])
+  })
+
   it('asks from local midnight for 오늘, by monitor and state', async () => {
     serve({ ...api, '/api/incidents': [] })
     const container = await page({

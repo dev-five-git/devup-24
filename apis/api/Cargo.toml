@@ -30,8 +30,12 @@ getrandom = "0.4"
 garde = { version = "0.23", features = ["derive"] }
 tokio-stream = { version = "0.1", features = ["sync"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "pool", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
+chrono-tz = "0.10.4"
 
 
 [target.'cfg(windows)'.dependencies]
 # Run as a Windows service (src/service.rs); mullvad/windows-service-rs, MIT OR Apache-2.0.
 windows-service = "0.8"
+
+[dev-dependencies]
+rstest = "0.29.1"

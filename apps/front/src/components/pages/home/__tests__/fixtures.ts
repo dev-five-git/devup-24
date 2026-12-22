@@ -12,6 +12,7 @@ export const failing = Array.from({ length: 30 }, (_, i) => ({
 
 export const monitors: MonitorRow[] = [
   {
+    customerId: 1,
     id: 1,
     kind: 'json',
     lastLatencyMs: null,
@@ -23,6 +24,7 @@ export const monitors: MonitorRow[] = [
     uptime24h: 97.5,
   },
   {
+    customerId: 1,
     id: 2,
     kind: 'http',
     lastLatencyMs: 182,
@@ -34,6 +36,7 @@ export const monitors: MonitorRow[] = [
     uptime24h: 100,
   },
   {
+    customerId: 1,
     id: 3,
     kind: 'heartbeat',
     lastLatencyMs: null,
@@ -45,6 +48,7 @@ export const monitors: MonitorRow[] = [
     uptime24h: null,
   },
   {
+    customerId: 1,
     id: 4,
     kind: 'ping',
     lastLatencyMs: 12,
@@ -62,6 +66,7 @@ export const events: EventRow[] = [
     id: 11,
     kind: 'down',
     message: '응답 없음 (30초 안에 응답하지 않음)',
+    monitorId: 1,
     monitorName: 'Golden5 API',
     occurredAt: at(8),
   },
@@ -69,6 +74,7 @@ export const events: EventRow[] = [
     id: 12,
     kind: 'certExpiring',
     message: null,
+    monitorId: 2,
     monitorName: 'Braillify Studio',
     occurredAt: '2026-11-05T09:30:00Z',
   },
@@ -76,6 +82,7 @@ export const events: EventRow[] = [
     id: 13,
     kind: 'up',
     message: '정상으로 돌아왔습니다',
+    monitorId: 3,
     monitorName: '사내 NAS',
     occurredAt: at(240),
   },
@@ -85,6 +92,7 @@ export const events: EventRow[] = [
 export const moreKinds: MonitorRow[] = [
   {
     dnsRecordType: null,
+    customerId: 1,
     id: 5,
     kind: 'port',
     lastLatencyMs: 21,
@@ -98,6 +106,7 @@ export const moreKinds: MonitorRow[] = [
   },
   {
     dnsRecordType: 'a',
+    customerId: 1,
     id: 6,
     kind: 'dns',
     lastLatencyMs: 0,
@@ -109,6 +118,7 @@ export const moreKinds: MonitorRow[] = [
     uptime24h: 100,
   },
   {
+    customerId: 1,
     id: 7,
     kind: 'heartbeat',
     lastLatencyMs: null,

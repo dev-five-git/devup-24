@@ -10,6 +10,8 @@ pub struct Model {
     #[sea_orm(unique)]
     pub name: String,
     pub description: Option<String>,
+    /// IANA time zone its screens show (FR-044). null uses the install's.
+    pub timezone: Option<String>,
     #[sea_orm(default_value = false)]
     pub is_default: bool,
     #[sea_orm(default_value = "NOW()")]

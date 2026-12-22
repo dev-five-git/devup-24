@@ -14,6 +14,7 @@ import { revalidatePath } from 'next/cache'
 const get = mock()
 const post = mock()
 const put = mock()
+const replace = mock()
 const redirect = mock((url: string) => {
   throw new Error(`redirect:${url}`)
 })
@@ -28,7 +29,11 @@ mock.module('next/navigation', () => ({
   },
   redirect,
   usePathname: () => '/monitors/new',
-  useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
+  useRouter: () => ({
+    push: () => undefined,
+    refresh: () => undefined,
+    replace,
+  }),
 }))
 
 const { monitorAction } = await import('@/actions/monitor-form')
@@ -250,6 +255,11 @@ describe('/monitors/new', () => {
     '/api/settings': { timezone: 'Asia/Seoul' },
   }
 
+  const two = [
+    { id: 3, monitorCount: 2, name: '기본' },
+    { id: 5, monitorCount: 0, name: '가나다 복지관' },
+  ]
+
   it('asks what to watch first (SCR-05)', async () => {
     serve(api)
     const { container } = render(
@@ -343,8 +353,58 @@ describe('/monitors/new', () => {
     ).toEqual(['배치', '운영', '웹'])
   })
 
-  it('falls back when the API has nothing', async () => {
-    serve({})
+  it.each([
+    ['no customer', {}, '/monitors/new'],
+    ['one that is gone', { customer: '9' }, '/monitors/new'],
+    [
+      'no customer but a kind',
+      { customer: '9', kind: 'dns' },
+      '/monitors/new?kind=dns',
+    ],
+  ])('asks whose it is in 전체 보기: %s', async (_, query, href) => {
+    serve({ ...api, '/api/customers': two })
+    const { container } = render(
+      await NewMonitorPage({ searchParams: Promise.resolve(query) }),
+    )
+    const five = container.querySelector('input[value="5"]') as HTMLElement
+    expect(container.textContent).toContain('어느 고객에 추가할까요?')
+    expect(container.querySelector('input[name=name]')).toBeNull()
+    fireEvent.click(five)
+    fireEvent.submit(five.closest('form') as HTMLFormElement)
+    expect(replace).toHaveBeenCalledWith(
+      `${href}${href.includes('?') ? '&' : '?'}customer=5`,
+    )
+  })
+
+  it('names the customer picked in 전체 보기 and shows only its own (05-C1, 05-C2)', async () => {
+    serve({ ...api, '/api/customers': two })
+    const open = async (query: Record<string, string>) =>
+      render(await NewMonitorPage({ searchParams: Promise.resolve(query) }))
+        .container
+    const named = '가나다 복지관알림 채널과 태그는 이 고객 것만 나옵니다.'
+    const kinds = await open({ customer: '5' })
+    expect(kinds.textContent).toContain(named)
+    // [다음] takes the customer on to the form's address.
+    expect(
+      kinds.querySelector<HTMLInputElement>('input[name=customer]')?.value,
+    ).toBe('5')
+    const form = await open({ customer: '5', kind: 'http' })
+    expect(form.textContent).toContain(named)
+    expect(
+      form.querySelector<HTMLInputElement>('input[name=customerId]')?.value,
+    ).toBe('5')
+    expect(
+      form.querySelector('a[href="/monitors/new?change=http&customer=5"]'),
+    ).not.toBeNull()
+    const asked = new Map(get.mock.calls.map(([path, o]) => [path, o?.query]))
+    expect({
+      channels: asked.get('/api/channels'),
+      tags: asked.get('/api/monitors'),
+    }).toEqual({ channels: { customerId: 5 }, tags: { customerId: 5 } })
+  })
+
+  it('falls back when the API has nothing but the customer', async () => {
+    serve({ '/api/customers': [{ id: 1 }] })
     const { container } = render(
       await NewMonitorPage({ searchParams: Promise.resolve({ kind: 'ping' }) }),
     )

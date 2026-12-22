@@ -14,10 +14,13 @@ import { KindCard } from './KindCard'
 export function KindPicker({
   picked = 'http',
   off = [],
+  customerId,
 }: {
   picked?: MonitorKind
   /** Kinds this server cannot run (Ping without an ICMP socket, 명세 11:13604). */
   off?: MonitorKind[]
+  /** 전체 보기: the customer goes on to the form's address. */
+  customerId?: number
 }) {
   const checks = KINDS.filter((k) => k.kind !== 'heartbeat')
   const job = KINDS.filter((k) => k.kind === 'heartbeat')
@@ -28,6 +31,7 @@ export function KindPicker({
       maxW="880px"
       props={{ action: '/monitors/new' }}
     >
+      {customerId && <input name="customer" type="hidden" value={customerId} />}
       <VStack
         as="fieldset"
         bg="$surface"

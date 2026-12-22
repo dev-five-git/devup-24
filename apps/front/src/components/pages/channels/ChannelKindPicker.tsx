@@ -1,6 +1,7 @@
 'use client'
 
 import { Center, Flex, Text, VStack } from '@devup-ui/react'
+import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/common/Icon'
 import { Modal } from '@/components/common/Modal'
@@ -32,10 +33,13 @@ export function ChannelKindPicker({
   open,
   onClose,
   onPick,
+  whose,
 }: {
   open: boolean
   onClose: () => void
   onPick: (kind: ChannelKind) => void
+  /** 전체 보기: the chosen customer on top (07-2-3 39:39101). */
+  whose: ReactNode
 }) {
   return (
     <Modal
@@ -45,6 +49,7 @@ export function ChannelKindPicker({
       titleId="channel-kind-title"
     >
       <VStack gap="16px">
+        {whose}
         {GROUPS.map((g) => (
           <VStack key={g.title} gap="8px">
             <Text color="$sub" typography="devup24Caption12SemiBold">

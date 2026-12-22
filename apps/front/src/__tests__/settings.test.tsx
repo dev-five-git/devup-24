@@ -39,7 +39,17 @@ const SMTP = {
 }
 function serve(settings: unknown, me: unknown = { username: 'admin' }) {
   get.mockImplementation(async (path: string) => ({
-    data: path === '/api/auth/me' ? me : settings,
+    data: {
+      '/api/auth/me': me,
+      '/api/settings': settings,
+      '/api/system/update': settings && {
+        available: false,
+        checkedAt: null,
+        enabled: true,
+        error: null,
+        latest: null,
+      },
+    }[path],
   }))
 }
 const text = (el: Element | null | undefined) =>
@@ -87,7 +97,12 @@ describe('/settings 설정', () => {
     expect(text(document.querySelector('h1'))).toBe('설정')
     expect(
       [...document.querySelectorAll('main h3')].map((h) => h.textContent),
-    ).toEqual(['메일 서버 (SMTP)', '기록 보관 기간'])
+    ).toEqual([
+      '외부 접속 주소',
+      '메일 서버 (SMTP)',
+      '기록 보관 기간',
+      '새 버전 확인',
+    ])
     const main = text(document.querySelector('main'))
     expect(main).toContain(
       '메일 알림을 보낼 때 씁니다. 모든 메일 채널이 이 서버 하나를 함께 씁니다.',

@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ChannelsScreen } from '@/components/pages/channels/ChannelsScreen'
 import { loadChannels } from '@/lib/channels'
+import type { NewThing } from '@/lib/customer'
 
 export const metadata: Metadata = { title: '알림 채널' }
 
@@ -11,17 +12,24 @@ export const metadata: Metadata = { title: '알림 채널' }
 export default async function ChannelsPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ new?: string }>
+  searchParams?: Promise<NewThing>
 } = {}) {
   const query = (await searchParams) ?? {}
-  const data = await loadChannels()
+  const data = await loadChannels(query.customer)
   return (
     <>
       <AdminHeader live={false} title="알림 채널" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
+        px={['16px', null, '32px']}
+      >
         <ChannelsScreen
           channels={data.channels}
-          customerId={data.customerId}
+          customer={data.customer}
+          customers={data.customers}
           now={data.now.toISOString()}
           preview={data.preview}
           smtp={data.smtp}

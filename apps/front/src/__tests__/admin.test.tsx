@@ -11,9 +11,10 @@ import {
 import { render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/pages/home/__tests__/fixtures'
+import { eventTime } from '@/lib/timezone'
 
 import { version } from '../../package.json'
-import { stableIds } from '../../test-preload'
+import { cookieJar, stableIds } from '../../test-preload'
 
 const get = mock()
 const redirect = mock((url: string) => {
@@ -148,9 +149,12 @@ describe('loadDashboard', () => {
     serve({})
     const data = await loadDashboard()
     expect(data).toEqual({
+      addressNotice: false,
       counts: { down: 0, paused: 0, pending: 0, total: 0, up: 0 },
+      customers: [],
       events: [],
       monitors: [],
+      owners: new Map(),
       servedAt: NOW,
       timezone: 'Asia/Seoul',
       update: { current: '', latest: null, show: false },
@@ -163,9 +167,23 @@ describe('loadDashboard', () => {
   })
 })
 
+const customer = (
+  id: number,
+  name: string,
+  timezone: string | null = null,
+) => ({
+  downCount: 0,
+  id,
+  monitorCount: 2,
+  name,
+  statusPageCount: 0,
+  timezone,
+})
+
 describe('DashboardPage', () => {
   const api = {
     '/api/auth/me': { username: 'admin' },
+    '/api/customers': [customer(1, '기본')],
     '/api/events': events,
     '/api/monitors': monitors,
     '/api/monitors/counts': counts,
@@ -180,6 +198,87 @@ describe('DashboardPage', () => {
       4 + events.length,
     )
     expect(stableIds(container)).toMatchSnapshot()
+  })
+
+  it.each([
+    [
+      '전체 보기 (03-6)',
+      undefined,
+      {},
+      '고객',
+      ['기본', '가나다 복지관'],
+      'BUTTON',
+      '14:10',
+    ],
+    [
+      'one of several',
+      '2',
+      { customerId: 2 },
+      '태그',
+      ['외부 API', '운영웹'],
+      'A',
+      '05:10',
+    ],
+  ])('%s', async (_, chosen, query, column, cells, add, time) => {
+    serve({
+      ...api,
+      '/api/customers': [
+        customer(1, '기본'),
+        customer(2, '가나다 복지관', 'Europe/London'),
+      ],
+      '/api/monitors': [monitors[0], { ...monitors[1], customerId: 2 }],
+    })
+    cookieJar.get.mockReturnValue(chosen && { value: chosen })
+    const { container } = render(await DashboardPage({}))
+    const data = await loadDashboard()
+    cookieJar.get.mockReset()
+    const asked = new Map(get.mock.calls.map(([path, o]) => [path, o?.query]))
+    expect({
+      counts: asked.get('/api/monitors/counts'),
+      events: asked.get('/api/events'),
+      monitors: asked.get('/api/monitors'),
+    }).toEqual({
+      counts: query,
+      events: { ...query, limit: 10 },
+      monitors: query,
+    })
+    const table = container.querySelector('table') as HTMLElement
+    expect([...table.querySelectorAll('th')].at(-1)?.textContent).toBe(column)
+    expect(
+      [...table.querySelectorAll('tbody tr')].map(
+        (r) => r.querySelector('td:last-child')?.textContent,
+      ),
+    ).toEqual(cells)
+    const adding = [...container.querySelectorAll('a, button')].find(
+      (b) => b.textContent === '감시 대상 추가',
+    )
+    expect(adding?.tagName).toBe(add)
+    // The customer's own time zone, else the install's (FR-044).
+    expect(eventTime(NOW.toISOString(), data.timezone, NOW)).toBe(time)
+    // The phone's cards say whose each one is only in 전체 보기.
+    expect(
+      container.querySelector('ul a')?.textContent?.includes('기본 · '),
+    ).toBe(column === '고객')
+  })
+
+  it.each([
+    ['empty', true],
+    ['closed, or an address is saved', false],
+  ])('외부 접속 주소 띠 (03-D2): %s', async (_, externalUrlNotice) => {
+    serve({
+      ...api,
+      '/api/settings': { externalUrlNotice, timezone: 'Asia/Seoul' },
+    })
+    const { container } = render(await DashboardPage({}))
+    expect(
+      container.textContent?.includes(
+        '외부 접속 주소가 비어 있습니다알림에 ‘상세 보기’ 링크가 들어가지 않습니다. 주소를 넣으면 메일·Slack·잔디 알림에서 바로 열 수 있습니다.설정으로 가기',
+      ),
+    ).toBe(externalUrlNotice)
+    expect(
+      container.querySelector('[aria-label="외부 접속 주소 안내 닫기"]') !==
+        null,
+    ).toBe(externalUrlNotice)
   })
 
   it('shows the getting started guide before any monitor exists (SCR-03-2)', async () => {

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { FlashToast } from '@/components/common/FlashToast'
+import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { CheckHistory } from '@/components/pages/monitors/[id]/CheckHistory'
@@ -54,7 +55,9 @@ export default async function MonitorPage({
   const waiting = !m.lastCheckedAt
   const job = m.kind === 'heartbeat'
   const pushUrl =
-    job && m.heartbeatPath ? (await requestOrigin()) + m.heartbeatPath : null
+    job && m.heartbeatPath
+      ? (data.externalUrl ?? (await requestOrigin())) + m.heartbeatPath
+      : null
   return (
     <>
       <AdminHeader
@@ -77,7 +80,14 @@ export default async function MonitorPage({
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
+        {data.whose?.other && (
+          <ChosenCustomer
+            name={data.whose.name}
+            note="지금 고른 고객과 다른 고객의 감시 대상입니다."
+          />
+        )}
         <MonitorHeading
+          customer={data.whose?.other ? undefined : data.whose?.name}
           impact={data.impact}
           monitor={{ ...m, lastSignalAt: m.lastSignal?.at ?? null }}
           now={data.now}

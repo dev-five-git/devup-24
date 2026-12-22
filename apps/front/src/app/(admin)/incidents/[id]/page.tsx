@@ -33,7 +33,13 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
   return (
     <>
       <AdminHeader live={false} title="장애 상세" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
+        px={['16px', null, '32px']}
+      >
         <IncidentHeading
           incident={incident}
           notice={notice}

@@ -32,7 +32,13 @@ export default async function NewNoticePage({
         title="상태 페이지 편집"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
+        px={['16px', null, '32px']}
+      >
         <VStack gap="8px">
           <Flex alignItems="center" h="32px">
             <TextLink

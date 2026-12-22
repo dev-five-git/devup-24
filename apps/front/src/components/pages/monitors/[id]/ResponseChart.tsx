@@ -12,6 +12,7 @@ import {
   soFar,
 } from '@/lib/format'
 import { uptimeLabel } from '@/lib/labels'
+import { latencyLabel } from '@/lib/rowText'
 import { zonedParts } from '@/lib/timezone'
 
 import { type ChartBand, LineChart, type LinePoint } from './LineChart'
@@ -49,7 +50,7 @@ export function rawPoints(
     const ok = p.okRatio >= 1
     return {
       detail: ok
-        ? `성공 · ${p.latencyMs ?? 0}ms`
+        ? `성공 · ${latencyLabel(p.latencyMs ?? 0)}`
         : `실패 · ${p.summary ?? '접속 실패'}`,
       ok,
       title: checkTime(p.at, timezone, now),

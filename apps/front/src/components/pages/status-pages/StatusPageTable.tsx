@@ -7,6 +7,8 @@ import { ListCard } from '@/components/common/ListCard'
 import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { Owner } from '@/components/customers/Owner'
+import { type Customer, nameOf } from '@/lib/customer'
 import { type PageState, publicAddress } from '@/lib/status-pages'
 
 import { CreateStatusPage } from './CreateStatusPage'
@@ -14,6 +16,7 @@ import { PageStateBadge } from './PageStateBadge'
 
 export interface StatusPageRow {
   id: number
+  customerId: number
   title: string
   slug: string
   overall: PageState
@@ -34,12 +37,17 @@ const COLUMNS: { label: string; w?: string }[] = [
 export function StatusPageTable({
   pages,
   origin,
-  customerId,
+  customer,
+  customers,
 }: {
   pages: StatusPageRow[]
   origin: string
-  customerId: number
+  customer: Customer | null
+  /** 전체 보기: whose each page is, under its title. */
+  customers: Customer[] | null
 }) {
+  const ownerOf = (p: StatusPageRow) =>
+    customers ? nameOf(customers, p.customerId) : undefined
   const empty = pages.length === 0
   return (
     <>
@@ -120,6 +128,7 @@ export function StatusPageTable({
                         >
                           {p.title}
                         </Text>
+                        <Owner name={ownerOf(p)} />
                       </Box>
                       <Box as="td" p="0" pl="12px">
                         <Flex
@@ -245,7 +254,11 @@ export function StatusPageTable({
                   보세요.
                 </Text>
               </VStack>
-              <CreateStatusPage customerId={customerId} origin={origin} />
+              <CreateStatusPage
+                customer={customer}
+                customers={customers}
+                origin={origin}
+              />
             </VStack>
           </Box>
         )}
@@ -283,6 +296,7 @@ export function StatusPageTable({
                     label={p.title}
                   />
                 }
+                owner={ownerOf(p)}
                 sub={
                   // The public page in a new tab, as the table's 주소.
                   <Box

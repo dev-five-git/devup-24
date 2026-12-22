@@ -6,6 +6,8 @@ import { AutoSubmit } from '@/components/common/AutoSubmit'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { Select } from '@/components/common/Select'
+import { AddForCustomer } from '@/components/pages/home/AddForCustomer'
+import type { Customer } from '@/lib/customer'
 import { isFiltering, type MonitorFilter, withoutSearch } from '@/lib/filter'
 import { STATUS_FILTERS } from '@/lib/labels'
 
@@ -18,9 +20,12 @@ import { STATUS_FILTERS } from '@/lib/labels'
 export function MonitorToolbar({
   filter,
   tags,
+  customers,
 }: {
   filter: MonitorFilter
   tags: string[]
+  /** 전체 보기: [감시 대상 추가] asks which customer first. */
+  customers: Customer[] | null
 }) {
   return (
     // 1024~1279 and 768~1023 (명세 32:26393): the search box gives way first (320 down to 200),
@@ -122,9 +127,9 @@ export function MonitorToolbar({
         </Button>
       )}
       <Box ml="auto">
-        <Button href="/monitors/new" icon="plus">
+        <AddForCustomer ask={customers} href="/monitors/new">
           감시 대상 추가
-        </Button>
+        </AddForCustomer>
       </Box>
     </Flex>
   )

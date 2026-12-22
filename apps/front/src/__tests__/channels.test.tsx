@@ -828,6 +828,82 @@ describe('channel actions', () => {
   })
 })
 
+describe('전체 보기 (07-2-3, 07-2-4-M)', () => {
+  const two = [
+    { id: 2, monitorCount: 7, name: '기본' },
+    { id: 5, monitorCount: 0, name: '가나다 복지관' },
+  ]
+  const every = {
+    ...api,
+    '/api/channels': [
+      { ...slack, customerId: 2 },
+      { ...mail, customerId: 5 },
+    ],
+    '/api/customers': two,
+  }
+  const address = spyOn(window.history, 'replaceState')
+  const open = async (query: { new?: string; customer?: string } = {}) => {
+    serve(every)
+    return render(await ChannelsPage({ searchParams: Promise.resolve(query) }))
+      .container
+  }
+  const press = (el: HTMLElement) =>
+    act(async () => {
+      fireEvent.click(el)
+    })
+
+  it('asks whose the new channel is, then names it on every window', async () => {
+    const container = await open()
+    expect(
+      [...container.querySelectorAll('li')].map((li) =>
+        li.textContent?.includes('Slack · 기본'),
+      ),
+    ).toEqual([true, false])
+    await press(button(container, '알림 채널 추가'))
+    expect(dialog().textContent).toContain('어느 고객에 추가할까요?')
+    await press(
+      dialog().querySelector('input[type=radio][value="5"]') as HTMLElement,
+    )
+    await press(button(dialog(), '다음'))
+    expect(address.mock.lastCall?.[2]).toBe('/channels?new=1&customer=5')
+    const named = '가나다 복지관이 고객의 알림 채널로 추가합니다.'
+    expect(dialog().textContent).toContain('어디로 알림을 받을까요?')
+    expect(dialog().textContent).toContain(named)
+    await press(
+      [...dialog().querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('잔디'),
+      ) as HTMLElement,
+    )
+    expect(dialog().textContent).toContain(named)
+    expect(
+      dialog().querySelector<HTMLInputElement>('[name=customerId]')?.value,
+    ).toBe('5')
+    await press(button(dialog(), '취소'))
+    expect(address.mock.lastCall?.[2]).toBe('/channels')
+    // The next one asks again.
+    await press(button(container, '알림 채널 추가'))
+    expect(dialog().textContent).toContain('어느 고객에 추가할까요?')
+  })
+
+  it.each([
+    ['a customer', '5', '어디로 알림을 받을까요?'],
+    ['none', undefined, '어느 고객에 추가할까요?'],
+    ['one that is gone', '9', '어느 고객에 추가할까요?'],
+  ])('/channels?new=1 with %s', async (_, customer, title) => {
+    await open({ customer, new: '1' })
+    expect(dialog().querySelector('h2')?.textContent).toBe(title)
+  })
+
+  it('keeps a saved channel with its customer', async () => {
+    const container = await open()
+    await press(button(container, '운영팀 메일 수정'))
+    expect(
+      dialog().querySelector<HTMLInputElement>('[name=customerId]')?.value,
+    ).toBe('5')
+    expect(dialog().textContent).not.toContain('이 고객의 알림 채널로')
+  })
+})
+
 describe('[알림 채널 새로 만들기 ↗] from 05', () => {
   it('opens 종류 고르기 at once on /channels?new=1', async () => {
     serve(api)
@@ -836,9 +912,9 @@ describe('[알림 채널 새로 만들기 ↗] from 05', () => {
   })
 
   it('opens a new tab with ↗ and loads the list again on coming back', () => {
-    const { container, unmount } = render(<NewChannelLink />)
+    const { container, unmount } = render(<NewChannelLink customerId={2} />)
     const link = container.querySelector('a') as HTMLAnchorElement
-    expect(link.getAttribute('href')).toBe('/channels?new=1')
+    expect(link.getAttribute('href')).toBe('/channels?new=1&customer=2')
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.querySelector('[style*="arrow-up-right"]')).not.toBeNull()
     // Coming back without having gone does nothing.

@@ -6,6 +6,7 @@ import { ListCard } from '@/components/common/ListCard'
 import { ResultMark } from '@/components/common/ResultMark'
 import { duration } from '@/lib/format'
 import { MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
+import { latencyLabel } from '@/lib/rowText'
 import { eventTime } from '@/lib/timezone'
 
 import type { HistoryData } from './CheckHistory'
@@ -33,7 +34,7 @@ export function mobileDetail(
 ): string {
   if (!job)
     return item.ok && item.latencyMs !== null
-      ? `${item.latencyMs}ms`
+      ? latencyLabel(item.latencyMs)
       : item.text
   if (item.ok && item.text === '-')
     return item.durationSeconds == null

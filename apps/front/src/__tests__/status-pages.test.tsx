@@ -35,6 +35,10 @@ const { default: StatusPagesPage } =
 const { createPage } = await import('@/actions/status-pages')
 const { slugError } = await import('@/lib/status-pages')
 
+const two = [
+  { id: 2, monitorCount: 7, name: '기본' },
+  { id: 5, monitorCount: 0, name: '가나다 복지관' },
+]
 const api = {
   '/api/auth/me': { username: 'admin' },
   '/api/customers': [{ id: 2 }],
@@ -149,6 +153,47 @@ describe('/status-pages (SCR-08)', () => {
     expect((await page()).querySelector('[role=alert]')?.textContent).toContain(
       '상태 페이지를 불러오지 못했습니다',
     )
+  })
+
+  it('asks whose the page is in 전체 보기, then names it (08-1-3)', async () => {
+    const address = spyOn(window.history, 'replaceState')
+    const button = (root: ParentNode, name: string) =>
+      [...root.querySelectorAll('button')].find(
+        (b) => b.textContent === name,
+      ) as HTMLElement
+    serve({ ...api, '/api/customers': two })
+    const container = await page()
+    fireEvent.click(button(container, '상태 페이지 만들기'))
+    expect(dialog().textContent).toContain('어느 고객에 추가할까요?')
+    fireEvent.click(
+      dialog().querySelector('input[type=radio][value="5"]') as HTMLElement,
+    )
+    fireEvent.click(button(dialog(), '다음'))
+    expect(address.mock.lastCall?.[2]).toBe('/status-pages?new=1&customer=5')
+    expect(dialog().textContent).toContain(
+      '가나다 복지관이 고객의 상태 페이지로 만듭니다.',
+    )
+    expect(
+      dialog().querySelector<HTMLInputElement>('[name=customerId]')?.value,
+    ).toBe('5')
+    await act(async () => {
+      fireEvent.click(button(dialog(), '취소'))
+    })
+    expect(address.mock.lastCall?.[2]).toBe('/status-pages')
+    address.mockRestore()
+  })
+
+  it.each([
+    ['a customer', '5', '상태 페이지 만들기'],
+    ['one that is gone', '9', '어느 고객에 추가할까요?'],
+  ])('/status-pages?new=1 with %s', async (_, customer, title) => {
+    serve({ ...api, '/api/customers': two })
+    render(
+      await StatusPagesPage({
+        searchParams: Promise.resolve({ customer, new: '1' }),
+      }),
+    )
+    expect(dialog().querySelector('h2')?.textContent).toBe(title)
   })
 
   it('makes a page and opens its editor (08-1)', async () => {

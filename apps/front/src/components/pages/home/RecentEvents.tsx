@@ -3,12 +3,15 @@ import { Box, Flex, Text } from '@devup-ui/react'
 import { Icon } from '@/components/common/Icon'
 import { TableScroll } from '@/components/common/TableScroll'
 import { TextLink } from '@/components/common/TextLink'
+import { Owner } from '@/components/customers/Owner'
 import { EVENT, type EventKind } from '@/lib/labels'
 import { eventTime } from '@/lib/timezone'
 
 export interface EventRow {
   id: number
   kind: EventKind
+  /** null: the monitoring server itself. */
+  monitorId: number | null
   monitorName: string
   message: string | null
   occurredAt: string
@@ -16,6 +19,8 @@ export interface EventRow {
 
 export interface RecentEventsProps {
   events: EventRow[]
+  /** 전체 보기: whose each monitor is. */
+  owners: Map<number, string> | null
   timezone: string
   now: Date
 }
@@ -28,7 +33,12 @@ const COLUMNS: { label: string; w?: string }[] = [
 ]
 
 /** 최근 이벤트 (Figma 4:2698). */
-export function RecentEvents({ events, timezone, now }: RecentEventsProps) {
+export function RecentEvents({
+  events,
+  owners,
+  timezone,
+  now,
+}: RecentEventsProps) {
   return (
     <Box
       aria-labelledby="recent-events"
@@ -93,7 +103,7 @@ export function RecentEvents({ events, timezone, now }: RecentEventsProps) {
                 key={e.id}
                 as="tr"
                 borderTop="solid 1px $borderDefault"
-                h="44px"
+                h={owners ? '56px' : '44px'}
               >
                 <Box as="td" p="0" pl="20px">
                   <Text
@@ -131,6 +141,7 @@ export function RecentEvents({ events, timezone, now }: RecentEventsProps) {
                   >
                     {e.monitorName}
                   </Text>
+                  <Owner name={owners?.get(e.monitorId ?? 0)} />
                 </Box>
                 <Box as="td" p="0" pr="20px">
                   <Text

@@ -2,11 +2,15 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { Owner } from '@/components/customers/Owner'
+
 export interface ListCardProps {
   /** 1줄: the name (or the time, in a record). */
   title: ReactNode
   /** 1줄 right: the state badge. */
   badge?: ReactNode
+  /** 전체 보기: whose it is, on a line of its own under the name. */
+  owner?: string
   /** 2줄: kind · address, or the time. */
   sub?: ReactNode
   /** An address: cut at its start ('…/status/devfive'), the end being what tells them apart. */
@@ -32,6 +36,7 @@ export interface ListCardProps {
 export function ListCard({
   title,
   badge,
+  owner,
   sub,
   subEnd = false,
   facts,
@@ -66,6 +71,7 @@ export function ListCard({
             </Flex>
           )}
         </Flex>
+        <Owner name={owner} />
         {sub && (
           <Text
             color="$sub"

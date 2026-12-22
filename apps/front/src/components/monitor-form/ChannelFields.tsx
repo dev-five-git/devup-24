@@ -19,10 +19,13 @@ export interface ChannelChoice {
 export function ChannelFields({
   channels,
   checked,
+  customerId,
   editing = false,
 }: {
+  /** The customer's own (FR-003). */
   channels: ChannelChoice[]
   checked: string[]
+  customerId: number
   editing?: boolean
 }) {
   const description = editing
@@ -50,7 +53,7 @@ export function ChannelFields({
         ))}
       </VStack>
       <Flex>
-        <NewChannelLink />
+        <NewChannelLink customerId={customerId} />
       </Flex>
     </FormCard>
   )

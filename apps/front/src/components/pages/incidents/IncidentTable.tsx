@@ -6,12 +6,14 @@ import { IncidentBadge } from '@/components/common/IncidentBadge'
 import { ListCard } from '@/components/common/ListCard'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { Owner } from '@/components/customers/Owner'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
 
 import { NoIncidents } from './NoIncidents'
 
 export interface IncidentListRow {
   id: number
+  monitorId: number
   monitorName: string
   startedAt: string
   resolvedAt?: string | null
@@ -37,10 +39,13 @@ const COLUMNS: { label: string; w?: string }[] = [
  */
 export function IncidentTable({
   incidents,
+  owners,
   timezone,
   now,
 }: {
   incidents: IncidentListRow[]
+  /** 전체 보기: whose each monitor is (49:49641). */
+  owners: Map<number, string> | null
   timezone: string
   now: Date
 }) {
@@ -103,7 +108,7 @@ export function IncidentTable({
                       as="tr"
                       bg={open ? '$statusDownBg' : undefined}
                       borderTop="solid 1px $borderDefault"
-                      h="52px"
+                      h={owners ? '56px' : '52px'}
                       pos="relative"
                       selectors={{
                         // Pressed; the red row of an ongoing outage stays red (명세 44:44576).
@@ -151,6 +156,7 @@ export function IncidentTable({
                         >
                           {i.monitorName}
                         </Text>
+                        <Owner name={owners?.get(i.monitorId)} />
                       </Box>
                       <Box as="td" p="0" pl="12px">
                         <Text
@@ -254,6 +260,7 @@ export function IncidentTable({
                     ['첫 실패 이유', i.cause ?? '접속 실패'],
                   ]}
                   href={`/incidents/${i.id}`}
+                  owner={owners?.get(i.monitorId)}
                   // An ongoing one says when it began, as the 장애 띠 does (00:28부터).
                   sub={
                     i.resolvedAt

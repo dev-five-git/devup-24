@@ -7,8 +7,11 @@ import { SkipLink } from '@/components/common/SkipLink'
 import { AdminDrawer } from '@/components/layout/AdminDrawer'
 import { PAGE_TITLE_ID } from '@/components/layout/AdminHeader'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
+import { CurrentCustomer } from '@/components/layout/CurrentCustomer'
 import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
+import { ofCustomer, scopeName } from '@/lib/customer'
+import { loadScope } from '@/lib/customer-data'
 import { PRIVATE_SCREEN } from '@/lib/metadata'
 
 export const metadata: Metadata = PRIVATE_SCREEN
@@ -27,22 +30,37 @@ export default async function AdminLayout({
     const setup = await api.get('/api/setup')
     redirect(setup.data?.needsSetup ? '/setup' : '/login')
   }
+  const scope = await loadScope()
   const [open, settings, update] = await Promise.all([
-    api.get('/api/incidents', { query: { state: 'open' } }),
+    api.get('/api/incidents', {
+      query: { ...ofCustomer(scope.current), state: 'open' },
+    }),
     api.get('/api/settings'),
     api.get('/api/system/update'),
   ])
   const openIncidents = open.data?.length ?? 0
   const newVersion = update.data?.available ?? false
   return (
-    <LiveStatus timezone={settings.data?.timezone ?? 'Asia/Seoul'}>
+    <LiveStatus
+      timezone={
+        scope.current?.timezone ?? settings.data?.timezone ?? 'Asia/Seoul'
+      }
+    >
       {/* First Tab on every admin screen: past the sidebar to the page title. */}
       <SkipLink target={PAGE_TITLE_ID} />
       <Flex bg="$canvas" minH="100dvh">
-        <AdminSidebar newVersion={newVersion} openIncidents={openIncidents} />
-        <AdminDrawer newVersion={newVersion} openIncidents={openIncidents} />
+        <AdminSidebar
+          newVersion={newVersion}
+          openIncidents={openIncidents}
+          scope={scope}
+        />
+        <AdminDrawer
+          newVersion={newVersion}
+          openIncidents={openIncidents}
+          scope={scope}
+        />
         <VStack flex="1" minW="0">
-          {children}
+          <CurrentCustomer name={scopeName(scope)}>{children}</CurrentCustomer>
         </VStack>
       </Flex>
     </LiveStatus>

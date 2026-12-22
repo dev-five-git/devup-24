@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 
 import { bulkAction } from '@/actions/bulk'
+import type { Customer } from '@/lib/customer'
 import {
   allTags,
   filterMonitors,
@@ -37,9 +38,12 @@ export function DashboardList({
   filter: initial,
   now,
   timezone,
+  customers,
 }: {
   monitors: MonitorRow[]
   filter: MonitorFilter
+  /** 전체 보기 (03-6); null: one customer's list. */
+  customers: Customer[] | null
   now: Date
   timezone: string
 }) {
@@ -47,9 +51,14 @@ export function DashboardList({
   const filter = isFiltering(asked) ? asked : initial
   return (
     <>
-      <MonitorToolbar filter={filter} tags={allTags(monitors)} />
+      <MonitorToolbar
+        customers={customers}
+        filter={filter}
+        tags={allTags(monitors)}
+      />
       <SelectionScope action={bulkAction}>
         <MonitorTable
+          customers={customers}
           now={now}
           rows={filterMonitors(monitors, filter)}
           timezone={timezone}

@@ -291,7 +291,7 @@ describe('isFiltering and withoutSearch', () => {
 describe('MonitorTable', () => {
   it('renders the SCR-03 rows as a table', () => {
     const { container } = render(
-      <MonitorTable now={NOW} rows={monitors} timezone={TZ} />,
+      <MonitorTable customers={null} now={NOW} rows={monitors} timezone={TZ} />,
     )
     expect(container.querySelectorAll('tbody tr')).toHaveLength(4)
     expect(
@@ -328,7 +328,12 @@ describe('MonitorTable', () => {
 
   it('writes port, DNS and batch rows like the design', () => {
     const { container } = render(
-      <MonitorTable now={NOW} rows={moreKinds} timezone={TZ} />,
+      <MonitorTable
+        customers={null}
+        now={NOW}
+        rows={moreKinds}
+        timezone={TZ}
+      />,
     )
     const firstCells = [
       ...container.querySelectorAll('tbody tr td:nth-child(2)'),
@@ -344,7 +349,7 @@ describe('MonitorTable', () => {
 
   it('says nothing matched inside the table (SCR-03-4)', () => {
     const { container } = render(
-      <MonitorTable now={NOW} rows={[]} timezone={TZ} />,
+      <MonitorTable customers={null} now={NOW} rows={[]} timezone={TZ} />,
     )
     expect(container.querySelectorAll('th[scope="col"]')).toHaveLength(8)
     expect(
@@ -361,7 +366,7 @@ describe('MonitorTable', () => {
 
 describe('GettingStarted', () => {
   it('guides the first setup (SCR-03-2)', () => {
-    const { container } = render(<GettingStarted />)
+    const { container } = render(<GettingStarted customers={null} />)
     expect(container.querySelector('h2')?.textContent).toBe(
       '아직 감시하는 대상이 없습니다',
     )
@@ -377,6 +382,7 @@ describe('MonitorToolbar', () => {
   it('keeps the current filter in a GET form', () => {
     const { container } = render(
       <MonitorToolbar
+        customers={null}
         filter={{ q: 'golden', status: 'down', tag: '운영' }}
         tags={allTags(monitors)}
       />,
@@ -409,7 +415,7 @@ describe('MonitorToolbar', () => {
 
   it('shows 필터 지우기 for a status filter alone (SCR-03-3)', () => {
     const { container } = render(
-      <MonitorToolbar filter={{ status: 'down' }} tags={[]} />,
+      <MonitorToolbar customers={null} filter={{ status: 'down' }} tags={[]} />,
     )
     expect(container.querySelector('a[href="/"]')?.textContent).toBe(
       '필터 지우기',
@@ -418,7 +424,9 @@ describe('MonitorToolbar', () => {
   })
 
   it('starts empty', () => {
-    const { container } = render(<MonitorToolbar filter={{}} tags={[]} />)
+    const { container } = render(
+      <MonitorToolbar customers={null} filter={{}} tags={[]} />,
+    )
     expect(
       container.querySelector<HTMLSelectElement>('select[name="status"]')
         ?.value,
@@ -432,16 +440,22 @@ describe('MonitorToolbar', () => {
 
   it('follows a filter changed by a link (summary card, 필터 지우기)', () => {
     const view = render(
-      <MonitorToolbar filter={{ q: 'api', status: 'down' }} tags={[]} />,
+      <MonitorToolbar
+        customers={null}
+        filter={{ q: 'api', status: 'down' }}
+        tags={[]}
+      />,
     )
     const field = (name: string) =>
       view.container.querySelector<HTMLInputElement | HTMLSelectElement>(
         `[name="${name}"]`,
       )?.value
     expect([field('q'), field('status')]).toEqual(['api', 'down'])
-    view.rerender(<MonitorToolbar filter={{ status: 'up' }} tags={[]} />)
+    view.rerender(
+      <MonitorToolbar customers={null} filter={{ status: 'up' }} tags={[]} />,
+    )
     expect([field('q'), field('status')]).toEqual(['', 'up'])
-    view.rerender(<MonitorToolbar filter={{}} tags={[]} />)
+    view.rerender(<MonitorToolbar customers={null} filter={{}} tags={[]} />)
     expect([field('q'), field('status')]).toEqual(['', ''])
   })
 })
@@ -476,7 +490,12 @@ describe('AutoSubmit', () => {
 describe('RecentEvents', () => {
   it('shows today as a time and other days with the date', () => {
     const { container } = render(
-      <RecentEvents events={events} now={NOW} timezone="Asia/Seoul" />,
+      <RecentEvents
+        events={events}
+        now={NOW}
+        owners={null}
+        timezone="Asia/Seoul"
+      />,
     )
     const times = [
       ...container.querySelectorAll('tbody tr td:first-child'),
@@ -528,7 +547,12 @@ describe('MonitorCards', () => {
 
   it('lists one card per monitor, each opening the monitor', () => {
     const { container } = render(
-      <MonitorCards now={NOW} rows={monitors} timezone="Asia/Seoul" />,
+      <MonitorCards
+        customers={null}
+        now={NOW}
+        rows={monitors}
+        timezone="Asia/Seoul"
+      />,
     )
     expect(container.querySelector('h2')?.textContent).toBe('감시 대상')
     expect(
@@ -673,14 +697,17 @@ describe('SCR-03-8 banners', () => {
             id: 1,
             kind: 'probeRecovered',
             message: '지속 6분',
+            monitorId: null,
             monitorName: '감시 서버',
             occurredAt: '2026-12-21T05:04:00Z',
           },
         ]}
         now={NOW}
+        owners={new Map([[1, '가나다 복지관']])}
         timezone="Asia/Seoul"
       />,
     )
+    // Nobody's: no customer under it, in 전체 보기 either.
     expect(container.querySelector('tbody tr')?.textContent).toBe(
       '14:04감시 서버 연결 회복감시 서버지속 6분',
     )
@@ -731,6 +758,7 @@ describe('DashboardList', () => {
     // The page was made without a query.
     const html = renderToString(
       <DashboardList
+        customers={null}
         filter={{}}
         monitors={monitors}
         now={now}
@@ -742,6 +770,7 @@ describe('DashboardList', () => {
     query = 'q=golden'
     const list = () => (
       <DashboardList
+        customers={null}
         filter={{}}
         monitors={monitors}
         now={now}
@@ -774,6 +803,7 @@ describe('DashboardList', () => {
     const { DashboardList } = await import('../DashboardList')
     const { container } = render(
       <DashboardList
+        customers={null}
         filter={{ q: 'golden' }}
         monitors={monitors}
         now={now}

@@ -3,6 +3,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import {
   type FormEvent,
+  type ReactNode,
   useActionState,
   useEffect,
   useRef,
@@ -55,6 +56,7 @@ export function ChannelForm({
   kind,
   channel,
   customerId,
+  whose,
   smtp,
   preview,
   onClose,
@@ -64,7 +66,10 @@ export function ChannelForm({
   kind: ChannelKind
   /** Editing; a new channel has none. */
   channel?: Channel
-  customerId: number
+  /** undefined only when the customers could not be loaded; the save then says so. */
+  customerId: number | undefined
+  /** 전체 보기: the chosen customer on top. */
+  whose: ReactNode
   smtp: SmtpSummary | null
   /** "2026-11-06 14:02" and "GMT+9" for the preview. */
   preview: { when: string; zone: string }
@@ -139,6 +144,7 @@ export function ChannelForm({
         <input name="kind" type="hidden" value={kind} />
         <input name="customerId" type="hidden" value={customerId} />
         {channel && <input name="id" type="hidden" value={channel.id} />}
+        {whose}
         {/* 잔디·Slack: two columns, the input left and 미리보기 right (11:15461, 폭 800). */}
         <Flex
           alignItems={['stretch', null, null, 'flex-start']}

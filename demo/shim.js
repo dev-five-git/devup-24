@@ -244,7 +244,7 @@
   )
 
   // Buttons that save or send without a form (명세 32:25986): their label says what they do.
-  var SENDS = ['저장', '게시', '시험 보내기']
+  var SENDS = ['저장', '게시', '시험 보내기', '연결 확인', '새 버전 확인']
   // Run buttons of a confirm window.
   var CONFIRMS = ['삭제', '줄이기', '다시 만들기']
   var savedDays = null
@@ -283,6 +283,8 @@
           return true
       return false
     }
+    // 고객 관리's [열기] chooses a customer; '메뉴 열기' only opens the menu.
+    if (label === '열기') return true
     if (says(SENDS)) return !(label === '저장' && retentionGoesOn(button))
     if (says(CONFIRMS) && button.closest('dialog')) {
       // 상태 페이지 편집의 묶음 삭제 only changes the draft; [저장] is what is stopped there.
@@ -297,7 +299,9 @@
     function (event) {
       var button =
         event.target.closest &&
-        event.target.closest('button, [role="menuitem"]')
+        event.target.closest(
+          'button, [role="menuitem"], [aria-label="새 버전 확인"]',
+        )
       if (!button || button.disabled) return
       if (isWrite(button)) stop(event)
     },

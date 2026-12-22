@@ -11,7 +11,7 @@ import {
 import { render } from 'bun-test-env-dom'
 import { refresh, revalidatePath } from 'next/cache'
 
-import { requestHeaders } from '../../test-preload'
+import { cookieJar, requestHeaders } from '../../test-preload'
 
 const get = mock()
 const post = mock()
@@ -108,6 +108,7 @@ beforeEach(() => {
   post.mockReset()
   del.mockReset()
   redirect.mockClear()
+  cookieJar.set.mockReset()
 })
 
 describe('MonitorPage (SCR-04)', () => {
@@ -231,6 +232,32 @@ describe('MonitorPage (SCR-04)', () => {
     serve({})
     await expect(page('4')).rejects.toThrow('notFound')
     await expect(page('abc')).rejects.toThrow('notFound')
+  })
+})
+
+describe('whose 감시 상세 it is (명세 31:57640)', () => {
+  const OTHER = '지금 고른 고객과 다른 고객의 감시 대상입니다.'
+  it.each([
+    ["the chosen customer's own: nothing", '5', false, false],
+    ["another's, from an alert (04-C1)", '1', true, true],
+    ['전체 보기 (04-C2)', 'all', true, false],
+  ])('%s', async (_, chosen, named, banner) => {
+    serve(
+      api({
+        '/api/customers': [
+          { id: 1, name: '기본' },
+          { id: 5, name: '가나다 복지관' },
+        ],
+        '/api/monitors/{id}': { ...detail, customerId: 5 },
+      }),
+    )
+    cookieJar.get.mockReturnValue({ value: chosen })
+    const { container } = render(await page('4'))
+    cookieJar.get.mockReset()
+    expect(container.textContent?.includes('가나다 복지관')).toBe(named)
+    expect(container.textContent?.includes(OTHER)).toBe(banner)
+    // Opening it never changes the choice.
+    expect(cookieJar.set).not.toHaveBeenCalled()
   })
 })
 

@@ -4,13 +4,17 @@
 
 pub mod failure;
 
-use chrono::{DateTime, FixedOffset, Utc};
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set};
+use chrono::{DateTime, Utc};
+use chrono_tz::Tz;
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, DatabaseConnection, DbErr, EntityTrait, QueryFilter, QueryOrder,
+    QuerySelect, Set,
+};
 use serde_json::{Value, json};
 
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{monitor, monitor_channel};
+use crate::models::{monitor, monitor_channel, status_page, status_page_monitor};
 use crate::services::settings::{self, SMTP_KEY, SmtpSecurity, SmtpSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -128,17 +132,41 @@ pub struct Text {
     pub title: String,
     pub lines: Vec<String>,
     pub color: &'static str,
+    /// 상세 보기 and 상태 페이지 (FR-027): only with an 외부 접속 주소 (FR-077).
+    pub links: Vec<Link>,
 }
 
-fn kst_time(at: DateTime<Utc>) -> String {
-    let offset = FixedOffset::east_opt(9 * 3600).expect("valid offset");
-    at.with_timezone(&offset).format("%H:%M").to_string()
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Link {
+    pub label: &'static str,
+    pub url: String,
 }
 
-fn kst(at: DateTime<Utc>) -> String {
-    let offset = FixedOffset::east_opt(9 * 3600).expect("valid offset");
-    at.with_timezone(&offset)
-        .format("%Y-%m-%d %H:%M:%S (KST)")
+/// The screen an alert is about, at the 외부 접속 주소.
+fn detail_link(origin: &str, alert: &Alert) -> Option<String> {
+    match (&alert.kind, alert.incident_id, alert.monitor_id) {
+        (AlertKind::Test, ..) => None,
+        (_, Some(id), _) => Some(format!("{origin}/incidents/{id}")),
+        (_, None, Some(id)) => Some(format!("{origin}/monitors/{id}")),
+        // About Devup24 itself: the dashboard shows the same warning.
+        (_, None, None) => Some(format!("{origin}/")),
+    }
+}
+
+/// The zone alerts are written in: the customer's, else the install's (FR-044). A name this
+/// build does not know falls back to Korean time.
+fn zone(name: &str) -> Tz {
+    name.parse().unwrap_or(Tz::Asia__Seoul)
+}
+
+fn clock(at: DateTime<Utc>, zone: Tz) -> String {
+    at.with_timezone(&zone).format("%H:%M").to_string()
+}
+
+/// "2026-12-21 14:00:00 (KST)": the zone's short name, or its offset where it has none.
+fn moment(at: DateTime<Utc>, zone: Tz) -> String {
+    at.with_timezone(&zone)
+        .format("%Y-%m-%d %H:%M:%S (%Z)")
         .to_string()
 }
 
@@ -170,7 +198,7 @@ pub fn human_duration(d: chrono::Duration) -> String {
     }
 }
 
-pub fn render(alert: &Alert) -> Text {
+pub fn render(alert: &Alert, zone: Tz) -> Text {
     let name = &alert.monitor_name;
     let mut lines = Vec::new();
     if let Some(t) = &alert.target {
@@ -181,12 +209,12 @@ pub fn render(alert: &Alert) -> Text {
             if let Some(m) = &alert.message {
                 lines.push(format!("원인: {m}"));
             }
-            lines.push(format!("시작: {}", kst(alert.at)));
+            lines.push(format!("시작: {}", moment(alert.at, zone)));
             (format!("[장애] {name}"), "#E5323F")
         }
         AlertKind::Up { down_for } => {
             lines.push(format!("장애 시간: {}", human_duration(*down_for)));
-            lines.push(format!("회복: {}", kst(alert.at)));
+            lines.push(format!("회복: {}", moment(alert.at, zone)));
             (format!("[회복] {name}"), "#179F5E")
         }
         AlertKind::Renotify { down_for } => {
@@ -218,7 +246,7 @@ pub fn render(alert: &Alert) -> Text {
         } => {
             lines.push(format!(
                 "{}부터 외부 대상 {total}개 중 {failed}개가 함께 실패했습니다.",
-                kst_time(*since)
+                clock(*since, zone)
             ));
             lines.push("대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.".to_string());
             (
@@ -231,18 +259,35 @@ pub fn render(alert: &Alert) -> Text {
         title,
         lines,
         color,
+        links: vec![],
     }
 }
 
 pub fn slack_payload(t: &Text) -> Value {
-    json!({ "text": format!("*{}*\n{}", t.title, t.lines.join("\n")) })
+    let links: Vec<String> = t
+        .links
+        .iter()
+        .map(|l| format!("<{}|{}>", l.url, l.label))
+        .collect();
+    let mut lines = t.lines.clone();
+    if !links.is_empty() {
+        lines.push(links.join(" · "));
+    }
+    json!({ "text": format!("*{}*\n{}", t.title, lines.join("\n")) })
+}
+
+/// The lines, and the address itself where a channel has no link text.
+fn lines_with_address(t: &Text) -> Vec<String> {
+    let mut lines = t.lines.clone();
+    lines.extend(t.links.iter().map(|l| format!("{}: {}", l.label, l.url)));
+    lines
 }
 
 pub fn jandi_payload(t: &Text) -> Value {
     json!({
         "body": t.title,
         "connectColor": t.color,
-        "connectInfo": [{ "title": t.title, "description": t.lines.join("\n") }]
+        "connectInfo": [{ "title": t.title, "description": lines_with_address(t).join("\n") }]
     })
 }
 
@@ -262,7 +307,7 @@ pub struct Notifier {
 }
 
 pub fn email_body(t: &Text) -> String {
-    let mut body = t.lines.join(
+    let mut body = lines_with_address(t).join(
         "
 ",
     );
@@ -359,7 +404,23 @@ impl Notifier {
         channel: &notification_channel::Model,
         alert: &Alert,
     ) -> Result<(), String> {
-        let text = render(alert);
+        // An alert in Korean time or without its links is better than none.
+        let about = match alert.monitor_id {
+            Some(id) => monitor::Entity::find_by_id(id)
+                .one(&self.db)
+                .await
+                .ok()
+                .flatten(),
+            None => None,
+        };
+        let timezone = settings::timezone_of(&self.db, about.map(|m| m.customer_id))
+            .await
+            .unwrap_or_default();
+        let mut text = render(alert, zone(&timezone));
+        text.links = self.links(alert).await.unwrap_or_else(|e| {
+            say_err!("[notify] links left out: {e}");
+            vec![]
+        });
         match channel.kind {
             NotificationKind::Slack => {
                 self.post(webhook_url(&channel.config)?, &slack_payload(&text), None)
@@ -385,6 +446,40 @@ impl Notifier {
                 send_mail(&smtp, &to, &text.title, email_body(&text)).await
             }
         }
+    }
+
+    /// 상세 보기, and the first made of the published 상태 페이지 that show the monitor.
+    async fn links(&self, alert: &Alert) -> Result<Vec<Link>, DbErr> {
+        let Some(origin) = settings::external_url(&self.db).await? else {
+            return Ok(vec![]);
+        };
+        let mut links: Vec<Link> = detail_link(&origin, alert)
+            .into_iter()
+            .map(|url| Link {
+                label: "상세 보기",
+                url,
+            })
+            .collect();
+        if let Some(monitor_id) = alert.monitor_id {
+            let shown_on: Vec<i32> = status_page_monitor::Entity::find()
+                .select_only()
+                .column(status_page_monitor::Column::StatusPageId)
+                .filter(status_page_monitor::Column::MonitorId.eq(monitor_id))
+                .into_tuple()
+                .all(&self.db)
+                .await?;
+            let first = status_page::Entity::find()
+                .filter(status_page::Column::Id.is_in(shown_on))
+                .filter(status_page::Column::IsPublished.eq(true))
+                .order_by_asc(status_page::Column::Id)
+                .one(&self.db)
+                .await?;
+            links.extend(first.map(|page| Link {
+                label: "상태 페이지",
+                url: format!("{origin}/status/{}", page.slug),
+            }));
+        }
+        Ok(links)
     }
 
     async fn post(&self, url: &str, body: &Value, accept: Option<&str>) -> Result<(), String> {
@@ -526,6 +621,7 @@ impl Notifier {
 mod tests {
     use super::*;
     use chrono::TimeZone;
+    use rstest::rstest;
 
     fn alert(kind: AlertKind) -> Alert {
         Alert {
@@ -541,7 +637,7 @@ mod tests {
 
     #[test]
     fn down_text_has_cause_and_kst_time() {
-        let t = render(&alert(AlertKind::Down));
+        let t = render(&alert(AlertKind::Down), Tz::Asia__Seoul);
         assert_eq!(t.title, "[장애] Golden5 API");
         assert!(t.lines.contains(&"원인: 응답 코드 503".to_string()));
         assert!(
@@ -553,11 +649,70 @@ mod tests {
 
     #[test]
     fn recovery_text_reports_duration() {
-        let t = render(&alert(AlertKind::Up {
-            down_for: chrono::Duration::minutes(75),
-        }));
+        let t = render(
+            &alert(AlertKind::Up {
+                down_for: chrono::Duration::minutes(75),
+            }),
+            Tz::Asia__Seoul,
+        );
         assert_eq!(t.title, "[회복] Golden5 API");
         assert!(t.lines.contains(&"장애 시간: 1시간 15분".to_string()));
+    }
+
+    // 05:00 UTC on 2026-12-21.
+    #[rstest]
+    #[case("Asia/Seoul", "2026-12-21 14:00:00 (KST)")]
+    #[case("Europe/London", "2026-12-21 05:00:00 (GMT)")]
+    #[case::no_short_name("Asia/Kathmandu", "2026-12-21 10:45:00 (+0545)")]
+    #[case::unknown_is_korean("Mars/Base", "2026-12-21 14:00:00 (KST)")]
+    fn times_are_the_customers(#[case] name: &str, #[case] expected: &str) {
+        assert_eq!(moment(alert(AlertKind::Down).at, zone(name)), expected);
+    }
+
+    #[tokio::test]
+    async fn links_name_the_first_published_page_of_the_monitor() {
+        use crate::services::summaries::testing;
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let notifier = Notifier::new(db.clone());
+        let a = Alert::for_monitor(AlertKind::Down, &m, None, None);
+        assert_eq!(notifier.links(&a).await.unwrap(), vec![], "no address yet");
+        settings::put(&db, settings::EXTERNAL_URL_KEY, &"https://a.com")
+            .await
+            .unwrap();
+        let labels =
+            |links: Vec<Link>| -> Vec<String> { links.into_iter().map(|l| l.url).collect() };
+        let detail = format!("https://a.com/monitors/{}", m.id);
+        assert_eq!(
+            labels(notifier.links(&a).await.unwrap()),
+            vec![detail.clone()]
+        );
+        for (slug, published) in [("hidden", false), ("first", true), ("second", true)] {
+            let page = status_page::ActiveModel {
+                customer_id: Set(m.customer_id),
+                slug: Set(slug.to_string()),
+                title: Set(slug.to_string()),
+                is_published: Set(published),
+                created_at: Set(Utc::now().fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&db)
+            .await
+            .unwrap();
+            status_page_monitor::ActiveModel {
+                status_page_id: Set(page.id),
+                monitor_id: Set(m.id),
+                sort_order: Set(0),
+                ..Default::default()
+            }
+            .insert(&db)
+            .await
+            .unwrap();
+        }
+        assert_eq!(
+            labels(notifier.links(&a).await.unwrap()),
+            vec![detail, "https://a.com/status/first".to_string()]
+        );
     }
 
     #[test]
@@ -570,13 +725,67 @@ mod tests {
 
     #[test]
     fn cert_text_handles_expired() {
-        let t = render(&alert(AlertKind::CertExpiring { days_left: -2 }));
+        let t = render(
+            &alert(AlertKind::CertExpiring { days_left: -2 }),
+            Tz::Asia__Seoul,
+        );
         assert!(t.lines.iter().any(|l| l.contains("2일 전에 만료")));
     }
 
     #[test]
+    fn an_alert_links_to_its_screen_once_there_is_an_address() {
+        let origin = "https://monitor.devfive.kr";
+        let a = alert(AlertKind::Down);
+        let incident = detail_link(origin, &a);
+        assert_eq!(
+            incident.as_deref(),
+            Some("https://monitor.devfive.kr/incidents/7")
+        );
+        let mut t = render(&a, Tz::Asia__Seoul);
+        assert!(!slack_payload(&t).to_string().contains("상세 보기"));
+        assert!(!email_body(&t).contains("상세 보기"));
+        t.links = vec![
+            Link {
+                label: "상세 보기",
+                url: incident.unwrap(),
+            },
+            Link {
+                label: "상태 페이지",
+                url: format!("{origin}/status/devfive"),
+            },
+        ];
+        assert!(
+            slack_payload(&t)["text"]
+                .as_str()
+                .unwrap()
+                .ends_with(
+                    "\n<https://monitor.devfive.kr/incidents/7|상세 보기> · <https://monitor.devfive.kr/status/devfive|상태 페이지>"
+                )
+        );
+        for plain in [
+            "상세 보기: https://monitor.devfive.kr/incidents/7",
+            "상태 페이지: https://monitor.devfive.kr/status/devfive",
+        ] {
+            assert!(jandi_payload(&t).to_string().contains(plain));
+            assert!(email_body(&t).contains(plain));
+        }
+    }
+
+    #[rstest]
+    #[case::incident(alert(AlertKind::Down), Some("https://a.com/incidents/7"))]
+    #[case::monitor(
+        Alert { incident_id: None, ..alert(AlertKind::Down) },
+        Some("https://a.com/monitors/1")
+    )]
+    #[case::this_server(Alert::probe_outage(Utc::now(), 8, 9), Some("https://a.com/"))]
+    #[case::test(alert(AlertKind::Test), None)]
+    fn an_alert_leads_to_its_own_screen(#[case] about: Alert, #[case] expected: Option<&str>) {
+        assert_eq!(detail_link("https://a.com", &about).as_deref(), expected);
+    }
+
+    #[test]
     fn payload_shapes_match_webhook_contracts() {
-        let t = render(&alert(AlertKind::Down));
+        let t = render(&alert(AlertKind::Down), Tz::Asia__Seoul);
         let s = slack_payload(&t);
         assert!(
             s["text"]
@@ -627,7 +836,7 @@ mod tests {
 
     #[test]
     fn email_body_lists_lines_and_signature() {
-        let t = render(&alert(AlertKind::Down));
+        let t = render(&alert(AlertKind::Down), Tz::Asia__Seoul);
         let b = email_body(&t);
         assert!(b.contains("원인: 응답 코드 503"));
         assert!(b.ends_with("Devup24 서비스 감시 알림"));
@@ -652,7 +861,7 @@ mod tests {
         let since = chrono::Utc
             .with_ymd_and_hms(2026, 12, 21, 4, 58, 0)
             .unwrap();
-        let text = render(&Alert::probe_outage(since, 8, 9));
+        let text = render(&Alert::probe_outage(since, 8, 9), Tz::Asia__Seoul);
         assert_eq!(text.title, "[경고] 감시 서버의 인터넷 연결을 확인해 주세요");
         assert_eq!(
             text.lines,

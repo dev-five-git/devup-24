@@ -16,10 +16,13 @@ import {
 export function IncidentFilters({
   filter,
   monitors,
+  owners,
   count,
 }: {
   filter: Required<Omit<IncidentFilter, 'more'>>
   monitors: { id: number; name: string }[]
+  /** 전체 보기: whose each one is, since two customers can both have a '홈페이지'. */
+  owners: Map<number, string> | null
   count: number
 }) {
   return (
@@ -52,7 +55,7 @@ export function IncidentFilters({
             <option value="">감시 대상: 전체</option>
             {monitors.map((m) => (
               <option key={m.id} value={m.id}>
-                {`감시 대상: ${m.name}`}
+                {`감시 대상: ${[m.name, owners?.get(m.id)].filter(Boolean).join(' · ')}`}
               </option>
             ))}
           </Select>

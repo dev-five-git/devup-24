@@ -2,6 +2,8 @@ import { Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
+import { AddForCustomer } from '@/components/pages/home/AddForCustomer'
+import type { Customer } from '@/lib/customer'
 
 const STEPS = [
   { detail: '웹사이트·API·서버·배치 작업', title: '감시 대상 추가' },
@@ -10,7 +12,12 @@ const STEPS = [
 ]
 
 /** 시작 안내 (Figma 11:2135): SCR-03-2, nothing is monitored yet. */
-export function GettingStarted() {
+export function GettingStarted({
+  customers,
+}: {
+  /** 전체 보기: [첫 감시 대상 추가] asks which customer first. */
+  customers: Customer[] | null
+}) {
   return (
     <VStack
       alignItems="center"
@@ -108,9 +115,9 @@ export function GettingStarted() {
         ))}
       </Flex>
       <Flex gap="12px">
-        <Button href="/monitors/new" icon="plus">
+        <AddForCustomer ask={customers} href="/monitors/new">
           첫 감시 대상 추가
-        </Button>
+        </AddForCustomer>
         <Button href="/channels" icon="bell" variant="secondary">
           알림 채널 연결
         </Button>

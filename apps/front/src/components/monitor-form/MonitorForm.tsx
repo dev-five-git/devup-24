@@ -157,6 +157,7 @@ export function MonitorForm({
       <ChannelFields
         channels={channels}
         checked={v.channelIds}
+        customerId={customerId}
         editing={id !== undefined}
       />
       <VStack

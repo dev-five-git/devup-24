@@ -69,6 +69,11 @@ jobs:
       - name: Typecheck front
         # After the build: the devup-api client types come from it.
         run: cd apps/front && ../../node_modules/.bin/tsc6 --noEmit -p .
+      - name: API description is committed
+        # vespera! writes openapi.json as the API compiles; the screens' client is made from it.
+        # The difference is in the log.
+        if: success() || failure()
+        run: git diff --exit-code -- apps/front/openapi.json apps/admin/openapi.json
 
   image:
     # The product image users run: build it and check first run, setup-code, restart, stop.

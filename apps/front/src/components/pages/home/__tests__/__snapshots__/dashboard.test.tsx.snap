@@ -141,7 +141,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
 "<div>
   <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
     <div data-sticky-second="56" data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
-      <table class="border-collapse-0-collapse--255 min-width-0-960px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+      <table class="border-collapse-0-collapse--255 table-layout-0-fixed--255 width-0-100_pc_--255 min-width-0-960px--255">
         <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
           감시 목록
         </caption>
@@ -167,37 +167,37 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 </div>
               </label>
             </th>
-            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 이름 · 주소
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 종류
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 120px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 상태
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 204px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 최근 30회 확인
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 112px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 24시간 가용률
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 응답 시간
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-16px--255" style="--width-0-: 112px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 태그
               </span>
@@ -231,7 +231,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
                   Golden5 API
                 </a>
-                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                   https://api.golden5.kr/health
                 </span>
               </div>
@@ -329,7 +329,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 -
               </span>
             </td>
-            <td class="padding-0-0--255 padding-right-0-16px--255">
+            <td class="padding-0-0--255 padding-right-0-16px--255 ">
               <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                 <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                   <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -365,7 +365,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
                   Braillify Studio
                 </a>
-                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                   https://studio.braillify.kr
                 </span>
               </div>
@@ -463,7 +463,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 182ms
               </span>
             </td>
-            <td class="padding-0-0--255 padding-right-0-16px--255">
+            <td class="padding-0-0--255 padding-right-0-16px--255 ">
               <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                 <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                   <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -504,7 +504,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
                   야간 정산 배치
                 </a>
-                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                   아직 신호 없음
                 </span>
               </div>
@@ -602,7 +602,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 -
               </span>
             </td>
-            <td class="padding-0-0--255 padding-right-0-16px--255">
+            <td class="padding-0-0--255 padding-right-0-16px--255 ">
               <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                 <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                   <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -638,7 +638,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
                   사내 NAS
                 </a>
-                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                   10.0.0.12
                 </span>
               </div>
@@ -736,7 +736,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 -
               </span>
             </td>
-            <td class="padding-0-0--255 padding-right-0-16px--255">
+            <td class="padding-0-0--255 padding-right-0-16px--255 ">
               <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
               </div>
             </td>
@@ -752,7 +752,7 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
 "<div>
   <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
     <div data-sticky-second="56" data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
-      <table class="border-collapse-0-collapse--255 min-width-0-960px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+      <table class="border-collapse-0-collapse--255 table-layout-0-fixed--255 width-0-100_pc_--255 min-width-0-960px--255">
         <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
           감시 목록
         </caption>
@@ -778,37 +778,37 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
                 </div>
               </label>
             </th>
-            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 이름 · 주소
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 종류
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 120px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 상태
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 204px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 최근 30회 확인
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 112px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 24시간 가용률
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 응답 시간
               </span>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
+            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-16px--255" style="--width-0-: 112px;">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 태그
               </span>

@@ -93,8 +93,9 @@ export function LiveStatus({
 
   return (
     <LiveContext value={{ connecting, lastUpdate, online, reconnect }}>
-      {children}
+      {/* Before the page: after it, its 1px would make a page that just fits scroll. */}
       <VisuallyHidden as="output">{announcement}</VisuallyHidden>
+      {children}
     </LiveContext>
   )
 }

@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { FlashToast } from '@/components/common/FlashToast'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
+import { AddressNotice } from '@/components/pages/home/AddressNotice'
 import { DashboardList } from '@/components/pages/home/DashboardList'
 import { DeliveryBanner } from '@/components/pages/home/DeliveryBanner'
 import { GettingStarted } from '@/components/pages/home/GettingStarted'
@@ -57,17 +58,19 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         )}
         <ConnectionBanner />
         <UpdateBanner update={data.update} />
+        {data.addressNotice && <AddressNotice />}
         <StatusCounts counts={data.counts} filter={active} />
         <Box display={['block', null, 'none']}>
           <MobileStatusCounts counts={data.counts} />
         </Box>
         {data.monitors.length === 0 ? (
-          <GettingStarted />
+          <GettingStarted customers={data.customers} />
         ) : (
           <>
             <VStack display={['none', null, 'flex']} gap="24px">
               <DashboardList
                 key={JSON.stringify(active)}
+                customers={data.customers}
                 filter={active}
                 monitors={data.monitors}
                 now={data.servedAt}
@@ -76,11 +79,13 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
               <RecentEvents
                 events={data.events}
                 now={data.servedAt}
+                owners={data.owners}
                 timezone={data.timezone}
               />
             </VStack>
             <Box display={['block', null, 'none']}>
               <MonitorCards
+                customers={data.customers}
                 now={data.servedAt}
                 rows={data.monitors}
                 timezone={data.timezone}

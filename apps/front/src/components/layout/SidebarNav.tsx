@@ -12,7 +12,7 @@ interface Entry {
   label: string
 }
 
-/** Phase 1 menu (Admin / Sidebar 4:1026, menu 4:1048); customer, maintenance, API items are hidden. */
+/** The menu (Admin / Sidebar 4:1026): 점검 일정 and API 키 come with their screens (명세 30:18826). */
 const GROUPS: Entry[][] = [
   [
     { href: '/', icon: 'squares-four', label: '대시보드' },
@@ -21,6 +21,7 @@ const GROUPS: Entry[][] = [
   ],
   [
     { href: '/channels', icon: 'bell', label: '알림 채널' },
+    { href: '/customers', icon: 'buildings', label: '고객 관리' },
     { href: '/settings', icon: 'gear-six', label: '설정' },
   ],
 ]

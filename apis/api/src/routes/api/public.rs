@@ -358,9 +358,11 @@ pub async fn status_page(
     }
     let states: Vec<PublicState> = out.iter().map(|m| m.state.clone()).collect();
     let (active_notices, past_notices) = page_notices(&state.db, page.id, &shown, now).await?;
-    let general: settings::General = settings::get(&state.db, settings::GENERAL_KEY)
-        .await?
-        .unwrap_or_default();
+    // The page's own, then its customer's, then the install's (FR-044).
+    let timezone = match page.timezone {
+        Some(own) => own,
+        None => settings::timezone_of(&state.db, Some(page.customer_id)).await?,
+    };
     Ok(Json(PublicStatusPage {
         title: page.title,
         description: page.description,
@@ -368,7 +370,7 @@ pub async fn status_page(
         logo_alt: page.logo_alt,
         footer: page.footer,
         language: page.language.unwrap_or_else(|| "ko".to_string()),
-        timezone: page.timezone.unwrap_or(general.timezone),
+        timezone,
         offset_minutes,
         overall: overall(&states),
         updated_at: now,

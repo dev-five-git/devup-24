@@ -10,9 +10,11 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
       </button>
     </div>
     <div class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-4px--255 gap-3-12px--255 min-width-0-0--255">
-      <h1 id="admin-title" tabindex="-1" class="color-0-_dl_title--255 flex-0-1--255 flex-3-initial--255 margin-0-0--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
-        대시보드
-      </h1>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 flex-3-initial--255 min-width-0-0--255">
+        <h1 id="admin-title" tabindex="-1" class="color-0-_dl_title--255 margin-0-0--255 outline-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
+          대시보드
+        </h1>
+      </div>
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-6px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusUpBg--255">
         <div class="border-radius-0-50_pc_--255 height-0-8px--255 width-0-8px--255 background-0-_dl_statusUpBar--255">
         </div>
@@ -83,7 +85,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within_c_not_lp__c_has_lp__lb_aria-invalid_eq__dq_true_dq__rb__rp__rp_-255 border-0-solid_s_1px_s__dl_strong--255">
                   <input aria-describedby="id-3-message" id="id-3" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
                 </div>
-                <div class="display-0-flex--0 align-items-0-center--255 ">
+                <div class="display-0-flex--0 align-items-0-flex-start--255 ">
                   <span id="id-3-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
                     아이디와 다르게 10자 이상
                   </span>
@@ -209,7 +211,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                 <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_surface--255 border-radius-0-8px--255 height-0-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within_c_not_lp__c_has_lp__lb_aria-invalid_eq__dq_true_dq__rb__rp__rp_-255 border-0-solid_s_1px_s__dl_strong--255">
                   <input aria-describedby="id-7-message" id="id-7" autocomplete="new-password" required="" class="color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 color-0-_dl_sub-_a__c__c_placeholder-255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 color-0-_dl_title--255 flex-0-1--255 height-0-100_pc_--255 min-width-0-0--255 outline-0-none--255 padding-0-0--255 typo-devup24Body14Regular " type="password" name="newPassword">
                 </div>
-                <div class="display-0-flex--0 align-items-0-center--255 ">
+                <div class="display-0-flex--0 align-items-0-flex-start--255 ">
                   <span id="id-7-message" class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Caption12Regular word-break-0-keep-all--255 color-0-_dl_sub--255">
                     아이디와 다르게 10자 이상
                   </span>
@@ -437,7 +439,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
       <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255 width-0-100_pc_--255">
         <div class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 overflow-0-hidden--255 width-0-100_pc_--255">
           <div data-sticky-second="56" data-table-scroll="" class="overflow-x-0-auto--255 position-0-relative--255">
-            <table class="border-collapse-0-collapse--255 min-width-0-960px--255 table-layout-0-fixed--255 width-0-100_pc_--255">
+            <table class="border-collapse-0-collapse--255 table-layout-0-fixed--255 width-0-100_pc_--255 min-width-0-960px--255">
               <caption class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
                 감시 목록
               </caption>
@@ -463,37 +465,37 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       </div>
                     </label>
                   </th>
-                  <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+                  <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       이름 · 주소
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       종류
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 120px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 120px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       상태
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 204px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 204px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       최근 30회 확인
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 112px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 112px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       24시간 가용률
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255" style="--width-0-: 88px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-0--255" style="--width-0-: 88px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       응답 시간
                     </span>
                   </th>
-                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-16px--255" style="--width-0-: 112px;">
+                  <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255  padding-right-0-16px--255" style="--width-0-: 112px;">
                     <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                       태그
                     </span>
@@ -527,7 +529,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/1">
                         Golden5 API
                       </a>
-                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                         https://api.golden5.kr/health
                       </span>
                     </div>
@@ -625,7 +627,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       -
                     </span>
                   </td>
-                  <td class="padding-0-0--255 padding-right-0-16px--255">
+                  <td class="padding-0-0--255 padding-right-0-16px--255 ">
                     <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                       <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                         <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -661,7 +663,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/2">
                         Braillify Studio
                       </a>
-                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                         https://studio.braillify.kr
                       </span>
                     </div>
@@ -759,7 +761,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       182ms
                     </span>
                   </td>
-                  <td class="padding-0-0--255 padding-right-0-16px--255">
+                  <td class="padding-0-0--255 padding-right-0-16px--255 ">
                     <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                       <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                         <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -800,7 +802,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/3">
                         야간 정산 배치
                       </a>
-                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                         아직 신호 없음
                       </span>
                     </div>
@@ -898,7 +900,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       -
                     </span>
                   </td>
-                  <td class="padding-0-0--255 padding-right-0-16px--255">
+                  <td class="padding-0-0--255 padding-right-0-16px--255 ">
                     <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                       <div class="display-0-flex--0 background-0-_dl_muted--255 border-radius-0-6px--255 flex-shrink-0-0--255 padding-right-0-8px--255 padding-left-0-8px--255 padding-bottom-0-2px--255 padding-top-0-2px--255">
                         <span class="color-0-_dl_textDefault--255 typo-devup24Caption12Medium white-space-0-pre--255">
@@ -934,7 +936,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       <a class="outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-self-0-flex-start--255 border-radius-0-4px--255 color-0-_dl_title--255 bottom-0-0-_a__c__c_after-255 content-0--_a__c__c_after-255 left-0-0-_a__c__c_after-255 position-0-absolute-_a__c__c_after-255 top-0-0-_a__c__c_after-255 width-0-calc_lp_100cqw_s_-_s_56px_rp_-_a__c__c_after-255 text-decoration-0-none--255 typo-devup24Body14SemiBold white-space-0-pre--255" href="/monitors/4">
                         사내 NAS
                       </a>
-                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255">
+                      <span class="color-0-_dl_sub--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Caption12Regular white-space-0-nowrap--255 ">
                         10.0.0.12
                       </span>
                     </div>
@@ -1032,7 +1034,7 @@ exports[`DashboardPage renders SCR-03 with API data 1`] = `
                       -
                     </span>
                   </td>
-                  <td class="padding-0-0--255 padding-right-0-16px--255">
+                  <td class="padding-0-0--255 padding-right-0-16px--255 ">
                     <div class="display-0-flex--0 gap-0-4px--255 overflow-0-hidden--255">
                     </div>
                   </td>

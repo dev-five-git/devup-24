@@ -6,7 +6,7 @@ import { RotateToken } from './RotateToken'
 
 export interface SignalAddressProps {
   monitorId: number
-  /** The push address with the host the admin screen was opened at (명세 11:11604). */
+  /** The push address: at the 외부 접속 주소, or where the admin screen was opened (FR-077). */
   url: string
 }
 

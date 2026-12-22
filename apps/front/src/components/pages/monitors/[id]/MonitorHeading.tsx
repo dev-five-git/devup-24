@@ -40,6 +40,8 @@ export interface MonitorHeadingProps {
     lastSignalAt?: string | null
     tags: string[]
   }
+  /** 전체 보기: whose it is, ahead of the rest (04-C2 48:47289). */
+  customer?: string
   impact: { checks: number; incidents: number; statusPages: number }
   timezone: string
   now: Date
@@ -51,6 +53,7 @@ export interface MonitorHeadingProps {
  */
 export function MonitorHeading({
   monitor: m,
+  customer,
   impact,
   timezone,
   now,
@@ -58,6 +61,7 @@ export function MonitorHeading({
   const paused = m.status === 'paused'
   const job = m.kind === 'heartbeat'
   const meta: { icon: IconName; text: string }[] = [
+    ...(customer ? [{ icon: 'buildings' as const, text: customer }] : []),
     { icon: KIND_ICON[m.kind], text: KIND_LABEL[m.kind] },
     // 04-3: 마지막 신호 03:12 · 확인 주기 하루 · 유예 1시간.
     {
@@ -76,6 +80,7 @@ export function MonitorHeading({
   ]
   // 04-M: "JSON 값 · api.golden5.kr/health · 60초마다".
   const mobileLine = [
+    ...(customer ? [customer] : []),
     KIND_LABEL[m.kind],
     subtitle(m, timezone, now).replace(/^https?:\/\//, ''),
     `${span(m.intervalSeconds)}마다`,

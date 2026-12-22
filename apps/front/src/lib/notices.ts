@@ -1,4 +1,5 @@
 import { serverApi } from '@/lib/api'
+import { zoneOf } from '@/lib/customer'
 import { requestOrigin } from '@/lib/origin'
 import type { NoticeState, PublicNotice } from '@/lib/public-status'
 
@@ -51,11 +52,12 @@ async function pageServices(id: number) {
 /** What the 08-2 장애 공지 tab and the notice screens share: who, which page, the notices. */
 export async function loadNotices(id: number) {
   const api = await serverApi()
-  const [me, base, notices, settings, origin] = await Promise.all([
+  const [me, base, notices, settings, customers, origin] = await Promise.all([
     api.get('/api/auth/me'),
     pageServices(id),
     api.get('/api/status-pages/{id}/notices', { params: { id } }),
     api.get('/api/settings'),
+    api.get('/api/customers'),
     requestOrigin(),
   ])
   if (!base) return null
@@ -64,7 +66,14 @@ export async function loadNotices(id: number) {
     origin,
     page: base.page,
     services: base.services,
-    timezone: settings.data?.timezone ?? 'Asia/Seoul',
+    // The page's own, its customer's, then the install's (FR-044), as the public page shows it.
+    timezone:
+      base.page.timezone ??
+      zoneOf(
+        customers.data ?? [],
+        base.page.customerId,
+        settings.data?.timezone ?? 'Asia/Seoul',
+      ),
     username: me.data?.username ?? '',
   }
 }

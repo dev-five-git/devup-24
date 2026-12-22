@@ -50,6 +50,7 @@ export function ActionSheet({
     if (event.target === event.currentTarget) close()
   }
   function pick(action: RowAction) {
+    if (action.why) return
     close()
     action.onSelect?.()
   }
@@ -57,12 +58,24 @@ export function ActionSheet({
   const body = (action: RowAction) => (
     <>
       <Icon
-        bg={action.danger ? '$danger' : '$textDefault'}
+        bg={
+          action.disabled || action.why
+            ? '$disabled'
+            : action.danger
+              ? '$danger'
+              : '$textDefault'
+        }
         name={action.icon}
         size="20px"
       />
       <Text
-        color={action.danger ? '$danger' : '$title'}
+        color={
+          action.disabled || action.why
+            ? '$disabled'
+            : action.danger
+              ? '$danger'
+              : '$title'
+        }
         typography="devup24Body16Medium"
         whiteSpace="pre"
       >
@@ -146,8 +159,13 @@ export function ActionSheet({
               <Flex
                 key={action.label}
                 {...ROW}
-                _disabled={{ cursor: 'not-allowed', opacity: 0.5 }}
+                _active={{ bg: action.why ? 'transparent' : '$pressed' }}
+                _disabled={{ bg: 'transparent', cursor: 'not-allowed' }}
+                _hover={{ bg: action.why ? 'transparent' : '$subtle' }}
+                aria-describedby={action.why}
+                aria-disabled={action.why ? true : undefined}
                 as="button"
+                cursor={action.why ? 'not-allowed' : 'pointer'}
                 disabled={action.disabled}
                 onClick={() => pick(action)}
                 type="button"

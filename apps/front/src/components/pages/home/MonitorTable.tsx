@@ -8,11 +8,14 @@ import {
 } from '@/components/common/StatusBadge'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { Owner } from '@/components/customers/Owner'
+import { type Customer, nameOf } from '@/lib/customer'
 import { KIND_LABEL, uptimeLabel } from '@/lib/labels'
 import {
   currentLatency,
   latencyLabel,
   type RowSource,
+  shortAddress,
   subtitle,
 } from '@/lib/rowText'
 
@@ -22,6 +25,7 @@ import { SelectionBar } from './SelectionBar'
 
 export interface MonitorRow extends RowSource {
   id: number
+  customerId: number
   name: string
   status: MonitorStatus
   recent: RecentCheck[]
@@ -37,13 +41,17 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '최근 30회 확인', w: '204px' },
   { label: '24시간 가용률', w: '112px' },
   { label: '응답 시간', w: '88px' },
-  { label: '태그', w: '112px' },
 ]
 
 export interface MonitorTableProps {
   rows: MonitorRow[]
   timezone: string
   now: Date
+  /**
+   * 전체 보기: whose each one is, in the place of its tags (03-6 31:44083). Under 1280, where that
+   * column would be out of view, on the second line of the name instead.
+   */
+  customers: Customer[] | null
 }
 
 /**
@@ -52,7 +60,16 @@ export interface MonitorTableProps {
  * bg/subtle under the pointer; its first 56 is the checkbox and the rest opens 감시 상세
  * (명세 42:42657, 42:42658). With rows picked, SelectionBar lies over the column names.
  */
-export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
+export function MonitorTable({
+  rows,
+  timezone,
+  now,
+  customers,
+}: MonitorTableProps) {
+  const columns = [
+    ...COLUMNS,
+    { label: customers ? '고객' : '태그', w: '112px' },
+  ]
   return (
     <Box
       bg="$surface"
@@ -65,7 +82,7 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
         <Box
           as="table"
           borderCollapse="collapse"
-          minW="960px"
+          minW={customers ? ['848px', null, null, null, '960px'] : '960px'}
           tableLayout="fixed"
           w="100%"
         >
@@ -90,14 +107,19 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
               >
                 <Checkbox data-select-all="" hideLabel label="모두 선택" />
               </Box>
-              {COLUMNS.map((c, i) => (
+              {columns.map((c, i) => (
                 <Box
                   key={c.label}
                   // The column's name alone, not the bar's words, is read with each cell.
                   aria-label={i === 0 ? c.label : undefined}
                   as="th"
+                  display={
+                    customers && i === columns.length - 1
+                      ? ['none', null, null, null, 'table-cell']
+                      : undefined
+                  }
                   p="0"
-                  pr={i === COLUMNS.length - 1 ? '16px' : '0'}
+                  pr={i === columns.length - 1 ? '16px' : '0'}
                   scope="col"
                   textAlign="left"
                   w={c.w}
@@ -117,7 +139,7 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
           <Box as="tbody">
             {rows.length === 0 && (
               <Box as="tr">
-                <Box as="td" colSpan={COLUMNS.length + 1} p="0">
+                <Box as="td" colSpan={columns.length + 1} p="0">
                   <NoResults />
                 </Box>
               </Box>
@@ -183,8 +205,24 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                     >
                       {m.name}
                     </Text>
+                    {customers && (
+                      <Box
+                        display={['block', null, null, null, 'none']}
+                        pr="12px"
+                      >
+                        <Owner
+                          address={shortAddress(m, timezone, now)}
+                          name={nameOf(customers, m.customerId)}
+                        />
+                      </Box>
+                    )}
                     <Text
                       color="$sub"
+                      display={
+                        customers
+                          ? ['none', null, null, null, 'block']
+                          : undefined
+                      }
                       overflow="hidden"
                       textOverflow="ellipsis"
                       typography="devup24Caption12Regular"
@@ -239,27 +277,49 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                     {latencyLabel(currentLatency(m))}
                   </Text>
                 </Box>
-                <Box as="td" p="0" pr="16px">
-                  <Flex gap="4px" overflow="hidden">
-                    {m.tags.map((tag) => (
-                      <Flex
-                        key={tag}
-                        bg="$muted"
-                        borderRadius="6px"
-                        flexShrink="0"
-                        px="8px"
-                        py="2px"
-                      >
-                        <Text
-                          color="$textDefault"
-                          typography="devup24Caption12Medium"
-                          whiteSpace="pre"
+                <Box
+                  as="td"
+                  display={
+                    customers
+                      ? ['none', null, null, null, 'table-cell']
+                      : undefined
+                  }
+                  p="0"
+                  pr="16px"
+                >
+                  {customers ? (
+                    <Text
+                      color="$textDefault"
+                      overflow="hidden"
+                      textOverflow="ellipsis"
+                      title={nameOf(customers, m.customerId)}
+                      typography="devup24Body14Regular"
+                      whiteSpace="nowrap"
+                    >
+                      {nameOf(customers, m.customerId)}
+                    </Text>
+                  ) : (
+                    <Flex gap="4px" overflow="hidden">
+                      {m.tags.map((tag) => (
+                        <Flex
+                          key={tag}
+                          bg="$muted"
+                          borderRadius="6px"
+                          flexShrink="0"
+                          px="8px"
+                          py="2px"
                         >
-                          {tag}
-                        </Text>
-                      </Flex>
-                    ))}
-                  </Flex>
+                          <Text
+                            color="$textDefault"
+                            typography="devup24Caption12Medium"
+                            whiteSpace="pre"
+                          >
+                            {tag}
+                          </Text>
+                        </Flex>
+                      ))}
+                    </Flex>
+                  )}
                 </Box>
               </Box>
             ))}

@@ -188,8 +188,8 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     engine
 }
 
-/// An engine that never checks, for filling in the example data (src/demo.rs).
-#[cfg(feature = "demo")]
+/// An engine that never checks, for filling in the example data (src/demo.rs) and for tests.
+#[cfg(any(test, feature = "demo"))]
 pub fn idle(db: DatabaseConnection) -> EngineHandle {
     handle(db).0
 }

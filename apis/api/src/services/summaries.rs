@@ -333,7 +333,7 @@ pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(),
 #[cfg(test)]
 pub mod testing {
     use super::*;
-    use crate::config::{IN_MEMORY, create_db_connection};
+    use crate::config::{Config, IN_MEMORY, create_db_connection};
     use crate::models::monitor::{MonitorKind, MonitorStatus};
     use crate::models::{check_result, customer, monitor};
     use sea_orm::{ActiveModelTrait, EntityTrait, Set};
@@ -344,6 +344,22 @@ pub mod testing {
             .await
             .expect("migrate");
         db
+    }
+
+    /// What a route is given, over a database of its own. Its engine never checks.
+    pub async fn state() -> crate::utils::AppState {
+        let db = db().await;
+        crate::utils::AppState {
+            engine: crate::engine::idle(db.clone()),
+            db,
+            config: Config {
+                database_url: IN_MEMORY.to_string(),
+                port: 0,
+                listen: [127, 0, 0, 1],
+                secure_cookies: false,
+            },
+            day_counts: Default::default(),
+        }
     }
 
     pub async fn monitor(db: &DatabaseConnection) -> monitor::Model {
@@ -481,6 +497,7 @@ pub mod testing {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rstest::rstest;
 
     #[tokio::test]
     async fn days_outlive_their_checks_on_sqlite() {
@@ -501,22 +518,20 @@ mod tests {
         assert_eq!((counts.ok, counts.latency_sum), (80, 800));
     }
 
-    #[test]
-    fn nothing_counted_has_no_uptime_or_latency() {
-        let none = Counts::default();
-        assert_eq!(none.uptime(), None);
-        assert_eq!(none.average_latency(), None);
-        let in_maintenance = Counts {
-            maintenance: 3,
-            ..none
-        };
-        assert_eq!(in_maintenance.uptime(), None);
-        // 1,439 of 1,440: cut, not rounded up.
-        let day = Counts {
-            ok: 1439,
-            failed: 1,
-            ..none
-        };
-        assert_eq!(day.uptime(), Some(99.93));
+    #[rstest]
+    #[case::nothing(Counts::default(), None, None)]
+    #[case::only_in_maintenance(Counts { maintenance: 3, ..Counts::default() }, None, None)]
+    #[case::cut_not_rounded_up(
+        Counts { ok: 1439, failed: 1, latency_sum: 301, latency_count: 2, ..Counts::default() },
+        Some(99.93),
+        Some(150)
+    )]
+    fn uptime_and_latency(
+        #[case] counts: Counts,
+        #[case] uptime: Option<f64>,
+        #[case] latency: Option<i32>,
+    ) {
+        assert_eq!(counts.uptime(), uptime);
+        assert_eq!(counts.average_latency(), latency);
     }
 }

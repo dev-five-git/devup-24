@@ -9,7 +9,11 @@ import { Button } from '@/components/common/Button'
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
+import { CustomerPicker } from '@/components/customers/CustomerPicker'
+import { showAddress } from '@/lib/address'
 import type { Channel, ChannelKind, SmtpSummary } from '@/lib/channels'
+import { type Customer, pickCustomer, withCustomer } from '@/lib/customer'
 
 import { ChannelForm } from './ChannelForm'
 import { ChannelKindPicker } from './ChannelKindPicker'
@@ -34,11 +38,13 @@ interface Note {
 /**
  * SCR-07 알림 채널 (11:14802, 명세 11:17348): the list and its windows — 종류 고르기 (07-2),
  * 입력 (07-3), 메일 서버 정하기 (07-3-4), 연결된 감시, 삭제 확인 (07-6) — and the toasts
- * (저장했습니다, 시험 결과, 삭제했습니다).
+ * (저장했습니다, 시험 결과, 삭제했습니다). In 전체 보기 a new channel asks whose it is first
+ * (07-2-4-M, 03-6-2), which then stands on top of its windows (07-2-3 39:39101).
  */
 export function ChannelsScreen({
   channels,
-  customerId,
+  customer: asked,
+  customers,
   smtp,
   timezone,
   now,
@@ -47,7 +53,10 @@ export function ChannelsScreen({
 }: {
   /** null: the list could not be loaded. */
   channels: Channel[] | null
-  customerId: number
+  /** Whose a new channel is, from the sidebar or the address; null: not said yet. */
+  customer: Customer | null
+  /** 전체 보기: the customers to choose from. */
+  customers: Customer[] | null
   smtp: SmtpSummary | null
   timezone: string
   now: string
@@ -59,6 +68,7 @@ export function ChannelsScreen({
   const [open, setOpen] = useState<Open>(
     startPicking ? { what: 'pick' } : { what: 'none' },
   )
+  const [customer, setCustomer] = useState(asked)
   const [smtpOpen, setSmtpOpen] = useState(false)
   const [linked, setLinked] = useState<LinkedMonitor[] | null | undefined>(
     undefined,
@@ -70,11 +80,14 @@ export function ChannelsScreen({
   const say = useCallback((tone: Note['tone'], text: string) => {
     setNote((prev) => ({ n: (prev?.n ?? 0) + 1, text, tone }))
   }, [])
-  const close = useCallback(() => setOpen({ what: 'none' }), [])
-  const saved = useCallback(() => {
+  const close = useCallback(() => {
     setOpen({ what: 'none' })
+    showAddress('/channels')
+  }, [])
+  const saved = useCallback(() => {
+    close()
     say('success', '저장했습니다')
-  }, [say])
+  }, [close, say])
   const smtpSaved = useCallback(() => {
     setSmtpOpen(false)
     router.refresh()
@@ -102,7 +115,22 @@ export function ChannelsScreen({
       ok ? '삭제했습니다' : '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     )
   }
-  const add = () => setOpen({ what: 'pick' })
+  function add() {
+    // The one chosen for the last window is not this one's.
+    if (customers) setCustomer(null)
+    setOpen({ what: 'pick' })
+  }
+  function chosen(id: number) {
+    setCustomer(pickCustomer(customers ?? [], String(id)))
+    showAddress(withCustomer('/channels?new=1', id))
+  }
+  const asking = open.what === 'pick' && customers !== null && !customer
+  const whose = customers && customer && (
+    <ChosenCustomer
+      name={customer.name}
+      note="이 고객의 알림 채널로 추가합니다."
+    />
+  )
 
   return (
     <VStack gap="24px">
@@ -127,6 +155,7 @@ export function ChannelsScreen({
       {channels ? (
         <ChannelTable
           channels={channels}
+          customers={customers}
           now={new Date(now)}
           onAdd={add}
           onDelete={(c) => {
@@ -154,22 +183,28 @@ export function ChannelsScreen({
           />
         </Box>
       )}
+      {asking && (
+        <CustomerPicker customers={customers} onClose={close} onNext={chosen} />
+      )}
       <ChannelKindPicker
         onClose={close}
         onPick={(kind) => setOpen({ kind, what: 'form' })}
-        open={open.what === 'pick'}
+        open={open.what === 'pick' && !asking}
+        whose={whose}
       />
       {open.what === 'form' && (
         <ChannelForm
           key={open.channel?.id ?? open.kind}
           channel={open.channel}
-          customerId={customerId}
+          // A saved channel stays its customer's, whoever is chosen now.
+          customerId={open.channel?.customerId ?? customer?.id}
           kind={open.kind}
           onClose={close}
           onSaved={saved}
           onSetUpSmtp={() => setSmtpOpen(true)}
           preview={preview}
           smtp={smtp}
+          whose={!open.channel && whose}
         />
       )}
       {smtpOpen && (

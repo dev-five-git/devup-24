@@ -28,6 +28,13 @@ export function subtitle(m: RowSource, timezone: string, now: Date): string {
   }
 }
 
+/** The address after a customer's name: no https://, and none for a batch job (명세 30:18821). */
+export function shortAddress(m: RowSource, timezone: string, now: Date) {
+  return m.kind === 'heartbeat'
+    ? undefined
+    : subtitle(m, timezone, now).replace(/^https:\/\//, '')
+}
+
 /** "182ms"; under a millisecond reads "1ms 미만" so 0 is not mistaken for no answer. */
 export function latencyLabel(ms: number | null): string {
   if (ms === null) return '-'

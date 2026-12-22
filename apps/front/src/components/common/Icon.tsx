@@ -4,6 +4,7 @@ import { withBase } from '@/lib/base-path'
 
 export const iconNames = [
   'arrow-clockwise',
+  'arrow-down',
   'arrow-left',
   'arrow-up-right',
   'bell',

@@ -1,6 +1,7 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
 import type { MonitorStatus } from '@/components/common/StatusBadge'
+import { type Customer, nameOf } from '@/lib/customer'
 
 import { MonitorCard } from './MonitorCard'
 import type { MonitorRow } from './MonitorTable'
@@ -22,10 +23,17 @@ export interface MonitorCardsProps {
   rows: MonitorRow[]
   timezone: string
   now: Date
+  /** 전체 보기: each card says whose it is. */
+  customers: Customer[] | null
 }
 
 /** 감시 대상 of Mobile 360 (11:8139, 11:8142): cards instead of the table, worst first. */
-export function MonitorCards({ rows, timezone, now }: MonitorCardsProps) {
+export function MonitorCards({
+  rows,
+  timezone,
+  now,
+  customers,
+}: MonitorCardsProps) {
   return (
     <VStack aria-labelledby="monitor-cards-title" as="section" gap="16px">
       <Flex alignItems="center" gap="6px" pt="8px">
@@ -46,7 +54,12 @@ export function MonitorCards({ rows, timezone, now }: MonitorCardsProps) {
       <VStack as="ul" gap="8px" listStyle="none" m="0" p="0">
         {byStatus(rows).map((m) => (
           <VStack key={m.id} as="li">
-            <MonitorCard monitor={m} now={now} timezone={timezone} />
+            <MonitorCard
+              customer={customers ? nameOf(customers, m.customerId) : undefined}
+              monitor={m}
+              now={now}
+              timezone={timezone}
+            />
           </VStack>
         ))}
       </VStack>

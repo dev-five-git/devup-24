@@ -11,9 +11,10 @@ export default function IncidentsLoading() {
       aria-label="장애 이력을 불러오는 중"
       as="main"
       gap="24px"
-      pb="40px"
-      pt="88px"
-      px="32px"
+      pb={['24px', null, '40px']}
+      // The header's height (56, 64 from 1024) and the page's own top.
+      pt={['72px', null, '80px', '88px']}
+      px={['16px', null, '32px']}
     >
       <Box
         bg="$surface"

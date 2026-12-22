@@ -1,6 +1,7 @@
 import { cache } from 'react'
 
 import { serverApi } from '@/lib/api'
+import { zoneOf } from '@/lib/customer'
 
 /** The outage itself, asked once a request: the tab's title and the page both need it. */
 export const getIncident = cache(async (id: number) =>
@@ -17,12 +18,23 @@ export async function loadIncident(id: number) {
     api.get('/api/incidents/{id}/deliveries', { params: { id } }),
   ])
   if (!detail.data) return null
+  // The incident's customer, whoever is chosen: an alert's link opens it from anywhere.
+  const [monitor, customers] = await Promise.all([
+    api.get('/api/monitors/{id}', {
+      params: { id: detail.data.incident.monitorId },
+    }),
+    api.get('/api/customers'),
+  ])
   return {
     detail: detail.data,
     /** null: 보낸 알림 could not be loaded (06-4); the rest of the page stands. */
     deliveries: deliveries.data ?? null,
     now: new Date(),
-    timezone: settings.data?.timezone ?? 'Asia/Seoul',
+    timezone: zoneOf(
+      customers.data ?? [],
+      monitor.data?.customerId,
+      settings.data?.timezone ?? 'Asia/Seoul',
+    ),
     username: me.data?.username ?? '',
   }
 }

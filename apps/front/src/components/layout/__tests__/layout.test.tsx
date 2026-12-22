@@ -5,6 +5,14 @@ import { version } from '../../../../package.json'
 import { stableIds } from '../../../../test-preload'
 
 let pathname = '/'
+const alone = {
+  downCount: 0,
+  id: 1,
+  monitorCount: 4,
+  name: '기본',
+  statusPageCount: 1,
+}
+const scope = { current: alone, customers: [alone] }
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
   notFound: () => {
@@ -33,7 +41,7 @@ describe('isCurrent', () => {
 })
 
 describe('SidebarNav', () => {
-  it('lists the phase 1 menu in two groups', () => {
+  it('lists the menu in two groups', () => {
     pathname = '/'
     const { container } = render(<SidebarNav openIncidents={0} />)
     const links = [...container.querySelectorAll('a')]
@@ -42,6 +50,7 @@ describe('SidebarNav', () => {
       '장애 이력',
       '상태 페이지',
       '알림 채널',
+      '고객 관리',
       '설정',
     ])
     expect(container.querySelector('[aria-current="page"]')?.textContent).toBe(
@@ -64,10 +73,12 @@ describe('SidebarNav', () => {
 describe('AdminSidebar', () => {
   it('shows the logo, menu and version', () => {
     pathname = '/'
-    const { container } = render(<AdminSidebar openIncidents={1} />)
+    const { container } = render(
+      <AdminSidebar openIncidents={1} scope={scope} />,
+    )
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('Devup24')
     expect(container.textContent).toContain('v' + version)
-    expect(container).toMatchSnapshot()
+    expect(stableIds(container)).toMatchSnapshot()
   })
 })
 
@@ -106,7 +117,7 @@ describe('AdminDrawer', () => {
     const view = render(
       <>
         <AdminHeader title="대시보드" username="admin" />
-        <AdminDrawer openIncidents={1} />
+        <AdminDrawer openIncidents={1} scope={scope} />
       </>,
     )
     // The header's account menu has its own dialog (비밀번호 바꾸기); pick the drawer by id.
@@ -132,7 +143,14 @@ describe('AdminDrawer', () => {
     expect(close?.closest('form')?.getAttribute('method')).toBe('dialog')
     expect(
       [...dialog.querySelectorAll('nav a')].map((a) => a.textContent),
-    ).toEqual(['대시보드', '장애 이력1', '상태 페이지', '알림 채널', '설정'])
+    ).toEqual([
+      '대시보드',
+      '장애 이력1',
+      '상태 페이지',
+      '알림 채널',
+      '고객 관리',
+      '설정',
+    ])
     expect(dialog.textContent).toContain('v' + version)
     // 명세 44:44577: the repository right above the version; 도움말 is not in the menu.
     const github = dialog.querySelector(`a[href="${GITHUB_URL}"]`)
@@ -142,7 +160,7 @@ describe('AdminDrawer', () => {
       'v' + version,
     )
     expect(dialog.querySelector(`a[href="${HELP_URL}"]`)).toBeNull()
-    expect(dialog).toMatchSnapshot()
+    expect(stableIds(dialog)).toMatchSnapshot()
   })
 
   it('opens from the menu button as a modal and closes outside or on a link', () => {

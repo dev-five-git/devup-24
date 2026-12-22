@@ -1,4 +1,4 @@
-import { Box, Center, Flex, Text } from '@devup-ui/react'
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -6,6 +6,7 @@ import { Icon } from '@/components/common/Icon'
 
 import { AccountMenu } from './AccountMenu'
 import { BackToList } from './BackToList'
+import { CurrentCustomerLine } from './CurrentCustomer'
 import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
@@ -73,23 +74,24 @@ export function AdminHeader({
         gap={['4px', null, null, '12px']}
         minW="0"
       >
-        <Text
-          as="h1"
-          color="$title"
-          flex={['1', null, null, 'initial']}
-          id={PAGE_TITLE_ID}
-          m="0"
-          minW="0"
-          outline="none"
-          overflow="hidden"
-          tabIndex={-1}
-          textOverflow="ellipsis"
-          typography="devup24PageTitle"
-          whiteSpace="pre"
-          wordBreak="keep-all"
-        >
-          {title}
-        </Text>
+        <VStack flex={['1', null, null, 'initial']} minW="0">
+          <Text
+            as="h1"
+            color="$title"
+            id={PAGE_TITLE_ID}
+            m="0"
+            outline="none"
+            overflow="hidden"
+            tabIndex={-1}
+            textOverflow="ellipsis"
+            typography="devup24PageTitle"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {title}
+          </Text>
+          <CurrentCustomerLine />
+        </VStack>
         {live && <LiveBadge />}
       </Flex>
       <Box display={['block', null, null, 'none']}>
