@@ -143,6 +143,8 @@ pub struct StatusPageDetail {
     pub is_published: bool,
     pub monitors: Vec<PageMonitor>,
     pub path: String,
+    /// The 자체 도메인 it opens at, once connected.
+    pub connected_domain: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Schema)]
@@ -238,7 +240,12 @@ async fn detail<C: ConnectionTrait>(db: &C, id: i32) -> Result<StatusPageDetail,
             }),
         None => None,
     };
+    let connected_domain = page_domain::of_page(db, id)
+        .await?
+        .filter(|d| d.connected)
+        .map(|d| d.domain);
     Ok(StatusPageDetail {
+        connected_domain,
         path: format!("/status/{}", p.slug),
         id: p.id,
         customer_id: p.customer_id,

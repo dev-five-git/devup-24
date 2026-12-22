@@ -10356,6 +10356,13 @@
       "StatusPageDetail": {
         "type": "object",
         "properties": {
+          "connectedDomain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The 자체 도메인 it opens at, once connected."
+          },
           "customerId": {
             "type": "integer",
             "format": "int32"
@@ -10441,7 +10448,8 @@
           "footer",
           "isPublished",
           "monitors",
-          "path"
+          "path",
+          "connectedDomain"
         ]
       },
       "StatusPageInput": {

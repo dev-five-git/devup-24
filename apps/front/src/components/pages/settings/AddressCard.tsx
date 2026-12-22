@@ -1,7 +1,13 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import { type FormEvent, useRef, useState, useTransition } from 'react'
+import {
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 
 import { checkAddress, saveAddress } from '@/actions/settings'
 import type { AddressCheck } from '@/actions/settings-state'
@@ -43,6 +49,12 @@ export function AddressCard({
   const next = tidyAddress(value)
   // What stands in the field when an answer comes: one about another address is thrown away.
   const latest = useRef(next)
+
+  // [외부 접속 주소 넣기] of 공개 설정 (08-6-6) opens this very box.
+  useEffect(() => {
+    if (window.location.hash === '#external-url')
+      document.getElementById('external-url')?.focus()
+  }, [])
 
   function typed(text: string) {
     setValue(text)

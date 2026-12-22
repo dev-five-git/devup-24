@@ -11,7 +11,8 @@ const settled = () => new Promise((done) => setTimeout(done, 1))
 describe('EditorTabs (검수 17:36)', () => {
   it.each([
     ['content', 'notices', '장애 공지'],
-    ['notices', 'content', '내용'],
+    ['notices', 'visibility', '공개 설정'],
+    ['visibility', 'content', '내용'],
   ] as const)('from %s to %s the focus goes along', (from, to, label) => {
     const { rerender, container } = render(
       <EditorTabs key={from} current={from} id={1} />,
@@ -21,7 +22,11 @@ describe('EditorTabs (검수 17:36)', () => {
     expect(focused()).toBe(label)
     expect(
       [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/status-pages/1', '/status-pages/1/notices'])
+    ).toEqual([
+      '/status-pages/1',
+      '/status-pages/1/notices',
+      '/status-pages/1/visibility',
+    ])
   })
 
   it.each([

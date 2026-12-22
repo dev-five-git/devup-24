@@ -26,7 +26,10 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   wide?: boolean
   /** With ghost: drawn as secondary under 600, where it shares a line with the main button (07-3-M). */
   boxed?: boolean
-  /** A field's own button, which goes under the field below 768: 48 high there. */
+  /**
+   * A field's own button, or one in a box of a card, which goes under it below 768: 48 high there,
+   * sm with the md look.
+   */
   stacked?: boolean
   /** 44 high on every width, for a lone link on a public page (09-6-4). */
   tall?: boolean
@@ -57,6 +60,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const touchSm = touch && size === 'sm'
+  const stackedSm = stacked && size === 'sm'
   const link = external
     ? { href, rel: 'noreferrer', target: '_blank' }
     : { href }
@@ -110,7 +114,11 @@ export function Button({
       }
       cursor="pointer"
       gap={
-        touchSm ? ['8px', null, null, '6px'] : { md: '8px', sm: '6px' }[size]
+        touchSm
+          ? ['8px', null, null, '6px']
+          : stackedSm
+            ? ['8px', null, '6px']
+            : { md: '8px', sm: '6px' }[size]
       }
       h={
         tall
@@ -118,7 +126,9 @@ export function Button({
           : wide
             ? ['48px', '40px']
             : stacked
-              ? ['48px', null, '40px']
+              ? size === 'md'
+                ? ['48px', null, '40px']
+                : ['48px', null, '32px']
               : touch
                 ? size === 'md'
                   ? ['48px', null, null, '40px']
@@ -129,7 +139,9 @@ export function Button({
       px={
         touchSm
           ? ['20px', null, null, '16px']
-          : { md: '20px', sm: '16px' }[size]
+          : stackedSm
+            ? ['20px', null, '16px']
+            : { md: '20px', sm: '16px' }[size]
       }
       py="0"
       selectors={{
@@ -172,7 +184,7 @@ export function Button({
       <Text
         overflowWrap="break-word"
         typography={
-          touchSm
+          touchSm || stackedSm
             ? 'devup24ButtonTouchSm'
             : size === 'md'
               ? 'devup24Body14SemiBold'

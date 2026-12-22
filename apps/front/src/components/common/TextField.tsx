@@ -46,6 +46,10 @@ export function TextField({
       px="12px"
       selectors={{
         '&:has(input:disabled)': { bg: '$muted' },
+        // Read only it looks disabled, but takes the focus and its text can be copied (08-6-6-2).
+        '&:has(input:read-only)': {
+          bg: props.readOnly ? '$muted' : undefined,
+        },
         // An error keeps its red border while focused; Focus (ring) only without one.
         '&:focus-within:not(:has([aria-invalid="true"]))': {
           border: 'solid 2px $ring',
@@ -69,6 +73,9 @@ export function TextField({
         minW="0"
         outline="none"
         p="0"
+        selectors={{
+          '&:read-only': { color: props.readOnly ? '$sub' : undefined },
+        }}
         typography="devup24Body14Regular"
         {...props}
       />
