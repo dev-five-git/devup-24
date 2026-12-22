@@ -130,11 +130,6 @@ pub fn releases_url() -> String {
 
 /// One check now; records the result (or the error) and returns it.
 pub async fn check(db: &DatabaseConnection, http: &reqwest::Client) -> UpdateCheck {
-    let mut state: UpdateCheck = settings::get(db, UPDATE_KEY)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or_default();
     let fetched = async {
         if cfg!(feature = "demo") {
             return Ok(None);
@@ -161,6 +156,17 @@ pub async fn check(db: &DatabaseConnection, http: &reqwest::Client) -> UpdateChe
         Ok(parse_release(&json))
     }
     .await;
+    record(db, fetched).await
+}
+
+/// Saves what a check found. The switch is read only now: a check can wait 20 seconds for an
+/// answer, and someone may have turned it off in the meantime.
+async fn record(db: &DatabaseConnection, fetched: Result<Option<Release>, String>) -> UpdateCheck {
+    let mut state: UpdateCheck = settings::get(db, UPDATE_KEY)
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_default();
     state.checked_at = Some(Utc::now());
     match fetched {
         Ok(latest) => {
@@ -199,6 +205,7 @@ pub async fn run(db: DatabaseConnection) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sea_orm::{ConnectOptions, ConnectionTrait, Database};
     use serde_json::json;
 
     fn release(version: &str, security: bool) -> Release {
@@ -263,5 +270,33 @@ mod tests {
         assert!(shows(Some(&security), Some("99.0.0"), None));
         assert!(!shows(Some(&release(CURRENT, false)), None, None));
         assert!(!shows(None, None, None));
+    }
+
+    #[tokio::test]
+    async fn a_check_that_ends_late_leaves_the_switch_as_it_is() {
+        let mut options = ConnectOptions::new("sqlite::memory:");
+        options.max_connections(1);
+        let db = Database::connect(options).await.unwrap();
+        db.execute_unprepared(
+            "CREATE TABLE app_setting (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT)",
+        )
+        .await
+        .unwrap();
+        // Never saved: on.
+        let found = record(&db, Ok(Some(release("99.0.0", false)))).await;
+        assert!(found.enabled && found.checked_at.is_some());
+        // Turned off while a check was waiting for its answer.
+        let off = UpdateCheck {
+            enabled: false,
+            ..found
+        };
+        settings::put(&db, UPDATE_KEY, &off).await.unwrap();
+        let late = record(&db, Err("응답 없음".into())).await;
+        assert!(!late.enabled);
+        assert_eq!(late.error.as_deref(), Some("응답 없음"));
+        // A failed check keeps the version the last one found.
+        assert_eq!(late.latest, Some(release("99.0.0", false)));
+        let saved: UpdateCheck = settings::get(&db, UPDATE_KEY).await.unwrap().unwrap();
+        assert_eq!(saved, late);
     }
 }
