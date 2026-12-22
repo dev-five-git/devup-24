@@ -1,4 +1,5 @@
 import { Text, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { AuthShell } from '@/components/layout/AuthShell'
@@ -6,7 +7,10 @@ import { SetupForm } from '@/components/pages/setup/SetupForm'
 import { SetupLocked } from '@/components/pages/setup/SetupLocked'
 import { serverApi } from '@/lib/api'
 import { remainingMinutes } from '@/lib/lock'
+import { PRIVATE_SCREEN } from '@/lib/metadata'
 import { timezoneOptions } from '@/lib/timezone-options'
+
+export const metadata: Metadata = { ...PRIVATE_SCREEN, title: '처음 설정' }
 
 export const dynamic = 'force-dynamic'
 

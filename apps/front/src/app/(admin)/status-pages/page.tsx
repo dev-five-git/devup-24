@@ -1,4 +1,5 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { AdminHeader } from '@/components/layout/AdminHeader'
@@ -6,6 +7,8 @@ import { CreateStatusPage } from '@/components/pages/status-pages/CreateStatusPa
 import { StatusPageTable } from '@/components/pages/status-pages/StatusPageTable'
 import type { NewThing } from '@/lib/customer'
 import { loadStatusPages } from '@/lib/status-pages'
+
+export const metadata: Metadata = { title: '상태 페이지' }
 
 /** /status-pages 상태 페이지 목록 (SCR-08 11:17361, 08-1 11:17596, 명세 11:20647). */
 export default async function StatusPagesPage({

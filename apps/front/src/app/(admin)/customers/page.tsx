@@ -1,9 +1,12 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { CustomersScreen } from '@/components/pages/customers/CustomersScreen'
 import { serverApi } from '@/lib/api'
 import { timezoneOptions } from '@/lib/timezone-options'
+
+export const metadata: Metadata = { title: '고객 관리' }
 
 /** /customers 고객 관리 (SCR-11 31:41922 ~ 11-3 31:42806, 명세 31:43240). */
 export default async function CustomersPage() {

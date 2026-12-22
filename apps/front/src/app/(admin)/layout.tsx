@@ -1,4 +1,5 @@
 import { Flex, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -11,6 +12,9 @@ import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
 import { ofCustomer, scopeName } from '@/lib/customer'
 import { loadScope } from '@/lib/customer-data'
+import { PRIVATE_SCREEN } from '@/lib/metadata'
+
+export const metadata: Metadata = PRIVATE_SCREEN
 
 export const dynamic = 'force-dynamic'
 

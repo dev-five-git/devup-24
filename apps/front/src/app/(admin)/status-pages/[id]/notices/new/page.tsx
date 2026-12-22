@@ -1,10 +1,13 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { NewNoticeForm } from '@/components/pages/status-pages/[id]/notices/new/NewNoticeForm'
 import { incidentStart, loadNotices } from '@/lib/notices'
+
+export const metadata: Metadata = { title: '새 장애 공지' }
 
 interface NewNoticePageProps {
   params: Promise<{ id: string }>

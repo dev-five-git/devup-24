@@ -103,7 +103,9 @@ describe('/status-wait', () => {
   })
 
   it('has its title and takes the seconds and address from the guard', async () => {
-    expect(page.metadata.title).toBe('잠시 후 다시 열어 주세요')
+    expect(page.metadata.title).toEqual({
+      absolute: '잠시 후 다시 열어 주세요',
+    })
     requestHeaders.set(WAIT_SECONDS_HEADER, '42')
     requestHeaders.set(WAIT_FOR_HEADER, '/status/a')
     const element = await page.default()

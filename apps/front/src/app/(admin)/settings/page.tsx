@@ -1,4 +1,5 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { AddressCard } from '@/components/pages/settings/AddressCard'
@@ -6,6 +7,8 @@ import { RetentionCard } from '@/components/pages/settings/RetentionCard'
 import { SmtpCard } from '@/components/pages/settings/SmtpCard'
 import { UpdateCard } from '@/components/pages/settings/UpdateCard'
 import { loadSettings } from '@/lib/settings'
+
+export const metadata: Metadata = { title: '설정' }
 
 /**
  * /settings 설정 (명세 11:23952, 일반 31:38945): 외부 접속 주소, 메일 서버, 확인 기록 보관 기간과

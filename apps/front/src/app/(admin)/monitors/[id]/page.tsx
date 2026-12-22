@@ -1,4 +1,5 @@
 import { Box, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { FlashToast } from '@/components/common/FlashToast'
@@ -16,9 +17,17 @@ import { OutageBanner } from '@/components/pages/monitors/[id]/OutageBanner'
 import { RecentIncidents } from '@/components/pages/monitors/[id]/RecentIncidents'
 import { ResponseCard } from '@/components/pages/monitors/[id]/ResponseCard'
 import { SignalAddress } from '@/components/pages/monitors/[id]/SignalAddress'
-import { loadMonitor, type MonitorQuery } from '@/lib/monitor'
+import { getMonitor, loadMonitor, type MonitorQuery } from '@/lib/monitor'
 import { requestOrigin } from '@/lib/origin'
 import { currentLatency } from '@/lib/rowText'
+
+/** Several open tabs are told apart by the monitor's name. */
+export async function generateMetadata({
+  params,
+}: MonitorPageProps): Promise<Metadata> {
+  const { data } = await getMonitor(Number((await params).id))
+  return { title: data?.name ?? '감시 상세' }
+}
 
 interface MonitorPageProps {
   params: Promise<{ id: string }>

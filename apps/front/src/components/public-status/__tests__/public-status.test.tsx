@@ -109,26 +109,38 @@ describe('/status/:slug (SCR-09)', () => {
     expect(
       await generateMetadata({ params: Promise.resolve({ slug: 'devfive' }) }),
     ).toEqual({
-      description: undefined,
-      title: '데브파이브 서비스 상태',
+      description: '지금 상태와 지난 장애를 알려 드립니다.',
+      openGraph: {
+        images: [{ alt: '데브파이브 로고', url: '/api/public/files/1' }],
+        siteName: '데브파이브 서비스 상태',
+        type: 'website',
+      },
+      title: { absolute: '데브파이브 서비스 상태' },
     })
-    serve(json(page({ description: '설명' })))
+    serve(json(page({ description: '설명', logoAlt: null, logoUrl: null })))
     expect(
-      (await generateMetadata({ params: Promise.resolve({ slug: 'devfive' }) }))
-        .description,
-    ).toBe('설명')
+      await generateMetadata({ params: Promise.resolve({ slug: 'devfive' }) }),
+    ).toMatchObject({
+      description: '설명',
+      openGraph: { images: [] },
+    })
+    serve(json(page({ logoAlt: null })))
+    expect(
+      await generateMetadata({ params: Promise.resolve({ slug: 'devfive' }) }),
+    ).toMatchObject({
+      openGraph: { images: [{ alt: '데브파이브 서비스 상태' }] },
+    })
     serve(json({}, 404))
     expect(
       await generateMetadata({ params: Promise.resolve({ slug: 'nope' }) }),
-    ).toEqual({
-      description: undefined,
-      title: '상태 페이지를 찾을 수 없습니다',
-    })
+    ).toEqual({ title: { absolute: '상태 페이지를 찾을 수 없습니다' } })
     serve(json({}, 404))
     await expect(
       PublicStatusPage({ params: Promise.resolve({ slug: 'nope' }) }),
     ).rejects.toThrow('notFound')
-    expect(metadata.title).toBe('상태 페이지를 찾을 수 없습니다')
+    expect(metadata.title).toEqual({
+      absolute: '상태 페이지를 찾을 수 없습니다',
+    })
     const { container } = render(<NotFound />)
     expect(text(container)).toBe(
       '상태 페이지를 찾을 수 없습니다주소를 다시 확인해 주세요.Powered by· 공개 오픈소스',

@@ -90,9 +90,13 @@ function normal(href) {
   return url.pathname + url.search
 }
 
+// Asked as a link reader (KakaoTalk, Slack): titles and shared pictures then come in <head>,
+// where those look; a browser gets them later in the page.
+const READER = { 'user-agent': 'facebookexternalhit/1.1' }
+
 async function get(url) {
   const res = await fetch(base + full(url), {
-    headers: { cookie },
+    headers: { ...READER, cookie },
     redirect: 'manual',
   })
   if (res.status >= 300 && res.status < 400) {
@@ -236,7 +240,10 @@ const shim = '<script src="' + BASE + '/__demo/shim.js"></script>'
 // Signed out: 로그인 as visitors would see it, 처음 설정 as it was before the setup.
 const signedOut = new Map()
 {
-  const res = await fetch(base + full('/login'), { redirect: 'manual' })
+  const res = await fetch(base + full('/login'), {
+    headers: READER,
+    redirect: 'manual',
+  })
   if (res.ok) signedOut.set('/login', await res.text())
   else failed.push('/login ' + res.status)
   if (process.env.DEMO_SETUP_HTML)
@@ -292,14 +299,18 @@ for (const [url, html] of pages) {
     )
   void html
 }
-const missing = await fetch(base + full('/status/__not-a-page__'))
+const missing = await fetch(base + full('/status/__not-a-page__'), {
+  headers: READER,
+})
 write(
   join(out, '404.html'),
   local(await missing.text()).replace(/<head>/, '<head>' + shim),
 )
-const icon = await fetch(base + full('/favicon.ico'))
-if (icon.ok)
-  write(join(out, 'favicon.ico'), Buffer.from(await icon.arrayBuffer()))
+for (const name of ['favicon.ico', 'apple-icon.png']) {
+  const icon = await fetch(base + full('/' + name))
+  if (!icon.ok) throw new Error(`${name} ${icon.status}`)
+  write(join(out, name), Buffer.from(await icon.arrayBuffer()))
+}
 
 // Server actions that only read: their answers, by action name and the arguments sent.
 const READ_ACTIONS = ['linkedMonitors']

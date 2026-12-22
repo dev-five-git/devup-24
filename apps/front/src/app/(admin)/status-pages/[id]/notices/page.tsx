@@ -1,4 +1,5 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Button } from '@/components/common/Button'
@@ -9,6 +10,8 @@ import { NoticeTable } from '@/components/pages/status-pages/[id]/notices/Notice
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
 import { loadNotices } from '@/lib/notices'
+
+export const metadata: Metadata = { title: '장애 공지' }
 
 /** The moment the page was drawn: 마지막 기록 reads as today's time or a date from it. */
 function loadedAt() {

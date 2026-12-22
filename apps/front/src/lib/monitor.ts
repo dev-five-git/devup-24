@@ -1,3 +1,5 @@
+import { cache } from 'react'
+
 import {
   type Period,
   periodOf,
@@ -24,6 +26,11 @@ export interface MonitorQuery {
   more?: string
 }
 
+/** The monitor itself, asked once a request: the tab's title and the page both need it. */
+export const getMonitor = cache(async (id: number) =>
+  (await serverApi()).get('/api/monitors/{id}', { params: { id } }),
+)
+
 /** Everything SCR-04 감시 상세 needs; null when the monitor does not exist. */
 export async function loadMonitor(id: number, query: MonitorQuery) {
   const api = await serverApi()
@@ -33,7 +40,7 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
   const more = Math.max(0, Math.floor(Number(query.more) || 0))
   const [me, detail, settings, scope] = await Promise.all([
     api.get('/api/auth/me'),
-    api.get('/api/monitors/{id}', { params: { id } }),
+    getMonitor(id),
     api.get('/api/settings'),
     loadScope(),
   ])

@@ -1,7 +1,13 @@
 import { globalCss, ThemeScript } from '@devup-ui/react'
 import { resetCss } from '@devup-ui/reset-css'
+import type { Metadata } from 'next'
 
 import { Provider } from '@/components/provider'
+
+export const metadata: Metadata = {
+  description: 'Devup24 관리자',
+  title: { default: 'Devup24 관리자', template: '%s · Devup24 관리자' },
+}
 
 resetCss()
 globalCss({

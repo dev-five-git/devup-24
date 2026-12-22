@@ -1,14 +1,10 @@
-import type { Metadata } from 'next'
-
 import { GlobalStyles } from '@/components/common/GlobalStyles'
 import { MOTION_CSS } from '@/components/common/motion'
 import { TABLE_SCROLL_CSS } from '@/components/common/table-scroll'
 import { withBase } from '@/lib/base-path'
+import { siteMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
-  title: 'Devup24',
-  description: '서비스 상태 확인과 장애 알림',
-}
+export const generateMetadata = siteMetadata
 
 export default function RootLayout({
   children,
