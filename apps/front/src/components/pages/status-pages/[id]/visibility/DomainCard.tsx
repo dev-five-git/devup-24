@@ -205,10 +205,13 @@ export function DomainCard({
           disabled={!wanted}
           error={error}
           exact
+          // Emptied, saving ends the domain, and only a connected one is asked about first.
           helper={
-            wanted && !saved
-              ? 'https:// 없이 넣어 주세요. 저장하면 고객 DNS에 넣을 값이 나옵니다.'
-              : undefined
+            !wanted || same
+              ? undefined
+              : saved && !value.trim()
+                ? '저장하면 연결을 끊습니다.'
+                : 'https:// 없이 넣어 주세요. 저장하면 고객 DNS에 넣을 값이 나옵니다.'
           }
           id="page-domain"
           inputMode="url"
@@ -267,7 +270,7 @@ export function DomainCard({
             >
               {`https://${saved?.domain} 에서 열립니다`}
               <Box as="span" display={['none', null, 'inline']}>
-                {` · ${text.checked} 확인`}
+                {` · ${text.checked} 확인. 하루에 한 번 다시 확인합니다.`}
               </Box>
             </Text>
           </Flex>

@@ -188,7 +188,7 @@ describe('자체 도메인', () => {
     )
     expect(getByText('연결됨')).toBeTruthy()
     expect(container.textContent).toContain(
-      'https://status.devfive.kr 에서 열립니다 · 12월 20일 15:40 확인',
+      'https://status.devfive.kr 에서 열립니다 · 12월 20일 15:40 확인. 하루에 한 번 다시 확인합니다.',
     )
     expect(container.textContent).not.toContain('지금 다시 확인')
   })
@@ -217,6 +217,21 @@ describe('자체 도메인', () => {
     ]).toEqual([null, null])
     type('도메인', 'https://Status.devfive.kr/')
     expect(queryByText('연결 확인 중')).toBeTruthy()
+  })
+
+  test.each([
+    ['as saved', 'status.devfive.kr', undefined],
+    [
+      'another one',
+      'help.devfive.kr',
+      'https:// 없이 넣어 주세요. 저장하면 고객 DNS에 넣을 값이 나옵니다.',
+    ],
+    ['none', '', '저장하면 연결을 끊습니다.'],
+  ])('says what saving does with %s in the box', async (_, value, helper) => {
+    const { box, says, type } = await open(visibility({ domain: DOMAIN }))
+    type('도메인', value)
+    expect(says('도메인')).toBe(helper)
+    expect(box('도메인').value).toBe(value)
   })
 
   it('08-6-6: without a 외부 접속 주소 nothing can be typed', async () => {
