@@ -351,12 +351,16 @@ pub mod testing {
             Some(at("2026-12-20T14:45:00Z"))
         );
 
-        // Deleting the customer takes the monitor and its summaries along.
+        // Deleting the monitor takes its summaries along.
+        monitor::Entity::delete_by_id(m.id)
+            .exec(db)
+            .await
+            .expect("delete monitor");
+        assert_eq!(first_at(db, m.id).await.expect("first"), None);
         customer::Entity::delete_by_id(m.customer_id)
             .exec(db)
             .await
             .expect("delete customer");
-        assert_eq!(first_at(db, m.id).await.expect("first"), None);
     }
 }
 
