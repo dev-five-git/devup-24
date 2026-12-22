@@ -1,7 +1,8 @@
 // Static 체험판 (demo) from a running Devup24 with example data:
 //   DEMO_NOW=<ms> DEMO_SETUP_HTML=<file> node demo/crawl.mjs <front base> <session cookie> <out dir>
-// Follows the links of every admin and public screen (queries too), saves each page as HTML,
-// copies the built front's static files, snapshots the public status JSON the page polls, and
+// Follows the links of every admin and public screen (queries too), saves each page as HTML and
+// as the screen data the app fetches when it moves there without a new document (React Server
+// Components: navigation and prefetch, answered by demo/shim.js), copies the built front's static files, snapshots the public status JSON the page polls, and
 // puts demo/shim.js first in every page (see there for what it does in the browser).
 // DEMO_NOW is when the example data stands (apis/api/src/demo.rs); DEMO_SETUP_HTML is 처음 설정 saved
 // before the setup. 로그인 is saved signed out; the reads the screens make through a server action
@@ -67,6 +68,7 @@ const SKIP =
   /^\/(api|_next|fonts|icons|brand|login|setup|logout)(\/|$)|\.[a-z0-9]+$/i
 
 const pages = new Map() // url -> html
+const data = new Map() // url -> its screen data: a line of headers, then the payload
 const queries = {} // "/path?query" -> "/__demo/q/<id>.html"
 const perPath = new Map()
 const failed = []
@@ -99,6 +101,35 @@ async function get(url) {
   }
   if (!res.ok) return { status: res.status }
   return { html: await res.text() }
+}
+
+// The request the app's router makes for a screen: the same address with _rsc.
+async function screenData(url) {
+  const res = await fetch(
+    base + full(url) + (url.includes('?') ? '&' : '?') + '_rsc',
+    {
+      headers: { cookie, accept: 'text/x-component', rsc: '1' },
+      redirect: 'manual',
+    },
+  )
+  const type = res.headers.get('content-type') ?? ''
+  if (!res.ok || !type.startsWith('text/x-component')) {
+    failed.push('data ' + url + ' ' + res.status + ' ' + type)
+    return
+  }
+  const headers = { 'content-type': type }
+  for (const [k, v] of res.headers)
+    if (k.startsWith('x-vinext-')) headers[k] = v
+  const body = await res.text()
+  // Long texts carry their length ('1a:T5f3,...'): an address replaced inside one would break it.
+  for (const m of body.matchAll(/(?:^|\n)[0-9a-f]+:T([0-9a-f]+),/g)) {
+    const from = m.index + m[0].length
+    const long = Buffer.from(body.slice(from))
+      .subarray(0, parseInt(m[1], 16))
+      .toString()
+    if (long !== local(long)) failed.push('address in a long text ' + url)
+  }
+  data.set(url, JSON.stringify(headers) + '\n' + local(body))
 }
 
 // GET forms (장애 이력 조건, 감시 종류 고르기): every combination of their choices, as the browser
@@ -166,6 +197,7 @@ while (queue.length > 0 && pages.size < MAX_PAGES) {
     continue
   }
   pages.set(url, page.html)
+  await screenData(url)
   const links = [
     ...[...page.html.matchAll(/<a\b[^>]*?\shref="([^"]+)"/g)].map((m) => m[1]),
     ...formUrls(page.html),
@@ -190,14 +222,14 @@ function write(file, body) {
 }
 
 // Query pages live under /__demo/q/; the shim sends the browser there and puts the address back.
-// Keys are the address as the browser has it.
+// Every page's screen data is /__demo/data/<id>.txt. Keys are the address as the browser has it.
+const screens = {} // "/path?query" -> <id>
 for (const url of pages.keys()) {
-  if (url.includes('?')) {
-    queries[full(url)] =
-      BASE +
-      '/__demo/q/' +
-      createHash('sha1').update(url).digest('hex').slice(0, 12) +
-      '.html'
+  const id = createHash('sha1').update(url).digest('hex').slice(0, 12)
+  if (url.includes('?')) queries[full(url)] = BASE + '/__demo/q/' + id + '.html'
+  if (data.has(url)) {
+    screens[full(url)] = id
+    write(join(out, '__demo/data', id + '.txt'), data.get(url))
   }
 }
 const shim = '<script src="' + BASE + '/__demo/shim.js"></script>'
@@ -317,6 +349,7 @@ write(
   join(out, '__demo/shim.js'),
   readFileSync(join(here, 'shim.js'), 'utf8')
     .replace('{} // QUERIES', JSON.stringify(queries))
+    .replace('{} // SCREENS', JSON.stringify(screens))
     .replace('{} // READS', JSON.stringify(reads))
     .replace('0 // NOW', String(Number(process.env.DEMO_NOW) || 0))
     .replace("'' // BASE", JSON.stringify(BASE)),
@@ -324,7 +357,12 @@ write(
 write(join(out, '.nojekyll'), '')
 process.stdout.write(
   JSON.stringify(
-    { pages: pages.size, queries: Object.keys(queries).length, failed },
+    {
+      pages: pages.size,
+      queries: Object.keys(queries).length,
+      data: data.size,
+      failed,
+    },
     null,
     1,
   ) + '\n',

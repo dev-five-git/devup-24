@@ -12,6 +12,7 @@ import {
 import { fireEvent, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
+import { routerQuery } from '../../../../test-preload'
 import { AutoSubmit } from '../AutoSubmit'
 import { DeliveryBanner } from '../DeliveryBanner'
 import {
@@ -699,10 +700,9 @@ describe('barTone', () => {
 })
 
 describe('DashboardList', () => {
-  const dom = (
-    window as unknown as { happyDOM: { setURL: (u: string) => void } }
-  ).happyDOM
-  afterEach(() => dom.setURL('about:blank'))
+  afterEach(() => {
+    routerQuery.value = ''
+  })
   const now = new Date('2026-12-21T05:14:00Z')
   const names = (container: Element) =>
     [...container.querySelectorAll('tbody tr')].map(
@@ -711,7 +711,7 @@ describe('DashboardList', () => {
 
   it('follows the search of the address a page saved ahead opens at (체험판)', async () => {
     const { DashboardList, filterFromQuery } = await import('../DashboardList')
-    // The server renders its own filter: no query in the server snapshot.
+    // The page was made without a query.
     const html = renderToString(
       <DashboardList
         filter={{}}
@@ -722,15 +722,16 @@ describe('DashboardList', () => {
     )
     expect(html).toContain('Braillify Studio')
     // Saved without a search, opened at ?q=golden: the list narrows in the browser.
-    dom.setURL('http://localhost/?q=golden')
-    const { container, unmount } = render(
+    routerQuery.value = 'q=golden'
+    const list = () => (
       <DashboardList
         filter={{}}
         monitors={monitors}
         now={now}
         timezone="Asia/Seoul"
-      />,
+      />
     )
+    const { container, rerender } = render(list())
     expect(names(container).every((n) => n.startsWith('Golden5 API'))).toBe(
       true,
     )
@@ -738,8 +739,13 @@ describe('DashboardList', () => {
     expect(
       (container.querySelector('input[name=q]') as HTMLInputElement).value,
     ).toBe('golden')
-    window.dispatchEvent(new PopStateEvent('popstate'))
-    unmount()
+    // The next search shows its own rows, not the ones of the search before.
+    routerQuery.value = 'q=braillify'
+    rerender(list())
+    expect(names(container).every((n) => n.startsWith('Braillify'))).toBe(true)
+    expect(
+      (container.querySelector('input[name=q]') as HTMLInputElement).value,
+    ).toBe('braillify')
     expect(filterFromQuery('?status=down&tag=')).toEqual({
       q: undefined,
       status: 'down',

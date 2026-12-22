@@ -1,8 +1,8 @@
 import { Box, Flex, Text } from '@devup-ui/react'
+import Form from 'next/form'
 
 import { Select } from '@/components/common/Select'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
-import { withBase } from '@/lib/base-path'
 import {
   INCIDENT_PERIODS,
   INCIDENT_STATES,
@@ -30,12 +30,12 @@ export function IncidentFilters({
         key={[filter.period, filter.monitor, filter.state].join('\n')}
       >
         <Flex
-          action={withBase('/incidents')}
           alignItems="center"
           aria-label="장애 이력 조건"
-          as="form"
+          as={Form}
           flexWrap="wrap"
           gap="8px"
+          props={{ action: '/incidents' }}
         >
           <Select aria-label="기간" defaultValue={filter.period} name="period">
             {INCIDENT_PERIODS.map((p) => (

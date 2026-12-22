@@ -1,8 +1,8 @@
 import { Flex, Grid, Text, VStack } from '@devup-ui/react'
+import Form from 'next/form'
 
 import { Button } from '@/components/common/Button'
 import type { MonitorKind } from '@/components/dashboard/labels'
-import { withBase } from '@/lib/base-path'
 
 import { KindCard } from './KindCard'
 import { KINDS } from './kinds'
@@ -23,10 +23,10 @@ export function KindPicker({
   const job = KINDS.filter((k) => k.kind === 'heartbeat')
   return (
     <VStack
-      action={withBase('/monitors/new')}
-      as="form"
+      as={Form}
       gap="16px"
       maxW="880px"
+      props={{ action: '/monitors/new' }}
     >
       <VStack
         as="fieldset"

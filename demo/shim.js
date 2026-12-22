@@ -2,6 +2,8 @@
 // - Clock: it stays at the moment the example data stands (demo/build.sh), so 'N분 전' and
 //   'N시간째' agree with the numbers saved in the page whenever it is opened.
 // - A saved page with a query lives under /__demo/q/: open it, then put the address back.
+// - Moving between screens stays in the document, as in an install: the app's requests for screen
+//   data (navigation, and prefetch of the links in view) are answered from /__demo/data/.
 // - 체험판 안내 띠 (Figma 32:24071, 명세 32:25986): full width at the very top of every screen,
 //   scrolls away with the page, no ✕. Tab order: 본문으로 건너뛰기 (where the screen has one),
 //   then [설치 방법 ↗].
@@ -14,6 +16,8 @@
 ;(function () {
   // Filled in by demo/crawl.mjs: "/path?query" -> its page under /__demo/q/.
   var QUERIES = {} // QUERIES
+  // Filled in by demo/crawl.mjs: "/path?query" -> its screen data, /__demo/data/<id>.txt.
+  var SCREENS = {} // SCREENS
   // Filled in by demo/crawl.mjs: action name -> arguments sent -> the saved answer.
   var READS = {} // READS
   // Filled in by demo/crawl.mjs: when the example data stands (ms).
@@ -170,11 +174,25 @@
     ) {
       clearInterval(hydrated)
       settle()
-      // Screens change under client navigation; keep the bar in place.
-      setInterval(function () {
-        settle()
-        noteSavedDays()
-      }, 500)
+      noteSavedDays()
+      // Opened at a query that was not saved (?q=예약): the page is the path's own, and its router
+      // knows no query. Moving to the same address tells it, and the list follows.
+      var here = screenOf(location)
+      if (here.id && !here.exact && window.next && window.next.router)
+        window.next.router.replace(here.address + location.hash, {
+          scroll: false,
+        })
+      // Screens change without a new document: put the bar back before the next one is painted.
+      var due = false
+      new MutationObserver(function () {
+        if (due) return
+        due = true
+        requestAnimationFrame(function () {
+          due = false
+          settle()
+          noteSavedDays()
+        })
+      }).observe(document.body, { childList: true, subtree: true })
     }
   }, 50)
 
@@ -288,16 +306,76 @@
   document.addEventListener('DOMContentLoaded', noteSavedDays)
 
   var realFetch = window.fetch.bind(window)
+  // Screen data once asked for stays: a prefetched screen opens at once.
+  var loaded = {}
+  function load(id) {
+    if (!loaded[id])
+      loaded[id] = realFetch(BASE + '/__demo/data/' + id + '.txt')
+        .then(function (res) {
+          if (!res.ok) throw new Error('screen data ' + res.status)
+          return res.text()
+        })
+        .catch(function (error) {
+          delete loaded[id]
+          throw error
+        })
+    return loaded[id]
+  }
+  // The screen a router request is for: its id, and its address in the app as the server names it.
+  // A query that was not saved (a word typed into 찾기) gets the path's own screen, which is what
+  // opening the address gives here too; the list then follows the address (DashboardList). No
+  // id: the path was not saved, and the router opens the page itself.
+  function screenOf(url) {
+    var params = new URLSearchParams(url.search)
+    params.delete('_rsc')
+    params.sort()
+    var query = params.toString()
+    var path = url.pathname.replace(/\/+$/, '') || '/'
+    var search = query ? '?' + query : ''
+    return {
+      exact: !!SCREENS[path + search],
+      id: SCREENS[path + search] || SCREENS[path],
+      address: (path.slice(BASE.length) || '/') + search,
+    }
+  }
+  function answer(url, screen, headers, signal) {
+    return load(screen.id).then(function (text) {
+      if (signal && signal.aborted)
+        throw new DOMException('The user aborted a request.', 'AbortError')
+      // Asked for a loading shell only (prefetch): the whole screen is in memory now, which
+      // serves the click better than a shell.
+      if (headers.has('x-vinext-rsc-render-mode'))
+        return new Response(null, { status: 404 })
+      var end = text.indexOf('\n')
+      var saved = JSON.parse(text.slice(0, end))
+      saved['x-vinext-rendered-path-and-search'] = encodeURIComponent(
+        screen.address,
+      )
+      var res = new Response(text.slice(end + 1), {
+        status: 200,
+        headers: saved,
+      })
+      Object.defineProperty(res, 'url', { value: url.href })
+      return res
+    })
+  }
   window.fetch = function (input, init) {
     var method = (
       (init && init.method) ||
       (input && input.method) ||
       'GET'
     ).toUpperCase()
-    if (method === 'GET' || method === 'HEAD') return realFetch(input, init)
     var headers = new Headers(
       (init && init.headers) || (input && input.headers) || {},
     )
+    if (method === 'GET' || method === 'HEAD') {
+      if (headers.get('rsc') === '1') {
+        var url = new URL((input && input.url) || String(input), location.href)
+        var screen = url.origin === location.origin ? screenOf(url) : {}
+        if (screen.id) return answer(url, screen, headers, init && init.signal)
+      }
+      return realFetch(input, init)
+    }
     var action = headers.get('x-rsc-action') || headers.get('next-action') || ''
     var name = action.split('#')[1] || ''
     var body = init && typeof init.body === 'string' ? init.body : null

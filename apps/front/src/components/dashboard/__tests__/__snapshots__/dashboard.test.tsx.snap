@@ -928,7 +928,7 @@ exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
 "<div>
   <div class="display-0-flex--0 align-items-0-center--255 flex-wrap-0-wrap--255 gap-0-8px--255 width-0-100_pc_--255">
     <div class="display-0-contents--255">
-      <form action="/" aria-label="감시 대상 찾기" class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-8px--255">
+      <form aria-label="감시 대상 찾기" class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-8px--255" action="/">
         <div class="display-0-flex--0 border-0-solid_s_2px_s__dl_ring-_a__c_focus-within-255 padding-left-0-11px-_a__c_focus-within-255 padding-right-0-11px-_a__c_focus-within-255 align-items-0-center--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-8px--255 flex-0-0_s_1_s_320px--255 gap-0-8px--255 height-0-40px--255 min-width-0-200px--255 padding-right-0-12px--255 padding-left-0-12px--255">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/magnifying-glass.svg);">
           </div>

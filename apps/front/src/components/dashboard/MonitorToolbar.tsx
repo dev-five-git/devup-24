@@ -1,10 +1,10 @@
 import { Box, Center, Flex } from '@devup-ui/react'
+import Form from 'next/form'
 import Link from 'next/link'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { Select } from '@/components/common/Select'
-import { withBase } from '@/lib/base-path'
 
 import { AutoSubmit } from './AutoSubmit'
 import { isFiltering, type MonitorFilter, withoutSearch } from './filter'
@@ -31,12 +31,12 @@ export function MonitorToolbar({
         key={[filter.q ?? '', filter.status ?? '', filter.tag ?? ''].join('\n')}
       >
         <Flex
-          action={withBase('/')}
           alignItems="center"
           aria-label="감시 대상 찾기"
-          as="form"
+          as={Form}
           flex="1"
           gap="8px"
+          props={{ action: '/' }}
         >
           <Flex
             _focusWithin={{ border: 'solid 2px $ring', px: '11px' }}

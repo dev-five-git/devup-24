@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 import { bulkAction } from '@/app/(admin)/bulk'
 
@@ -24,17 +24,13 @@ export function filterFromQuery(search: string): MonitorFilter {
   }
 }
 
-function onAddress(change: () => void) {
-  window.addEventListener('popstate', change)
-  return () => window.removeEventListener('popstate', change)
-}
-
 /**
  * SCR-03 toolbar and table (PC). The server narrows the list by the address it was asked for;
  * a page saved ahead of time (the 체험판 on GitHub Pages) was saved without a search, so after it
  * opens, the list follows the address the browser has (대표 02:04: query strings, built ahead).
- * Hydration renders the server's filter first (the server snapshot is no query), so the HTML
- * matches; the address then takes over when it asks for more.
+ * Hydration renders the query the page was made with, so the HTML matches; the address then takes
+ * over when it asks for more. The query comes from the router, not window.location: while a new
+ * screen is drawn the window still has the old address, and the list was one search behind.
  */
 export function DashboardList({
   monitors,
@@ -47,12 +43,7 @@ export function DashboardList({
   now: Date
   timezone: string
 }) {
-  const search = useSyncExternalStore(
-    onAddress,
-    () => window.location.search,
-    () => '',
-  )
-  const asked = filterFromQuery(search)
+  const asked = filterFromQuery(useSearchParams().toString())
   const filter = isFiltering(asked) ? asked : initial
   return (
     <>

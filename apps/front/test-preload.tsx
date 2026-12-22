@@ -25,6 +25,20 @@ mock.module('next/headers', () => ({
   headers: async () => requestHeaders,
 }))
 
+/** The query the router is at, for useSearchParams(); tests set it and clear it after. */
+export const routerQuery = { value: '' }
+// next/navigation: every name the screens import, here first. A test file may mock the module
+// again with its own router, which replaces the names it gives and cannot add new ones.
+mock.module('next/navigation', () => ({
+  notFound: mock(),
+  redirect: mock(),
+  usePathname: mock().mockReturnValue('/'),
+  useRouter: mock().mockReturnValue({ push: mock(), refresh: mock() }),
+  useSearchParams: () => new URLSearchParams(routerQuery.value),
+}))
+// Loaded now, so the names are fixed before a test file's own mock.
+await import('next/navigation')
+
 type LinkProps = ComponentProps<'a'> & { scroll?: boolean }
 mock.module('next/link', () => ({
   // scroll is next/link's own option, not an attribute of the anchor.
@@ -32,6 +46,16 @@ mock.module('next/link', () => ({
     const anchor: LinkProps = { ...props }
     delete anchor.scroll
     return <a {...anchor}>{children}</a>
+  },
+}))
+
+// next/form (the GET forms: 조건, 검색, 종류 고르기): the plain form it renders.
+type FormProps = ComponentProps<'form'> & { scroll?: boolean }
+mock.module('next/form', () => ({
+  default: ({ children, ...props }: FormProps) => {
+    const form: FormProps = { ...props }
+    delete form.scroll
+    return <form {...form}>{children}</form>
   },
 }))
 

@@ -1,4 +1,5 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import Form from 'next/form'
 import Link from 'next/link'
 
 import { Icon } from '@/components/common/Icon'
@@ -7,7 +8,6 @@ import { Toggle } from '@/components/common/Toggle'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { AutoSubmit } from '@/components/dashboard/AutoSubmit'
 import { latencyLabel } from '@/components/dashboard/rowText'
-import { withBase } from '@/lib/base-path'
 
 import { checkTime, dayTime, duration } from './format'
 
@@ -114,12 +114,13 @@ export function CheckHistory({
         >
           {title}
         </Text>
-        <AutoSubmit>
+        {/* Keyed by the filter: a link back to all checks starts the switch again. */}
+        <AutoSubmit key={failedOnly ? 'failed' : 'all'}>
           <Flex
-            action={withBase(`/monitors/${monitorId}`)}
             alignItems="center"
-            as="form"
+            as={Form}
             gap="8px"
+            props={{ action: `/monitors/${monitorId}`, scroll: false }}
           >
             {period && <input name="period" type="hidden" value={period} />}
             <Toggle
