@@ -1613,11 +1613,11 @@ exports[`DashboardPage says when the shared failure began and how many failed (S
   <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-2-center--255 flex-0-1--255 gap-0-10px--255 gap-2-12px--255">
     <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusDownFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-circle-fill.svg);">
     </div>
-    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
       <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusDownFg--255">
         감시 서버의 인터넷 연결을 확인해 주세요
       </span>
-      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+      <span class="color-0-_dl_textDefault--255 overflow-wrap-0-anywhere--255 typo-devup24Body14Regular word-break-0-keep-all--255">
         13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.
       </span>
     </div>
@@ -1703,11 +1703,11 @@ exports[`DashboardPage names the latest failed channel, the others and the time 
   <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-2-center--255 flex-0-1--255 gap-0-10px--255 gap-2-12px--255">
     <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-fill.svg);">
     </div>
-    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
       <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
         알림 1건을 보내지 못했습니다
       </span>
-      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+      <span class="color-0-_dl_textDefault--255 overflow-wrap-0-anywhere--255 typo-devup24Body14Regular word-break-0-keep-all--255">
         Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.
       </span>
     </div>
@@ -1725,11 +1725,11 @@ exports[`DashboardPage names an ordinary release plainly and hides it when close
   <div class="display-0-flex--0 align-items-0-flex-start--255 align-items-2-center--255 flex-0-1--255 gap-0-10px--255 gap-2-12px--255">
     <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusPendingFg); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/warning-fill.svg);">
     </div>
-    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
+    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
       <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
         새 버전 v0.2.0이 나왔습니다
       </span>
-      <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
+      <span class="color-0-_dl_textDefault--255 overflow-wrap-0-anywhere--255 typo-devup24Body14Regular word-break-0-keep-all--255">
         지금 쓰는 버전은 v0.1.0입니다. 업데이트하기 전에 백업해 주세요.
       </span>
     </div>

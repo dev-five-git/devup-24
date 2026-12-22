@@ -1371,6 +1371,32 @@ describe('kind cards', () => {
         ?.getAttribute('placeholder'),
     ).toBe('비우면 결과가 하나라도 있으면 성공')
   })
+
+  it('says how a 기대값 is compared as the record is picked (05-5)', () => {
+    const { container } = render(
+      <MonitorForm
+        initial={{ ...initial, values: blankValues('dns', []) }}
+        {...props}
+      />,
+    )
+    const field = container.querySelector('[name=dnsExpected]')
+    const help = () =>
+      document.getElementById(field?.getAttribute('aria-describedby') as string)
+        ?.textContent
+    const all = '여러 값이면 쉼표로 구분합니다. 모두 있어야 성공입니다.'
+    expect(help()).toBe(all)
+    for (const [type, says] of [
+      ['txt', '값의 일부만 적어도 됩니다. ' + all],
+      ['mx', '메일 서버 이름만 적어도 됩니다. ' + all],
+      ['cname', all],
+    ]) {
+      fireEvent.change(
+        container.querySelector('[name=dnsRecordType]') as HTMLElement,
+        { target: { value: type } },
+      )
+      expect(help()).toBe(says)
+    }
+  })
 })
 
 describe('/monitors/:id/edit (05-7)', () => {
