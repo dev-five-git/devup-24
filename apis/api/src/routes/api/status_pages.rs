@@ -23,8 +23,8 @@ use crate::models::{
 };
 use crate::routes::api::monitors::Deleted;
 use crate::routes::api::public::{
-    DayBar, PublicNotice, PublicQuery, PublicState, day_offset, histories, overall, page_notices,
-    public_state,
+    DayBar, PastMaintenance, PublicMaintenance, PublicNotice, PublicQuery, PublicState, day_offset,
+    histories, overall, page_maintenances, page_notices, public_state,
 };
 use crate::routes::api::uploads;
 use crate::utils::AppState;
@@ -398,6 +398,9 @@ pub struct PagePreview {
     pub services: Vec<PreviewService>,
     pub active_notices: Vec<PublicNotice>,
     pub past_notices: Vec<PublicNotice>,
+    /// Their targets are monitor ids, as text: the names and the order are the editor's.
+    pub maintenances: Vec<PublicMaintenance>,
+    pub past_maintenances: Vec<PastMaintenance>,
 }
 
 /// 미리보기 (저장 전) of 08-2 (명세 11:20658): the data the public page would draw for any
@@ -444,6 +447,8 @@ pub async fn preview(
         })
         .collect();
     let (active_notices, past_notices) = page_notices(&state.db, id, &shown, now).await?;
+    let ids: Vec<(i32, String)> = monitors.iter().map(|m| (m.id, m.id.to_string())).collect();
+    let (maintenances, past_maintenances) = page_maintenances(&state.db, id, &ids, now).await?;
     let services = monitors
         .iter()
         .filter_map(|m| {
@@ -463,6 +468,8 @@ pub async fn preview(
         services,
         active_notices,
         past_notices,
+        maintenances,
+        past_maintenances,
     }))
 }
 

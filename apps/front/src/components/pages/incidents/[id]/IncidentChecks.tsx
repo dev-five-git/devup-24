@@ -1,8 +1,14 @@
 import { Box, Text } from '@devup-ui/react'
 
 import { ListCard } from '@/components/common/ListCard'
-import { PausedMark, ResultMark } from '@/components/common/ResultMark'
-import { type CheckLine, checkText, rowTime } from '@/lib/incident-text'
+import { ClosedMark, ResultMark } from '@/components/common/ResultMark'
+import {
+  type CheckLine,
+  checkText,
+  CLOSED,
+  type Closer,
+  rowTime,
+} from '@/lib/incident-text'
 import { latencyLabel } from '@/lib/rowText'
 
 import { DetailTable } from './DetailTable'
@@ -20,24 +26,22 @@ const COLUMNS = [
   { label: '내용' },
 ]
 
-const PAUSED = '감시를 일시 정지해서 장애를 닫았습니다'
-
 /**
  * 확인 기록 (SCR-06-2 11:14187): the last success before the outage, the failures that
  * confirmed it, and the successes that ended it; the turning rows (→ 장애 시작, → 회복) are
- * darker. A long outage shows how many checks lie between its two ends. One a pause closed ends
- * with the pause (06-5 49:47479).
+ * darker. A long outage shows how many checks lie between its two ends. One that a pause or a
+ * 점검 closed ends with that (06-5 49:47479, 06-6 66:61812).
  */
 export function IncidentChecks({
   checks,
   startedAt,
-  pausedAt,
+  closed,
   timezone,
 }: {
   checks: IncidentCheckRow[]
   startedAt: string
-  /** When the pause that closed it was. */
-  pausedAt?: string | null
+  /** What closed it without a recovery, and when. */
+  closed?: { by: Closer; at: string } | null
   timezone: string
 }) {
   return (
@@ -67,12 +71,12 @@ export function IncidentChecks({
             </Box>
           ),
         ),
-        pausedAt && (
-          <Box key="paused" as="li">
+        closed && (
+          <Box key="closed" as="li">
             <ListCard
-              badge={<PausedMark />}
-              note={PAUSED}
-              title={rowTime(pausedAt, startedAt, timezone)}
+              badge={<ClosedMark closer={closed.by} />}
+              note={CLOSED[closed.by].note}
+              title={rowTime(closed.at, startedAt, timezone)}
             />
           </Box>
         ),
@@ -80,7 +84,7 @@ export function IncidentChecks({
       columns={COLUMNS}
       empty={
         checks.length === 0 &&
-        !pausedAt && (
+        !closed && (
           <Text
             color="$sub"
             display="block"
@@ -157,7 +161,7 @@ export function IncidentChecks({
           </Box>
         ),
       )}
-      {pausedAt && (
+      {closed && (
         <Box as="tr" borderTop="solid 1px $borderDefault" h="44px">
           <Box as="td" p="0" pl="24px">
             <Text
@@ -165,11 +169,11 @@ export function IncidentChecks({
               typography="devup24Body14Regular"
               whiteSpace="pre"
             >
-              {rowTime(pausedAt, startedAt, timezone)}
+              {rowTime(closed.at, startedAt, timezone)}
             </Text>
           </Box>
           <Box as="td" p="0" pl="12px">
-            <PausedMark />
+            <ClosedMark closer={closed.by} />
           </Box>
           <Box as="td" p="0" pl="12px">
             <Text color="$textDefault" typography="devup24Body14Regular">
@@ -182,7 +186,7 @@ export function IncidentChecks({
               typography="devup24Body14Regular"
               whiteSpace="nowrap"
             >
-              {PAUSED}
+              {CLOSED[closed.by].note}
             </Text>
           </Box>
         </Box>

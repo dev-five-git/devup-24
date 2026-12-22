@@ -25,10 +25,8 @@ mock.module('next/navigation', () => ({
 
 const { cookieJar, leftFor } = await import('../../../../test-preload')
 const { ADMIN_MENU_ID } = await import('@/components/layout/menu')
-const { AddForCustomer } =
-  await import('@/components/customers/AddForCustomer')
-const { AskCustomer } =
-  await import('@/components/customers/AskCustomer')
+const { AddForCustomer } = await import('@/components/customers/AddForCustomer')
+const { AskCustomer } = await import('@/components/customers/AskCustomer')
 const { ChosenCustomer } = await import('../ChosenCustomer')
 const { CustomerSheet } = await import('../CustomerSheet')
 const { CustomerSwitch } = await import('../CustomerSwitch')

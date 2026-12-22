@@ -317,33 +317,48 @@ describe('/incidents/:id (SCR-06-2)', () => {
     ).toBe('')
   })
 
-  it('says a pause closed it, and ends the record with the pause (06-5)', async () => {
-    serve({
-      ...api,
-      '/api/incidents/{id}': {
-        checks: api['/api/incidents/{id}'].checks.slice(0, 3),
-        incident: { ...incident, closedByPause: true },
-      },
-    })
-    const container = await page()
-    const said = container.textContent
-    expect(said).toContain('감시 중지로 종료')
-    expect(said).not.toContain('끝남')
-    expect(said).toContain('11:20에 일시 정지하면서 닫힘')
-    const last = [...container.querySelectorAll('tbody')][0]?.lastElementChild
-    expect(
-      [...(last?.querySelectorAll('td') ?? [])].map((td) => td.textContent),
-    ).toEqual([
-      '11:20:20',
+  it.each([
+    [
+      'a pause (06-5)',
+      'closedByPause',
+      '감시 중지로 종료',
+      '11:20에 일시 정지하면서 닫힘',
       '일시 정지',
-      '-',
       '감시를 일시 정지해서 장애를 닫았습니다',
-    ])
-    // The same row as a card under 768.
-    expect(
-      [...container.querySelectorAll('ul')][0]?.lastElementChild?.textContent,
-    ).toBe('11:20:20일시 정지감시를 일시 정지해서 장애를 닫았습니다')
-  })
+    ],
+    [
+      'a 점검 (06-6)',
+      'closedByMaintenance',
+      '점검 시작으로 종료',
+      '11:20에 점검을 시작하면서 닫힘',
+      '점검 시작',
+      '점검을 시작해서 장애를 닫았습니다',
+    ],
+  ])(
+    'says %s closed it, and ends the record with that',
+    async (_, by, badge, fact, mark, note) => {
+      serve({
+        ...api,
+        '/api/incidents/{id}': {
+          checks: api['/api/incidents/{id}'].checks.slice(0, 3),
+          incident: { ...incident, [by]: true },
+        },
+      })
+      const container = await page()
+      const said = container.textContent
+      expect(said).toContain(badge)
+      expect(said).not.toContain('끝남')
+      expect(said).toContain(fact)
+      const last = [...container.querySelectorAll('tbody')][0]?.lastElementChild
+      expect(
+        [...(last?.querySelectorAll('td') ?? [])].map((td) => td.textContent),
+      ).toEqual(['11:20:20', mark, '-', note])
+      // The same row as a card under 768.
+      expect(
+        [...container.querySelectorAll('ul')][0]?.lastElementChild?.textContent,
+      ).toBe(`11:20:20${mark}${note}`)
+    },
+  )
 
   it('is not found for a missing incident or a bad id', async () => {
     serve({ ...api, '/api/incidents/{id}': undefined })

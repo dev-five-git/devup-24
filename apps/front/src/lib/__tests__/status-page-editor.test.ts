@@ -148,7 +148,26 @@ describe('editor state', () => {
 describe('preview', () => {
   const preview: PagePreview = {
     activeNotices: [],
+    // Their targets are monitor ids, 99 one that is not on the page.
+    maintenances: [
+      {
+        endsAt: '2026-12-26T19:00:00Z',
+        goingOn: false,
+        startsAt: '2026-12-26T18:00:00Z',
+        targets: ['1', '4', '99'],
+        title: '정기 점검',
+      },
+    ],
     offsetMinutes: 540,
+    pastMaintenances: [
+      {
+        endedAt: '2026-12-20T05:32:00Z',
+        plannedEnd: '2026-12-20T06:00:00Z',
+        startsAt: '2026-12-20T05:00:00Z',
+        targets: ['99'],
+        title: '배포 점검',
+      },
+    ],
     pastNotices: [],
     services: [
       {
@@ -190,6 +209,11 @@ describe('preview', () => {
     expect(page.footer).toBeNull()
     expect(page.logoUrl).toBe('/api/public/files/1')
     expect(previewPage({ ...s, logo: null }, preview).logoAlt).toBeNull()
+    // 대상 by the names here and in this order, whatever is not on the page left out.
+    expect(page.maintenances.map((m) => m.targets)).toEqual([
+      ['데브파이브 홈페이지', 'Golden5 API'],
+    ])
+    expect(page.pastMaintenances.map((m) => m.targets)).toEqual([[]])
   })
 
   // The same cases as public.rs overall_state_summarises_monitors.

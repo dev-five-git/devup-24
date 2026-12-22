@@ -2,8 +2,60 @@ import { zonedParts } from '@/lib/timezone'
 
 import { checkTime, clock, dayTime, duration, ongoingFor, span } from './format'
 
-/** An outage closed because its monitor was paused, not because it recovered (FR-018). */
-export const CLOSED_BY_PAUSE = '감시 중지로 종료'
+/** What closed an outage that did not recover: its monitor was paused, or a 점검 began. */
+export type Closer = 'pause' | 'maintenance'
+
+/** The flags of an outage as the API has them. */
+export interface Closing {
+  closedByPause: boolean
+  closedByMaintenance: boolean
+}
+
+export function closerOf(i: Closing): Closer | null {
+  if (i.closedByPause) return 'pause'
+  return i.closedByMaintenance ? 'maintenance' : null
+}
+
+/** How the screens say it (FR-018 06-5, FR-037 06-6). */
+export const CLOSED: Record<
+  Closer,
+  {
+    /** In place of 끝남, or after the time it ended. */
+    label: string
+    icon: 'pause' | 'wrench'
+    /** '14:15' + this, under the heading of 장애 상세. */
+    at: string
+    /** Its row in 확인 기록. */
+    mark: string
+    note: string
+  }
+> = {
+  maintenance: {
+    at: '에 점검을 시작하면서 닫힘',
+    icon: 'wrench',
+    label: '점검 시작으로 종료',
+    mark: '점검 시작',
+    note: '점검을 시작해서 장애를 닫았습니다',
+  },
+  pause: {
+    at: '에 일시 정지하면서 닫힘',
+    icon: 'pause',
+    label: '감시 중지로 종료',
+    mark: '일시 정지',
+    note: '감시를 일시 정지해서 장애를 닫았습니다',
+  },
+}
+
+/** "11/06 14:15", and what closed it when it did not recover: "11/06 14:15 · 점검 시작으로 종료". */
+export function endText(
+  resolvedAt: string,
+  closing: Closing,
+  timeZone: string,
+): string {
+  const closer = closerOf(closing)
+  const end = dayTime(resolvedAt, timeZone)
+  return closer ? `${end} · ${CLOSED[closer].label}` : end
+}
 
 /** "11/06 11:16 ~ 11:20", "11/05 23:50 ~ 11/06 00:10", "11/06 14:02 ~" (SCR-06-2 기간). */
 export function incidentSpan(

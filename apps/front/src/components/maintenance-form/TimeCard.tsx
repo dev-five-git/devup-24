@@ -1,6 +1,6 @@
 'use client'
 
-import { Center, Flex, Grid, Text, VStack } from '@devup-ui/react'
+import { Box, Center, Flex, Grid, Text, VStack } from '@devup-ui/react'
 import { useId } from 'react'
 
 import { FieldMessage } from '@/components/common/FieldMessage'
@@ -183,15 +183,18 @@ export function TimeCard({
               value={draft.untilOn ? 'on' : 'off'}
             />
             {draft.untilOn && (
-              <TextField
-                error={errors.until}
-                helper="이날 시작하는 점검까지 합니다."
-                label="마지막 날"
-                onChange={(e) => onChange({ until: e.currentTarget.value })}
-                type="date"
-                value={draft.until}
-                w="100%"
-              />
+              // Under 반복 끝, whose answer it is (10-3-2 70:62138).
+              <Box gridColumn={['auto', null, '3']}>
+                <TextField
+                  error={errors.until}
+                  helper="이날 시작하는 점검까지 합니다."
+                  label="마지막 날"
+                  onChange={(e) => onChange({ until: e.currentTarget.value })}
+                  type="date"
+                  value={draft.until}
+                  w="100%"
+                />
+              </Box>
             )}
           </Grid>
         </>

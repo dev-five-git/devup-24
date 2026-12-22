@@ -212,7 +212,7 @@ export function draftErrors(
     if (!draft.at) errors.at = '시작 시각을 넣어 주세요'
     if (draft.untilOn && !draft.until) errors.until = '날짜를 넣어 주세요'
     else if (draft.untilOn && draft.until < clock.slice(0, 10))
-      errors.until = '오늘이거나 그 뒤여야 합니다'
+      errors.until = '오늘이거나 그 뒤여야 합니다.'
   } else {
     if (!draft.starts) errors.starts = '시작을 넣어 주세요'
     if (!draft.ends) errors.ends = '끝을 넣어 주세요'

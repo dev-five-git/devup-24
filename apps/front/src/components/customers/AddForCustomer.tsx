@@ -3,9 +3,10 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/common/Button'
-import { CustomerPicker } from './CustomerPicker'
 import { type Customer, withCustomer } from '@/lib/customer'
 import { useMove } from '@/lib/useMove'
+
+import { CustomerPicker } from './CustomerPicker'
 
 /**
  * [감시 대상 추가], [첫 감시 대상 추가] and [점검 일정 추가]: a link, or in 전체 보기 the customer first (03-6-2) and

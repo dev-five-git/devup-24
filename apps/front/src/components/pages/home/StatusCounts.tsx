@@ -9,6 +9,7 @@ export interface Counts {
   up: number
   down: number
   pending: number
+  maintenance: number
   paused: number
   /** 확인 멈춤. */
   unchecked: number
@@ -28,6 +29,12 @@ const CARDS: {
     icon: 'clock-countdown-fill',
     key: 'pending',
     label: '확인 중',
+  },
+  {
+    color: '$statusMaintenanceFg',
+    icon: 'wrench-fill',
+    key: 'maintenance',
+    label: '점검 중',
   },
   {
     color: '$statusPausedFg',
@@ -52,7 +59,7 @@ export interface StatusCountsProps {
  * 상태별 개수 (Figma 4:2096), PC. The 장애 card is outlined while anything is down. Each card
  * sets the status filter; the chosen one returns to 전체 (명세 11:11591). Card states as the
  * mobile monitor card: hover bg/subtle, pressed bg/muted, focus ring on the 12 corners. 확인 멈춤
- * is there only while some are; the six are then two rows of three under 1280 (검수 16:51).
+ * is there only while some are. Under 1280 six are two rows of three, seven of four (03-S1 66:59312).
  */
 export function StatusCounts({ counts, filter }: StatusCountsProps) {
   const stopped = counts.unchecked > 0
@@ -105,32 +112,32 @@ export function StatusCounts({ counts, filter }: StatusCountsProps) {
       )
     },
   )
-  return stopped ? (
+  return (
     <Grid
       aria-label="상태별 개수"
       as="section"
       display={['none', null, 'grid']}
       gap="16px"
-      gridTemplateColumns={[
-        'repeat(3, minmax(0, 1fr))',
-        null,
-        null,
-        null,
-        'repeat(6, minmax(0, 1fr))',
-      ]}
+      gridTemplateColumns={
+        stopped
+          ? [
+              'repeat(4, minmax(0, 1fr))',
+              null,
+              null,
+              null,
+              'repeat(7, minmax(0, 1fr))',
+            ]
+          : [
+              'repeat(3, minmax(0, 1fr))',
+              null,
+              null,
+              null,
+              'repeat(6, minmax(0, 1fr))',
+            ]
+      }
       w="100%"
     >
       {cards}
     </Grid>
-  ) : (
-    <Flex
-      aria-label="상태별 개수"
-      as="section"
-      display={['none', null, 'flex']}
-      gap="16px"
-      w="100%"
-    >
-      {cards}
-    </Flex>
   )
 }

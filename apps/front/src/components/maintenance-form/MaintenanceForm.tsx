@@ -160,7 +160,14 @@ export function MaintenanceForm({
     >
       <VStack gap={['16px', null, '24px']} minW="0">
         {going && draft.weekly && (
-          <Flex bg="$subtle" borderRadius="8px" gap="8px" px="16px" py="12px">
+          <Flex
+            bg="$surface"
+            border="solid 1px $borderDefault"
+            borderRadius="8px"
+            gap="8px"
+            px="16px"
+            py="12px"
+          >
             <Box flexShrink="0" pt="2px">
               <Icon bg="$sub" name="info" size="16px" />
             </Box>

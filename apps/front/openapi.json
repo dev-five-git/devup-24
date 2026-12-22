@@ -8322,9 +8322,22 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "maintenances": {
+            "type": "array",
+            "description": "Their targets are monitor ids, as text: the names and the order are the editor's.",
+            "items": {
+              "$ref": "#/components/schemas/PublicMaintenance"
+            }
+          },
           "offsetMinutes": {
             "type": "integer",
             "format": "int32"
+          },
+          "pastMaintenances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PastMaintenance"
+            }
           },
           "pastNotices": {
             "type": "array",
@@ -8349,7 +8362,9 @@
           "updatedAt",
           "services",
           "activeNotices",
-          "pastNotices"
+          "pastNotices",
+          "maintenances",
+          "pastMaintenances"
         ]
       },
       "PageQuery": {

@@ -2,15 +2,22 @@ import { Text, VStack } from '@devup-ui/react'
 
 import { clock } from '@/lib/format'
 import {
+  endedIn,
   groupServices,
+  maintenanceTime,
+  noticeDay,
   overallText,
   type PublicPage,
+  resolvedIn,
 } from '@/lib/public-status'
 import { gmtLabel, offsetMinutes } from '@/lib/timezone'
 
+import { MaintenanceCard } from './MaintenanceCard'
 import { NoticeCard } from './NoticeCard'
+import { NoticeTimeline } from './NoticeTimeline'
 import { OverallBanner } from './OverallBanner'
-import { PastNotices } from './PastNotices'
+import { PastList } from './PastList'
+import { PastRow } from './PastRow'
 import { ServiceGroup } from './ServiceGroup'
 import { StaleBanner } from './StaleBanner'
 
@@ -53,6 +60,19 @@ export function PublicStatusView({
           ))}
         </VStack>
       )}
+      {/* 09-3 31:47197: 점검 중 and 예정된 점검. */}
+      {page.maintenances.length > 0 && (
+        <VStack aria-label="점검" as="section" gap="12px">
+          {page.maintenances.map((m) => (
+            <MaintenanceCard
+              key={`${m.startsAt} ${m.title}`}
+              maintenance={m}
+              now={updatedAt}
+              timeZone={tz}
+            />
+          ))}
+        </VStack>
+      )}
       {page.monitors.length > 0 && (
         <VStack gap="16px">
           {groupServices(page.monitors).map((g, i) => (
@@ -66,7 +86,76 @@ export function PublicStatusView({
         </VStack>
       )}
       {page.pastNotices.length > 0 && (
-        <PastNotices notices={page.pastNotices} now={updatedAt} timeZone={tz} />
+        <PastList
+          first={3}
+          id="past-notices"
+          more="지난 90일 장애 모두 보기"
+          title="지난 장애"
+        >
+          {page.pastNotices.map((n) => (
+            <PastRow
+              key={n.id}
+              day={noticeDay(n.createdAt, tz)}
+              ended={resolvedIn(n)}
+              title={n.title}
+            >
+              <NoticeTimeline
+                now={updatedAt}
+                timeZone={tz}
+                updates={n.updates}
+              />
+            </PastRow>
+          ))}
+        </PastList>
+      )}
+      {page.pastMaintenances.length > 0 && (
+        <PastList
+          first={5}
+          id="past-maintenances"
+          more="지난 30일 점검 모두 보기"
+          title="지난 점검"
+        >
+          {page.pastMaintenances.map((m) => (
+            <PastRow
+              key={`${m.startsAt} ${m.title}`}
+              day={noticeDay(m.endedAt, tz)}
+              ended={endedIn(m)}
+              maintenance
+              title={m.title}
+            >
+              {/* 66:60188 */}
+              <VStack gap="4px">
+                <Text
+                  color="$title"
+                  typography="devup24Body14SemiBold"
+                  wordBreak="keep-all"
+                >
+                  {maintenanceTime(m, tz)}
+                </Text>
+                {m.description && (
+                  <Text
+                    color="$textDefault"
+                    overflowWrap="anywhere"
+                    typography="devup24Body14Regular"
+                    wordBreak="keep-all"
+                  >
+                    {m.description}
+                  </Text>
+                )}
+                {m.targets.length > 0 && (
+                  <Text
+                    color="$sub"
+                    overflowWrap="anywhere"
+                    typography="devup24Body14Regular"
+                    wordBreak="keep-all"
+                  >
+                    {`대상: ${m.targets.join(', ')}`}
+                  </Text>
+                )}
+              </VStack>
+            </PastRow>
+          ))}
+        </PastList>
       )}
     </>
   )

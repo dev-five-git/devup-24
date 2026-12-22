@@ -66,6 +66,7 @@ const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
             durationSeconds: 60,
             id: 9,
             monitorId: 1,
+            closedByMaintenance: false,
             closedByPause: false,
             monitorName: '홈페이지',
             startedAt: '2026-11-06T05:00:00Z',

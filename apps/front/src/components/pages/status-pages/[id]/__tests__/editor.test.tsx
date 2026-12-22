@@ -65,6 +65,8 @@ const monitors = [
 const preview = {
   activeNotices: [],
   offsetMinutes: 540,
+  maintenances: [],
+  pastMaintenances: [],
   pastNotices: [],
   services: [4, 27, 1, 9].map((id) => ({
     days: days(),

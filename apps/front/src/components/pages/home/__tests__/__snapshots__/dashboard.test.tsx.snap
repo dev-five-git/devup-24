@@ -2,7 +2,7 @@
 
 exports[`StatusCounts outlines 장애 only while something is down 1`] = `
 "<div>
-  <section aria-label="상태별 개수" class="display-0-flex--0 display-0-none--255 display-2-flex--255 gap-0-16px--255 width-0-100_pc_--255">
+  <section aria-label="상태별 개수" class="display-0-grid--0 display-0-none--255 display-2-grid--255 gap-0-16px--255 width-0-100_pc_--255 grid-template-columns-0-repeat_lp_3_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255 grid-template-columns-4-repeat_lp_6_cm_minmax_lp_0_pc__cm_1fr_rp__rp_--255">
     <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/">
       <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
         <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/heartbeat.svg);">
@@ -12,7 +12,7 @@ exports[`StatusCounts outlines 장애 only while something is down 1`] = `
         </span>
       </div>
       <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
-        4
+        5
       </span>
     </a>
     <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=up">
@@ -45,6 +45,18 @@ exports[`StatusCounts outlines 장애 only while something is down 1`] = `
         </div>
         <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
           확인 중
+        </span>
+      </div>
+      <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
+        1
+      </span>
+    </a>
+    <a class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_muted-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-0-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 background-0-_dl_surface--255 border-radius-0-12px--255 color-0-inherit--255 flex-0-1--255 gap-0-8px--255 text-decoration-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255" href="/?status=maintenance">
+      <div class="display-0-flex--0 align-items-0-center--255 gap-0-6px--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusMaintenanceFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/wrench-fill.svg);">
+        </div>
+        <span class="color-0-_dl_textDefault--255 typo-devup24Body14Medium white-space-0-pre--255">
+          점검 중
         </span>
       </div>
       <span class="typo-devup24Number28Bold white-space-0-pre--255 color-0-_dl_title--255">
@@ -955,6 +967,9 @@ exports[`MonitorToolbar keeps the current filter in a GET form 1`] = `
             </option>
             <option value="pending">
               상태: 확인 중
+            </option>
+            <option value="maintenance">
+              상태: 점검 중
             </option>
             <option value="unchecked">
               상태: 확인 멈춤

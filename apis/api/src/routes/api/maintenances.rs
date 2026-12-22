@@ -890,6 +890,7 @@ mod tests {
     use crate::models::monitor::MonitorStatus;
     use crate::models::{monitor_tag, status_page as page, status_page_monitor};
     use crate::routes::api::public::{PublicQuery, PublicState, PublicStatusPage, status_page};
+    use crate::routes::api::status_pages::preview;
     use crate::services::summaries::testing;
     use rstest::rstest;
     use vespera::axum::response::IntoResponse;
@@ -1110,6 +1111,17 @@ mod tests {
         let text = serde_json::to_string(&before).unwrap();
         assert!(!text.contains("야간 백업") && !text.contains("10.0.0.7"));
         assert_eq!(before.overall, PublicState::Operational);
+        // The editor's preview: by id, for the names it has not saved yet.
+        let q = Query(PublicQuery {
+            offset_minutes: None,
+        });
+        let drawn = preview(State(it.state.clone()), Path(it.page), q)
+            .await
+            .unwrap()
+            .0;
+        let ids: HashSet<&String> = drawn.maintenances[0].targets.iter().collect();
+        assert_eq!(ids, it.monitors.map(|id| id.to_string()).iter().collect());
+        assert!(drawn.past_maintenances.is_empty());
 
         // Only one that is not on the page: no 대상, and no word of it.
         let mut hidden = it.input(-1, 60);

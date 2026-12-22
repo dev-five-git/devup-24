@@ -2,8 +2,9 @@ import { API_ORIGIN } from '@/lib/api-origin'
 import { PAGE_STATE, type PageState } from '@/lib/page-state'
 import { offsetMinutes } from '@/lib/timezone'
 
-import { duration, isoDate, monthDay } from './format'
+import { clock, duration, isoDate, monthDay } from './format'
 import { uptimeLabel } from './labels'
+import { longDay, outcome, zoneText } from './maintenance-text'
 
 export type NoticeState =
   'investigating' | 'identified' | 'monitoring' | 'resolved'
@@ -61,6 +62,17 @@ export interface PublicMaintenance {
   targets: string[]
 }
 
+/** 지난 점검 (SCR-09-8 66:59464), of the last 30 days. */
+export interface PastMaintenance {
+  title: string
+  description?: string | null
+  startsAt: string
+  plannedEnd: string
+  /** When it really ended. */
+  endedAt: string
+  targets: string[]
+}
+
 export interface PublicPage {
   title: string
   description: string | null
@@ -75,6 +87,10 @@ export interface PublicPage {
   monitors: PublicService[]
   activeNotices: PublicNotice[]
   pastNotices: PublicNotice[]
+  /** 점검 중 first, then 예정. */
+  maintenances: PublicMaintenance[]
+  /** The latest first. */
+  pastMaintenances: PastMaintenance[]
 }
 
 /**
@@ -85,12 +101,14 @@ export function overallText(
   overall: PageState,
   services: { state: PageState }[],
 ): string {
-  const watched = services.some((s) => s.state === 'unwatched')
-    ? '감시 중인 '
-    : ''
+  const states = services.map((s) => s.state)
+  const watched = states.includes('unwatched') ? '감시 중인 ' : ''
+  const whole = states.every((s) => s === 'maintenance' || s === 'unwatched')
   return {
     degraded: '일부 서비스에 장애가 있습니다',
-    maintenance: '일부 서비스가 점검 중입니다',
+    maintenance: whole
+      ? `${watched}모든 서비스가 점검 중입니다`
+      : '일부 서비스가 점검 중입니다',
     operational: `${watched}모든 서비스가 정상입니다`,
     outage: `${watched}모든 서비스에 장애가 있습니다`,
     unwatched: '모든 서비스의 감시가 중지되었습니다',
@@ -164,6 +182,25 @@ export function resolvedIn(notice: PublicNotice): string {
 /** "11월 6일": the day a past notice was posted, in the page's time zone. */
 export function noticeDay(iso: string, timeZone: string): string {
   return monthDay(isoDate(iso, timeZone))
+}
+
+/** "14:00~14:32 (GMT+9) · 예정보다 일찍 끝났습니다" (09-8): the time it took, by the clock. */
+export function maintenanceTime(m: PastMaintenance, timeZone: string): string {
+  const [first, last] = [m.startsAt, m.endedAt].map((t) => longDay(t, timeZone))
+  const end = clock(m.endedAt, timeZone)
+  const span = `${clock(m.startsAt, timeZone)}~${first === last ? end : `${last} ${end}`}`
+  const how = {
+    끝남: '',
+    '늘려서 끝남': ' · 예정보다 늦게 끝났습니다',
+    '일찍 끝냄': ' · 예정보다 일찍 끝났습니다',
+  }[outcome(m.endedAt, m.plannedEnd)]
+  return `${span} (${zoneText(m.startsAt, timeZone)})${how}`
+}
+
+/** "끝남 · 32분": how long it really took. */
+export function endedIn(m: PastMaintenance): string {
+  const ms = new Date(m.endedAt).getTime() - new Date(m.startsAt).getTime()
+  return `끝남 · ${duration(ms / 1000)}`
 }
 
 /**

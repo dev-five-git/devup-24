@@ -22,7 +22,15 @@ export async function loadDashboard() {
     addressNotice: settings.data?.externalUrlNotice ?? false,
     counts: counts.data
       ? { ...counts.data, unchecked: counts.data.stopped }
-      : { down: 0, paused: 0, pending: 0, total: 0, unchecked: 0, up: 0 },
+      : {
+          down: 0,
+          maintenance: 0,
+          paused: 0,
+          pending: 0,
+          total: 0,
+          unchecked: 0,
+          up: 0,
+        },
     /** 전체 보기: every row says whose it is, and a new one asks (03-6). null: one customer. */
     customers: scope.current ? null : scope.customers,
     events: events.data ?? [],

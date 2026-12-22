@@ -143,7 +143,7 @@ describe('draftErrors', () => {
     [
       'a last day that is over',
       { days: [1], until: '2026-12-21', untilOn: true, weekly: true },
-      { until: '오늘이거나 그 뒤여야 합니다' },
+      { until: '오늘이거나 그 뒤여야 합니다.' },
     ],
     [
       'today as the last day',

@@ -286,16 +286,20 @@ describe('/maintenances (SCR-10)', () => {
 describe('[취소] (SCR-10-7)', () => {
   // The button from 1280, the ⋯ under it, the phone's sheet.
   it.each([
-    ['the table', 'td button[aria-label="사내 위키 서버 정기 점검 취소"]'],
-    ['⋯', '[role=menu] button'],
-    ['the sheet', 'li dialog button'],
-  ])('from %s: stays, or goes', async (_, where) => {
+    [
+      'the table',
+      'td button[aria-label="사내 위키 서버 정기 점검 취소"]',
+      '취소',
+    ],
+    ['⋯', '[role=menu] button', '점검 취소'],
+    ['the sheet', 'li dialog button', '점검 취소'],
+  ])('from %s: stays, or goes', async (_, where, name) => {
     serve(LISTS)
     const container = await page()
     fireEvent.click(button(container, '‘사내 위키 서버 정기 점검’ 더 보기'))
     const cancel = [
       ...document.querySelectorAll<HTMLButtonElement>(where),
-    ].find((b) => b.textContent === '취소') as HTMLButtonElement
+    ].find((b) => b.textContent === name) as HTMLButtonElement
     await press(cancel)
     expect(box().textContent).toBe(
       '점검을 취소할까요?사내 위키 서버 정기 점검12/27(일) 03:00~04:00 (GMT+9) · 사내 위키상태 페이지의 예정 표시도 바로 지웁니다. 취소한 점검은 되돌릴 수 없습니다.그대로 두기점검 취소',

@@ -8,7 +8,7 @@ import { IncidentDeliveries } from '@/components/pages/incidents/[id]/IncidentDe
 import { IncidentHeading } from '@/components/pages/incidents/[id]/IncidentHeading'
 import { IncidentNote } from '@/components/pages/incidents/[id]/IncidentNote'
 import { getIncident, loadIncident } from '@/lib/incident'
-import { incidentLength } from '@/lib/incident-text'
+import { closerOf, incidentLength } from '@/lib/incident-text'
 
 export async function generateMetadata({
   params,
@@ -30,6 +30,7 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
   const data = Number.isInteger(id) && id > 0 ? await loadIncident(id) : null
   if (!data) notFound()
   const { incident, checks, statusPageId, notice } = data.detail
+  const closer = closerOf(incident)
   return (
     <>
       <AdminHeader live={false} title="장애 상세" username={data.username} />
@@ -49,7 +50,11 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
         />
         <IncidentChecks
           checks={checks}
-          pausedAt={incident.closedByPause ? incident.resolvedAt : null}
+          closed={
+            closer && incident.resolvedAt
+              ? { at: incident.resolvedAt, by: closer }
+              : null
+          }
           startedAt={incident.startedAt}
           timezone={data.timezone}
         />

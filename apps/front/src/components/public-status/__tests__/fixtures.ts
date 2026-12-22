@@ -64,6 +64,7 @@ export function page(over: Partial<PublicPage> = {}): PublicPage {
     language: 'ko',
     logoAlt: '데브파이브 로고',
     logoUrl: '/api/public/files/1',
+    maintenances: [],
     monitors: [
       service(),
       service({
@@ -108,6 +109,7 @@ export function page(over: Partial<PublicPage> = {}): PublicPage {
     ],
     offsetMinutes: 540,
     overall: 'degraded',
+    pastMaintenances: [],
     pastNotices: [
       ['고객 문의 접수 지연', '2026-12-06T01:03:00Z', '2026-12-06T01:12:00Z'],
       ['홈페이지 접속 지연', '2026-12-02T02:20:00Z', '2026-12-02T02:30:00Z'],

@@ -583,6 +583,7 @@ describe('RecentIncidents', () => {
         incidents={[
           {
             cause: '시간 초과 30초',
+            closedByMaintenance: false,
             closedByPause: false,
             durationSeconds: 180,
             id: 3,
@@ -591,6 +592,7 @@ describe('RecentIncidents', () => {
           },
           {
             cause: null,
+            closedByMaintenance: false,
             closedByPause: false,
             durationSeconds: 719,
             id: 4,
@@ -599,11 +601,21 @@ describe('RecentIncidents', () => {
           },
           {
             cause: '응답 코드 503',
+            closedByMaintenance: false,
             closedByPause: true,
             durationSeconds: 780,
             id: 5,
             resolvedAt: '2026-11-06T05:15:00Z',
             startedAt: '2026-11-06T05:02:00Z',
+          },
+          {
+            cause: '응답 코드 503',
+            closedByMaintenance: true,
+            closedByPause: false,
+            durationSeconds: 780,
+            id: 6,
+            resolvedAt: '2026-11-07T05:15:00Z',
+            startedAt: '2026-11-07T05:02:00Z',
           },
         ]}
         now={NOW}
@@ -617,7 +629,9 @@ describe('RecentIncidents', () => {
     expect(container.textContent).toContain('12/21 14:02진행 중12분째접속 실패')
     expect(
       [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/incidents/3', '/incidents/4', '/incidents/5'])
+    ).toEqual(['/incidents/3', '/incidents/4', '/incidents/5', '/incidents/6'])
+    // FR-037: a 점검 did.
+    expect(container.textContent).toContain('11/07 14:15 · 점검 시작으로 종료')
     // 04-7: the pause ended it, not a recovery.
     expect(container.textContent).toContain(
       '11/06 14:0211/06 14:15 · 감시 중지로 종료13분응답 코드 503',

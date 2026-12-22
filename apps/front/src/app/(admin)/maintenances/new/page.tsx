@@ -1,11 +1,11 @@
 import { VStack } from '@devup-ui/react'
 import type { Metadata } from 'next'
 
+import { AskCustomer } from '@/components/customers/AskCustomer'
 import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { MaintenanceForm } from '@/components/maintenance-form/MaintenanceForm'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
-import { AskCustomer } from '@/components/customers/AskCustomer'
 import { serverApi } from '@/lib/api'
 import { loadScope, newFor } from '@/lib/customer-data'
 import { loadNewMaintenance } from '@/lib/maintenance-form-data'

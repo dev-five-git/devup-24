@@ -89,8 +89,10 @@ export function MaintenanceTable({
     ...(row.cancel
       ? [
           {
+            // By itself in a menu 취소 would read as closing it (검수 20:38).
+            danger: true,
             icon: 'x',
-            label: '취소',
+            label: '점검 취소',
             onSelect: () => {
               setAsked(row)
               setOpen(true)
@@ -258,19 +260,22 @@ export function MaintenanceTable({
                         display={['none', null, null, null, 'flex']}
                         gap="4px"
                       >
-                        {actions(row).map((a) => (
-                          <Button
-                            key={a.label}
-                            aria-label={`${row.title} ${a.label}`}
-                            href={a.href}
-                            icon={a.icon}
-                            onClick={a.onSelect}
-                            size="sm"
-                            variant="ghost"
-                          >
-                            {a.label}
-                          </Button>
-                        ))}
+                        {actions(row).map((a) => {
+                          const label = a.danger ? '취소' : a.label
+                          return (
+                            <Button
+                              key={a.label}
+                              aria-label={`${row.title} ${label}`}
+                              href={a.href}
+                              icon={a.icon}
+                              onClick={a.onSelect}
+                              size="sm"
+                              variant="ghost"
+                            >
+                              {label}
+                            </Button>
+                          )
+                        })}
                       </Flex>
                     </Box>
                   )}
