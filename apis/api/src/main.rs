@@ -101,10 +101,6 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
     auth::ensure_setup_code(&db)
         .await
         .expect("first-run setup code must be stored");
-    // Before the engine: it deletes old checks, and this reads them all (FR-045).
-    services::summaries::fill(&db)
-        .await
-        .expect("stored checks must be added up before old ones are deleted");
     let engine = engine::start(db.clone());
     let state = AppState {
         db,

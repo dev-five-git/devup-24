@@ -3,12 +3,23 @@
 //! in the same transaction that stores it; days and longer spans are read from here, so they
 //! stay the same after the checks themselves are deleted.
 
+use std::time::Instant;
+
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use sea_orm::{
-    ConnectionTrait, DatabaseConnection, DbBackend, DbErr, QueryResult, Statement, TransactionTrait,
+    ColumnTrait, ConnectionTrait, DatabaseConnection, DbBackend, DbErr, EntityTrait, QueryFilter,
+    QueryOrder, QueryResult, Statement, TransactionTrait,
 };
 
+use super::settings;
+use crate::models::check_result;
+
 const QUARTER_SECONDS: i64 = 900;
+/// app_setting: when the checks of versions without summaries had all been added up.
+const FILLED_KEY: &str = "summaries_filled_at";
+/// Quarters filled in one transaction: 7 days. SQLite has one writer at a time, and a check
+/// waits at most 5 seconds for its turn.
+const FILL_STEP: i64 = 7 * 96;
 /// 요약 보관 기간 (FR-045: 2년).
 pub const KEPT_DAYS: i64 = 730;
 
@@ -107,29 +118,120 @@ pub async fn add<C: ConnectionTrait>(
     Ok(())
 }
 
-async fn has_rows<C: ConnectionTrait>(db: &C, table: &str) -> Result<bool, DbErr> {
-    let sql = format!("SELECT 1 AS n FROM {table} LIMIT 1");
-    Ok(db
-        .query_one_raw(Statement::from_string(db.get_database_backend(), sql))
-        .await?
-        .is_some())
+/// Whether every stored check is in the summaries. Until then none may be deleted.
+pub async fn is_filled<C: ConnectionTrait>(db: &C) -> Result<bool, DbErr> {
+    let at: Option<DateTime<Utc>> = settings::get(db, FILLED_KEY).await?;
+    Ok(at.is_some())
 }
 
-/// Adds up the checks stored before this table existed, once, at the first start after the
-/// update. It must finish before the engine starts: the engine deletes old checks and adds new
-/// ones. All or nothing: stopped halfway, the next start does it again from every check.
-/// Returns the quarters written.
-pub async fn fill(db: &DatabaseConnection) -> Result<u64, DbErr> {
-    let txn = db.begin().await?;
-    if has_rows(&txn, "check_summary").await? || !has_rows(&txn, "check_result").await? {
-        txn.rollback().await?;
+/// Fills in the background until it is done, so 감시 goes on meanwhile (NFR-003: within 60
+/// seconds of a start). A failure is tried again after a minute.
+pub async fn fill_in_background(db: DatabaseConnection) {
+    while let Err(e) = fill(&db).await {
+        say_err!("[요약] 요약을 채우지 못했습니다. 1분 뒤 다시 합니다: {e}");
+        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+    }
+}
+
+/// Adds up the checks stored before this table existed, a monitor at a time, once. Stopped
+/// halfway, the next start begins again; doing a monitor twice changes nothing.
+/// Returns how many monitors were filled.
+pub async fn fill(db: &DatabaseConnection) -> Result<usize, DbErr> {
+    if is_filled(db).await? {
         return Ok(0);
     }
-    say!("지난 확인 기록을 요약합니다. 기록이 많으면 시간이 걸릴 수 있습니다.");
-    let quarter = match txn.get_database_backend() {
-        DbBackend::Postgres => "CAST(FLOOR(EXTRACT(EPOCH FROM checked_at) / 900) AS BIGINT)",
-        _ => "(CAST(strftime('%s', checked_at) AS INTEGER) / 900)",
+    let sql = "SELECT id FROM monitor WHERE EXISTS \
+               (SELECT 1 FROM check_result WHERE monitor_id = monitor.id) ORDER BY id";
+    let ids = db
+        .query_all_raw(Statement::from_string(db.get_database_backend(), sql))
+        .await?
+        .iter()
+        .map(|row| row.try_get("", "id"))
+        .collect::<Result<Vec<i32>, DbErr>>()?;
+    let total = ids.len();
+    let started = Instant::now();
+    if total > 0 {
+        say!(
+            "[요약] 지난 확인 기록의 요약을 채우는 중입니다 (감시 대상 {total}개). 감시는 계속됩니다."
+        );
+    }
+    let mut said = started;
+    for (done, id) in ids.into_iter().enumerate() {
+        if said.elapsed().as_secs() >= 10 {
+            said = Instant::now();
+            say!("[요약] 요약을 채우는 중입니다 ({done}/{total}).");
+        }
+        fill_monitor(db, id).await?;
+    }
+    settings::put(db, FILLED_KEY, &Utc::now()).await?;
+    if total > 0 {
+        let seconds = started.elapsed().as_secs();
+        say!("[요약] 요약을 다 채웠습니다 ({seconds}초).");
+    }
+    Ok(total)
+}
+
+/// Goes over one monitor's stored checks a step at a time, resting as long as each step took, so
+/// checks that finish meanwhile get their turn to be stored.
+async fn fill_monitor(db: &DatabaseConnection, monitor_id: i32) -> Result<(), DbErr> {
+    let Some(first) = check_result::Entity::find()
+        .filter(check_result::Column::MonitorId.eq(monitor_id))
+        .order_by_asc(check_result::Column::CheckedAt)
+        .one(db)
+        .await?
+    else {
+        return Ok(());
     };
+    // Checks after this moment are added as they are stored.
+    let end = quarter_of(Utc::now()) + 1;
+    let mut from = quarter_of(first.checked_at.with_timezone(&Utc));
+    while from < end {
+        let to = (from + FILL_STEP).min(end);
+        let started = Instant::now();
+        fill_quarters(db, monitor_id, from, to).await?;
+        tokio::time::sleep(started.elapsed()).await;
+        from = to;
+    }
+    Ok(())
+}
+
+/// Makes the summaries of quarters `from..to` again from the stored checks. A check that arrives
+/// meanwhile is stored and added in one transaction, so it falls wholly before or after this one.
+async fn fill_quarters(
+    db: &DatabaseConnection,
+    monitor_id: i32,
+    from: i64,
+    to: i64,
+) -> Result<(), DbErr> {
+    let start_of = |quarter: i64| {
+        DateTime::from_timestamp(quarter * QUARTER_SECONDS, 0)
+            .unwrap_or_default()
+            .fixed_offset()
+    };
+    let txn = db.begin().await?;
+    let backend = txn.get_database_backend();
+    let (quarter, first, last) = match backend {
+        DbBackend::Postgres => {
+            // SQLite lets one writer in at a time; Postgres is asked to hold new checks back.
+            txn.execute_unprepared("LOCK TABLE check_result IN SHARE MODE")
+                .await?;
+            (
+                "CAST(FLOOR(EXTRACT(EPOCH FROM checked_at) / 900) AS BIGINT)",
+                "$1",
+                "$2",
+            )
+        }
+        _ => (
+            "(CAST(strftime('%s', checked_at) AS INTEGER) / 900)",
+            "?",
+            "?",
+        ),
+    };
+    txn.execute_unprepared(&format!(
+        "DELETE FROM check_summary \
+         WHERE monitor_id = {monitor_id} AND quarter >= {from} AND quarter < {to}"
+    ))
+    .await?;
     let sql = format!(
         "INSERT INTO check_summary ({COLUMNS}) SELECT monitor_id, {quarter}, \
          SUM(CASE WHEN ok AND NOT in_maintenance THEN 1 ELSE 0 END), \
@@ -137,11 +239,17 @@ pub async fn fill(db: &DatabaseConnection) -> Result<u64, DbErr> {
          SUM(CASE WHEN in_maintenance THEN 1 ELSE 0 END), \
          SUM(CASE WHEN ok THEN COALESCE(latency_ms, 0) ELSE 0 END), \
          SUM(CASE WHEN ok AND latency_ms IS NOT NULL THEN 1 ELSE 0 END) \
-         FROM check_result GROUP BY monitor_id, {quarter}"
+         FROM check_result \
+         WHERE monitor_id = {monitor_id} AND checked_at >= {first} AND checked_at < {last} \
+         GROUP BY monitor_id, {quarter}"
     );
-    let written = txn.execute_unprepared(&sql).await?.rows_affected();
-    txn.commit().await?;
-    Ok(written)
+    txn.execute_raw(Statement::from_sql_and_values(
+        backend,
+        sql,
+        [start_of(from).into(), start_of(to).into()],
+    ))
+    .await?;
+    txn.commit().await
 }
 
 /// Local days of each monitor from `since`, cut `offset_minutes` from UTC. Days without a check
@@ -307,8 +415,14 @@ pub mod testing {
         check(db, m.id, at("2026-12-20T15:00:00Z"), Some(300), false).await;
         check(db, m.id, at("2026-12-20T18:14:00Z"), None, false).await;
         check(db, m.id, at("2026-12-20T18:15:00Z"), Some(200), false).await;
+        // This one came after the update, before its monitor was filled: not counted twice.
         check(db, m.id, at("2026-12-21T01:00:00Z"), None, true).await;
-        assert_eq!(fill(db).await.expect("fill"), 5);
+        add(db, m.id, at("2026-12-21T01:00:00Z"), false, true, None)
+            .await
+            .expect("add");
+        assert!(!is_filled(db).await.expect("filled"));
+        assert_eq!(fill(db).await.expect("fill"), 1);
+        assert!(is_filled(db).await.expect("filled"));
         assert_eq!(fill(db).await.expect("fill again"), 0);
         // In the same quarter as the one in 점검.
         add(db, m.id, at("2026-12-21T01:14:59Z"), true, false, Some(400))
@@ -367,6 +481,20 @@ mod tests {
     #[tokio::test]
     async fn days_outlive_their_checks_on_sqlite() {
         testing::days_outlive_their_checks(&testing::db().await).await;
+    }
+
+    /// 20 days, a check every 6 hours: three steps, every check counted once.
+    #[tokio::test]
+    async fn filling_in_steps_misses_and_repeats_nothing() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let now = Utc::now();
+        for i in 0..80 {
+            testing::check(&db, m.id, now - Duration::hours(6 * i), Some(10), false).await;
+        }
+        assert_eq!(fill(&db).await.unwrap(), 1);
+        let counts = since(&db, m.id, now - Duration::days(30)).await.unwrap();
+        assert_eq!((counts.ok, counts.latency_sum), (80, 800));
     }
 
     #[test]

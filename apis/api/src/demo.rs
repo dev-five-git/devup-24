@@ -65,6 +65,7 @@ pub async fn start(db: &DatabaseConnection, config: &Config) -> Result<(), ApiEr
         day_counts: Default::default(),
     };
     fill(&state, now).await?;
+    crate::services::summaries::fill(db).await?;
     say!("체험판: 예시 데이터를 넣었습니다. 로그인 {USERNAME} / {PASSWORD}");
     Ok(())
 }
