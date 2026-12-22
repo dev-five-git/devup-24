@@ -35,11 +35,12 @@ export function NaverWorksGuide() {
           </Text>
         ))}
       </VStack>
-      {/* 24 high to press, in the 20 of its line. */}
-      <Flex m="-2px">
+      {/* 44 high to press under 1024 and 32 over it, in the 20 of its line (검수 12/23 02:40). */}
+      <Flex mx="-2px" my={['-12px', null, null, '-6px']}>
         <TextLink
           external
           href="https://developers.worksmobile.com/kr/docs/developer-console"
+          size="touch"
         >
           만드는 법 자세히 보기
         </TextLink>
