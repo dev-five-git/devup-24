@@ -1,4 +1,5 @@
 import { Flex, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -8,6 +9,9 @@ import { PAGE_TITLE_ID } from '@/components/layout/AdminHeader'
 import { AdminSidebar } from '@/components/layout/AdminSidebar'
 import { LiveStatus } from '@/components/layout/LiveStatus'
 import { serverApi } from '@/lib/api'
+import { PRIVATE_SCREEN } from '@/lib/metadata'
+
+export const metadata: Metadata = PRIVATE_SCREEN
 
 export const dynamic = 'force-dynamic'
 

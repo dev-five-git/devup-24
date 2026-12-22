@@ -1,4 +1,5 @@
 import { Box, Flex, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { Button } from '@/components/common/Button'
 import { LoadFailed } from '@/components/common/LoadFailed'
@@ -11,6 +12,8 @@ import {
   incidentsHref,
   loadIncidents,
 } from '@/lib/incidents'
+
+export const metadata: Metadata = { title: '장애 이력' }
 
 interface IncidentsPageProps {
   searchParams?: Promise<IncidentFilter>

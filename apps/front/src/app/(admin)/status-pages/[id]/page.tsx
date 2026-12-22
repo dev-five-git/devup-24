@@ -1,4 +1,5 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
@@ -8,6 +9,8 @@ import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
 import { fromDetail } from '@/lib/status-page-editor'
 import { loadEditor } from '@/lib/status-pages'
 import { timezoneOptions } from '@/lib/timezone-options'
+
+export const metadata: Metadata = { title: '상태 페이지 편집' }
 
 interface EditPageProps {
   params: Promise<{ id: string }>

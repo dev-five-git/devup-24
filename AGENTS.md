@@ -105,6 +105,10 @@ apps/front/src/
   three. `app-files.test.ts` fails otherwise. No sample file of the template
   (`next.svg`, `vercel.svg`, ...) stays in `public/`. After a deploy, look at the
   browser tab of the real address: a 200 for `/favicon.ico` does not say which icon it is.
+- **Every `page.tsx` says its own title**: `export const metadata = { title: '장애 이력' }`,
+  or `generateMetadata` with the name of what is open. `lib/metadata.ts` adds ` · Devup24`,
+  the description, what a shared link shows and the address; a public status page has only
+  its own name (`title.absolute`). `metadata.test.ts` fails for a page without one.
 
 - One component per file. `export default` **only** in `page.tsx`.
 - Page components get a descriptive name ending in `Page` (`HomePage`, not

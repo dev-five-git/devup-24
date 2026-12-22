@@ -1,4 +1,5 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
@@ -6,8 +7,15 @@ import { IncidentChecks } from '@/components/pages/incidents/[id]/IncidentChecks
 import { IncidentDeliveries } from '@/components/pages/incidents/[id]/IncidentDeliveries'
 import { IncidentHeading } from '@/components/pages/incidents/[id]/IncidentHeading'
 import { IncidentNote } from '@/components/pages/incidents/[id]/IncidentNote'
-import { loadIncident } from '@/lib/incident'
+import { getIncident, loadIncident } from '@/lib/incident'
 import { incidentLength } from '@/lib/incident-text'
+
+export async function generateMetadata({
+  params,
+}: IncidentPageProps): Promise<Metadata> {
+  const { data } = await getIncident(Number((await params).id))
+  return { title: data ? `${data.incident.monitorName} 장애` : '장애 상세' }
+}
 
 interface IncidentPageProps {
   params: Promise<{ id: string }>

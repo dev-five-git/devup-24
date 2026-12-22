@@ -1,8 +1,11 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ChannelsScreen } from '@/components/pages/channels/ChannelsScreen'
 import { loadChannels } from '@/lib/channels'
+
+export const metadata: Metadata = { title: '알림 채널' }
 
 /** /channels 알림 채널 (SCR-07 11:14802 ~ 07-6 11:17004, 명세 11:17348). */
 export default async function ChannelsPage({

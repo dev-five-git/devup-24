@@ -40,7 +40,8 @@ web_pid=$!
 # DEVUP24_BASE_PATH: the path the front was built under (/devup-24 for GitHub Pages).
 web="http://127.0.0.1:$web_port${DEVUP24_BASE_PATH:-}"
 wait_for "$web/setup"
-curl -sf "$web/setup" > "$logs/setup.html"
+# As a link reader, like demo/crawl.mjs: the title in <head>.
+curl -sf -A 'facebookexternalhit/1.1' "$web/setup" > "$logs/setup.html"
 kill "$api_pid"
 wait "$api_pid" 2>/dev/null || true
 

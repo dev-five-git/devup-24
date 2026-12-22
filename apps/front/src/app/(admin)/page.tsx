@@ -1,4 +1,5 @@
 import { Box, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { FlashToast } from '@/components/common/FlashToast'
 import { AdminHeader } from '@/components/layout/AdminHeader'
@@ -15,6 +16,8 @@ import { StatusCounts } from '@/components/pages/home/StatusCounts'
 import { UpdateBanner } from '@/components/pages/home/UpdateBanner'
 import { loadDashboard } from '@/lib/dashboard'
 import type { MonitorFilter } from '@/lib/filter'
+
+export const metadata: Metadata = { title: '대시보드' }
 
 interface DashboardProps {
   /** deleted=1: back from 04-6 감시 대상 삭제. */

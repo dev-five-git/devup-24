@@ -1,4 +1,5 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
@@ -7,6 +8,8 @@ import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
 import { EditNoticeTitle } from '@/components/pages/status-pages/[id]/notices/[noticeId]/EditNoticeTitle'
 import { NoticeEditor } from '@/components/pages/status-pages/[id]/notices/[noticeId]/NoticeEditor'
 import { loadNotices } from '@/lib/notices'
+
+export const metadata: Metadata = { title: '장애 공지' }
 
 interface NoticePageProps {
   params: Promise<{ id: string; noticeId: string }>

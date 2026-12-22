@@ -7,7 +7,7 @@ import { withoutBase } from '@/lib/base-path'
 import { TOO_MANY_TITLE } from '@/lib/rate-limit'
 import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor'
 
-export const metadata: Metadata = { title: TOO_MANY_TITLE }
+export const metadata: Metadata = { title: { absolute: TOO_MANY_TITLE } }
 
 /**
  * What a 상태 페이지 address answers past the limit, with status 429 (lib/request-guard.ts). The

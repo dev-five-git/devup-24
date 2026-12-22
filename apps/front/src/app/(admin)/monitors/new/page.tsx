@@ -1,4 +1,5 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
@@ -7,6 +8,8 @@ import { MonitorForm } from '@/components/monitor-form/MonitorForm'
 import { KindPicker } from '@/components/pages/monitors/new/KindPicker'
 import { blankValues } from '@/lib/monitor-form'
 import { loadFormData } from '@/lib/monitor-form-data'
+
+export const metadata: Metadata = { title: '감시 대상 추가' }
 
 interface NewMonitorPageProps {
   searchParams?: Promise<{ kind?: string; change?: string }>

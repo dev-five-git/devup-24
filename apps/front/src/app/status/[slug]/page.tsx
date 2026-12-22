@@ -13,9 +13,18 @@ export async function generateMetadata({
 }: PublicPageProps): Promise<Metadata> {
   const { slug } = await params
   const page = await loadPublicPage(slug)
+  if (!page) return { title: { absolute: '상태 페이지를 찾을 수 없습니다' } }
+  // Its visitors know the service, not Devup24: its own name and logo, in the tab and when shared.
   return {
-    description: page?.description ?? undefined,
-    title: page ? page.title : '상태 페이지를 찾을 수 없습니다',
+    description: page.description ?? '지금 상태와 지난 장애를 알려 드립니다.',
+    openGraph: {
+      images: page.logoUrl
+        ? [{ alt: page.logoAlt ?? page.title, url: page.logoUrl }]
+        : [],
+      siteName: page.title,
+      type: 'website',
+    },
+    title: { absolute: page.title },
   }
 }
 

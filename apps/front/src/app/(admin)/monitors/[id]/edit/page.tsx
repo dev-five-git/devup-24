@@ -1,12 +1,20 @@
 import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
 import { MonitorForm } from '@/components/monitor-form/MonitorForm'
-import { serverApi } from '@/lib/api'
+import { getMonitor } from '@/lib/monitor'
 import { valuesOf } from '@/lib/monitor-form'
 import { loadFormData } from '@/lib/monitor-form-data'
+
+export async function generateMetadata({
+  params,
+}: EditMonitorPageProps): Promise<Metadata> {
+  const { data } = await getMonitor(Number((await params).id))
+  return { title: data ? `${data.name} 수정` : '감시 대상 수정' }
+}
 
 interface EditMonitorPageProps {
   params: Promise<{ id: string }>
@@ -20,11 +28,7 @@ export default async function EditMonitorPage({
   params,
 }: EditMonitorPageProps) {
   const id = Number((await params).id)
-  const api = await serverApi()
-  const [detail, data] = await Promise.all([
-    api.get('/api/monitors/{id}', { params: { id } }),
-    loadFormData(),
-  ])
+  const [detail, data] = await Promise.all([getMonitor(id), loadFormData()])
   const m = detail.data
   if (!m) notFound()
   const back = `/monitors/${id}`
