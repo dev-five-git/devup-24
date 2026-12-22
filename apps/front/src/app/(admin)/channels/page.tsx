@@ -21,7 +21,7 @@ export default async function ChannelsPage({
       <AdminHeader live={false} title="알림 채널" username={data.username} />
       <VStack
         as="main"
-        gap="24px"
+        gap={['16px', null, '24px']}
         pb={['24px', null, '40px']}
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}

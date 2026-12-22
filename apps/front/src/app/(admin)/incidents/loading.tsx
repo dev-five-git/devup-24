@@ -10,7 +10,7 @@ export default function IncidentsLoading() {
       aria-busy="true"
       aria-label="장애 이력을 불러오는 중"
       as="main"
-      gap="24px"
+      gap={['16px', null, '24px']}
       pb={['24px', null, '40px']}
       // The header's height (56, 64 from 1024) and the page's own top.
       pt={['72px', null, '80px', '88px']}

@@ -95,7 +95,8 @@ export function ListCard({
           {facts.map(([label, value], i) => (
             <Flex
               key={label}
-              alignItems="center"
+              // The label stays by the first line of a value that takes two (검수 15:17).
+              alignItems="flex-start"
               gap="4px"
               minW="0"
               w={lastFactAlone && i === facts.length - 1 ? '100%' : undefined}
