@@ -291,6 +291,7 @@ pub async fn delete(
 mod tests {
     use super::*;
     use crate::services::summaries::testing::{self, state};
+    use rstest::rstest;
     use vespera::axum::http::StatusCode;
 
     fn input(name: &str, timezone: Option<&str>) -> Validated<Json<CustomerInput>> {
@@ -337,12 +338,20 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(b.timezone, None);
-        for (name, tz) in [("  ", None), ("사아자", Some("Asia/서울"))] {
-            let bad = create(State(state.clone()), input(name, tz)).await;
-            assert_eq!(bad.unwrap_err().status, StatusCode::UNPROCESSABLE_ENTITY);
-        }
         let missing = update(State(state), Path(99), input("없음", None)).await;
         assert_eq!(missing.unwrap_err().status, StatusCode::NOT_FOUND);
+    }
+
+    #[rstest]
+    #[case::blank_name("  ", None)]
+    #[case::bad_zone("사아자", Some("Asia/서울"))]
+    #[tokio::test]
+    async fn refuses(#[case] name: &str, #[case] timezone: Option<&str>) {
+        let refused = create(State(state().await), input(name, timezone)).await;
+        assert_eq!(
+            refused.unwrap_err().status,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
     }
 
     #[tokio::test]

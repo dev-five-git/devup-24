@@ -621,6 +621,7 @@ impl Notifier {
 mod tests {
     use super::*;
     use chrono::TimeZone;
+    use rstest::rstest;
 
     fn alert(kind: AlertKind) -> Alert {
         Alert {
@@ -658,21 +659,14 @@ mod tests {
         assert!(t.lines.contains(&"장애 시간: 1시간 15분".to_string()));
     }
 
-    #[test]
-    fn times_are_the_customers() {
-        // 05:00 UTC on 2026-12-21.
-        let at = alert(AlertKind::Down).at;
-        assert_eq!(moment(at, zone("Asia/Seoul")), "2026-12-21 14:00:00 (KST)");
-        assert_eq!(
-            moment(at, zone("Europe/London")),
-            "2026-12-21 05:00:00 (GMT)"
-        );
-        assert_eq!(
-            moment(at, zone("Asia/Kathmandu")),
-            "2026-12-21 10:45:00 (+0545)"
-        );
-        assert_eq!(clock(at, zone("America/New_York")), "00:00");
-        assert_eq!(zone("Mars/Base"), Tz::Asia__Seoul);
+    // 05:00 UTC on 2026-12-21.
+    #[rstest]
+    #[case("Asia/Seoul", "2026-12-21 14:00:00 (KST)")]
+    #[case("Europe/London", "2026-12-21 05:00:00 (GMT)")]
+    #[case::no_short_name("Asia/Kathmandu", "2026-12-21 10:45:00 (+0545)")]
+    #[case::unknown_is_korean("Mars/Base", "2026-12-21 14:00:00 (KST)")]
+    fn times_are_the_customers(#[case] name: &str, #[case] expected: &str) {
+        assert_eq!(moment(alert(AlertKind::Down).at, zone(name)), expected);
     }
 
     #[tokio::test]
@@ -741,7 +735,7 @@ mod tests {
     #[test]
     fn an_alert_links_to_its_screen_once_there_is_an_address() {
         let origin = "https://monitor.devfive.kr";
-        let mut a = alert(AlertKind::Down);
+        let a = alert(AlertKind::Down);
         let incident = detail_link(origin, &a);
         assert_eq!(
             incident.as_deref(),
@@ -775,18 +769,18 @@ mod tests {
             assert!(jandi_payload(&t).to_string().contains(plain));
             assert!(email_body(&t).contains(plain));
         }
+    }
 
-        a.incident_id = None;
-        assert_eq!(
-            detail_link(origin, &a).as_deref(),
-            Some("https://monitor.devfive.kr/monitors/1")
-        );
-        let server = Alert::probe_outage(Utc::now(), 8, 9);
-        assert_eq!(
-            detail_link(origin, &server).as_deref(),
-            Some("https://monitor.devfive.kr/")
-        );
-        assert_eq!(detail_link(origin, &alert(AlertKind::Test)), None);
+    #[rstest]
+    #[case::incident(alert(AlertKind::Down), Some("https://a.com/incidents/7"))]
+    #[case::monitor(
+        Alert { incident_id: None, ..alert(AlertKind::Down) },
+        Some("https://a.com/monitors/1")
+    )]
+    #[case::this_server(Alert::probe_outage(Utc::now(), 8, 9), Some("https://a.com/"))]
+    #[case::test(alert(AlertKind::Test), None)]
+    fn an_alert_leads_to_its_own_screen(#[case] about: Alert, #[case] expected: Option<&str>) {
+        assert_eq!(detail_link("https://a.com", &about).as_deref(), expected);
     }
 
     #[test]

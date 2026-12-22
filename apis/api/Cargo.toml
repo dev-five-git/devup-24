@@ -36,3 +36,6 @@ chrono-tz = "0.10.4"
 [target.'cfg(windows)'.dependencies]
 # Run as a Windows service (src/service.rs); mullvad/windows-service-rs, MIT OR Apache-2.0.
 windows-service = "0.8"
+
+[dev-dependencies]
+rstest = "0.29.1"

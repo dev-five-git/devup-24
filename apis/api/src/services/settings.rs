@@ -197,45 +197,55 @@ pub async fn put<C: ConnectionTrait, T: Serialize>(
 mod tests {
     use super::*;
     use crate::services::summaries::testing;
+    use rstest::rstest;
 
-    #[test]
-    fn external_addresses_are_an_origin() {
-        for (input, kept) in [
-            ("https://monitor.devfive.kr", "https://monitor.devfive.kr"),
-            (
-                " https://Monitor.devfive.kr/ ",
-                "https://monitor.devfive.kr",
-            ),
-            (
-                "https://monitor.devfive.kr:443",
-                "https://monitor.devfive.kr",
-            ),
-            ("http://10.0.0.20:3000/", "http://10.0.0.20:3000"),
-            ("http://[::1]:3000", "http://[::1]:3000"),
-        ] {
-            assert_eq!(external_origin(input), Ok(kept.to_string()), "{input}");
-        }
-        for input in [
-            "https://a.com/devup24",
-            "https://a.com/?x=1",
-            "https://a.com/#top",
-        ] {
-            assert_eq!(external_origin(input), Err(BadExternalUrl::Path), "{input}");
-        }
-        for input in [
-            "",
-            "monitor.devfive.kr",
-            "ftp://a.com",
-            "https://",
-            "https://admin:pw@a.com",
-            "javascript:alert(1)",
-        ] {
-            assert_eq!(
-                external_origin(input),
-                Err(BadExternalUrl::Shape),
-                "{input}"
-            );
-        }
+    #[rstest]
+    #[case::as_given("https://monitor.devfive.kr", Ok("https://monitor.devfive.kr"))]
+    #[case::trimmed_and_lower(" https://Monitor.devfive.kr/ ", Ok("https://monitor.devfive.kr"))]
+    #[case::usual_port("https://monitor.devfive.kr:443", Ok("https://monitor.devfive.kr"))]
+    #[case::own_port("http://10.0.0.20:3000/", Ok("http://10.0.0.20:3000"))]
+    #[case::ipv6("http://[::1]:3000", Ok("http://[::1]:3000"))]
+    #[case::path("https://a.com/devup24", Err(BadExternalUrl::Path))]
+    #[case::query("https://a.com/?x=1", Err(BadExternalUrl::Path))]
+    #[case::fragment("https://a.com/#top", Err(BadExternalUrl::Path))]
+    #[case::empty("", Err(BadExternalUrl::Shape))]
+    #[case::no_scheme("monitor.devfive.kr", Err(BadExternalUrl::Shape))]
+    #[case::other_scheme("ftp://a.com", Err(BadExternalUrl::Shape))]
+    #[case::no_host("https://", Err(BadExternalUrl::Shape))]
+    #[case::credentials("https://admin:pw@a.com", Err(BadExternalUrl::Shape))]
+    #[case::script("javascript:alert(1)", Err(BadExternalUrl::Shape))]
+    fn external_addresses_are_an_origin(
+        #[case] input: &str,
+        #[case] expected: Result<&str, BadExternalUrl>,
+    ) {
+        assert_eq!(external_origin(input), expected.map(str::to_string));
+    }
+
+    /// The order of FR-044: the customer's own, then the install's.
+    #[rstest]
+    #[case::own(Some("Europe/London"), "Europe/London")]
+    #[case::none(None, "America/New_York")]
+    #[tokio::test]
+    async fn a_customer_without_a_zone_uses_the_installs(
+        #[case] own: Option<&str>,
+        #[case] expected: &str,
+    ) {
+        let db = testing::db().await;
+        let general = General {
+            timezone: "America/New_York".to_string(),
+            ..General::default()
+        };
+        put(&db, GENERAL_KEY, &general).await.unwrap();
+        let customer_id = testing::monitor(&db).await.customer_id;
+        let row = customer::Entity::find_by_id(customer_id)
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap();
+        let mut am: customer::ActiveModel = row.into();
+        am.timezone = Set(own.map(str::to_string));
+        am.update(&db).await.unwrap();
+        assert_eq!(timezone_of(&db, Some(customer_id)).await.unwrap(), expected);
     }
 
     #[tokio::test]
@@ -260,18 +270,18 @@ mod tests {
         assert_eq!(external_url(&db).await.unwrap(), None);
     }
 
-    #[test]
-    fn time_zones_have_the_iana_shape() {
-        for tz in [
-            "UTC",
-            "Asia/Seoul",
-            "America/Argentina/Buenos_Aires",
-            "Etc/GMT+9",
-        ] {
-            assert!(valid_timezone(tz), "{tz}");
-        }
-        for tz in ["", "Asia/", "/Seoul", "Asia Seoul", "Asia/서울", "a/../b"] {
-            assert!(!valid_timezone(tz), "{tz}");
-        }
+    #[rstest]
+    #[case("UTC", true)]
+    #[case("Asia/Seoul", true)]
+    #[case("America/Argentina/Buenos_Aires", true)]
+    #[case("Etc/GMT+9", true)]
+    #[case("", false)]
+    #[case("Asia/", false)]
+    #[case("/Seoul", false)]
+    #[case("Asia Seoul", false)]
+    #[case("Asia/서울", false)]
+    #[case("a/../b", false)]
+    fn time_zones_have_the_iana_shape(#[case] name: &str, #[case] valid: bool) {
+        assert_eq!(valid_timezone(name), valid);
     }
 }

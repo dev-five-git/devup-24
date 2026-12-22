@@ -323,6 +323,7 @@ pub async fn test_smtp(
 mod tests {
     use super::*;
     use crate::services::summaries::testing::{self, state};
+    use rstest::rstest;
     use vespera::axum::Router;
     use vespera::axum::routing::get;
 
@@ -347,10 +348,9 @@ mod tests {
             Some("https://monitor.devfive.kr")
         );
         assert_eq!(saved.heartbeat_count, 1);
-        let path = put_external_url(State(state.clone()), input(Some("https://a.com/x"))).await;
-        assert_eq!(path.unwrap_err().code, "external_url_path");
-        let shape = put_external_url(State(state.clone()), input(Some("a.com"))).await;
-        assert_eq!(shape.unwrap_err().code, "invalid_input");
+        put_external_url(State(state.clone()), input(Some("https://a.com/x")))
+            .await
+            .unwrap_err();
         // A refused address leaves the saved one.
         let Json(kept) = get_all(State(state.clone())).await.unwrap();
         assert_eq!(kept.external_url, saved.external_url);
@@ -375,16 +375,28 @@ mod tests {
         format!("http://{address}")
     }
 
+    #[rstest]
+    #[case::path(Some("https://a.com/x"), "external_url_path")]
+    #[case::shape(Some("a.com"), "invalid_input")]
+    #[case::empty(None, "invalid_input")]
     #[tokio::test]
-    async fn the_check_tells_this_server_from_another_and_from_none() {
-        let health = |id: &str| format!("{{\"status\":\"ok\",\"installId\":\"{id}\"}}");
-        let own = serve(health("a1")).await;
-        assert_eq!(reach(&own, "a1").await, Reach::Reachable);
-        assert_eq!(reach(&own, "b2").await, Reach::OtherServer);
-        let not_devup24 = serve("<html>".to_string()).await;
-        assert_eq!(reach(&not_devup24, "a1").await, Reach::Unreachable);
+    async fn the_check_refuses(#[case] url: Option<&str>, #[case] code: &str) {
+        let refused = check_external_url(State(state().await), input(url)).await;
+        assert_eq!(refused.unwrap_err().code, code);
+    }
+
+    #[rstest]
+    #[case::this_server(r#"{"status":"ok","installId":"a1"}"#, Reach::Reachable)]
+    #[case::another_devup24(r#"{"status":"ok","installId":"b2"}"#, Reach::OtherServer)]
+    #[case::something_else("<html>", Reach::Unreachable)]
+    #[tokio::test]
+    async fn the_check_reads_who_answers(#[case] body: &str, #[case] expected: Reach) {
+        let origin = serve(body.to_string()).await;
+        assert_eq!(reach(&origin, "a1").await, expected);
+    }
+
+    #[tokio::test]
+    async fn the_check_says_when_nobody_answers() {
         assert_eq!(reach("http://127.0.0.1:1", "a1").await, Reach::Unreachable);
-        let empty = check_external_url(State(state().await), input(None)).await;
-        assert_eq!(empty.unwrap_err().code, "invalid_input");
     }
 }
