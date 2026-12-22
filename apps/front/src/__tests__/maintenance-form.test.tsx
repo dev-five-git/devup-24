@@ -437,6 +437,29 @@ describe('/maintenances/new (SCR-10-2)', () => {
     await act(() => new Promise((done) => setTimeout(done, 200)))
     expect(push).toHaveBeenCalledWith('/maintenances')
   })
+
+  it('asks the same on Back', async () => {
+    // happy-dom has no Navigation API.
+    Object.defineProperty(window, 'navigation', {
+      configurable: true,
+      value: new EventTarget(),
+    })
+    await open()
+    await type('제목', '점검')
+    await act(async () => {
+      window.navigation.dispatchEvent(
+        Object.assign(new Event('navigate', { cancelable: true }), {
+          destination: { key: 'back', sameDocument: true },
+          navigationType: 'traverse',
+        }),
+      )
+    })
+    expect(document.querySelector('[role=alertdialog]')?.textContent).toBe(
+      '저장하지 않고 떠날까요?저장하지 않은 내용은 사라집니다.계속 입력떠나기',
+    )
+    await press(button('계속 입력'))
+    Reflect.deleteProperty(window, 'navigation')
+  })
 })
 
 describe('대상 (SCR-10-2-4, 10-2-5)', () => {
