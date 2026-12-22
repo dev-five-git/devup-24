@@ -57,7 +57,7 @@ export function useLeaveGuard(
       event.preventDefault()
       if (asking.current) return
       asking.current = true
-      void ask(LEAVE).then((yes) => {
+      void ask(question).then((yes) => {
         asking.current = false
         leaving.current = yes
         if (yes) window.navigation.traverseTo(key)
