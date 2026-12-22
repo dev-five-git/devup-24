@@ -2,7 +2,7 @@ import { Text, VStack } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
 import { SkipLink } from '@/components/common/SkipLink'
-import { clock } from '@/components/monitor/format'
+import { clock } from '@/lib/format'
 import { groupServices, type PublicPage } from '@/lib/public-status'
 import { gmtLabel, offsetMinutes } from '@/lib/timezone'
 

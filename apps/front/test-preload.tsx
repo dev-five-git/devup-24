@@ -25,6 +25,11 @@ mock.module('next/headers', () => ({
   headers: async () => requestHeaders,
 }))
 
+// The real modules, copied before any test file mocks them: Bun leaves a mocked module patched
+// for the files that run after it, and that order follows the folders. Their own tests use these.
+export const realApi = { ...(await import('./src/lib/api')) }
+export const realSession = { ...(await import('./src/lib/session')) }
+
 // next/navigation: every name the screens import, here first. A test file that mocks the module
 // again gives every name its screens use: Bun 1.4 cannot add a name later, Bun 1.5 (CI) drops
 // the ones left out.

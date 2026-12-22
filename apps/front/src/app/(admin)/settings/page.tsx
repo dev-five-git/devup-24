@@ -1,8 +1,8 @@
 import { VStack } from '@devup-ui/react'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { RetentionCard } from '@/components/settings/RetentionCard'
-import { SmtpCard } from '@/components/settings/SmtpCard'
+import { RetentionCard } from '@/components/pages/settings/RetentionCard'
+import { SmtpCard } from '@/components/pages/settings/SmtpCard'
 import { serverApi } from '@/lib/api'
 import { RETENTION_DEFAULT } from '@/lib/retention'
 

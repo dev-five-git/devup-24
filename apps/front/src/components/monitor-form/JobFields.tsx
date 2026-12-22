@@ -3,11 +3,10 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { type ChangeEvent, useState } from 'react'
 
+import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
-import { clock, dayClock } from '@/components/monitor/format'
+import { clock, dayClock } from '@/lib/format'
 import { GRACES, JOB_INTERVALS, type MonitorValues } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 /** "03:12" today, "내일 03:12", "11/04 03:12": when a signal is due on the 신호 주기 line. */
 function due(at: Date, timeZone: string, now: Date): string {

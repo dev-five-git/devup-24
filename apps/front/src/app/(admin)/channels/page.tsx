@@ -1,7 +1,7 @@
 import { VStack } from '@devup-ui/react'
 
-import { ChannelsScreen } from '@/components/channels/ChannelsScreen'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { ChannelsScreen } from '@/components/pages/channels/ChannelsScreen'
 import { loadChannels } from '@/lib/channels'
 
 /** /channels 알림 채널 (SCR-07 11:14802 ~ 07-6 11:17004, 명세 11:17348). */

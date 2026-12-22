@@ -2,9 +2,9 @@ import { Box, Flex, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { LoadFailed } from '@/components/common/LoadFailed'
-import { IncidentFilters } from '@/components/incidents/IncidentFilters'
-import { IncidentTable } from '@/components/incidents/IncidentTable'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { IncidentFilters } from '@/components/pages/incidents/IncidentFilters'
+import { IncidentTable } from '@/components/pages/incidents/IncidentTable'
 import {
   INCIDENT_PAGE,
   type IncidentFilter,

@@ -163,7 +163,8 @@ describe('AdminDrawer', () => {
 
 describe('UpdateBanner', () => {
   it('names an ordinary release plainly and hides when closed', async () => {
-    const { UpdateBanner } = await import('../UpdateBanner')
+    const { UpdateBanner } =
+      await import('@/components/pages/home/UpdateBanner')
     const latest = {
       notesUrl: 'https://example.com/v0.2.0',
       security: false,

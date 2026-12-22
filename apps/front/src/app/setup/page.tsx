@@ -2,12 +2,11 @@ import { Text, VStack } from '@devup-ui/react'
 import { redirect } from 'next/navigation'
 
 import { AuthShell } from '@/components/layout/AuthShell'
+import { SetupForm } from '@/components/pages/setup/SetupForm'
+import { SetupLocked } from '@/components/pages/setup/SetupLocked'
 import { serverApi } from '@/lib/api'
 import { remainingMinutes } from '@/lib/lock'
-
-import { SetupForm } from './SetupForm'
-import { SetupLocked } from './SetupLocked'
-import { timezoneOptions } from './timezones'
+import { timezoneOptions } from '@/lib/timezone-options'
 
 export const dynamic = 'force-dynamic'
 

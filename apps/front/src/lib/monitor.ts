@@ -1,4 +1,8 @@
-import { type Period, periodOf, PERIODS } from '@/components/monitor/periods'
+import {
+  type Period,
+  periodOf,
+  PERIODS,
+} from '@/components/pages/monitors/[id]/periods'
 import { serverApi } from '@/lib/api'
 import { offsetMinutes } from '@/lib/timezone'
 

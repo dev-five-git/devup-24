@@ -78,14 +78,27 @@ result, not for a hand-written selector.
 
 ```
 apps/front/src/
-├── app/          # ONLY layout.tsx and page.tsx. Nothing else.
+├── app/            # ONLY the files Next.js reserves. Nothing else.
 ├── components/
-│   ├── common/   # shared across pages
-│   ├── layout/   # Header, Footer, ...
-│   └── pages/    # page-specific: pages/<route>/Component.tsx
-├── contexts/  hooks/  stores/  utils/
-└── api.ts
+│   ├── common/     # used by more than one page
+│   ├── layout/     # Header, Sidebar, ...
+│   ├── <group>/    # several parts that the same few pages share (monitor-form/)
+│   └── pages/      # used by one page only: pages/<route>/Component.tsx
+├── actions/        # server actions and their form states (<name>.ts, <name>-state.ts)
+├── lib/            # everything that is not a component
+└── __tests__/      # tests of whole pages and of actions
 ```
+
+- `app/` takes `page`, `layout`, `loading`, `error`, `not-found`, `route` and the
+  other names Next.js reads, metadata files such as `favicon.ico` included. No
+  component, server action, state, helper or test goes there, not even one used by
+  that page alone. `apps/front/src/__tests__/app-files.test.ts` fails otherwise.
+- A component used by **one page** goes to `components/pages/<route>/`: the folders
+  of `app/` without the route group, `home` for `/`
+  (`app/(admin)/monitors/[id]/page.tsx` → `components/pages/monitors/[id]/`).
+  When a second page needs it, move it to `common/` or to a shared group: a page
+  never imports from another page's folder.
+- Tests of components sit beside them in `__tests__/`.
 
 - One component per file. `export default` **only** in `page.tsx`.
 - Page components get a descriptive name ending in `Page` (`HomePage`, not

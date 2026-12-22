@@ -1,5 +1,6 @@
 import { Grid } from '@devup-ui/react'
 
+import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import {
   COUNTS,
@@ -9,8 +10,6 @@ import {
   RENOTIFY,
   TIMEOUTS,
 } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 /** 확인 방법 (SCR-05-2 4:4311): how often, how long to wait, and how many misses make an outage. */
 export function CheckFields({

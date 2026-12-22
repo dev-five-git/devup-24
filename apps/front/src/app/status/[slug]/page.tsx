@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { PublicStatus } from '@/components/public-status/PublicStatus'
+import { PublicStatus } from '@/components/pages/status/[slug]/PublicStatus'
 import { loadPublicPage } from '@/lib/public-status'
 
 interface PublicPageProps {

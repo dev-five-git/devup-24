@@ -1,11 +1,11 @@
 import { VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
-import { IncidentChecks } from '@/components/incidents/IncidentChecks'
-import { IncidentDeliveries } from '@/components/incidents/IncidentDeliveries'
-import { IncidentHeading } from '@/components/incidents/IncidentHeading'
-import { IncidentNote } from '@/components/incidents/IncidentNote'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { IncidentChecks } from '@/components/pages/incidents/[id]/IncidentChecks'
+import { IncidentDeliveries } from '@/components/pages/incidents/[id]/IncidentDeliveries'
+import { IncidentHeading } from '@/components/pages/incidents/[id]/IncidentHeading'
+import { IncidentNote } from '@/components/pages/incidents/[id]/IncidentNote'
 import { loadIncident } from '@/lib/incident'
 import { incidentLength } from '@/lib/incident-text'
 

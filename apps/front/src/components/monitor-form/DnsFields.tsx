@@ -1,5 +1,6 @@
 import { Box, Flex } from '@devup-ui/react'
 
+import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
 import {
@@ -7,8 +8,6 @@ import {
   type FieldErrors,
   type MonitorValues,
 } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 /**
  * DNS 조회 (SCR-05-5 11:12756): the domain, the record to ask for and the server to ask; with

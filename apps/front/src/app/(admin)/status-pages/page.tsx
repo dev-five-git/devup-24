@@ -2,8 +2,8 @@ import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { CreateStatusPage } from '@/components/status-pages/CreateStatusPage'
-import { StatusPageTable } from '@/components/status-pages/StatusPageTable'
+import { CreateStatusPage } from '@/components/pages/status-pages/CreateStatusPage'
+import { StatusPageTable } from '@/components/pages/status-pages/StatusPageTable'
 import { loadStatusPages } from '@/lib/status-pages'
 
 /** /status-pages 상태 페이지 목록 (SCR-08 11:17361, 08-1 11:17596, 명세 11:20647). */

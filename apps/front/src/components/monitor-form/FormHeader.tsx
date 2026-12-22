@@ -1,8 +1,8 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { TextLink } from '@/components/common/TextLink'
-import type { MonitorKind } from '@/components/dashboard/labels'
 import { withBase } from '@/lib/base-path'
+import type { MonitorKind } from '@/lib/labels'
 
 import { KINDS } from './kinds'
 

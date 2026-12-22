@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it, spyOn } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 import Link from 'next/link'
 
+import { ListMemory } from '@/components/pages/home/ListMemory'
+
 import { BackToList } from '../BackToList'
 import { FROM_LIST } from '../list-memory'
-import { ListMemory } from '../ListMemory'
 
 afterEach(() => sessionStorage.clear())
 

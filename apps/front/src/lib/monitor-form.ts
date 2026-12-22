@@ -1,4 +1,4 @@
-import type { MonitorKind } from '@/components/dashboard/labels'
+import type { MonitorKind } from './labels'
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'head'
 export type DnsRecordType = 'a' | 'aaaa' | 'cname' | 'mx' | 'ns' | 'txt'
