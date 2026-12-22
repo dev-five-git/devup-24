@@ -165,6 +165,11 @@ to be guessed.
 If devup-mcp is not connected or a call fails, say so. Do not fall back to
 guessing.
 
+What the tools write stays out of Git: `.devup/` (Figma exports, component map,
+screen plan) and `schema.d.ts` are in `.gitignore`. Do not add them with
+`git add -f` or an exception line. The API types come from the build
+(`df/api.d.ts`).
+
 ### Skills
 
 The full conventions live in agent skills, not in this file. `devup_skills`

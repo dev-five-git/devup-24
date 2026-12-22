@@ -17,7 +17,7 @@
 **/build
 **/.venv
 target
-**/.devup/exports
+**/.devup
 coverage
 cobertura.xml
 tarpaulin-report.html
