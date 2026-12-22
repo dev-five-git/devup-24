@@ -23,7 +23,7 @@ export default async function StatusPagesPage({
       <AdminHeader live={false} title="상태 페이지" username={data.username} />
       <VStack
         as="main"
-        gap="24px"
+        gap={['16px', null, '24px']}
         pb={['24px', null, '40px']}
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
