@@ -1,7 +1,11 @@
+import { VStack } from '@devup-ui/react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import { SkipLink } from '@/components/common/SkipLink'
 import { PublicStatus } from '@/components/pages/status/[slug]/PublicStatus'
+import { PublicFooter } from '@/components/public-status/PublicFooter'
+import { PublicHeader } from '@/components/public-status/PublicHeader'
 import { loadPublicPage } from '@/lib/public-status'
 
 interface PublicPageProps {
@@ -35,5 +39,30 @@ export default async function PublicStatusPage({ params }: PublicPageProps) {
   const { slug } = await params
   const page = await loadPublicPage(slug)
   if (!page) notFound()
-  return <PublicStatus initial={page} slug={slug} />
+  return (
+    <VStack alignItems="center" bg="$canvas" minH="100dvh" pos="relative">
+      <SkipLink target="main" />
+      <PublicHeader
+        logoAlt={page.logoAlt}
+        logoUrl={page.logoUrl}
+        title={page.title}
+      />
+      <VStack
+        as="main"
+        flex="1"
+        gap={['24px', null, '32px']}
+        id="main"
+        maxW="912px"
+        outline="none"
+        pb={['32px', null, '56px']}
+        pt={['20px', null, '48px']}
+        px="16px"
+        tabIndex={-1}
+        w="100%"
+      >
+        <PublicStatus initial={page} slug={slug} />
+      </VStack>
+      <PublicFooter footer={page.footer} />
+    </VStack>
+  )
 }
