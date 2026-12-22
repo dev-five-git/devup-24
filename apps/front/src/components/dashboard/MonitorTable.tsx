@@ -133,9 +133,13 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                   '&:hover:not(:has(input[name="ids"]:checked))': {
                     bg: '$subtle',
                   },
-                  // Pressed (대표 13:16): one step darker, as the cards and menus.
+                  // Pressed, not on the checkbox: one step darker, a picked row in its own
+                  // colour (명세 44:44575).
                   '&:has(a:active):not(:has(input[name="ids"]:checked))': {
                     bg: '$muted',
+                  },
+                  '&:has(a:active):has(input[name="ids"]:checked)': {
+                    bg: '$primarySubtlePressed',
                   },
                   '&:last-child': { borderBottom: 'none' },
                 }}

@@ -98,23 +98,16 @@ export function IncidentTable({
                   return (
                     <Box
                       key={i.id}
-                      _hover={{ bg: open ? undefined : '$subtle' }}
+                      _hover={{ bg: open ? '$statusDownBgHover' : '$subtle' }}
                       as="tr"
                       bg={open ? '$statusDownBg' : undefined}
                       borderTop="solid 1px $borderDefault"
                       h="52px"
                       pos="relative"
                       selectors={{
-                        // Pressed (대표 13:16). The red row of an ongoing outage keeps its colour,
-                        // a little deeper.
+                        // Pressed; the red row of an ongoing outage stays red (명세 44:44576).
                         '&:has(a:active)': {
-                          bg: open
-                            ? 'color-mix(in srgb, var(--statusDownFg) 8%, var(--statusDownBg))'
-                            : '$muted',
-                        },
-                        '&:focus-within': {
-                          outline: '2px solid $ring',
-                          outlineOffset: '-2px',
+                          bg: open ? '$statusDownBgPressed' : '$muted',
                         },
                       }}
                     >
@@ -140,6 +133,12 @@ export function IncidentTable({
                               pos: 'absolute',
                               top: '0',
                               w: '100cqw',
+                            },
+                            // Here and not on the row, whose kept cells would cover it; for the
+                            // keyboard alone, not a mouse press.
+                            '&:focus-visible::after': {
+                              outline: '2px solid $ring',
+                              outlineOffset: '-2px',
                             },
                           }}
                           textDecoration="none"

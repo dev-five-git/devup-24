@@ -1,9 +1,11 @@
 import { Box, Flex, Image, Text, VStack } from '@devup-ui/react'
 
+import { Icon } from '@/components/common/Icon'
 import { IconButton } from '@/components/common/IconButton'
 import { withBase } from '@/lib/base-path'
 
 import { version } from '../../../package.json'
+import { GITHUB_URL } from './AdminHeader'
 import { MobileMenu } from './MobileMenu'
 import { SidebarNav } from './SidebarNav'
 
@@ -35,6 +37,32 @@ export function AdminDrawer({
         </Flex>
         <SidebarNav openIncidents={openIncidents} touch />
         <Box flex="1" />
+        {/* Below 1024 the header has no room for it; as tall and wide as a menu item (44:44577). */}
+        <Box px="16px">
+          <Flex
+            _active={{ bg: '$pressed' }}
+            _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+            _hover={{ bg: '$muted' }}
+            alignItems="center"
+            aria-label="GitHub 저장소"
+            as="a"
+            borderRadius="8px"
+            color="$textDefault"
+            gap="12px"
+            h="44px"
+            href={GITHUB_URL}
+            px="12px"
+            rel="noreferrer"
+            target="_blank"
+            textDecoration="none"
+          >
+            <Icon bg="$sub" name="github-logo" size="20px" />
+            <Text flex="1" typography="devup24Body14Medium" whiteSpace="pre">
+              GitHub
+            </Text>
+            <Icon bg="$sub" name="arrow-up-right" size="16px" />
+          </Flex>
+        </Box>
         <Flex px="20px" py="16px">
           <Text
             color="$sub"

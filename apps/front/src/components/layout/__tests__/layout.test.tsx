@@ -133,6 +133,14 @@ describe('AdminDrawer', () => {
       [...dialog.querySelectorAll('nav a')].map((a) => a.textContent),
     ).toEqual(['대시보드', '장애 이력1', '상태 페이지', '알림 채널', '설정'])
     expect(dialog.textContent).toContain('v0.1.0')
+    // 명세 44:44577: the repository right above the version; 도움말 is not in the menu.
+    const github = dialog.querySelector(`a[href="${GITHUB_URL}"]`)
+    expect(github?.textContent).toBe('GitHub')
+    expect(github?.getAttribute('target')).toBe('_blank')
+    expect(github?.parentElement?.nextElementSibling?.textContent).toBe(
+      'v0.1.0',
+    )
+    expect(dialog.querySelector(`a[href="${HELP_URL}"]`)).toBeNull()
     expect(dialog).toMatchSnapshot()
   })
 
