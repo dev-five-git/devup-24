@@ -363,13 +363,12 @@ async fn replace_monitors<C: ConnectionTrait>(
     Ok(())
 }
 
-#[vespera::route(post, tags = ["status-pages"], error_status = [404, 409, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<StatusPageInput>>,
-) -> ApiResult<StatusPageDetail> {
-    let txn = state.db.begin().await?;
-    check_input(&txn, &input, None).await?;
+/// Puts a new page in.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &StatusPageInput,
+) -> Result<status_page::Model, ApiError> {
+    check_input(db, input, None).await?;
     let p = status_page::ActiveModel {
         customer_id: Set(input.customer_id),
         slug: Set(input.slug.clone()),
@@ -384,9 +383,45 @@ pub async fn create(
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
-    .insert(&txn)
+    .insert(db)
     .await?;
-    replace_monitors(&txn, p.id, &input.monitors).await?;
+    replace_monitors(db, p.id, &input.monitors).await?;
+    Ok(p)
+}
+
+/// Puts what is typed in place of what the page had. Its 공개 설정 stays.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    p: status_page::Model,
+    input: &StatusPageInput,
+) -> Result<(), ApiError> {
+    let id = p.id;
+    if p.customer_id != input.customer_id {
+        return Err(ApiError::invalid("상태 페이지의 고객은 바꿀 수 없습니다"));
+    }
+    check_input(db, input, Some(id)).await?;
+    let mut am = p.into_active_model();
+    am.slug = Set(input.slug.clone());
+    am.title = Set(input.title.trim().to_string());
+    am.description = Set(input.description.clone().filter(|d| !d.trim().is_empty()));
+    am.logo_url = Set(input.logo_url.clone().filter(|d| !d.is_empty()));
+    am.logo_alt = Set(trimmed(&input.logo_alt));
+    am.language = Set(input.language.clone());
+    am.timezone = Set(trimmed(&input.timezone));
+    am.footer = Set(trimmed(&input.footer));
+    am.is_published = Set(input.is_published);
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    am.update(db).await?;
+    replace_monitors(db, id, &input.monitors).await
+}
+
+#[vespera::route(post, tags = ["status-pages"], error_status = [404, 409, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<StatusPageInput>>,
+) -> ApiResult<StatusPageDetail> {
+    let txn = state.db.begin().await?;
+    let p = add(&txn, &input).await?;
     let d = detail(&txn, p.id).await?;
     txn.commit().await?;
     Ok(Json(d))
@@ -511,23 +546,7 @@ pub async fn update(
         .one(&txn)
         .await?
         .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
-    if p.customer_id != input.customer_id {
-        return Err(ApiError::invalid("상태 페이지의 고객은 바꿀 수 없습니다"));
-    }
-    check_input(&txn, &input, Some(id)).await?;
-    let mut am = p.into_active_model();
-    am.slug = Set(input.slug.clone());
-    am.title = Set(input.title.trim().to_string());
-    am.description = Set(input.description.clone().filter(|d| !d.trim().is_empty()));
-    am.logo_url = Set(input.logo_url.clone().filter(|d| !d.is_empty()));
-    am.logo_alt = Set(trimmed(&input.logo_alt));
-    am.language = Set(input.language.clone());
-    am.timezone = Set(trimmed(&input.timezone));
-    am.footer = Set(trimmed(&input.footer));
-    am.is_published = Set(input.is_published);
-    am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    am.update(&txn).await?;
-    replace_monitors(&txn, id, &input.monitors).await?;
+    change(&txn, p, &input).await?;
     let d = detail(&txn, id).await?;
     txn.commit().await?;
     Ok(Json(d))

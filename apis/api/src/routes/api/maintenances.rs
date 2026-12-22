@@ -647,18 +647,28 @@ async fn begin_due(state: &AppState) -> Result<(), ApiError> {
     Ok(())
 }
 
+/// Puts a new one in. One that is due begins at the next look at the clock (`begin_due`).
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &MaintenanceInput,
+    now: DateTime<Utc>,
+) -> Result<maintenance::Model, ApiError> {
+    let mut am = timed(input, None, now)?;
+    am.created_at = Set(now.fixed_offset());
+    let tags = own(db, input).await?;
+    let m = am.insert(db).await?;
+    link(db, m.id, input, &tags).await?;
+    Ok(m)
+}
+
 #[vespera::route(post, tags = ["maintenances"], error_status = [404, 422])]
 pub async fn create(
     State(state): State<AppState>,
     Validated(Json(input)): Validated<Json<MaintenanceInput>>,
 ) -> ApiResult<MaintenanceDetail> {
     let now = Utc::now();
-    let mut am = timed(&input, None, now)?;
-    am.created_at = Set(now.fixed_offset());
     let txn = state.db.begin().await?;
-    let tags = own(&txn, &input).await?;
-    let m = am.insert(&txn).await?;
-    link(&txn, m.id, &input, &tags).await?;
+    let m = add(&txn, &input, now).await?;
     txn.commit().await?;
     begin_due(&state).await?;
     let (m, going) = editable(&state.db, m.id, now).await?;

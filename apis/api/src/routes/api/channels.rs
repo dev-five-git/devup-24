@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use chrono::{DateTime, Utc};
 use garde::Validate;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder, Set,
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, EntityTrait, IntoActiveModel, QueryFilter,
+    QueryOrder, Set,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -328,18 +329,18 @@ pub async fn list(
     Ok(Json(out))
 }
 
-#[vespera::route(post, tags = ["channels"], error_status = [404, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<ChannelInput>>,
-) -> ApiResult<ChannelItem> {
+/// Puts a new channel in.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &ChannelInput,
+) -> Result<notification_channel::Model, ApiError> {
     customer::Entity::find_by_id(input.customer_id)
-        .one(&state.db)
+        .one(db)
         .await?
         .ok_or_else(|| ApiError::not_found("고객"))?;
-    let config = build_config(&input, None)?;
+    let config = build_config(input, None)?;
     let (kind, service) = input.kind.stored();
-    let c = notification_channel::ActiveModel {
+    Ok(notification_channel::ActiveModel {
         customer_id: Set(input.customer_id),
         name: Set(input.name.trim().to_string()),
         kind: Set(kind),
@@ -349,8 +350,38 @@ pub async fn create(
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
-    .insert(&state.db)
-    .await?;
+    .insert(db)
+    .await?)
+}
+
+/// Puts what is typed in place of what the channel had; a secret left out stays.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    c: notification_channel::Model,
+    input: &ChannelInput,
+) -> Result<notification_channel::Model, ApiError> {
+    if c.customer_id != input.customer_id {
+        return Err(ApiError::invalid("알림 채널의 고객은 바꿀 수 없습니다"));
+    }
+    let previous = (ChannelKind::of(&c) == input.kind).then(|| c.config.clone());
+    let (kind, service) = input.kind.stored();
+    let config = build_config(input, previous.as_ref())?;
+    let mut am = c.into_active_model();
+    am.name = Set(input.name.trim().to_string());
+    am.kind = Set(kind);
+    am.service = Set(service);
+    am.config = Set(config);
+    am.is_default = Set(input.is_default);
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    Ok(am.update(db).await?)
+}
+
+#[vespera::route(post, tags = ["channels"], error_status = [404, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<ChannelInput>>,
+) -> ApiResult<ChannelItem> {
+    let c = add(&state.db, &input).await?;
     Ok(Json(to_item(&state, c).await?))
 }
 
@@ -364,20 +395,7 @@ pub async fn update(
         .one(&state.db)
         .await?
         .ok_or_else(|| ApiError::not_found("알림 채널"))?;
-    if c.customer_id != input.customer_id {
-        return Err(ApiError::invalid("알림 채널의 고객은 바꿀 수 없습니다"));
-    }
-    let previous = (ChannelKind::of(&c) == input.kind).then(|| c.config.clone());
-    let (kind, service) = input.kind.stored();
-    let config = build_config(&input, previous.as_ref())?;
-    let mut am = c.into_active_model();
-    am.name = Set(input.name.trim().to_string());
-    am.kind = Set(kind);
-    am.service = Set(service);
-    am.config = Set(config);
-    am.is_default = Set(input.is_default);
-    am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    let c = am.update(&state.db).await?;
+    let c = change(&state.db, c, &input).await?;
     Ok(Json(to_item(&state, c).await?))
 }
 

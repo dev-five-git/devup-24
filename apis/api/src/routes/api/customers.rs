@@ -157,14 +157,14 @@ pub async fn list(State(state): State<AppState>) -> ApiResult<Vec<CustomerItem>>
     Ok(Json(items(&state.db, rows).await?))
 }
 
-#[vespera::route(post, tags = ["customers"], error_status = [409, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<CustomerInput>>,
-) -> ApiResult<CustomerItem> {
+/// Puts a new customer in.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: CustomerInput,
+) -> Result<customer::Model, ApiError> {
     let input = clean(input)?;
-    ensure_name_free(&state.db, &input.name, None).await?;
-    let row = customer::ActiveModel {
+    ensure_name_free(db, &input.name, None).await?;
+    Ok(customer::ActiveModel {
         name: Set(input.name),
         description: Set(input.description),
         timezone: Set(input.timezone),
@@ -172,8 +172,16 @@ pub async fn create(
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
-    .insert(&state.db)
-    .await?;
+    .insert(db)
+    .await?)
+}
+
+#[vespera::route(post, tags = ["customers"], error_status = [409, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<CustomerInput>>,
+) -> ApiResult<CustomerItem> {
+    let row = add(&state.db, input).await?;
     Ok(Json(item(&state.db, row).await?))
 }
 

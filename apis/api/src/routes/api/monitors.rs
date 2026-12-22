@@ -761,14 +761,13 @@ pub async fn rotate_heartbeat_token(
     Ok(Json(detail(&state, id).await?))
 }
 
-#[vespera::route(post, tags = ["monitors"], error_status = [404, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<MonitorInput>>,
-) -> ApiResult<MonitorDetail> {
-    validate_input(&input)?;
-    let txn = state.db.begin().await?;
-    ensure_customer(&txn, input.customer_id).await?;
+/// Puts a new monitor in. Its checks begin with `engine.reload`, once it is committed.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &MonitorInput,
+) -> Result<monitor::Model, ApiError> {
+    validate_input(input)?;
+    ensure_customer(db, input.customer_id).await?;
     let mut am = monitor::ActiveModel {
         status: Set(MonitorStatus::Pending),
         consecutive_failures: Set(0),
@@ -777,33 +776,28 @@ pub async fn create(
         heartbeat_token: Set((input.kind == MonitorKind::Heartbeat).then(auth::random_token)),
         ..Default::default()
     };
-    fill(&mut am, &input, sealed_headers(&input, None)?);
-    let m = am.insert(&txn).await?;
-    link(&txn, m.id, &input).await?;
-    txn.commit().await?;
-    state.engine.reload(m.id);
-    Ok(Json(detail(&state, m.id).await?))
+    fill(&mut am, input, sealed_headers(input, None)?);
+    let m = am.insert(db).await?;
+    link(db, m.id, input).await?;
+    Ok(m)
 }
 
-#[vespera::route(put, path = "/{id}", tags = ["monitors"], error_status = [404, 422])]
-pub async fn update(
-    State(state): State<AppState>,
-    Path(id): Path<i32>,
-    Validated(Json(input)): Validated<Json<MonitorInput>>,
-) -> ApiResult<MonitorDetail> {
-    validate_input(&input)?;
-    let txn = state.db.begin().await?;
-    let m = monitor::Entity::find_by_id(id)
-        .one(&txn)
-        .await?
-        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
-    ensure_customer(&txn, input.customer_id).await?;
+/// Puts what is typed in place of what the monitor had; as with `add`, its checks go on with
+/// `engine.reload`.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    m: monitor::Model,
+    input: &MonitorInput,
+) -> Result<(), ApiError> {
+    validate_input(input)?;
+    ensure_customer(db, input.customer_id).await?;
+    let id = m.id;
     let kind_changed = m.kind != input.kind;
     let had_token = m.heartbeat_token.is_some();
     let before = m.clone();
-    let headers = sealed_headers(&input, m.request_headers.as_ref())?;
+    let headers = sealed_headers(input, m.request_headers.as_ref())?;
     let mut am = m.into_active_model();
-    fill(&mut am, &input, headers);
+    fill(&mut am, input, headers);
     if input.kind == MonitorKind::Heartbeat && !had_token {
         am.heartbeat_token = Set(Some(auth::random_token()));
     } else if input.kind != MonitorKind::Heartbeat {
@@ -816,14 +810,40 @@ pub async fn update(
         am.cert_alerted_days = Set(None);
     }
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    let now = am.update(&txn).await?;
+    let now = am.update(db).await?;
     if !same_lookup(&before, &now) {
         // Its next answer is the first one: another question is no 값 바뀜.
         let mut am = now.into_active_model();
         am.dns_answers = Set(None);
-        am.update(&txn).await?;
+        am.update(db).await?;
     }
-    link(&txn, id, &input).await?;
+    link(db, id, input).await
+}
+
+#[vespera::route(post, tags = ["monitors"], error_status = [404, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    let txn = state.db.begin().await?;
+    let m = add(&txn, &input).await?;
+    txn.commit().await?;
+    state.engine.reload(m.id);
+    Ok(Json(detail(&state, m.id).await?))
+}
+
+#[vespera::route(put, path = "/{id}", tags = ["monitors"], error_status = [404, 422])]
+pub async fn update(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    let txn = state.db.begin().await?;
+    let m = monitor::Entity::find_by_id(id)
+        .one(&txn)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    change(&txn, m, &input).await?;
     txn.commit().await?;
     state.engine.reload(id);
     Ok(Json(detail(&state, id).await?))
