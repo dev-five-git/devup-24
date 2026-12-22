@@ -4,16 +4,19 @@ import { Icon } from '@/components/common/Icon'
 
 /**
  * Top of the public page (SCR-09 4:2825, 09-M 4:3571): the customer's logo and 서비스 상태,
- * or the page title without a logo, and the 화면 언어 (1차 한국어 only).
+ * or the page title without a logo, and the 화면 언어 (1차 한국어 only). `named`: the title beside
+ * the logo too, where nothing else on the screen says it (09-5 31:47863).
  */
 export function PublicHeader({
   logoUrl,
   logoAlt,
   title,
+  named = false,
 }: {
   logoUrl: string | null
   logoAlt: string | null
   title: string
+  named?: boolean
 }) {
   return (
     <Center
@@ -46,7 +49,7 @@ export function PublicHeader({
           typography="devup24Body16Medium"
           wordBreak="keep-all"
         >
-          {logoUrl ? '서비스 상태' : title}
+          {logoUrl && !named ? '서비스 상태' : title}
         </Text>
         <Flex
           alignItems="center"

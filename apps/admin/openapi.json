@@ -9037,6 +9037,10 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시 of 공개 설정."
+          },
           "services": {
             "type": "array",
             "description": "Every monitor of the page's customer, so one added in the editor shows at once.",
@@ -9055,6 +9059,7 @@
           "services",
           "activeNotices",
           "pastNotices",
+          "poweredBy",
           "maintenances",
           "pastMaintenances"
         ]

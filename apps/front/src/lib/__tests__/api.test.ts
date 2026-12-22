@@ -132,4 +132,29 @@ describe('proxyToApi', () => {
     expect(body).toBeUndefined()
     expect(res.status).toBe(401)
   })
+
+  it.each([
+    ['/api/public/domain-check', '*', null],
+    ['/api/health', 'http://localhost:3000', 'true'],
+  ])(
+    'lets an admin screen elsewhere read %s: %s',
+    async (path, origin, cookies) => {
+      globalThis.fetch = mock(async () =>
+        Response.json(
+          {},
+          {
+            headers: {
+              'access-control-allow-credentials': 'true',
+              'access-control-allow-origin': 'http://localhost:3000',
+            },
+          },
+        ),
+      ) as unknown as typeof fetch
+      const { headers } = await proxyToApi(
+        new Request(`https://status.devfive.kr${path}`),
+      )
+      expect(headers.get('access-control-allow-origin')).toBe(origin)
+      expect(headers.get('access-control-allow-credentials')).toBe(cookies)
+    },
+  )
 })

@@ -34,6 +34,13 @@ export async function proxyToApi(request: Request): Promise<Response> {
   // fetch has already decoded the body.
   for (const name of ['content-encoding', 'content-length', ...HOP_BY_HOP])
     responseHeaders.delete(name)
+  // An admin's browser asks a 자체 도메인 from the admin screens, another address (FR-035). What it
+  // is told is sealed, and no cookie goes along.
+  if (path === '/api/public/domain-check') {
+    responseHeaders.set('access-control-allow-origin', '*')
+    responseHeaders.delete('access-control-allow-credentials')
+    responseHeaders.set('cache-control', 'no-store')
+  }
   return new Response(upstream.body, {
     headers: responseHeaders,
     status: upstream.status,

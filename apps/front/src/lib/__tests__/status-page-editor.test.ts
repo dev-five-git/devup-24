@@ -169,6 +169,7 @@ describe('preview', () => {
       },
     ],
     pastNotices: [],
+    poweredBy: true,
     services: [
       {
         days: days(),

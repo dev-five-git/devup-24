@@ -6,6 +6,7 @@ import { register } from '../../instrumentation'
 import { LIMIT, SHARED_LIMIT } from '../rate-limit'
 import { guardRequest, guardServer, publicPagePath } from '../request-guard'
 import {
+  NAMES_HEADER,
   SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
@@ -208,6 +209,79 @@ it('guards requests and passes every other event on', () => {
   expect(emit).toHaveBeenCalledTimes(1 + LIMIT)
   expect(emit.mock.contexts[0]).toBe(server)
   expect(res.writeHead).toHaveBeenCalledTimes(1)
+})
+
+describe('at the domain of a page', () => {
+  function serve(
+    url: string,
+    method = 'GET',
+    find: (names: string[]) => string | null | Promise<string | null> = (
+      names,
+    ) => (names.includes('status.devfive.kr') ? 'some' : null),
+    host = 'status.devfive.kr',
+  ) {
+    const emit = mock().mockReturnValue(true)
+    const server = { emit } as unknown as Pick<Server, 'emit'>
+    guardServer(server, find)
+    const headers: Record<string, string> = { host }
+    const req = {
+      headers,
+      method,
+      rawHeaders: ['host', host],
+      socket: { remoteAddress: '198.51.100.40' },
+      url,
+    }
+    const res = { end: mock(), setHeader: mock(), writeHead: mock() }
+    server.emit('request', req, res)
+    return { emit, req, res }
+  }
+
+  test.each([
+    ['the page', '/', 'GET', '/status/some'],
+    ['its headers alone', '/', 'HEAD', '/status/some'],
+    ['no login', '/login', 'GET', '/status/-'],
+    ['no other page', '/status/other', 'GET', '/status/-'],
+    [
+      'a password given',
+      '/api/public/status/some/door',
+      'POST',
+      '/api/public/status/some/door',
+    ],
+  ])('shows %s', (_, url, method, at) => {
+    const { emit, req, res } = serve(url, method)
+    expect(emit).toHaveBeenCalledTimes(1)
+    expect(req.url).toBe(at)
+    expect(req.headers[NAMES_HEADER]).toBe('status.devfive.kr')
+    expect(res.writeHead).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['the admin API', '/api/monitors', 'GET'],
+    ['an action of an admin screen', '/', 'POST'],
+    ['a change through the API', '/api/settings/general', 'PUT'],
+  ])('answers 404 to %s', (_, url, method) => {
+    const { emit, res } = serve(url, method)
+    expect(emit).not.toHaveBeenCalled()
+    expect(res.writeHead.mock.calls[0][0]).toBe(404)
+    expect(JSON.parse(res.end.mock.calls[0][0]).code).toBe('not_found')
+  })
+
+  it('leaves the admin screens at their own address', () => {
+    const { emit, req } = serve('/login', 'GET', undefined, 'ops.devfive.kr')
+    expect(emit).toHaveBeenCalledTimes(1)
+    expect(req.url).toBe('/login')
+  })
+
+  it('holds the request until the name is known', async () => {
+    const { promise, resolve } = Promise.withResolvers<string | null>()
+    const { emit, req } = serve('/', 'GET', () => promise)
+    expect(emit).not.toHaveBeenCalled()
+    resolve('some')
+    await promise
+    await Promise.resolve()
+    expect(emit).toHaveBeenCalledTimes(1)
+    expect(req.url).toBe('/status/some')
+  })
 })
 
 it('is put on the server at start', async () => {

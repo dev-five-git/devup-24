@@ -79,6 +79,8 @@ export interface PagePreview {
   /** Their targets are ids of services: the names and the order are the editor's. */
   maintenances: PublicMaintenance[]
   pastMaintenances: PastMaintenance[]
+  /** 아래쪽 표시 of 공개 설정. */
+  poweredBy: boolean
 }
 
 let groupCount = 0
@@ -212,6 +214,7 @@ export function previewPage(
     activeNotices: preview.activeNotices,
     description: state.description.trim() || null,
     footer: state.footer.trim() || null,
+    isPrivate: false,
     language: state.language,
     logoAlt: state.logo ? state.logoAlt : null,
     logoUrl: state.logo?.url ?? null,
@@ -221,6 +224,7 @@ export function previewPage(
     overall: overallOf(monitors.map((m) => m.state)),
     pastMaintenances: preview.pastMaintenances.map(named),
     pastNotices: preview.pastNotices,
+    poweredBy: preview.poweredBy,
     timezone: state.timezone,
     title: state.title,
     updatedAt: preview.updatedAt,

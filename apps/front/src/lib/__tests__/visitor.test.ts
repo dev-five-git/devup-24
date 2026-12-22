@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from 'bun:test'
 
-import { identifyVisitor, proxyHops } from '../visitor'
+import { identifyVisitor, namesAsked, proxyHops } from '../visitor'
 
 describe('identifyVisitor', () => {
   // connection, X-Forwarded-For, proxies in front, who it is, may it be many people
@@ -47,4 +47,17 @@ test.each([
   ['two', 1],
 ])('DEVUP24_PROXY_HOPS=%p is %i', (value, hops) => {
   expect(proxyHops(value)).toBe(hops)
+})
+
+test.each([
+  ['Host alone', '198.51.100.1', undefined, 'A.kr:443', ['a.kr:443']],
+  ['both', '127.0.0.1', 'a.kr', '127.0.0.1:3000', ['a.kr', '127.0.0.1:3000']],
+  ['two proxies', '10.0.0.2', 'a.kr, b.kr', 'b.kr', ['a.kr', 'b.kr']],
+  // Said by the visitor, not by a proxy.
+  ['a made-up one', '198.51.100.1', 'a.kr', 'b.kr', ['b.kr']],
+  ['no connection', undefined, 'a.kr', 'b.kr', ['b.kr']],
+  ['nothing', '127.0.0.1', undefined, undefined, []],
+  ['what is no name', '127.0.0.1', 'a b,<x>', 'b.kr', ['b.kr']],
+] as const)('namesAsked: %s', (_, peer, forwarded, host, names) => {
+  expect(namesAsked(peer, forwarded, host)).toEqual([...names])
 })

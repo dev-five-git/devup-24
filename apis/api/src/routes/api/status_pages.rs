@@ -415,6 +415,8 @@ pub struct PagePreview {
     pub services: Vec<PreviewService>,
     pub active_notices: Vec<PublicNotice>,
     pub past_notices: Vec<PublicNotice>,
+    /// 아래쪽 표시 of 공개 설정.
+    pub powered_by: bool,
     /// Their targets are monitor ids, as text: the names and the order are the editor's.
     pub maintenances: Vec<PublicMaintenance>,
     pub past_maintenances: Vec<PastMaintenance>,
@@ -480,6 +482,7 @@ pub async fn preview(
         })
         .collect();
     Ok(Json(PagePreview {
+        powered_by: page.powered_by_hidden != Some(true),
         offset_minutes,
         updated_at: now,
         services,

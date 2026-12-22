@@ -37,6 +37,8 @@ export function PublicStatus({
             cache: 'no-store',
           },
         )
+        // Its password was changed, or it was made 비공개, while the page was open: the server asks.
+        if (res.status === 401) return window.location.reload()
         if (!res.ok) throw new Error(String(res.status))
         const next = (await res.json()) as PublicPage
         const text = changeText(current.current.monitors, next.monitors)
