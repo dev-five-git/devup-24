@@ -141,13 +141,19 @@ export function StatusPageTable({
                           textDecoration="none"
                           textUnderlineOffset="4px"
                         >
+                          {/* Cut at its start where it does not fit (검수 12:41): the end tells the
+                              pages apart. rtl puts the … there, the inner span keeps the address
+                              left to right; the whole of it on hover and in the link's name. */}
                           <Text
+                            direction="rtl"
                             overflow="hidden"
+                            textAlign="left"
                             textOverflow="ellipsis"
+                            title={address}
                             typography="devup24Body14Medium"
                             whiteSpace="nowrap"
                           >
-                            {address}
+                            <bdi dir="ltr">{address}</bdi>
                           </Text>
                           <Icon bg="$link" name="arrow-up-right" size="16px" />
                         </Flex>

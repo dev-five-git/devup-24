@@ -125,6 +125,13 @@ describe('/status-pages (SCR-08)', () => {
     expect(link?.getAttribute('href')).toBe(
       'https://monitor.devfive.kr/status/devfive',
     )
+    // The cell may cut the address at its start: all of it on hover and read out.
+    expect(link?.getAttribute('aria-label')).toBe(
+      'monitor.devfive.kr/status/devfive 새 탭에서 열기',
+    )
+    expect(link?.querySelector('[title]')?.getAttribute('title')).toBe(
+      'monitor.devfive.kr/status/devfive',
+    )
     expect(
       container.querySelector('a[href="/status-pages/1"]')?.textContent,
     ).toBe('편집')
