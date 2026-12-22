@@ -31,8 +31,8 @@ export const TABLE_SCROLL_CSS = `
 }
 [data-table-scroll] { container-type: inline-size; }
 [data-table-scroll][data-more]:not([data-sticky-end]) tr > :first-child:not([colspan])::after,
-[data-table-scroll][data-sticky-end][data-more] tbody tr > :last-child:not([colspan])::before,
-[data-table-scroll][data-sticky-end][data-more] [data-row]:not([aria-hidden]) > :last-child::before {
+[data-table-scroll][data-sticky-end][data-more] tr > :last-child:not([colspan])::before,
+[data-table-scroll][data-sticky-end][data-more] [data-row] > :last-child::before {
   content: '';
   position: absolute;
   top: 0;

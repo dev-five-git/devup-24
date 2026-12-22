@@ -49,9 +49,18 @@ export function MonitorStats({
           ? 'soon'
           : 'fine'
   return (
-    // One height a row: cards stretch to the tallest (명세 11:11604). Under 180 a card the
-    // numbers no longer fit (768~1279, 명세 32:26393), so the row goes on to a second one.
-    <Grid gap="16px" gridTemplateColumns="repeat(auto-fit, minmax(180px, 1fr))">
+    // One height a row: cards stretch to the tallest (명세 11:11604). Three a row at 768~1279
+    // (명세 37:30813), all of them in one from 1280: five of 170 fit beside the sidebar there.
+    <Grid
+      gap="16px"
+      gridTemplateColumns={[
+        'repeat(3, minmax(0, 1fr))',
+        null,
+        null,
+        null,
+        'repeat(auto-fit, minmax(170px, 1fr))',
+      ]}
+    >
       <Card label="지금 응답 시간" value={latencyLabel(lastLatencyMs)} />
       <Card label="24시간 평균" value={latencyLabel(avgLatency24h)} />
       <Card
@@ -119,10 +128,11 @@ export function MonitorStats({
           >
             {left < 0 ? `${-left}일 지남` : `${left}일 남음`}
           </Text>
+          {/* The issuer goes to a second line where the card is narrower than both (1280~1400). */}
           <Text
             color="$textDefault"
             typography="devup24Caption12Regular"
-            whiteSpace="pre"
+            wordBreak="keep-all"
           >
             {[isoDate(expiresAt, timezone), cert.issuer]
               .filter(Boolean)
