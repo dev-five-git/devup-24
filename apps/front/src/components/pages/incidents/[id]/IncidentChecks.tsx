@@ -150,8 +150,10 @@ export function IncidentChecks({
                     ? '$title'
                     : '$textDefault'
                 }
+                display="block"
                 overflow="hidden"
                 textOverflow="ellipsis"
+                title={checkText(c)}
                 typography="devup24Body14Regular"
                 whiteSpace="nowrap"
               >
