@@ -406,6 +406,72 @@ describe('/status-pages/:id 편집 (08-2)', () => {
   })
 })
 
+describe('Back and Forward with unsaved changes (검수 19:50)', () => {
+  // happy-dom has no Navigation API.
+  const traverseTo = mock()
+  /** Announces a move as the browser does; true when the page stopped it. */
+  const announce = ({
+    cancelable = true,
+    key = 'back',
+    navigationType = 'traverse',
+    sameDocument = true,
+  } = {}) => {
+    const event = Object.assign(new Event('navigate', { cancelable }), {
+      destination: { key, sameDocument },
+      navigationType,
+    })
+    act(() => {
+      window.navigation.dispatchEvent(event)
+    })
+    return event.defaultPrevented
+  }
+  beforeEach(() => {
+    traverseTo.mockReset()
+    // A move the page asks for is announced too.
+    traverseTo.mockImplementation((key: string) => announce({ key }))
+    Object.defineProperty(window, 'navigation', {
+      configurable: true,
+      value: Object.assign(new EventTarget(), { traverseTo }),
+    })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'navigation')
+  })
+
+  it('stays for 계속 편집 and goes on 떠나기', async () => {
+    serve()
+    await open()
+    // Nothing changed: it just goes.
+    expect(announce()).toBe(false)
+    type(field('page-title'), '바꾼 제목')
+    expect(announce()).toBe(true)
+    expect(ask().textContent).toStartWith('저장하지 않고 떠날까요?')
+    // Pressed again while it asks: still one question.
+    expect(announce()).toBe(true)
+    expect(document.querySelectorAll('[role=alertdialog]')).toHaveLength(1)
+    await answer('계속 편집')
+    expect(traverseTo).not.toHaveBeenCalled()
+    expect(field('page-title').value).toBe('바꾼 제목')
+    expect(announce({ key: 'forward' })).toBe(true)
+    await answer('떠나기')
+    expect(traverseTo.mock.calls).toEqual([['forward']])
+    // Not stopped a second time.
+    expect(traverseTo.mock.results[0].value).toBe(false)
+  })
+
+  it.each([
+    ['another document: the browser asks', { sameDocument: false }],
+    ['a link: asked about when pressed', { navigationType: 'push' }],
+    ['a move the browser lets nobody stop', { cancelable: false }],
+  ])('leaves alone %s', async (_, move) => {
+    serve()
+    await open()
+    type(field('page-title'), '바꾼 제목')
+    expect(announce(move)).toBe(false)
+    expect(ask()).toBeNull()
+  })
+})
+
 describe('보여 줄 서비스', () => {
   it('moves a service with the keyboard and puts it back with Esc', async () => {
     serve()

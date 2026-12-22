@@ -11,12 +11,13 @@ use aws_lc_rs::aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKe
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use sea_orm::{
-    ActiveModelTrait, ConnectionTrait, DatabaseConnection, DbBackend, DbErr, EntityTrait,
-    IntoActiveModel, Set, TransactionTrait,
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, DbBackend, DbErr,
+    EntityTrait, IntoActiveModel, QueryFilter, Set, TransactionTrait,
 };
 use serde_json::Value;
 
-use crate::models::{admin_user, monitor, notification_channel};
+use crate::models::{admin_user, monitor, notification_channel, notification_log};
+use crate::notify::without_address;
 use crate::services::settings::{self, SMTP_KEY, SmtpSettings};
 use crate::services::{headers, two_factor};
 
@@ -163,6 +164,8 @@ pub fn open(what: Secret, stored: &str) -> Result<String, Unreadable> {
 pub struct Stored {
     /// Stored before v0.2 as they were typed; sealed now.
     pub sealed: usize,
+    /// Failed sends whose record had the webhook address in it; taken out now.
+    pub cleared: usize,
     /// Whose secret this key does not open, for the log.
     pub unreadable: Vec<String>,
 }
@@ -236,6 +239,19 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
             settings::put(&txn, SMTP_KEY, &smtp).await?;
         }
     }
+    let failed = notification_log::Entity::find()
+        .filter(notification_log::Column::Error.contains(" for url ("))
+        .all(&txn)
+        .await?;
+    for log in failed {
+        let Some(left) = log.error.as_deref().and_then(without_address) else {
+            continue;
+        };
+        let mut am = log.into_active_model();
+        am.error = Set(Some(left));
+        am.update(&txn).await?;
+        found.cleared += 1;
+    }
     for u in admin_user::Entity::find().all(&txn).await? {
         if two_factor::secret_lost(&u) {
             found
@@ -245,7 +261,7 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
     }
     txn.commit().await?;
     // SQLite leaves the old text in the file's free space until it is written again.
-    if found.sealed > 0 && db.get_database_backend() == DbBackend::Sqlite {
+    if found.sealed + found.cleared > 0 && db.get_database_backend() == DbBackend::Sqlite {
         for step in ["VACUUM", "PRAGMA wal_checkpoint(TRUNCATE)"] {
             db.execute_unprepared(step).await?;
         }
@@ -257,6 +273,7 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
 mod tests {
     use super::*;
     use crate::models::notification_channel::NotificationKind;
+    use crate::models::notification_log::NotificationEvent;
     use crate::services::summaries::testing;
     use rstest::rstest;
     use serde_json::json;
@@ -390,9 +407,46 @@ mod tests {
         .await
         .unwrap();
 
+        for error in [
+            Some(format!(
+                "발송 실패: error sending request for url ({URL}): operation timed out"
+            )),
+            Some("발송 실패: 응답 코드 404 (no_service)".to_string()),
+            None,
+        ] {
+            notification_log::ActiveModel {
+                event: Set(NotificationEvent::Test),
+                success: Set(error.is_none()),
+                error: Set(error),
+                sent_at: Set(chrono::Utc::now().fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&db)
+            .await
+            .unwrap();
+        }
+
         let unreadable = vec!["알림 채널 ‘옛 열쇠’".to_string()];
         let found = seal_stored(&db).await.unwrap();
-        assert_eq!((found.sealed, &found.unreadable), (4, &unreadable));
+        assert_eq!(
+            (found.sealed, found.cleared, &found.unreadable),
+            (4, 1, &unreadable)
+        );
+        let errors: Vec<Option<String>> = notification_log::Entity::find()
+            .all(&db)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|log| log.error)
+            .collect();
+        assert_eq!(
+            errors,
+            [
+                Some("발송 실패: error sending request: operation timed out".to_string()),
+                Some("발송 실패: 응답 코드 404 (no_service)".to_string()),
+                None
+            ]
+        );
         let channels = notification_channel::Entity::find().all(&db).await.unwrap();
         let m = monitor::Entity::find().one(&db).await.unwrap().unwrap();
         let smtp: Value = settings::get(&db, SMTP_KEY).await.unwrap().unwrap();
@@ -411,6 +465,7 @@ mod tests {
             seal_stored(&db).await.unwrap(),
             Stored {
                 sealed: 0,
+                cleared: 0,
                 unreadable
             }
         );

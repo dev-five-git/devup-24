@@ -58,7 +58,7 @@ export function Tabs({
             key={t.href}
             _focusVisible={{
               outline: '2px solid $ring',
-              outlineOffset: '-2px',
+              outlineOffset: '2px',
             }}
             _hover={{ color: on ? '$primary' : '$title' }}
             alignItems="center"

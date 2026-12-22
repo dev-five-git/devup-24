@@ -2,14 +2,13 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
 import { BASE_PATH } from './base-path'
 import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
+import { identifyVisitor, proxyHops } from './visitor'
 import {
-  identifyVisitor,
-  proxyHops,
   SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
   WAIT_SECONDS_HEADER,
-} from './visitor'
+} from './visitor-headers'
 
 const pages = createLimiter()
 const sharedPages = createLimiter(SHARED_LIMIT)
