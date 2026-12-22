@@ -10,12 +10,15 @@ export interface SelectProps extends Omit<
   w?: string
   /** Error: a red 2px border that stays while focused (D2 Text Field 설명, 05-6). */
   invalid?: boolean
+  /** 44 under 768, where a finger picks it. */
+  tall?: boolean
 }
 
 /** Select (Figma 4:864). Native select; states: focus (focus-within), disabled, error. */
 export function Select({
   w = '200px',
   invalid = false,
+  tall = false,
   children,
   ...props
 }: SelectProps) {
@@ -29,7 +32,7 @@ export function Select({
       border={invalid ? 'solid 2px $statusDownFg' : 'solid 1px $strong'}
       borderRadius="8px"
       flexShrink="0"
-      h="40px"
+      h={tall ? ['44px', null, '40px'] : '40px'}
       maxW="100%"
       pos="relative"
       selectors={{ '&:has(select:disabled)': { bg: '$muted' } }}

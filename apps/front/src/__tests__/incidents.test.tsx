@@ -151,6 +151,36 @@ describe('/incidents (SCR-06)', () => {
     ])
   })
 
+  it('shows them as cards under 768, the reason on its own line and an ongoing time in red (49:50520)', async () => {
+    serve(api)
+    const cards = [
+      ...(await page()).querySelectorAll('ul[aria-label="장애 이력"] > li a'),
+    ]
+    const facts = cards.map((card) =>
+      [...(card.lastElementChild?.children ?? [])].map((fact) => ({
+        alone: fact.className !== card.lastElementChild?.children[1].className,
+        text: fact.textContent,
+      })),
+    )
+    expect(facts).toEqual([
+      [
+        { alone: false, text: '지속 시간12분째' },
+        { alone: false, text: '보낸 알림2건' },
+        { alone: true, text: '첫 실패 이유응답 코드 503' },
+      ],
+      [
+        { alone: false, text: '지속 시간4분' },
+        { alone: false, text: '보낸 알림4건' },
+        { alone: true, text: '첫 실패 이유접속 실패' },
+      ],
+    ])
+    expect(
+      cards.map(
+        (card) => card.querySelector('p > span, span > span')?.textContent,
+      ),
+    ).toContain('12분째')
+  })
+
   it('asks from local midnight for 오늘, by monitor and state', async () => {
     serve({ ...api, '/api/incidents': [] })
     const container = await page({
