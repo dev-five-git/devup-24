@@ -1,3 +1,5 @@
+'use client'
+
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { useId } from 'react'
 
@@ -11,6 +13,8 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import type { Customer } from '@/lib/customer'
 
+import { useCustomerActions } from './actions'
+
 const COLUMNS = ['고객 이름', '감시 대상', '지금 장애', '상태 페이지', '시간대']
 
 /** Why the last customer's [삭제] is greyed out (명세 31:43247). */
@@ -23,27 +27,22 @@ export const LAST_CUSTOMER = '고객이 하나뿐이라 지울 수 없습니다.
 export function CustomerTable({
   customers,
   installZone,
-  onOpen,
-  onEdit,
-  onDelete,
 }: {
   customers: Customer[]
   /** Shown for a customer without its own. */
   installZone: string
-  onOpen: (c: Customer) => void
-  onEdit: (c: Customer) => void
-  onDelete: (c: Customer) => void
 }) {
+  const { edit, remove, visit } = useCustomerActions()
   const last = customers.length === 1
   const reason = useId()
   const actions = (c: Customer): RowAction[] => [
-    { icon: 'caret-right', label: '열기', onSelect: () => onOpen(c) },
-    { icon: 'pencil-simple', label: '수정', onSelect: () => onEdit(c) },
+    { icon: 'caret-right', label: '열기', onSelect: () => visit(c) },
+    { icon: 'pencil-simple', label: '수정', onSelect: () => edit(c) },
     {
       danger: true,
       icon: 'trash',
       label: '삭제',
-      onSelect: () => onDelete(c),
+      onSelect: () => remove(c),
       why: last ? reason : undefined,
     },
   ]

@@ -1,12 +1,9 @@
 'use client'
 
-import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState, useTransition } from 'react'
+import { type ReactNode, useCallback, useState, useTransition } from 'react'
 
 import { linkedMonitors, testChannel } from '@/actions/channels'
-import { Button } from '@/components/common/Button'
-import { LoadFailed } from '@/components/common/LoadFailed'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
@@ -15,9 +12,9 @@ import { showAddress } from '@/lib/address'
 import type { Channel, ChannelKind, SmtpSummary } from '@/lib/channels'
 import { type Customer, pickCustomer, withCustomer } from '@/lib/customer'
 
+import { type ChannelActions, ChannelActionsContext } from './actions'
 import { ChannelForm } from './ChannelForm'
 import { ChannelKindPicker } from './ChannelKindPicker'
-import { ChannelTable } from './ChannelTable'
 import { DeleteChannel, type LinkedMonitor } from './DeleteChannel'
 import { LinkedMonitors } from './LinkedMonitors'
 import { SmtpForm } from './SmtpForm'
@@ -36,31 +33,26 @@ interface Note {
 }
 
 /**
- * SCR-07 알림 채널 (11:14802, 명세 11:17348): the list and its windows — 종류 고르기 (07-2),
- * 입력 (07-3), 메일 서버 정하기 (07-3-4), 연결된 감시, 삭제 확인 (07-6) — and the toasts
+ * The windows of 알림 채널 (SCR-07, 명세 11:17348) around the page that opens them: 종류 고르기
+ * (07-2), 입력 (07-3), 메일 서버 정하기 (07-3-4), 연결된 감시, 삭제 확인 (07-6), and the toasts
  * (저장했습니다, 시험 결과, 삭제했습니다). In 전체 보기 a new channel asks whose it is first
  * (07-2-4-M, 03-6-2), which then stands on top of its windows (07-2-3 39:39101).
  */
-export function ChannelsScreen({
-  channels,
+export function ChannelWindows({
+  children,
   customer: asked,
   customers,
   smtp,
-  timezone,
-  now,
   preview,
   startPicking = false,
   editing,
 }: {
-  /** null: the list could not be loaded. */
-  channels: Channel[] | null
+  children: ReactNode
   /** Whose a new channel is, from the sidebar or the address; null: not said yet. */
   customer: Customer | null
   /** 전체 보기: the customers to choose from. */
   customers: Customer[] | null
   smtp: SmtpSummary | null
-  timezone: string
-  now: string
   preview: { when: string; zone: string }
   /** Opened from [알림 채널 새로 만들기 ↗] of 05 (/channels?new=1): 종류 고르기 at once. */
   startPicking?: boolean
@@ -139,57 +131,24 @@ export function ChannelsScreen({
     />
   )
 
+  const actions: ChannelActions = {
+    add,
+    edit: (c) => setOpen({ channel: c, kind: c.kind, what: 'form' }),
+    remove: (c) => {
+      loadLinked(c)
+      setOpen({ channel: c, what: 'delete' })
+    },
+    showMonitors: (c) => {
+      loadLinked(c)
+      setOpen({ channel: c, what: 'monitors' })
+    },
+    test,
+    testing,
+  }
+
   return (
-    <VStack gap={['16px', null, '24px']}>
-      {/* 목록 머리 (명세 32:26393): under 600 the line on its own, the button full width under it. */}
-      <Flex
-        alignItems={['stretch', 'center']}
-        flexDir={['column', 'row']}
-        gap={['12px', '8px']}
-      >
-        <Text
-          color="$textDefault"
-          flex="1"
-          typography="devup24Body14Regular"
-          wordBreak="keep-all"
-        >
-          장애가 나면 알림을 받을 곳입니다.
-        </Text>
-        <Button icon="plus" onClick={add} wide>
-          알림 채널 추가
-        </Button>
-      </Flex>
-      {channels ? (
-        <ChannelTable
-          channels={channels}
-          customers={customers}
-          now={new Date(now)}
-          onAdd={add}
-          onDelete={(c) => {
-            loadLinked(c)
-            setOpen({ channel: c, what: 'delete' })
-          }}
-          onEdit={(c) => setOpen({ channel: c, kind: c.kind, what: 'form' })}
-          onMonitors={(c) => {
-            loadLinked(c)
-            setOpen({ channel: c, what: 'monitors' })
-          }}
-          onTest={test}
-          testing={testing}
-          timezone={timezone}
-        />
-      ) : (
-        <Box
-          bg="$surface"
-          border="solid 1px $borderDefault"
-          borderRadius="12px"
-        >
-          <LoadFailed
-            description="잠시 뒤 다시 시도해 주세요."
-            title="알림 채널을 불러오지 못했습니다"
-          />
-        </Box>
-      )}
+    <ChannelActionsContext value={actions}>
+      {children}
       {asking && (
         <CustomerPicker customers={customers} onClose={close} onNext={chosen} />
       )}
@@ -243,6 +202,6 @@ export function ChannelsScreen({
           />
         )}
       </ToastRegion>
-    </VStack>
+    </ChannelActionsContext>
   )
 }

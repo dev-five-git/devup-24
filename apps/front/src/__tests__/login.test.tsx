@@ -368,6 +368,40 @@ describe('/login', () => {
     expect(container.querySelector('dialog')).toBeNull()
   })
 
+  it('counts the time down and asks for the page again once it is over', async () => {
+    answer({ needsSetup: false })
+    let now = Date.now()
+    let tick: () => void = () => undefined
+    const spies = [
+      spyOn(Date, 'now').mockImplementation(() => now),
+      spyOn(globalThis, 'setInterval').mockImplementation(((fn: () => void) => {
+        tick = fn
+        return 9
+      }) as never),
+      spyOn(globalThis, 'clearInterval').mockImplementation(() => undefined),
+      spyOn(window.location, 'reload').mockImplementation(() => undefined),
+    ]
+    const wait = (seconds: number) =>
+      act(async () => {
+        now += seconds * 1000
+        tick()
+      })
+    const container = await page({
+      blockedUntil: new Date(now + 8 * 60_000).toISOString(),
+    })
+    expect(container.textContent).toContain('8분')
+    await wait(61)
+    expect(container.textContent).toContain('7분')
+    // A tab in the background ticks late.
+    await wait(6 * 60 + 58)
+    expect(container.textContent).toContain('1분')
+    expect(window.location.reload).not.toHaveBeenCalled()
+    await wait(2)
+    expect(window.location.reload).toHaveBeenCalledTimes(1)
+    expect(clearInterval).toHaveBeenCalledWith(9)
+    for (const spy of spies) spy.mockRestore()
+  })
+
   it('goes back to the form after a lock, and says when five minutes were over', async () => {
     answer({ needsSetup: false })
     const open = await page({ lockedUntil: until(-1) })

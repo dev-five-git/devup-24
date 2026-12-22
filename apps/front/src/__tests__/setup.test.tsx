@@ -24,7 +24,6 @@ const { initialSetupState } = await import('@/actions/setup-state')
 const { timezoneOptions } = await import('@/lib/timezone-options')
 const { SetupForm } = await import('@/components/pages/setup/SetupForm')
 const { default: SetupPage } = await import('@/app/setup/page')
-const { remainingMinutes } = await import('@/lib/lock')
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData()
@@ -130,15 +129,6 @@ describe('setupAction', () => {
       'devup24_session',
       't',
     ])
-  })
-})
-
-describe('lock screen helpers', () => {
-  it('rounds the remaining time up to whole minutes', () => {
-    const now = Date.parse('2026-12-21T03:00:00Z')
-    expect(remainingMinutes('2026-12-21T03:09:01Z', now)).toBe(10)
-    expect(remainingMinutes('2026-12-21T03:09:00Z', now)).toBe(9)
-    expect(remainingMinutes('2026-12-21T02:59:00Z', now)).toBe(1)
   })
 })
 

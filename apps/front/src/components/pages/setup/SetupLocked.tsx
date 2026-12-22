@@ -4,14 +4,15 @@ import { CopyField } from '@/components/common/CopyField'
 import { RemainingTime } from '@/components/common/RemainingTime'
 
 export interface SetupLockedProps {
-  minutes: number
+  /** How long it still is. */
+  ms: number
   command: string
   /** Where the command is typed: '관리자 권한 명령 프롬프트' on Windows, else the server. */
   shell?: string | null
 }
 
 /** SCR-01-3 코드를 5번 틀려 잠겼을 때 (Figma 11:959). */
-export function SetupLocked({ minutes, command, shell }: SetupLockedProps) {
+export function SetupLocked({ ms, command, shell }: SetupLockedProps) {
   return (
     <>
       <VStack gap="8px">
@@ -36,7 +37,7 @@ export function SetupLocked({ minutes, command, shell }: SetupLockedProps) {
           설치 확인 코드를 5번 틀려 10분 동안 입력을 막았습니다.
         </Text>
       </VStack>
-      <RemainingTime minutes={minutes} />
+      <RemainingTime ms={ms} />
       <VStack gap="8px">
         <Text
           color="$textDefault"
