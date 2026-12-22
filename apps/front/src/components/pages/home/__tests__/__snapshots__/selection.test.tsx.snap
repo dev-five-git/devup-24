@@ -19,7 +19,7 @@ exports[`SelectionScope shows 선택 막대 with the count once a row is checked
                   </div>
                 </div>
               </div>
-              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255 ">
                 모두 선택
               </span>
               <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
@@ -72,7 +72,7 @@ exports[`SelectionScope shows 선택 막대 with the count once a row is checked
                   </div>
                 </div>
               </div>
-              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255 ">
                 대상 1 선택
               </span>
               <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
@@ -94,7 +94,7 @@ exports[`SelectionScope shows 선택 막대 with the count once a row is checked
                   </div>
                 </div>
               </div>
-              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255 ">
                 대상 2 선택
               </span>
               <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
@@ -116,7 +116,7 @@ exports[`SelectionScope shows 선택 막대 with the count once a row is checked
                   </div>
                 </div>
               </div>
-              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255">
+              <span class="clip-path-0-inset_lp_50_pc__rp_--255 height-0-1px--255 overflow-0-hidden--255 position-0-absolute--255 width-0-1px--255 white-space-0-nowrap--255 ">
                 대상 3 선택
               </span>
               <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">

@@ -149,8 +149,9 @@ export function TimeCard({
             )}
           </VStack>
           <Grid
-            gap="16px"
+            columnGap="16px"
             gridTemplateColumns={['1fr', null, 'repeat(3, 1fr)']}
+            rowGap={['16px', null, '20px']}
           >
             <TextField
               error={errors.at}
