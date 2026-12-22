@@ -17,6 +17,8 @@ export interface ListCardProps {
   subEnd?: boolean
   /** 3줄: numbers as '라벨 값'. */
   facts?: [string, ReactNode][]
+  /** The last fact keeps a line of its own, however short: cards of one list stay as high. */
+  lastFactAlone?: boolean
   /** 3줄 instead of facts: a sentence (a record's 내용). */
   note?: ReactNode
   /** The whole card opens this (장애 이력 → 장애 상세). */
@@ -40,6 +42,7 @@ export function ListCard({
   sub,
   subEnd = false,
   facts,
+  lastFactAlone = false,
   note,
   href,
   menu,
@@ -89,8 +92,15 @@ export function ListCard({
       </VStack>
       {facts && facts.length > 0 && (
         <Flex columnGap="16px" flexWrap="wrap" rowGap="4px">
-          {facts.map(([label, value]) => (
-            <Flex key={label} alignItems="center" gap="4px" minW="0">
+          {facts.map(([label, value], i) => (
+            <Flex
+              key={label}
+              // The label stays by the first line of a value that takes two (검수 15:17).
+              alignItems="flex-start"
+              gap="4px"
+              minW="0"
+              w={lastFactAlone && i === facts.length - 1 ? '100%' : undefined}
+            >
               <Text
                 color="$sub"
                 typography="devup24Caption12Regular"

@@ -192,7 +192,7 @@ describe('UpdateBanner', () => {
     const shown = render(
       <UpdateBanner update={{ current: '0.1.0', latest, show: true }} />,
     ).container
-    expect(shown.textContent).toStartWith('새 버전 v0.2.0가 나왔습니다')
+    expect(shown.textContent).toStartWith('새 버전 v0.2.0이 나왔습니다')
     expect(shown.firstElementChild).toMatchSnapshot()
     const closed = render(
       <UpdateBanner update={{ current: '0.1.0', latest, show: false }} />,
