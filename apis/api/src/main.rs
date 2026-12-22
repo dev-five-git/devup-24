@@ -102,7 +102,12 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         .await
         .expect("first-run setup code must be stored");
     let engine = engine::start(db.clone());
-    let state = AppState { db, config, engine };
+    let state = AppState {
+        db,
+        config,
+        engine,
+        day_counts: Default::default(),
+    };
     let port = state.config.port;
     let listen = state.config.listen;
 

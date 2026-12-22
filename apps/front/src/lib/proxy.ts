@@ -1,5 +1,7 @@
 import { API_ORIGIN } from './api-origin'
 import { BASE_PATH } from './base-path'
+import { limitSignal } from './signal-limit'
+import { VISITOR_HEADER } from './visitor'
 
 const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 
@@ -10,21 +12,23 @@ const HOP_BY_HOP = ['connection', 'host', 'keep-alive', 'transfer-encoding']
 export async function proxyToApi(request: Request): Promise<Response> {
   const url = new URL(request.url)
   const headers = new Headers(request.headers)
-  for (const name of HOP_BY_HOP) headers.delete(name)
+  for (const name of [...HOP_BY_HOP, VISITOR_HEADER]) headers.delete(name)
   headers.set('x-forwarded-host', url.host)
   headers.set('x-forwarded-proto', url.protocol.replace(':', ''))
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD'
   // Under a basePath (the 체험판) the API still answers at /api/….
   const path = url.pathname.replace(new RegExp(`^${BASE_PATH}(?=/)`), '')
-  const upstream = await fetch(new URL(path + url.search, API_ORIGIN), {
-    body: hasBody ? request.body : undefined,
-    // Required by fetch when streaming a request body.
-    duplex: hasBody ? 'half' : undefined,
-    headers,
-    method: request.method,
-    redirect: 'manual',
-  } as RequestInit)
+  const upstream = await limitSignal(path, request, () =>
+    fetch(new URL(path + url.search, API_ORIGIN), {
+      body: hasBody ? request.body : undefined,
+      // Required by fetch when streaming a request body.
+      duplex: hasBody ? 'half' : undefined,
+      headers,
+      method: request.method,
+      redirect: 'manual',
+    } as RequestInit),
+  )
 
   const responseHeaders = new Headers(upstream.headers)
   // fetch has already decoded the body.

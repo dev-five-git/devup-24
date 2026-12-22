@@ -345,11 +345,20 @@ describe('refresh (09-4, 09-6)', () => {
     expect(text(container.querySelector('h1'))).toBe(
       '일부 서비스에 장애가 있습니다',
     )
-    serve(new Error('offline'))
-    await act(async () => {
-      await tick?.()
-    })
-    expect(container.querySelector('main > output')).not.toBeNull()
+    // Past 60 a minute from one office (NFR-004): the same line, never an empty page.
+    for (const reply of [
+      json({ code: 'too_many_requests' }, 429),
+      new Error('offline'),
+    ]) {
+      serve(reply)
+      await act(async () => {
+        await tick?.()
+      })
+      expect(container.querySelector('main > output')).not.toBeNull()
+      expect(text(container.querySelector('h1'))).toBe(
+        '일부 서비스에 장애가 있습니다',
+      )
+    }
     serve(json(page({ updatedAt: '2026-12-21T05:26:00Z' })))
     await act(async () => {
       await tick?.()

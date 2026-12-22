@@ -62,6 +62,7 @@ pub async fn start(db: &DatabaseConnection, config: &Config) -> Result<(), ApiEr
         db: db.clone(),
         config: config.clone(),
         engine: engine::idle(db.clone()),
+        day_counts: Default::default(),
     };
     fill(&state, now).await?;
     say!("체험판: 예시 데이터를 넣었습니다. 로그인 {USERNAME} / {PASSWORD}");
@@ -924,6 +925,7 @@ mod tests {
             engine: engine::idle(db.clone()),
             db,
             config,
+            day_counts: Default::default(),
         }
     }
 

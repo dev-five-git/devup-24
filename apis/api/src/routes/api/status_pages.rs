@@ -419,7 +419,15 @@ pub async fn preview(
         .await?;
     let now = Utc::now();
     let (offset_minutes, offset) = day_offset(q.offset_minutes)?;
-    let mut history = histories(&state.db, &monitors, offset_minutes, offset, now).await?;
+    let mut history = histories(
+        &state.db,
+        &state.day_counts,
+        &monitors,
+        offset_minutes,
+        offset,
+        now,
+    )
+    .await?;
     let links = status_page_monitor::Entity::find()
         .filter(status_page_monitor::Column::StatusPageId.eq(id))
         .all(&state.db)
