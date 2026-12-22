@@ -183,6 +183,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     }
     tokio::spawn(supervise(engine.shared.clone(), rx));
     tokio::spawn(crate::services::update::run(db.clone()));
+    tokio::spawn(summaries::fill_in_background(db.clone()));
     tokio::spawn(housekeeping(db));
     engine
 }
@@ -281,10 +282,13 @@ pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
         (now - chrono::Duration::days(retention.check_days.clamp(7, 730))).fixed_offset();
     let year = (now - chrono::Duration::days(365)).fixed_offset();
     let two_years = (now - chrono::Duration::days(summaries::KEPT_DAYS)).fixed_offset();
-    check_result::Entity::delete_many()
-        .filter(check_result::Column::CheckedAt.lt(check_cutoff))
-        .exec(db)
-        .await?;
+    // Not before all of them are in the summaries: what is deleted cannot be added up later.
+    if summaries::is_filled(db).await? {
+        check_result::Entity::delete_many()
+            .filter(check_result::Column::CheckedAt.lt(check_cutoff))
+            .exec(db)
+            .await?;
+    }
     summaries::prune(db, now).await?;
     monitor_event::Entity::delete_many()
         .filter(monitor_event::Column::OccurredAt.lt(year))
@@ -722,7 +726,9 @@ mod tests {
         .insert(&db)
         .await
         .unwrap();
-        assert_eq!(summaries::fill(&db).await.unwrap(), 3);
+        prune(&db).await.unwrap();
+        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 3);
+        assert_eq!(summaries::fill(&db).await.unwrap(), 1);
         prune(&db).await.unwrap();
         assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 1);
         assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 1);
