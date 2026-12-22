@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use chrono::{DateTime, Duration, FixedOffset, NaiveTime, TimeZone, Timelike, Utc};
+use chrono::{DateTime, Datelike, Duration, FixedOffset, NaiveTime, TimeZone, Timelike, Utc};
 use sea_orm::{
     ActiveEnum, ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait,
     IntoActiveModel, QueryFilter, QueryOrder, Set, TransactionTrait,
@@ -31,8 +31,12 @@ use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::status_notice::{self, NoticeState};
-use crate::models::{admin_user, check_result, customer, incident, status_notice_update};
+use crate::models::{
+    admin_user, check_result, customer, incident, maintenance, maintenance_turn,
+    maintenance_turn_monitor, status_notice_update,
+};
 use crate::routes::api::channels::{self, ChannelInput};
+use crate::routes::api::maintenances::{self, MaintenanceInput, Repeat};
 use crate::routes::api::monitors::{self, MonitorInput};
 use crate::routes::api::notices::{self, NoticeUpdateInput};
 use crate::routes::api::setup::DEFAULT_CUSTOMER_NAME;
@@ -357,6 +361,34 @@ fn outages(clock: Clock) -> Vec<Outage> {
     ]
 }
 
+/// The monitor with a 점검 every week.
+const SERVICED: &str = "orders";
+
+/// One 점검 that is over.
+struct PastTurn {
+    start: DateTime<Utc>,
+    planned_end: DateTime<Utc>,
+    end: DateTime<Utc>,
+}
+
+/// The weekday of the 점검, 1 (월) to 7 (일): Sunday, but Wednesday when the 체험판 is made on a
+/// Sunday, so that no turn is ever going on and every other number stays as it is.
+fn serviced_on(clock: Clock) -> u8 {
+    let today = clock.now.with_timezone(&Clock::seoul()).weekday();
+    if today == chrono::Weekday::Sun { 3 } else { 7 }
+}
+
+/// The last two turns, 03:00 to 05:00; the older one was over early.
+fn past_turns(clock: Clock) -> [PastTurn; 2] {
+    let today = clock.now.with_timezone(&Clock::seoul()).weekday();
+    let ago = (i64::from(today.number_from_monday()) - i64::from(serviced_on(clock))).rem_euclid(7);
+    [(ago + 7, 4, 20), (ago, 5, 0)].map(|(days, h, m)| PastTurn {
+        start: clock.at(days, 3, 0),
+        planned_end: clock.at(days, 5, 0),
+        end: clock.at(days, h, m),
+    })
+}
+
 /// Where a monitor stands after its last check.
 struct Last {
     at: DateTime<Utc>,
@@ -440,6 +472,7 @@ async fn write_checks<C: ConnectionTrait>(
         successes: 0,
     };
     let mut drift = 0.0;
+    let turns = past_turns(clock);
     for left in (0..=i32::try_from(count).unwrap_or(0)).rev() {
         let at = last_at - step * left;
         let outage = outages
@@ -479,10 +512,20 @@ async fn write_checks<C: ConnectionTrait>(
                 .clamp(healthy.fastest, healthy.slowest)
                 .round() as i32;
             last.latency_ms = Some(ms);
+            // 점검 중: checked as ever, but not for or against 가용률.
+            let serviced =
+                m.example.key == SERVICED && turns.iter().any(|t| at >= t.start && at < t.end);
+            let status = if serviced {
+                MonitorStatus::Maintenance
+            } else {
+                MonitorStatus::Up
+            };
             check_result::ActiveModel {
+                ok: Set(true),
                 latency_ms: Set(Some(ms)),
                 status_code: Set(healthy.code),
-                ..check(m, at, &last.status, healthy.message)
+                in_maintenance: Set(serviced),
+                ..check(m, at, &status, healthy.message)
             }
         };
         checks.push(row).await?;
@@ -659,6 +702,70 @@ async fn write_notice(
     am.created_at = Set(start.fixed_offset());
     am.resolved_at = Set(resolved.then(|| at.fixed_offset()));
     am.update(&state.db).await?;
+    Ok(())
+}
+
+/// 점검 일정: one to come every week, told on the status page, and its last two turns.
+async fn write_maintenance(
+    state: &AppState,
+    clock: Clock,
+    customer_id: i32,
+    monitor_id: i32,
+    page_id: i32,
+) -> Result<(), ApiError> {
+    let input = MaintenanceInput {
+        customer_id,
+        title: "주문 시스템 정기 점검".to_string(),
+        description: Some("점검하는 동안 주문 처리가 잠시 늦어질 수 있습니다.".to_string()),
+        timezone: "Asia/Seoul".to_string(),
+        starts: None,
+        ends: None,
+        repeat: Some(Repeat {
+            days: vec![serviced_on(clock)],
+            at: "03:00".to_string(),
+            length_minutes: 120,
+            until: None,
+            skipped: vec![],
+        }),
+        by_tag: false,
+        monitor_ids: vec![monitor_id],
+        tag_names: vec![],
+        page_ids: vec![page_id],
+        notice_days: 7,
+    };
+    let Json(made) = maintenances::create(State(state.clone()), Validated(Json(input))).await?;
+    let m = maintenance::Entity::find_by_id(made.id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("점검 일정"))?;
+    let (title, description) = (m.title.clone(), m.description.clone());
+    // As old as its turns.
+    let added = clock.at(20, 11, 0);
+    let mut am = m.into_active_model();
+    am.repeat_from = Set(Some(added.with_timezone(&Clock::seoul()).date_naive()));
+    am.created_at = Set(added.fixed_offset());
+    am.update(&state.db).await?;
+    for turn in past_turns(clock) {
+        let row = maintenance_turn::ActiveModel {
+            maintenance_id: Set(made.id),
+            day: Set(turn.start.with_timezone(&Clock::seoul()).date_naive()),
+            title: Set(title.clone()),
+            description: Set(description.clone()),
+            starts_at: Set(turn.start.fixed_offset()),
+            planned_end: Set(turn.planned_end.fixed_offset()),
+            ends_at: Set(turn.planned_end.fixed_offset()),
+            ended_at: Set(Some(turn.end.fixed_offset())),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await?;
+        maintenance_turn_monitor::ActiveModel {
+            maintenance_turn_id: Set(row.id),
+            monitor_id: Set(monitor_id),
+        }
+        .insert(&state.db)
+        .await?;
+    }
     Ok(())
 }
 
@@ -842,6 +949,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
         ],
     };
     let Json(page) = status_pages::create(State(state.clone()), Validated(Json(page))).await?;
+    write_maintenance(state, clock, customer_id, by_key[SERVICED].id, page.id).await?;
 
     // The notice for the outage going on, then two finished ones on their outage days.
     let notice = |title: &str, body: &str, key: &str, incident_id| NoticeInput {
@@ -1001,7 +1109,13 @@ mod tests {
             let counts = services::summaries::since(&state.db, m.id, now - Duration::days(120))
                 .await
                 .expect("summaries");
-            assert_eq!(counts.ok + counts.failed, i64::try_from(checks).unwrap());
+            assert_eq!(
+                counts.ok + counts.failed + counts.maintenance,
+                i64::try_from(checks).unwrap()
+            );
+            // Two hours, and one hour and twenty minutes of the week before.
+            let serviced = m.name == "주문 서버";
+            assert_eq!(counts.maintenance > 0, serviced, "{}", m.name);
         }
 
         // One check per interval: no gap longer than that in a day of 결제 API.
@@ -1039,6 +1153,29 @@ mod tests {
             .expect("admin");
         assert_eq!(admin.username, USERNAME);
         assert!(auth::verify_password(PASSWORD, &admin.password_hash));
+    }
+
+    /// One to come, two over and none going on, whatever day and hour the 체험판 is made at.
+    #[rstest::rstest]
+    #[case::sunday_in_its_hours("2026-12-20T04:00:00+09:00", 3)]
+    #[case::sunday_night("2026-12-20T23:59:00+09:00", 3)]
+    #[case::monday("2026-12-21T00:00:00+09:00", 7)]
+    #[case::wednesday_in_its_hours("2026-12-23T04:00:00+09:00", 7)]
+    #[case::saturday_night("2026-12-26T23:59:00+09:00", 7)]
+    fn no_turn_is_going_on(#[case] now: &str, #[case] day: u8) {
+        let clock = Clock {
+            now: DateTime::parse_from_rfc3339(now).unwrap().to_utc(),
+        };
+        assert_eq!(serviced_on(clock), day);
+        let turns = past_turns(clock);
+        for turn in &turns {
+            let local = turn.start.with_timezone(&Clock::seoul());
+            assert_eq!(local.weekday().number_from_monday(), u32::from(day));
+            assert_eq!(local.hour(), 3);
+            assert!(turn.end <= turn.planned_end && turn.planned_end < clock.now);
+        }
+        assert_eq!(turns[1].start - turns[0].start, Duration::days(7));
+        assert!(clock.now - turns[1].start < Duration::days(7));
     }
 
     /// The addresses below do not exist: anything that left this process would fail.
