@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
 use serde_json::Value;
+use vespera::axum::http::header::CONTENT_TYPE;
 
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind};
 
@@ -95,6 +96,9 @@ pub struct Outcome {
     /// out, shows its first 4KB and reads 꺼낸 값 from it as the 값 위치 is typed.
     pub body: Option<String>,
 }
+
+/// How much of an answer is read for the keyword or the JSON value (FR-010).
+pub const READ_BYTES: usize = 1024 * 1024;
 
 /// How much of a JSON body [응답 보기] gets: enough to read 꺼낸 값 from any usual answer.
 pub const BODY_BYTES: usize = 256 * 1024;
@@ -382,8 +386,8 @@ impl Checker {
         if let Some(done) = judge_code(m, &accepted, status, &base) {
             return done;
         }
-        let body = match resp.text().await {
-            Ok(b) => b,
+        let (body, cut) = match read_body(resp).await {
+            Ok(read) => read,
             Err(e) => {
                 return Outcome {
                     message: Some(format!("응답 본문을 읽지 못했습니다: {e}")),
@@ -391,7 +395,40 @@ impl Checker {
                 };
             }
         };
-        judge_body(m, &body, base)
+        let judged = judge_body(m, &body, base);
+        if cut { only_first_part(judged) } else { judged }
+    }
+}
+
+/// The start of the body as text, and whether there was more: the rest is neither kept in memory
+/// nor waited for, so watching a page that turns out to be a huge file costs no more than 1MB.
+async fn read_body(mut resp: reqwest::Response) -> reqwest::Result<(String, bool)> {
+    let kind = resp.headers().get(CONTENT_TYPE).cloned();
+    let mut bytes = Vec::new();
+    let mut cut = false;
+    while let Some(chunk) = resp.chunk().await? {
+        let room = READ_BYTES - bytes.len();
+        cut = chunk.len() > room;
+        bytes.extend_from_slice(&chunk[..chunk.len().min(room)]);
+        if cut {
+            break;
+        }
+    }
+    // Back into an answer, for the reading of its charset (EUC-KR pages).
+    let mut read = vespera::axum::http::Response::new(bytes);
+    if let Some(kind) = kind {
+        read.headers_mut().insert(CONTENT_TYPE, kind);
+    }
+    Ok((reqwest::Response::from(read).text().await?, cut))
+}
+
+/// Says on the check record that the verdict is about the first 1MB (명세 49:47871).
+fn only_first_part(o: Outcome) -> Outcome {
+    let noted = |text: Option<String>| text.map(|t| format!("{t} · 본문 앞 1MB만 검사"));
+    Outcome {
+        message: noted(o.message),
+        summary: noted(o.summary),
+        ..o
     }
 }
 
@@ -1337,6 +1374,71 @@ mod tests {
         hold.abort();
         assert_eq!(o.summary.as_deref(), Some("시간 초과 1초"));
         assert_eq!(o.message.as_deref(), Some("시간 제한 안에 응답이 없습니다"));
+    }
+
+    /// A web server that answers every request with `body` as `kind`. With `endless` the body
+    /// goes on in zeros and never ends.
+    async fn serve(kind: &'static str, body: Vec<u8>, endless: bool) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/", listener.local_addr().unwrap());
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let body = body.clone();
+                tokio::spawn(async move {
+                    let _ = socket.read(&mut [0; 4096]).await;
+                    let head = format!(
+                        "HTTP/1.1 200 OK\r\ncontent-type: {kind}\r\nconnection: close\r\n\r\n"
+                    );
+                    let mut sent = socket.write_all(head.as_bytes()).await;
+                    if sent.is_ok() {
+                        sent = socket.write_all(&body).await;
+                    }
+                    while endless && sent.is_ok() {
+                        sent = socket.write_all(&[b'0'; 65_536]).await;
+                    }
+                });
+            }
+        });
+        url
+    }
+
+    /// `before` bytes, the word, `after` bytes.
+    fn page(before: usize, after: usize) -> Vec<u8> {
+        let word = "로그인".as_bytes();
+        [&vec![b'.'; before], word, &vec![b'.'; after]].concat()
+    }
+
+    const UTF8: &str = "text/html; charset=utf-8";
+    const FOUND: &str = "‘로그인’ 글자를 찾았습니다";
+    const MISSING: &str = "‘로그인’ 글자를 찾지 못했습니다";
+    const PART: &str = " · 본문 앞 1MB만 검사";
+
+    #[rstest::rstest]
+    #[case::small(UTF8, page(10, 10), false, true, FOUND, "")]
+    #[case::ends_at_1mb(UTF8, page(READ_BYTES - 9, 0), false, true, FOUND, "")]
+    #[case::found_in_the_first_part(UTF8, page(10, READ_BYTES), false, true, FOUND, PART)]
+    #[case::beyond_the_first_part(UTF8, page(READ_BYTES, 10), false, false, MISSING, PART)]
+    #[case::never_ends(UTF8, page(10, 0), true, true, FOUND, PART)]
+    // 로그인 in EUC-KR.
+    #[case::euc_kr("text/html; charset=euc-kr", vec![0xB7, 0xCE, 0xB1, 0xD7, 0xC0, 0xCE], false, true, FOUND, "")]
+    #[tokio::test]
+    async fn a_keyword_is_looked_for_in_the_first_1mb(
+        #[case] kind: &'static str,
+        #[case] body: Vec<u8>,
+        #[case] endless: bool,
+        #[case] ok: bool,
+        #[case] verdict: &str,
+        #[case] part: &str,
+    ) {
+        let url = serve(kind, body, endless).await;
+        let mut s = spec(MonitorKind::Http, &url, None, 10);
+        s.keyword = Some("로그인".to_string());
+        s.keyword_rule = Some(KeywordRule::Present);
+        let o = Checker::default().run(&s, None).await;
+        assert_eq!((o.ok, o.message), (ok, Some(format!("{verdict}{part}"))));
+        // What alerts and 장애 이력 say of a failure.
+        assert_eq!(o.summary, (!ok).then(|| format!("{verdict}{part}")));
     }
 
     #[tokio::test]
