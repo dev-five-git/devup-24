@@ -18,7 +18,8 @@ export function ReceivedPanel({
       py="12px"
     >
       <Text color="$sub" typography="devup24Caption12SemiBold">
-        받은 내용 앞 200자
+        {/* All of it when there was no more: it then ends without … (engine/check.rs). */}
+        {[...received].length > 200 ? '받은 내용 앞 200자' : '받은 내용'}
       </Text>
       <Text
         color="$textDefault"

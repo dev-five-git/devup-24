@@ -18,7 +18,7 @@ use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
 use crate::engine::check::{CheckSpec, JsonOperator, KeywordRule, parse_accepted};
-use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, with_change};
+use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, beside_change};
 use crate::engine::same_lookup;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
@@ -1192,8 +1192,8 @@ pub struct HistoryItem {
     /// The first 200 characters of what was received, when its text or JSON value was not as
     /// expected. To be shown as text, never as HTML.
     pub received: Option<String>,
-    /// DNS: the answer is not the one before; `text` has both.
-    pub value_changed: bool,
+    /// DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before.
+    pub value_change: Option<String>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -1246,13 +1246,13 @@ pub async fn history(
         .into_iter()
         .map(|r| HistoryItem {
             id: r.id,
-            text: with_change(history_text(job, &r), r.ok, r.value_change.as_deref()),
+            text: beside_change(history_text(job, &r), r.ok, r.value_change.as_deref()),
             checked_at: r.checked_at.with_timezone(&Utc),
             ok: r.ok,
             latency_ms: r.latency_ms,
             duration_seconds: r.duration_seconds,
             received: r.received,
-            value_changed: r.value_change.is_some(),
+            value_change: r.value_change,
         })
         .collect();
     Ok(Json(HistoryPage {
@@ -1589,8 +1589,11 @@ mod tests {
         let Json(told) = history(State(state.clone()), Path(id), Query(asks))
             .await
             .unwrap();
-        assert_eq!(told.items[0].text, "203.0.113.7 → 203.0.113.10");
-        assert!(told.items[0].value_changed);
+        assert_eq!(told.items[0].text, "203.0.113.10, 203.0.113.8");
+        assert_eq!(
+            told.items[0].value_change.as_deref(),
+            Some("203.0.113.7 → 203.0.113.10")
+        );
 
         asked.target = Some(target.to_string());
         let _ = update(State(state.clone()), Path(id), Validated(Json(asked)))

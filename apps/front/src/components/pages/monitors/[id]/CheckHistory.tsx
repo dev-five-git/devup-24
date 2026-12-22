@@ -10,6 +10,7 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { Toggle } from '@/components/common/Toggle'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { checkTime, dayTime, duration } from '@/lib/format'
+import { checkedText } from '@/lib/incident-text'
 import { latencyLabel } from '@/lib/rowText'
 
 import { monitorHref } from './address'
@@ -25,8 +26,8 @@ export interface HistoryData {
     durationSeconds?: number | null
     /** The start of what came, when its text or JSON value was not as expected. */
     received?: string | null
-    /** DNS: another answer than before; the text has both. */
-    valueChanged?: boolean
+    /** DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before. */
+    valueChange?: string | null
   }[]
   page: number
   pageSize: number
@@ -258,8 +259,8 @@ export function CheckHistory({
                   {cells}
                   <Box as="td" p="0" pr="20px">
                     <CheckText
-                      text={item.text}
-                      valueChanged={item.valueChanged}
+                      text={checkedText(item)}
+                      valueChanged={Boolean(item.valueChange)}
                     />
                   </Box>
                 </Box>

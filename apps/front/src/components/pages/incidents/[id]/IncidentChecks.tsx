@@ -66,14 +66,13 @@ export function IncidentChecks({
             <Box key={c.checkedAt} as="li">
               <ListCard
                 badge={<ResultMark ok={c.ok} />}
-                mark={
-                  c.valueChanged && (
-                    <ToneBadge tone="warning">값 바뀜</ToneBadge>
-                  )
-                }
                 more={
-                  typeof c.received === 'string' && (
-                    <ReceivedBelow received={c.received} />
+                  c.valueChange ? (
+                    <ToneBadge tone="warning">값 바뀜</ToneBadge>
+                  ) : (
+                    typeof c.received === 'string' && (
+                      <ReceivedBelow received={c.received} />
+                    )
                   )
                 }
                 note={checkText(c)}
@@ -183,7 +182,7 @@ export function IncidentChecks({
               <CheckText
                 strong={strong}
                 text={checkText(c)}
-                valueChanged={c.valueChanged}
+                valueChanged={Boolean(c.valueChange)}
               />
             </Box>
           </Box>

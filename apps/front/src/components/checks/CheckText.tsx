@@ -44,7 +44,8 @@ export function CheckText({
         title={text}
         typography="devup24Body14Regular"
         WebkitBoxOrient="vertical"
-        WebkitLineClamp="3"
+        // The new value is at the end, and a TXT one is long: all of it (검수 12/23 01:25).
+        WebkitLineClamp={valueChanged ? 'none' : '3'}
         wordBreak="keep-all"
       >
         {text}

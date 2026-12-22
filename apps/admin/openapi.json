@@ -7340,9 +7340,12 @@
             "type": "string",
             "description": "내용: the result of a success, 실패 이유 문구 of a failure (never the raw error). Batch\njobs: the job's msg, \"-\" without one; a failure leads with its 실패 이유 문구."
           },
-          "valueChanged": {
-            "type": "boolean",
-            "description": "DNS: the answer is not the one before; `text` has both."
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
@@ -7353,7 +7356,7 @@
           "text",
           "durationSeconds",
           "received",
-          "valueChanged"
+          "valueChange"
         ]
       },
       "HistoryPage": {
@@ -7503,9 +7506,12 @@
             "type": "string",
             "description": "응답 코드 200, 시간 초과 30초…."
           },
-          "valueChanged": {
-            "type": "boolean",
-            "description": "DNS: the answer is not the one before; `text` has both."
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
@@ -7518,7 +7524,7 @@
           "of",
           "skipped",
           "received",
-          "valueChanged"
+          "valueChange"
         ]
       },
       "IncidentDetail": {

@@ -19,14 +19,14 @@ const changed = {
   latencyMs: 36,
   ok: true,
   received: null,
-  text: '203.0.113.7 → 203.0.113.10',
-  valueChanged: true,
+  text: '203.0.113.10',
+  valueChange: '203.0.113.7 → 203.0.113.10' as string | null,
 }
 const same = {
   ...changed,
   checkedAt: '2026-12-22T05:12:20Z',
   text: '203.0.113.7',
-  valueChanged: false,
+  valueChange: null,
 }
 
 const history = (items: (typeof failed)[]) => (
@@ -77,7 +77,7 @@ describe.each([
       const panel = document.getElementById(
         button.getAttribute('aria-controls') as string,
       )
-      expect(panel?.textContent).toBe('받은 내용 앞 200자' + PAGE)
+      expect(panel?.textContent).toBe('받은 내용' + PAGE)
       expect(panel?.querySelector('h1')).toBeNull()
       fireEvent.click(button)
       expect(button.getAttribute('aria-controls')).toBeNull()
@@ -93,20 +93,33 @@ describe.each([
   })
 })
 
-test('an empty answer says so', () => {
-  const { container } = render(history([{ ...failed, received: '' }]))
-  fireEvent.click(
-    container.querySelector('button[aria-expanded]') as HTMLElement,
-  )
-  expect(container.textContent).toContain('받은 내용이 비어 있습니다.')
+// 201: the server ends the first 200 with … when there is more.
+test.each([
+  ['', '받은 내용받은 내용이 비어 있습니다.'],
+  ['가'.repeat(200), '받은 내용' + '가'.repeat(200)],
+  ['가'.repeat(200) + '…', '받은 내용 앞 200자' + '가'.repeat(200) + '…'],
+])('the heading says whether there is more: %#', (received, says) => {
+  const { container } = render(history([{ ...failed, received }]))
+  const button = container.querySelector('button[aria-expanded]') as HTMLElement
+  fireEvent.click(button)
+  expect(
+    document.getElementById(button.getAttribute('aria-controls') as string)
+      ?.textContent,
+  ).toBe(says)
 })
 
 test.each([
+  ['confirming', '값이 다름 (확인 중 1/2) · 203.0.113.7 → 203.0.113.10'],
+  ['started', '값이 다름 → 장애 시작 · 203.0.113.7 → 203.0.113.10'],
+  [null, '값이 다름 · 203.0.113.7 → 203.0.113.10'],
   ['recovering', '회복 확인 1/2 · 203.0.113.7 → 203.0.113.10'],
   ['recovered', '회복 확인 1/2 → 회복 · 203.0.113.7 → 203.0.113.10'],
-])('%s because the answer changed back says so', (phase, says) => {
+])('%s: the values come last', (phase, says) => {
+  const ok = phase?.startsWith('recover') ?? false
   const { container } = render(
-    outage([{ ...changed, of: 2, phase, step: 1 }] as never),
+    outage([
+      { ...changed, of: 2, ok, phase, step: 1, text: '값이 다름' },
+    ] as never),
   )
   expect(container.querySelector('tbody td:last-child')?.textContent).toBe(
     says + '값 바뀜',

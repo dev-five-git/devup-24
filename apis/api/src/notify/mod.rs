@@ -215,6 +215,18 @@ pub fn human_duration(d: chrono::Duration) -> String {
     }
 }
 
+/// 실패 이유 in an alert: its first 500 characters (FR-027). The values of a TXT record go on for
+/// more.
+fn cause(reason: &str) -> String {
+    const MOST: usize = 500;
+    let mut chars = reason.chars();
+    let mut start: String = chars.by_ref().take(MOST).collect();
+    if chars.next().is_some() {
+        start.push('…');
+    }
+    format!("원인: {start}")
+}
+
 pub fn render(alert: &Alert, zone: Tz) -> Text {
     let name = &alert.monitor_name;
     let mut lines = Vec::new();
@@ -224,7 +236,7 @@ pub fn render(alert: &Alert, zone: Tz) -> Text {
     let (title, color) = match &alert.kind {
         AlertKind::Down => {
             if let Some(m) = &alert.message {
-                lines.push(format!("원인: {m}"));
+                lines.push(cause(m));
             }
             lines.push(format!("시작: {}", moment(alert.at, zone)));
             (format!("[장애] {name}"), "#E5323F")
@@ -236,7 +248,7 @@ pub fn render(alert: &Alert, zone: Tz) -> Text {
         }
         AlertKind::Renotify { down_for } => {
             if let Some(m) = &alert.message {
-                lines.push(format!("원인: {m}"));
+                lines.push(cause(m));
             }
             (
                 format!("[장애 계속] {name} · {}째", human_duration(*down_for)),
@@ -675,6 +687,13 @@ mod tests {
                 .iter()
                 .any(|l| l == "시작: 2026-12-21 14:00:00 (KST)")
         );
+    }
+
+    #[test]
+    fn a_long_cause_is_cut() {
+        let of = |n: usize| cause(&"가".repeat(n));
+        assert_eq!(of(500), format!("원인: {}", "가".repeat(500)));
+        assert_eq!(of(501), format!("원인: {}…", "가".repeat(500)));
     }
 
     #[test]

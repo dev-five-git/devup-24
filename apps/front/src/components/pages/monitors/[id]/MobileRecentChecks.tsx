@@ -7,6 +7,7 @@ import { ListCard } from '@/components/common/ListCard'
 import { ResultMark } from '@/components/common/ResultMark'
 import { ToneBadge } from '@/components/common/ToneBadge'
 import { duration } from '@/lib/format'
+import { checkedText } from '@/lib/incident-text'
 import { MOBILE_MAX, MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { latencyLabel } from '@/lib/rowText'
 import { eventTime } from '@/lib/timezone'
@@ -31,17 +32,17 @@ export interface MobileRecentChecksProps {
 }
 
 /**
- * The words after 성공·실패: 응답 시간 of a check, or the values of a DNS answer that changed; a batch job's msg, or with none how long it
- * ran ('소요 1분', 04-M 검수 17:28); 실패 이유 of a failure.
+ * The words after 성공·실패: 응답 시간 of a check, or the values of a DNS answer that changed; a
+ * batch job's msg, or with none how long it ran ('소요 1분', 04-M 검수 17:28); 실패 이유 of a failure.
  */
 export function mobileDetail(
   item: HistoryData['items'][number],
   job: boolean,
 ): string {
   if (!job)
-    return item.ok && item.latencyMs !== null && !item.valueChanged
+    return item.ok && item.latencyMs !== null && !item.valueChange
       ? latencyLabel(item.latencyMs)
-      : item.text
+      : checkedText(item)
   if (item.ok && item.text === '-')
     return item.durationSeconds == null
       ? '-'
@@ -115,13 +116,14 @@ export function MobileRecentChecks({
             overflowWrap="anywhere"
             typography="devup24Body14Regular"
             WebkitBoxOrient="vertical"
-            WebkitLineClamp="2"
+            // All of a changed value: the new one is at the end.
+            WebkitLineClamp={item.valueChange ? 'none' : '2'}
             wordBreak="keep-all"
           >
             {mobileDetail(item, job)}
           </Text>
         </Flex>
-        {item.valueChanged && <ToneBadge tone="warning">값 바뀜</ToneBadge>}
+        {item.valueChange && <ToneBadge tone="warning">값 바뀜</ToneBadge>}
         {typeof item.received === 'string' && (
           <ReceivedBelow received={item.received} />
         )}

@@ -94,28 +94,38 @@ export interface CheckLine {
   phase?: 'confirming' | 'started' | 'recovering' | 'recovered' | null
   step?: number | null
   of?: number | null
-  /** DNS: another answer than before; the text has both. */
-  valueChanged?: boolean
+  /** DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before. */
+  valueChange?: string | null
 }
 
 /**
  * 확인 기록 내용 (11:14187): "시간 초과 30초 (확인 중 1/3)", "… → 장애 시작", "회복 확인 1/2",
  * "회복 확인 2/2 → 회복".
  */
+/** 내용 of a check: the values of a DNS answer that changed, after the reason of a failure. */
+export function checkedText({
+  ok,
+  text,
+  valueChange,
+}: Pick<CheckLine, 'ok' | 'text' | 'valueChange'>): string {
+  if (!valueChange) return text
+  return ok ? valueChange : `${text} · ${valueChange}`
+}
+
 export function checkText(c: CheckLine): string {
-  // Of a success only the step matters, unless its answer changed.
-  const change = c.valueChanged ? ` · ${c.text}` : ''
+  // The values come last: an arrow after them would read as a third (검수 12/23 01:25).
+  const change = c.valueChange ? ` · ${c.valueChange}` : ''
   switch (c.phase) {
     case 'confirming':
-      return `${c.text} (확인 중 ${c.step}/${c.of})`
+      return `${c.text} (확인 중 ${c.step}/${c.of})${change}`
     case 'started':
-      return `${c.text} → 장애 시작`
+      return `${c.text} → 장애 시작${change}`
     case 'recovering':
       return `회복 확인 ${c.step}/${c.of}${change}`
     case 'recovered':
       return `회복 확인 ${c.step}/${c.of} → 회복${change}`
     default:
-      return c.text
+      return checkedText(c)
   }
 }
 
