@@ -1,13 +1,15 @@
-import { VStack } from '@devup-ui/react'
+import { Flex, Grid, Text, VStack } from '@devup-ui/react'
 import type { Metadata } from 'next'
 
+import { Button } from '@/components/common/Button'
+import { Form } from '@/components/common/Form'
 import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
-import { isKind } from '@/components/monitor-form/kinds'
+import { isKind, KINDS } from '@/components/monitor-form/kinds'
 import { MonitorForm } from '@/components/monitor-form/MonitorForm'
 import { AskCustomer } from '@/components/pages/monitors/new/AskCustomer'
-import { KindPicker } from '@/components/pages/monitors/new/KindPicker'
+import { KindCard } from '@/components/pages/monitors/new/KindCard'
 import { serverApi } from '@/lib/api'
 import { loadScope, newFor } from '@/lib/customer-data'
 import { getMonitor } from '@/lib/monitor'
@@ -69,6 +71,7 @@ export default async function NewMonitorPage({
   // Ping where this server cannot send it goes back to the picker, Ping greyed out.
   const kind = asked === 'ping' && data.pingOff ? undefined : asked
   const change = isKind(query?.change) ? query.change : 'http'
+  const picked = data.pingOff && change === 'ping' ? 'http' : change
   return (
     <>
       <AdminHeader
@@ -115,11 +118,69 @@ export default async function NewMonitorPage({
             timezone={data.timezone}
           />
         ) : (
-          <KindPicker
-            customerId={whose}
-            off={data.pingOff ? ['ping'] : []}
-            picked={data.pingOff && change === 'ping' ? 'http' : change}
-          />
+          // 감시 종류 고르기 (SCR-05 11:11614): a GET form, so [다음] opens /monitors/new?kind=…
+          // with the picked kind (and the customer, in 전체 보기). 배치 작업 sits apart.
+          <VStack
+            as={Form}
+            gap="16px"
+            maxW="880px"
+            props={{ action: '/monitors/new' }}
+          >
+            {whose && <input name="customer" type="hidden" value={whose} />}
+            <VStack
+              as="fieldset"
+              bg="$surface"
+              border="solid 1px $borderDefault"
+              borderRadius="12px"
+              gap="20px"
+              m="0"
+              minW="0"
+              p="24px"
+            >
+              <Text
+                as="legend"
+                color="$title"
+                float="left"
+                p="0"
+                typography="devup24Heading16SemiBold"
+              >
+                무엇을 감시할까요?
+              </Text>
+              {/* One card a row on a phone: two squeezed the text into a column of syllables (대표 02:01). */}
+              <Grid gap="12px" gridTemplateColumns={['1fr', null, '1fr 1fr']}>
+                {KINDS.filter((k) => k.kind !== 'heartbeat').map((item) => (
+                  <KindCard
+                    key={item.kind}
+                    checked={item.kind === picked}
+                    disabled={data.pingOff && item.kind === 'ping'}
+                    item={item}
+                  />
+                ))}
+              </Grid>
+              <VStack gap="12px">
+                <Text color="$sub" typography="devup24Caption12SemiBold">
+                  신호를 받는 방식
+                </Text>
+                <Grid gap="12px" gridTemplateColumns={['1fr', null, '1fr 1fr']}>
+                  {KINDS.filter((k) => k.kind === 'heartbeat').map((item) => (
+                    <KindCard
+                      key={item.kind}
+                      checked={item.kind === picked}
+                      item={item}
+                    />
+                  ))}
+                </Grid>
+              </VStack>
+            </VStack>
+            <Flex gap="12px" justifyContent="flex-end">
+              <Button href="/" variant="ghost">
+                취소
+              </Button>
+              <Button icon="caret-right" type="submit">
+                다음
+              </Button>
+            </Flex>
+          </VStack>
         )}
       </VStack>
     </>

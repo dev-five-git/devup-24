@@ -16,6 +16,7 @@ import { cookieJar, requestHeaders } from '../../test-preload'
 const get = mock()
 const post = mock()
 const del = mock()
+const push = mock()
 const redirect = mock((url: string) => {
   throw new Error(`redirect:${url}`)
 })
@@ -30,7 +31,7 @@ mock.module('next/navigation', () => ({
   },
   redirect,
   usePathname: () => '/monitors/4',
-  useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
+  useRouter: () => ({ push, refresh: () => undefined }),
 }))
 
 const { default: MonitorPage } =
@@ -104,6 +105,16 @@ const page = (id: string, query: Record<string, string> = {}) =>
     searchParams: Promise.resolve(query),
   })
 
+/** The cards of the row whose first card has this label. */
+const cards = (container: Element, label: string) => {
+  const first = [...container.querySelectorAll('main span')].find(
+    (s) => s.textContent === label,
+  )
+  return [...(first?.parentElement?.parentElement?.children ?? [])].map(
+    (card) => card.textContent,
+  )
+}
+
 beforeAll(() => setSystemTime(NOW))
 afterAll(() => setSystemTime())
 beforeEach(() => {
@@ -167,6 +178,21 @@ describe('MonitorPage (SCR-04)', () => {
     )
     const { container } = render(await page('4', { failed: '1', page: '2' }))
     expect(container.textContent).toContain('장애 12분째 · 14:02부터')
+    expect(container.textContent).toContain('첫 실패 이유: 응답 코드 503')
+    const banner = [...container.querySelectorAll('main > div')].find((e) =>
+      e.textContent?.startsWith('장애 12분째'),
+    )
+    // The 08-4 route, this outage filled in: the old /status-pages/notices/new had no page
+    // and answered 404 (found by the demo crawl).
+    expect(
+      [...(banner?.querySelectorAll('a') ?? [])].map((a) => [
+        a.textContent,
+        a.getAttribute('href'),
+      ]),
+    ).toEqual([
+      ['이 장애 보기', '/incidents/9'],
+      ['상태 페이지에 공지 올리기', '/status-pages/2/notices/new?incident=9'],
+    ])
     // 최근 장애 says the same as the banner.
     expect(container.textContent).toContain('진행 중12분째응답 코드 503')
     expect(container.textContent).toContain('상태 페이지에 공지 올리기')
@@ -177,6 +203,72 @@ describe('MonitorPage (SCR-04)', () => {
       query: { failedOnly: true, page: 2 },
     })
   })
+
+  it('has no notice button without a status page and names unknown causes', async () => {
+    serve(
+      api({
+        '/api/monitors/{id}': {
+          ...detail,
+          openIncident: {
+            cause: null,
+            id: 9,
+            startedAt: '2026-12-21T05:02:00Z',
+          },
+          status: 'down',
+        },
+        '/api/monitors/{id}/impact': {
+          checks: 1,
+          incidents: 1,
+          statusPageId: null,
+          statusPages: 0,
+        },
+      }),
+    )
+    const { container } = render(await page('4'))
+    expect(container.textContent).toContain('첫 실패 이유: 접속 실패')
+    expect(container.textContent).not.toContain('상태 페이지에 공지 올리기')
+  })
+
+  it('switches periods through a transition, grey while it loads', async () => {
+    push.mockClear()
+    serve(api())
+    const { container } = render(await page('4'))
+    const tabs = [...container.querySelectorAll('nav[aria-label="기간"] a')]
+    expect(tabs.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['24시간', '/monitors/4'],
+      ['7일', '/monitors/4?period=7d'],
+      ['30일', '/monitors/4?period=30d'],
+      ['90일', '/monitors/4?period=90d'],
+    ])
+    expect(tabs[0].getAttribute('aria-current')).toBe('page')
+    fireEvent.click(tabs[1], { metaKey: true })
+    expect(push).not.toHaveBeenCalled()
+    act(() => {
+      fireEvent.click(tabs[1])
+    })
+    expect(push).toHaveBeenCalledWith('/monitors/4?period=7d', {
+      scroll: false,
+    })
+  })
+
+  it.each([
+    ['61일 남음', { certExpiresAt: '2027-02-20T05:14:00Z' }, '인증서'],
+    ['2일 지남', { certExpiresAt: '2026-12-19T05:14:00Z' }, '인증서'],
+    ['-', { certExpiresAt: null }, '인증서'],
+    ['236ms', { target: 'http://studio.braillify.kr' }, '지금 응답 시간'],
+  ])(
+    'puts 가용률 first on a phone, two by two, ending with %s (04-M)',
+    async (last, over, label) => {
+      serve(api({ '/api/monitors/{id}': { ...detail, ...over } }))
+      const { container } = render(await page('4'))
+      expect(cards(container, '24시간 가용률')).toEqual([
+        '24시간 가용률99.98%',
+        '30일 가용률99.97%',
+        '24시간 평균240ms',
+        label + last,
+      ])
+    },
+  )
 
   it('waits for the first check right after saving (04-4)', async () => {
     serve(
@@ -195,6 +287,7 @@ describe('MonitorPage (SCR-04)', () => {
     )
     const { container } = render(await page('4', { created: '1' }))
     expect(container.textContent).toContain('첫 확인을 기다리는 중')
+    expect(container.querySelector('[role=application]')).toBeNull()
     expect(container.textContent).toContain('아직 확인 기록이 없습니다.')
     expect(container.textContent).toContain('아직 장애가 없습니다.')
     expect(container.textContent).toContain('인증서 만료-')
@@ -288,11 +381,24 @@ describe('MonitorPage for a batch job (04-3)', () => {
     const { container } = render(await page('8'))
     requestHeaders.delete('host')
     requestHeaders.delete('x-forwarded-proto')
-    expect(container.textContent).toContain(
+    expect(cards(container, '마지막 신호')).toEqual([
       '마지막 신호오늘 03:12소요 12분 · “백업 완료”',
+      '다음 신호 예상내일 03:12',
+      '유예 끝내일 04:12이때까지 신호가 없으면 실패',
+      '30일 가용률99.97%',
+    ])
+    const url = 'https://monitor.devfive.kr/api/push/' + 'ab'.repeat(32)
+    const codes = [...container.querySelectorAll('code')]
+    expect(codes.map((c) => c.textContent)).toEqual([
+      url,
+      'curl -fsS "https://monitor.devfive.kr/api/push/abab…abab?status=up&msg=백업%20완료&ping=720"',
+    ])
+    // The title (and the copy) carry the whole command.
+    expect(codes[1].getAttribute('title')).toBe(
+      `curl -fsS "${url}?status=up&msg=백업%20완료&ping=720"`,
     )
-    expect(container.querySelector('code')?.textContent).toBe(
-      'https://monitor.devfive.kr/api/push/' + 'ab'.repeat(32),
+    expect(container.textContent).toContain(
+      '실패를 알릴 때는 status=down으로 보내면 바로 장애로 기록합니다.',
     )
     expect(container.textContent).toContain('신호 기록')
     expect(container.textContent).not.toContain('응답 시간')
@@ -310,7 +416,34 @@ describe('MonitorPage for a batch job (04-3)', () => {
     )
     const { container } = render(await page('8'))
     expect(container.textContent).not.toContain('신호 주소')
-    expect(container.textContent).toContain('아직 신호 없음')
+    // The windows run from when the job was added: 11/01 09:00 + a day (+ 1 hour).
+    expect(cards(container, '마지막 신호').slice(0, 3)).toEqual([
+      '마지막 신호-아직 신호 없음',
+      '다음 신호 예상11/02 09:00',
+      '유예 끝11/02 10:00이때까지 신호가 없으면 실패',
+    ])
+  })
+
+  it.each([
+    [
+      'a reported failure',
+      { durationSeconds: null, ok: false },
+      '실패 신호 받음 · “백업 완료”',
+    ],
+    ['nothing but the signal', { durationSeconds: null, note: null }, ''],
+  ])('says %s under 마지막 신호', async (_, over, line) => {
+    serve(
+      api({
+        '/api/monitors/{id}': {
+          ...job,
+          lastSignal: { ...job.lastSignal, ...over },
+        },
+      }),
+    )
+    const { container } = render(await page('8'))
+    expect(cards(container, '마지막 신호')[0]).toBe(
+      '마지막 신호오늘 03:12' + line,
+    )
   })
 })
 
