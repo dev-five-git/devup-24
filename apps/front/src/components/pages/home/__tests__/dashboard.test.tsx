@@ -23,13 +23,9 @@ import {
 import { EVENT, KIND_LABEL, uptimeLabel } from '@/lib/labels'
 import { currentLatency, latencyLabel, subtitle } from '@/lib/rowText'
 
-import { DeliveryBanner } from '../DeliveryBanner'
 import { GettingStarted } from '../GettingStarted'
-import { MobileStatusCounts } from '../MobileStatusCounts'
-import { ProbeBanner } from '../ProbeBanner'
 import { ProbeDetails } from '../ProbeDetails'
 import { barTone, RecentBars, SLOTS } from '../RecentBars'
-import { SecretsBanner } from '../SecretsBanner'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
 
@@ -44,7 +40,6 @@ mock.module('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(query),
 }))
 
-const { byStatus, MonitorCards } = await import('../MonitorCards')
 const { MonitorTable } = await import('../MonitorTable')
 const { MonitorToolbar } = await import('../MonitorToolbar')
 const { RecentEvents } = await import('../RecentEvents')
@@ -533,22 +528,18 @@ describe('확인 멈춤 among the counts (03-D3)', () => {
     unchecked: 1,
     up: 3,
   }
-  it.each([
-    [
-      'PC',
-      <StatusCounts key="pc" counts={counts} filter={{}} />,
-      ['전체7', '정상3', '장애1', '확인 중0', '확인 멈춤1', '일시 정지2'],
-    ],
-    [
-      'the phone',
-      <MobileStatusCounts key="phone" counts={counts} />,
-      ['장애1', '확인 중0', '확인 멈춤1', '일시 정지2', '정상3'],
-    ],
-  ])('stands before 일시 정지 on %s', (_, view, shown) => {
-    const section = render(view).container.querySelector('section')
-    expect([...(section?.children ?? [])].map((c) => c.textContent)).toEqual(
-      shown,
-    )
+  it('stands before 일시 정지', () => {
+    const section = render(
+      <StatusCounts counts={counts} filter={{}} />,
+    ).container.querySelector('section')
+    expect([...(section?.children ?? [])].map((c) => c.textContent)).toEqual([
+      '전체7',
+      '정상3',
+      '장애1',
+      '확인 중0',
+      '확인 멈춤1',
+      '일시 정지2',
+    ])
   })
 
   it('filters the list', () => {
@@ -559,173 +550,7 @@ describe('확인 멈춤 among the counts (03-D3)', () => {
   })
 })
 
-describe('SecretsBanner (03-D3, 03-D3-2)', () => {
-  const token = {
-    customerName: '데브파이브(사내)',
-    id: 4,
-    lost: { auth: 'bearer' as const, headers: [] },
-    name: '고객 문의 폼 API',
-  }
-  const key = {
-    customerName: '가나다 복지관',
-    id: 9,
-    lost: { auth: null, headers: ['X-Api-Key'] },
-    name: '예약 API',
-  }
-  const jandi = { customerName: '데브파이브(사내)', id: 2, name: '잔디 운영팀' }
-
-  it('leads to every box to fill again, in the window and as rows on a phone', () => {
-    const { container } = render(
-      <SecretsBanner
-        warning={{
-          channels: [jandi],
-          mail: true,
-          monitors: [token, key],
-          twoFactor: true,
-        }}
-      />,
-    )
-    expect(container.textContent).toContain(
-      '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
-    )
-    const press = (text: string) =>
-      fireEvent.click(
-        [...container.querySelectorAll('button')].find(
-          (b) => b.textContent === text,
-        ) as HTMLElement,
-      )
-    press('다시 넣을 곳 보기')
-    const rows = [...container.querySelectorAll('dialog li')].map((li) => [
-      li.querySelector('a')?.getAttribute('href'),
-      li.lastElementChild?.textContent,
-      li.querySelectorAll('a').length,
-    ])
-    expect(rows).toEqual([
-      [
-        '/monitors/4/edit?focus=secret',
-        '고객 문의 폼 API감시 대상 · 데브파이브(사내) · 토큰',
-        2,
-      ],
-      [
-        '/monitors/9/edit?focus=secret',
-        '예약 API감시 대상 · 가나다 복지관 · X-Api-Key',
-        2,
-      ],
-      [
-        '/channels?edit=2',
-        '잔디 운영팀알림 채널 · 데브파이브(사내) · 웹훅 주소',
-        2,
-      ],
-      ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
-      [
-        '/settings/security',
-        '2단계 인증설정 · 보안로그아웃하면 복구 코드로만 들어올 수 있습니다',
-        2,
-      ],
-    ])
-    expect(
-      [...container.querySelectorAll('dialog li a[aria-label]')].map((a) =>
-        a.getAttribute('aria-label'),
-      ),
-    ).toEqual([
-      '고객 문의 폼 API 다시 넣기',
-      '예약 API 다시 넣기',
-      '잔디 운영팀 다시 넣기',
-      '메일 서버 다시 넣기',
-      '2단계 인증 다시 켜기',
-    ])
-    press('닫기')
-    expect(container.querySelector('dialog li')).toBeNull()
-  })
-
-  it('with only 2단계 인증 left, leads straight to it (03-D3-3)', () => {
-    const { container } = render(
-      <SecretsBanner
-        warning={{ channels: [], mail: false, monitors: [], twoFactor: true }}
-      />,
-    )
-    expect(container.textContent).toBe(
-      '2단계 인증 번호를 확인할 수 없습니다열쇠 파일(secret.key)이 바뀌었습니다. 로그아웃하면 복구 코드로만 들어올 수 있으니 지금 껐다가 다시 켜 주세요.보안 설정 열기',
-    )
-    expect(container.querySelector('a')?.getAttribute('href')).toBe(
-      '/settings/security',
-    )
-  })
-})
-
-describe('MobileStatusCounts', () => {
-  it('shows four cards worst first and outlines 장애 while anything is down', () => {
-    const counts = {
-      down: 1,
-      paused: 2,
-      pending: 0,
-      total: 6,
-      unchecked: 0,
-      up: 3,
-    }
-    const { container } = render(<MobileStatusCounts counts={counts} />)
-    const cards = [...container.querySelectorAll('section > div')]
-    expect(cards.map((card) => card.textContent)).toEqual([
-      '장애1',
-      '확인 중0',
-      '일시 정지2',
-      '정상3',
-    ])
-    expect(container.querySelector('section')?.getAttribute('aria-label')).toBe(
-      '상태별 개수',
-    )
-    expect(container).toMatchSnapshot()
-  })
-})
-
-describe('MonitorCards', () => {
-  it('puts 장애 first, then 확인 중, 일시 정지 and 정상', () => {
-    expect(byStatus(monitors).map((m) => m.status)).toEqual([
-      'down',
-      'pending',
-      'paused',
-      'up',
-    ])
-    const maintenance = {
-      ...monitors[1],
-      id: 9,
-      status: 'maintenance' as const,
-    }
-    expect(byStatus([monitors[1], maintenance]).map((m) => m.id)).toEqual([
-      9, 2,
-    ])
-  })
-
-  it('lists one card per monitor, each opening the monitor', () => {
-    const { container } = render(
-      <MonitorCards
-        customers={null}
-        now={NOW}
-        rows={monitors}
-        timezone="Asia/Seoul"
-      />,
-    )
-    expect(container.querySelector('h2')?.textContent).toBe('감시 대상')
-    expect(
-      container.querySelector('section')?.getAttribute('aria-labelledby'),
-    ).toBe(container.querySelector('h2')?.id)
-    const links = [...container.querySelectorAll('li > a')]
-    expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '/monitors/1',
-      '/monitors/3',
-      '/monitors/4',
-      '/monitors/2',
-    ])
-    expect(links.map((a) => a.textContent)).toEqual([
-      'Golden5 APIhttps://api.golden5.kr/health장애최근 30회 중 3회 실패24시간 가용률97.50%',
-      '야간 정산 배치아직 신호 없음확인 중최근 0회 중 0회 실패24시간 가용률-',
-      '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%',
-      'Braillify Studiohttps://studio.braillify.kr정상최근 30회 중 0회 실패24시간 가용률100%응답182ms',
-    ])
-    expect(container.textContent).toStartWith('감시 대상4')
-    expect(links[0]).toMatchSnapshot()
-  })
-
+describe('RecentBars of a card', () => {
   it('spreads 6px bars across the card', () => {
     const card = render(<RecentBars recent={failing} wide />).container
     const table = render(<RecentBars recent={failing} />).container
@@ -735,30 +560,6 @@ describe('MonitorCards', () => {
 })
 
 describe('SCR-03-8 banners', () => {
-  const probe = {
-    failed: 8,
-    monitors: [
-      {
-        failedAt: '2026-12-21T04:58:00Z',
-        id: 1,
-        name: 'Golden5 API',
-        reason: '시간 초과 30초',
-      },
-    ],
-    since: '2026-12-21T04:58:00Z',
-    total: 9,
-  }
-
-  it('says when the shared failure began and how many failed', () => {
-    const { container } = render(
-      <ProbeBanner now={NOW} timezone="Asia/Seoul" warning={probe} />,
-    )
-    expect(container.textContent).toStartWith(
-      '감시 서버의 인터넷 연결을 확인해 주세요13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.자세히',
-    )
-    expect(container.firstElementChild).toMatchSnapshot()
-  })
-
   it('opens and closes the failed targets window', () => {
     const shown: string[] = []
     // Restored in finally: a spy left on the prototype would leak into later tests.
@@ -802,42 +603,6 @@ describe('SCR-03-8 banners', () => {
       hide.mockRestore()
     }
     expect(shown).toEqual(['open'])
-  })
-
-  it('names the latest failed channel, the others and the time', () => {
-    const one = render(
-      <DeliveryBanner
-        now={NOW}
-        timezone="Asia/Seoul"
-        warning={{
-          alertAt: '2026-12-21T05:03:00Z',
-          channelName: 'Slack #장애알림',
-          count: 1,
-          otherChannels: 0,
-        }}
-      />,
-    ).container
-    expect(one.textContent).toBe(
-      '알림 1건을 보내지 못했습니다Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.알림 채널 확인',
-    )
-    expect(one.querySelector('a')?.getAttribute('href')).toBe('/channels')
-    expect(one.querySelector('button')).toBeNull()
-    const many = render(
-      <DeliveryBanner
-        now={NOW}
-        timezone="Asia/Seoul"
-        warning={{
-          alertAt: '2026-12-21T05:03:00Z',
-          channelName: 'Slack #장애알림',
-          count: 3,
-          otherChannels: 1,
-        }}
-      />,
-    ).container
-    expect(many.textContent).toStartWith(
-      '알림 3건을 보내지 못했습니다Slack #장애알림 외 1곳 · 14:03 · ',
-    )
-    expect(one.firstElementChild).toMatchSnapshot()
   })
 
   it('lists 감시 서버 연결 회복 in 최근 이벤트', () => {

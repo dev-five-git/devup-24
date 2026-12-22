@@ -3,7 +3,7 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/common/Button'
-import { CustomerPicker } from '@/components/customers/CustomerPicker'
+import { CustomerPicker } from './CustomerPicker'
 import { type Customer, withCustomer } from '@/lib/customer'
 import { useMove } from '@/lib/useMove'
 

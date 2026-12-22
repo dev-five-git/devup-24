@@ -8,7 +8,7 @@ import {
   mock,
   setSystemTime,
 } from 'bun:test'
-import { render } from 'bun-test-env-dom'
+import { fireEvent, render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/pages/home/__tests__/fixtures'
 import { eventTime } from '@/lib/timezone'
@@ -196,6 +196,14 @@ describe('DashboardPage', () => {
     '/api/monitors/counts': counts,
     '/api/settings': { timezone: 'Asia/Seoul' },
   }
+  /** <main>, with some of the API answered differently. */
+  const main = async (over: Record<string, unknown> = {}) => {
+    serve({ ...api, ...over })
+    const { container } = render(await DashboardPage({}))
+    return container.querySelector('main') as HTMLElement
+  }
+  const warned = (warnings: Record<string, unknown>) =>
+    main({ '/api/system/warnings': warnings })
 
   it('renders SCR-03 with API data', async () => {
     serve(api)
@@ -418,5 +426,250 @@ describe('DashboardPage', () => {
       (o) => o.textContent,
     )
     expect(said).toContain('삭제했습니다')
+  })
+
+  describe('저장한 값을 읽지 못할 때 (03-D3, 03-D3-2)', () => {
+    const token = {
+      customerName: '데브파이브(사내)',
+      id: 4,
+      lost: { auth: 'bearer' as const, headers: [] },
+      name: '고객 문의 폼 API',
+    }
+    const key = {
+      customerName: '가나다 복지관',
+      id: 9,
+      lost: { auth: null, headers: ['X-Api-Key'] },
+      name: '예약 API',
+    }
+    const jandi = {
+      customerName: '데브파이브(사내)',
+      id: 2,
+      name: '잔디 운영팀',
+    }
+
+    it('leads to every box to fill again, in the window and as rows on a phone', async () => {
+      const container = await warned({
+        secrets: {
+          channels: [jandi],
+          mail: true,
+          monitors: [token, key],
+          twoFactor: true,
+        },
+      })
+      expect(container.textContent).toContain(
+        '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
+      )
+      const press = (text: string) =>
+        fireEvent.click(
+          [...container.querySelectorAll('button')].find(
+            (b) => b.textContent === text,
+          ) as HTMLElement,
+        )
+      press('다시 넣을 곳 보기')
+      const rows = [...container.querySelectorAll('dialog li')].map((li) => [
+        li.querySelector('a')?.getAttribute('href'),
+        li.lastElementChild?.textContent,
+        li.querySelectorAll('a').length,
+      ])
+      expect(rows).toEqual([
+        [
+          '/monitors/4/edit?focus=secret',
+          '고객 문의 폼 API감시 대상 · 데브파이브(사내) · 토큰',
+          2,
+        ],
+        [
+          '/monitors/9/edit?focus=secret',
+          '예약 API감시 대상 · 가나다 복지관 · X-Api-Key',
+          2,
+        ],
+        [
+          '/channels?edit=2',
+          '잔디 운영팀알림 채널 · 데브파이브(사내) · 웹훅 주소',
+          2,
+        ],
+        ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
+        [
+          '/settings/security',
+          '2단계 인증설정 · 보안로그아웃하면 복구 코드로만 들어올 수 있습니다',
+          2,
+        ],
+      ])
+      expect(
+        [...container.querySelectorAll('dialog li a[aria-label]')].map((a) =>
+          a.getAttribute('aria-label'),
+        ),
+      ).toEqual([
+        '고객 문의 폼 API 다시 넣기',
+        '예약 API 다시 넣기',
+        '잔디 운영팀 다시 넣기',
+        '메일 서버 다시 넣기',
+        '2단계 인증 다시 켜기',
+      ])
+      press('닫기')
+      expect(container.querySelector('dialog li')).toBeNull()
+    })
+
+    it('with only 2단계 인증 left, leads straight to it (03-D3-3)', async () => {
+      const container = await warned({
+        secrets: { channels: [], mail: false, monitors: [], twoFactor: true },
+      })
+      expect(container.firstElementChild?.textContent).toBe(
+        '2단계 인증 번호를 확인할 수 없습니다열쇠 파일(secret.key)이 바뀌었습니다. 로그아웃하면 복구 코드로만 들어올 수 있으니 지금 껐다가 다시 켜 주세요.보안 설정 열기',
+      )
+      expect(
+        container.firstElementChild?.querySelector('a')?.getAttribute('href'),
+      ).toBe('/settings/security')
+    })
+  })
+
+  it('says when the shared failure began and how many failed (SCR-03-8)', async () => {
+    const page = await warned({
+      probe: {
+        failed: 8,
+        monitors: [
+          {
+            failedAt: '2026-12-21T04:58:00Z',
+            id: 1,
+            name: 'Golden5 API',
+            reason: '시간 초과 30초',
+          },
+        ],
+        since: '2026-12-21T04:58:00Z',
+        total: 9,
+      },
+    })
+    expect(page.textContent).toStartWith(
+      '감시 서버의 인터넷 연결을 확인해 주세요13:58부터 외부 대상 9개 중 8개가 함께 실패했습니다. 대상마다 장애 알림을 보내지 않고 이 경고만 보냈습니다.자세히',
+    )
+    expect(page.firstElementChild).toMatchSnapshot()
+  })
+
+  it('names the latest failed channel, the others and the time (SCR-03-8)', async () => {
+    const failed = (count: number, otherChannels: number) =>
+      warned({
+        delivery: {
+          alertAt: '2026-12-21T05:03:00Z',
+          channelName: 'Slack #장애알림',
+          count,
+          otherChannels,
+        },
+      })
+    const one = (await failed(1, 0)).firstElementChild as HTMLElement
+    expect(one.textContent).toBe(
+      '알림 1건을 보내지 못했습니다Slack #장애알림 · 14:03 · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.알림 채널 확인',
+    )
+    expect(one.querySelector('a')?.getAttribute('href')).toBe('/channels')
+    expect(one.querySelector('button')).toBeNull()
+    expect(one).toMatchSnapshot()
+    expect((await failed(3, 1)).textContent).toStartWith(
+      '알림 3건을 보내지 못했습니다Slack #장애알림 외 1곳 · 14:03 · ',
+    )
+  })
+
+  it('names an ordinary release plainly and hides it when closed (SCR-03-10)', async () => {
+    const latest = {
+      notesUrl: 'https://example.com/v0.2.0',
+      security: false,
+      version: '0.2.0',
+    }
+    const update = (over: Record<string, unknown>) =>
+      main({
+        '/api/system/update': { current: '0.1.0', latest, show: true, ...over },
+      })
+    const shown = await update({})
+    expect(shown.textContent).toStartWith('새 버전 v0.2.0이 나왔습니다')
+    expect(shown.firstElementChild).toMatchSnapshot()
+    for (const over of [{ show: false }, { latest: null }])
+      expect((await update(over)).textContent).not.toContain('새 버전')
+  })
+
+  const phoneCounts = (page: HTMLElement) =>
+    [...page.querySelectorAll('section[aria-label="상태별 개수"]')].at(
+      -1,
+    ) as HTMLElement
+
+  it('sums up in four cards on a phone, worst first, 장애 outlined (11:8112)', async () => {
+    const cards = phoneCounts(
+      await main({
+        '/api/monitors/counts': {
+          down: 1,
+          paused: 2,
+          pending: 0,
+          stopped: 0,
+          total: 6,
+          up: 3,
+        },
+      }),
+    )
+    expect([...cards.children].map((card) => card.textContent)).toEqual([
+      '장애1',
+      '확인 중0',
+      '일시 정지2',
+      '정상3',
+    ])
+    expect(cards).toMatchSnapshot()
+  })
+
+  it('puts 확인 멈춤 before 일시 정지 on a phone (55:52951)', async () => {
+    const cards = phoneCounts(
+      await main({
+        '/api/monitors/counts': {
+          down: 1,
+          paused: 2,
+          pending: 0,
+          stopped: 1,
+          total: 7,
+          up: 3,
+        },
+      }),
+    )
+    expect([...cards.children].map((card) => card.textContent)).toEqual([
+      '장애1',
+      '확인 중0',
+      '확인 멈춤1',
+      '일시 정지2',
+      '정상3',
+    ])
+  })
+
+  it('lists one card per monitor on a phone, worst first, each opening it (11:8139)', async () => {
+    const page = await main()
+    const list = page.querySelector(
+      '[aria-labelledby="monitor-cards-title"]',
+    ) as HTMLElement
+    expect(list.querySelector('h2')?.id).toBe('monitor-cards-title')
+    expect(list.textContent).toStartWith('감시 대상4')
+    const links = [...list.querySelectorAll('li > a')]
+    expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
+      [
+        '/monitors/1',
+        'Golden5 APIhttps://api.golden5.kr/health장애최근 30회 중 3회 실패24시간 가용률97.50%',
+      ],
+      [
+        '/monitors/3',
+        '야간 정산 배치아직 신호 없음확인 중최근 0회 중 0회 실패24시간 가용률-',
+      ],
+      [
+        '/monitors/4',
+        '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%',
+      ],
+      [
+        '/monitors/2',
+        'Braillify Studiohttps://studio.braillify.kr정상최근 30회 중 0회 실패24시간 가용률100%응답182ms',
+      ],
+    ])
+    expect(links[0]).toMatchSnapshot()
+    // 점검 중 goes before 정상.
+    const maintained = await main({
+      '/api/monitors': [
+        monitors[1],
+        { ...monitors[1], id: 9, status: 'maintenance' },
+      ],
+    })
+    expect(
+      [...maintained.querySelectorAll('li > a')].map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toEqual(['/monitors/9', '/monitors/2'])
   })
 })

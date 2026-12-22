@@ -12,7 +12,7 @@ import {
   monitors,
   moreKinds,
 } from '@/components/pages/home/__tests__/fixtures'
-import { MonitorCards } from '@/components/pages/home/MonitorCards'
+import { MonitorCard } from '@/components/pages/home/MonitorCard'
 import { MonitorTable } from '@/components/pages/home/MonitorTable'
 import { RecentEvents } from '@/components/pages/home/RecentEvents'
 import { IncidentTable } from '@/components/pages/incidents/IncidentTable'
@@ -39,16 +39,6 @@ const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
     '감시 목록',
     (customers) => (
       <MonitorTable
-        {...view}
-        customers={customers}
-        rows={[{ ...monitors[0], customerId: 2 }]}
-      />
-    ),
-  ],
-  [
-    '감시 카드',
-    (customers) => (
-      <MonitorCards
         {...view}
         customers={customers}
         rows={[{ ...monitors[0], customerId: 2 }]}
@@ -150,12 +140,10 @@ describe('whose each row is (명세 30:18821)', () => {
     const batch = moreKinds.find((m) => m.kind === 'heartbeat')
     const row = at ? batch : monitors[0]
     const { container } = render(
-      <MonitorCards
+      <MonitorCard
         {...view}
-        customers={two}
-        rows={[
-          { ...row!, customerId: 2, target: 'https://api.golden5.kr/health' },
-        ]}
+        customer="가나다 복지관"
+        monitor={{ ...row!, target: 'https://api.golden5.kr/health' }}
       />,
     )
     const line = container.querySelector('[title="가나다 복지관"]')
