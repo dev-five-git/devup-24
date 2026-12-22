@@ -9,7 +9,7 @@ import { PublicMessage } from '@/components/public-status/PublicMessage'
 import { PublicMessageText } from '@/components/public-status/PublicMessageText'
 import { withoutBase } from '@/lib/base-path'
 import { TOO_MANY_TITLE, TOO_MANY_WHY } from '@/lib/rate-limit'
-import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor'
+import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor-headers'
 
 export const metadata: Metadata = { title: { absolute: TOO_MANY_TITLE } }
 

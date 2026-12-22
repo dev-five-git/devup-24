@@ -2,7 +2,7 @@ import { describe, expect, it, mock, test } from 'bun:test'
 
 import { LIMIT } from '../rate-limit'
 import { limitSignal } from '../signal-limit'
-import { VISITOR_HEADER } from '../visitor'
+import { VISITOR_HEADER } from '../visitor-headers'
 
 const from = (visitor?: string) => ({
   headers: new Headers(visitor ? { [VISITOR_HEADER]: visitor } : {}),

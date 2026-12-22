@@ -2,7 +2,7 @@ import { DevupApi } from '@devup-api/fetch'
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
 
 import { cookieJar, realApi, requestHeaders } from '../../../test-preload'
-import { SHARED_HEADER, VISITOR_HEADER } from '../visitor'
+import { SHARED_HEADER, VISITOR_HEADER } from '../visitor-headers'
 
 const { API_ORIGIN, forwardHeaders, serverApi } = realApi
 const { proxyToApi } = await import('../proxy')
