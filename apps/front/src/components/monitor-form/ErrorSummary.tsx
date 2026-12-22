@@ -4,7 +4,7 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
 
-function first() {
+export function focusFirstError() {
   document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus()
 }
 
@@ -43,7 +43,7 @@ export function ErrorSummary({ count }: { count: number }) {
           cursor="pointer"
           gap="4px"
           mt="4px"
-          onClick={first}
+          onClick={focusFirstError}
           p="0"
           type="button"
         >

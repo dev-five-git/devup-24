@@ -30,6 +30,8 @@ pub struct SmtpView {
     pub security: SmtpSecurity,
     pub username: Option<String>,
     pub has_password: bool,
+    /// A password is stored but cannot be read any more (secret.key): to be typed again.
+    pub password_lost: bool,
     pub from: String,
 }
 
@@ -64,6 +66,7 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
         language: general.language,
         timezone: general.timezone,
         smtp: smtp.map(|s| SmtpView {
+            password_lost: s.password_lost,
             has_password: s.password.as_deref().is_some_and(|p| !p.is_empty()),
             host: s.host,
             port: s.port,
@@ -250,6 +253,16 @@ pub async fn put_smtp(
         return Err(ApiError::invalid("보내는 주소 형식이 틀렸습니다"));
     }
     let previous = settings::smtp(&state.db).await?;
+    // One that cannot be read any more is not dropped in silence: mail would stop signing in.
+    if input.password.is_none()
+        && previous.as_ref().is_some_and(|p| p.password_lost)
+        && input
+            .username
+            .as_deref()
+            .is_some_and(|u| !u.trim().is_empty())
+    {
+        return Err(ApiError::invalid("메일 비밀번호를 다시 넣어 주세요"));
+    }
     let password = match input.password {
         Some(p) => Some(p).filter(|p| !p.is_empty()),
         None => previous.and_then(|p| p.password),

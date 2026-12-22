@@ -50,6 +50,7 @@ export function ChannelsScreen({
   now,
   preview,
   startPicking = false,
+  editing,
 }: {
   /** null: the list could not be loaded. */
   channels: Channel[] | null
@@ -63,10 +64,16 @@ export function ChannelsScreen({
   preview: { when: string; zone: string }
   /** Opened from [알림 채널 새로 만들기 ↗] of 05 (/channels?new=1): 종류 고르기 at once. */
   startPicking?: boolean
+  /** /channels?edit=3: its window at once. */
+  editing?: Channel
 }) {
   const router = useRouter()
   const [open, setOpen] = useState<Open>(
-    startPicking ? { what: 'pick' } : { what: 'none' },
+    editing
+      ? { channel: editing, kind: editing.kind, what: 'form' }
+      : startPicking
+        ? { what: 'pick' }
+        : { what: 'none' },
   )
   const [customer, setCustomer] = useState(asked)
   const [smtpOpen, setSmtpOpen] = useState(false)

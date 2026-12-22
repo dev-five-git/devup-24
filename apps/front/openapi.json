@@ -4438,6 +4438,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "secretLost": {
+            "type": "boolean",
+            "description": "보낼 수 없음: its webhook, or for 메일 the mail server's password, cannot be read any more."
           }
         },
         "required": [
@@ -4446,6 +4450,7 @@
           "name",
           "kind",
           "destination",
+          "secretLost",
           "isDefault",
           "monitorCount",
           "lastSentAt",
@@ -5690,6 +5695,74 @@
           "size"
         ]
       },
+      "LostAuth": {
+        "type": "string",
+        "enum": [
+          "bearer",
+          "basic",
+          "unknown"
+        ]
+      },
+      "LostHeaders": {
+        "type": "object",
+        "description": "What this key does not open and has to be typed again.",
+        "properties": {
+          "auth": {
+            "description": "Of 인증: the token (bearer), or 아이디 and 비밀번호 (basic).",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LostAuth"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headers": {
+            "type": "array",
+            "description": "The names of the others.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "auth",
+          "headers"
+        ]
+      },
+      "LostSecret": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lost": {
+            "description": "Monitors: which of its headers.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LostHeaders"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "customerName",
+          "name",
+          "lost"
+        ]
+      },
       "MailTestInput": {
         "type": "object",
         "properties": {
@@ -5762,6 +5835,10 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "checksStopped": {
+            "type": "boolean",
+            "description": "확인 멈춤, whatever `status` last was."
           },
           "createdAt": {
             "type": "string",
@@ -5901,6 +5978,17 @@
               }
             ]
           },
+          "lost": {
+            "description": "Those of them that cannot be read any more (secret.key): empty, to be typed again.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LostHeaders"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "maxRedirects": {
             "type": [
               "integer",
@@ -6000,6 +6088,8 @@
           "maxRedirects",
           "requestHeaders",
           "authUser",
+          "lost",
+          "checksStopped",
           "requestBody",
           "ignoreTlsErrors",
           "certExpiryAlertDays",
@@ -6299,6 +6389,10 @@
             ],
             "format": "date-time"
           },
+          "checksStopped": {
+            "type": "boolean",
+            "description": "확인 멈춤, whatever `status` last was: its token cannot be read (secret.key)."
+          },
           "customerId": {
             "type": "integer",
             "format": "int32"
@@ -6394,6 +6488,7 @@
           "port",
           "dnsRecordType",
           "status",
+          "checksStopped",
           "lastCheckedAt",
           "lastSignalAt",
           "lastLatencyMs",
@@ -6993,7 +7088,8 @@
           "operational",
           "degraded",
           "outage",
-          "maintenance"
+          "maintenance",
+          "unwatched"
         ]
       },
       "PublicStatusPage": {
@@ -7216,6 +7312,35 @@
         },
         "required": [
           "checkDays"
+        ]
+      },
+      "SecretsWarning": {
+        "type": "object",
+        "description": "The key file is not the one they were stored with: until they are typed again, or the file is\nput back and the server restarted, these are not checked and do not alert.",
+        "properties": {
+          "channels": {
+            "type": "array",
+            "description": "Slack and 잔디, whose webhook it is.",
+            "items": {
+              "$ref": "#/components/schemas/LostSecret"
+            }
+          },
+          "mail": {
+            "type": "boolean",
+            "description": "The mail server's password."
+          },
+          "monitors": {
+            "type": "array",
+            "description": "Not checked now; the paused ones will not be once resumed.",
+            "items": {
+              "$ref": "#/components/schemas/LostSecret"
+            }
+          }
+        },
+        "required": [
+          "monitors",
+          "channels",
+          "mail"
         ]
       },
       "SendResult": {
@@ -7496,6 +7621,10 @@
           "host": {
             "type": "string"
           },
+          "passwordLost": {
+            "type": "boolean",
+            "description": "A password is stored but cannot be read any more (secret.key): to be typed again."
+          },
           "port": {
             "type": "integer",
             "format": "uint16",
@@ -7518,6 +7647,7 @@
           "security",
           "username",
           "hasPassword",
+          "passwordLost",
           "from"
         ]
       },
@@ -7561,6 +7691,11 @@
             "type": "integer",
             "format": "int64"
           },
+          "stopped": {
+            "type": "integer",
+            "format": "int64",
+            "description": "확인 멈춤; not counted in the others."
+          },
           "total": {
             "type": "integer",
             "format": "int64"
@@ -7576,7 +7711,8 @@
           "down",
           "pending",
           "maintenance",
-          "paused"
+          "paused",
+          "stopped"
         ]
       },
       "StatusPageDetail": {
@@ -7850,11 +7986,23 @@
                 "type": "null"
               }
             ]
+          },
+          "secrets": {
+            "description": "Stored secrets that cannot be read any more (orange, of every customer): null when all can.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecretsWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "probe",
-          "delivery"
+          "delivery",
+          "secrets"
         ]
       },
       "TestResult": {

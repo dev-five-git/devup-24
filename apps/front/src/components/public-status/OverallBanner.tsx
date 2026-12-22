@@ -1,15 +1,17 @@
 import { Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
-import { OVERALL_TEXT } from '@/lib/public-status'
-import type { PageState } from '@/lib/status-pages'
+import type { PageState } from '@/lib/page-state'
 
 /** 지금 상태 (4:2825, 09-2 11:20677): one line with colour, icon and words, and 마지막 갱신. */
 export function OverallBanner({
   state,
+  text,
   updated,
 }: {
   state: PageState
+  /** overallText: "모든 서비스가 정상입니다". */
+  text: string
   /** "마지막 갱신 14:05 (GMT+9)". */
   updated: string
 }) {
@@ -18,6 +20,7 @@ export function OverallBanner({
     maintenance: 'maintenance',
     operational: 'up',
     outage: 'down',
+    unwatched: 'paused',
   } as const
   const t = tone[state]
   return (
@@ -27,6 +30,7 @@ export function OverallBanner({
         {
           down: '$statusDownBg',
           maintenance: '$statusMaintenanceBg',
+          paused: '$statusPausedBg',
           up: '$statusUpBg',
         }[t]
       }
@@ -35,6 +39,7 @@ export function OverallBanner({
         {
           down: '$statusDownFg',
           maintenance: '$statusMaintenanceFg',
+          paused: '$statusPausedFg',
           up: '$statusUpFg',
         }[t]
       }
@@ -49,6 +54,7 @@ export function OverallBanner({
             {
               down: '$statusDownFg',
               maintenance: '$statusMaintenanceFg',
+              paused: '$statusPausedFg',
               up: '$statusUpFg',
             }[t]
           }
@@ -57,6 +63,7 @@ export function OverallBanner({
               {
                 down: 'x-circle-fill',
                 maintenance: 'wrench-fill',
+                paused: 'pause-circle-fill',
                 up: 'check-circle-fill',
               } as const
             )[t]
@@ -74,7 +81,7 @@ export function OverallBanner({
           typography="devup24StatusHeadline"
           wordBreak="keep-all"
         >
-          {OVERALL_TEXT[state]}
+          {text}
         </Text>
         <Text color="$sub" typography="devup24Caption12Medium">
           {updated}

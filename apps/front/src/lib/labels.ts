@@ -60,6 +60,7 @@ export const STATUS_FILTERS: { value: MonitorStatus; label: string }[] = [
   { label: '정상', value: 'up' },
   { label: '장애', value: 'down' },
   { label: '확인 중', value: 'pending' },
+  { label: '확인 멈춤', value: 'unchecked' },
   { label: '일시 정지', value: 'paused' },
 ]
 

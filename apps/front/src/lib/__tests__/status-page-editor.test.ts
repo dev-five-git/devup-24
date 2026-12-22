@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import { days } from '../../components/public-status/__tests__/fixtures'
+import type { PageState } from '../page-state'
 import {
   editorErrors,
   type EditorGroup,
@@ -191,11 +192,18 @@ describe('preview', () => {
     expect(previewPage({ ...s, logo: null }, preview).logoAlt).toBeNull()
   })
 
-  it('says the page state as the API does', () => {
-    expect(overallOf([])).toBe('operational')
-    expect(overallOf(['outage', 'outage'])).toBe('outage')
-    expect(overallOf(['outage', 'operational'])).toBe('degraded')
-    expect(overallOf(['operational', 'maintenance'])).toBe('maintenance')
+  // The same cases as public.rs overall_state_summarises_monitors.
+  it.each<[PageState[], PageState]>([
+    [[], 'operational'],
+    [['outage', 'outage'], 'outage'],
+    [['outage', 'operational'], 'degraded'],
+    [['operational', 'maintenance'], 'maintenance'],
+    [['operational', 'unwatched'], 'operational'],
+    [['outage', 'unwatched'], 'outage'],
+    [['operational', 'outage', 'unwatched'], 'degraded'],
+    [['unwatched', 'unwatched'], 'unwatched'],
+  ])('says the state of %j as the API does: %s', (states, whole) => {
+    expect(overallOf(states)).toBe(whole)
   })
 })
 

@@ -17,6 +17,7 @@ use sea_orm::{
 use serde_json::Value;
 
 use crate::models::{monitor, notification_channel};
+use crate::services::headers;
 use crate::services::settings::{self, SMTP_KEY, SmtpSettings};
 
 pub const KEY_FILE: &str = "secret.key";
@@ -142,6 +143,10 @@ fn open_with(key: &LessSafeKey, what: Secret, stored: &str) -> Result<String, Un
     String::from_utf8(text.to_vec()).map_err(|_| Unreadable)
 }
 
+pub fn is_sealed(stored: &str) -> bool {
+    stored.starts_with(SEALED)
+}
+
 pub fn seal(what: Secret, text: &str) -> String {
     seal_with(key(), what, text)
 }
@@ -165,12 +170,23 @@ impl Stored {
         let Some(text) = value.as_str().filter(|t| !t.is_empty()) else {
             return false;
         };
-        if !text.starts_with(SEALED) {
-            *value = Value::String(seal(what, text));
+        // A header keeps its 인증 방식 readable, so it has its own way in and out.
+        let header = what == Secret::Header;
+        let (sealed, opens) = if header {
+            (headers::is_sealed(text), headers::open_value(text).is_ok())
+        } else {
+            (is_sealed(text), open(what, text).is_ok())
+        };
+        if !sealed {
+            *value = Value::String(if header {
+                headers::seal_value(text)
+            } else {
+                seal(what, text)
+            });
             self.sealed += 1;
             return true;
         }
-        if open(what, text).is_err() {
+        if !opens {
             self.unreadable.push(whose.to_string());
         }
         false

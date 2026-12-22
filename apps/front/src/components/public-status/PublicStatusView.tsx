@@ -3,7 +3,11 @@ import type { ReactNode } from 'react'
 
 import { SkipLink } from '@/components/common/SkipLink'
 import { clock } from '@/lib/format'
-import { groupServices, type PublicPage } from '@/lib/public-status'
+import {
+  groupServices,
+  overallText,
+  type PublicPage,
+} from '@/lib/public-status'
 import { gmtLabel, offsetMinutes } from '@/lib/timezone'
 
 import { NoticeCard } from './NoticeCard'
@@ -54,7 +58,11 @@ export function PublicStatusView({
         w="100%"
       >
         {stale && <StaleBanner updated={updated} />}
-        <OverallBanner state={page.overall} updated={updated} />
+        <OverallBanner
+          state={page.overall}
+          text={overallText(page.overall, page.monitors)}
+          updated={updated}
+        />
         {page.activeNotices.length > 0 && (
           <VStack aria-labelledby="active-notices" as="section" gap="12px">
             <Text

@@ -1,7 +1,7 @@
 import { Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
-import { PAGE_STATE, type PageState } from '@/lib/status-pages'
+import { PAGE_STATE, type PageState } from '@/lib/page-state'
 
 /**
  * 지금 상태 (SCR-08 11:17361): 정상 · 일부 장애 · 장애 · 점검 중. The colours are written in
@@ -12,6 +12,7 @@ export function PageStateBadge({ state }: { state: PageState }) {
   const fg = {
     down: '$statusDownFg',
     maintenance: '$statusMaintenanceFg',
+    paused: '$statusPausedFg',
     up: '$statusUpFg',
   }[tone]
   return (
@@ -21,6 +22,7 @@ export function PageStateBadge({ state }: { state: PageState }) {
         {
           down: '$statusDownBg',
           maintenance: '$statusMaintenanceBg',
+          paused: '$statusPausedBg',
           up: '$statusUpBg',
         }[tone]
       }
@@ -39,6 +41,7 @@ export function PageStateBadge({ state }: { state: PageState }) {
             {
               down: 'x-circle-fill',
               maintenance: 'wrench-fill',
+              paused: 'pause-circle-fill',
               up: 'check-circle-fill',
             } as const
           )[tone]
@@ -50,6 +53,7 @@ export function PageStateBadge({ state }: { state: PageState }) {
           {
             down: '$statusDownFg',
             maintenance: '$statusMaintenanceFg',
+            paused: '$statusPausedFg',
             up: '$statusUpFg',
           }[tone]
         }

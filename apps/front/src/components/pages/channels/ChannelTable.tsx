@@ -10,7 +10,12 @@ import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
-import { type Channel, CHANNEL_LABEL, lastSent } from '@/lib/channels'
+import {
+  type Channel,
+  CHANNEL_LABEL,
+  lastSent,
+  sendsWell,
+} from '@/lib/channels'
 import { type Customer, nameOf } from '@/lib/customer'
 
 const COLUMNS: { label: string; w?: string }[] = [
@@ -238,9 +243,9 @@ export function ChannelTable({
                       {sent ? (
                         <Flex alignItems="center" gap="6px" minW="0">
                           <Icon
-                            bg={c.lastSuccess ? '$statusUpFg' : '$statusDownFg'}
+                            bg={sendsWell(c) ? '$statusUpFg' : '$statusDownFg'}
                             name={
-                              c.lastSuccess
+                              sendsWell(c)
                                 ? 'check-circle-fill'
                                 : 'x-circle-fill'
                             }
@@ -248,7 +253,7 @@ export function ChannelTable({
                           />
                           <Text
                             color={
-                              c.lastSuccess ? '$textDefault' : '$statusDownFg'
+                              sendsWell(c) ? '$textDefault' : '$statusDownFg'
                             }
                             overflow="hidden"
                             textOverflow="ellipsis"
@@ -364,7 +369,7 @@ export function ChannelTable({
             const sent = lastSent(c, timezone, now)
             // A failed last send in red, as in the table.
             const lastSend = sent ? (
-              <Box as="span" color={c.lastSuccess ? '$title' : '$statusDownFg'}>
+              <Box as="span" color={sendsWell(c) ? '$title' : '$statusDownFg'}>
                 {sent}
               </Box>
             ) : (

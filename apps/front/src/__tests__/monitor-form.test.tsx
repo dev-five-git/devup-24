@@ -469,6 +469,79 @@ describe('/monitors/new', () => {
     }
   })
 
+  it.each([
+    [
+      '복제',
+      () => NewMonitorPage({ searchParams: Promise.resolve({ copy: '7' }) }),
+      { requestHeaders: { 'X-Api-Key': '••••••••' } },
+      'X-Api-Key: ',
+      true,
+      '원래 감시의 비밀값은 복사되지 않습니다. 값을 다시 넣어 주세요.',
+    ],
+    [
+      '수정',
+      () => EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+      { requestHeaders: { 'X-Api-Key': '••••••••' } },
+      'X-Api-Key: ••••••••',
+      false,
+      '점으로 보이는 값은 저장되어 있습니다. 바꿀 때만 새로 넣어 주세요.',
+    ],
+    [
+      '수정, value lost',
+      () => EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+      {
+        lost: { auth: null, headers: ['X-Api-Key'] },
+        requestHeaders: { 'X-Api-Key': '' },
+      },
+      'X-Api-Key: ',
+      true,
+      'X-Api-Key 값을 읽지 못했습니다. 다시 넣어 주세요.',
+    ],
+  ])(
+    'says what became of a secret header: %s',
+    async (_, open, m, line, unfolded, said) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': { ...copied, ...m },
+      })
+      const { container } = render(await open())
+      const box = container.querySelector('[name=requestHeaders]')
+      expect((box as HTMLInputElement).value).toBe(line)
+      expect(container.querySelector('details')?.open).toBe(unfolded)
+      expect(container.querySelector('details')?.textContent).toContain(said)
+    },
+  )
+
+  it.each([
+    ['secret', 'authToken'],
+    [undefined, undefined],
+  ])(
+    'focus=%s puts the focus on the first box to fill again',
+    async (focus, name) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': {
+          ...copied,
+          lost: { auth: 'bearer', headers: [] },
+          requestHeaders: { Authorization: '' },
+        },
+      })
+      const { container } = render(
+        await EditMonitorPage({
+          params: Promise.resolve({ id: '7' }),
+          searchParams: Promise.resolve({ focus }),
+        }),
+      )
+      expect(document.activeElement?.getAttribute('name') ?? undefined).toBe(
+        name,
+      )
+      // Nothing was refused yet: no 고칠 곳 above the form.
+      expect(container.textContent).not.toContain('고칠 곳이')
+    },
+  )
+
   it('opens the empty form when the one to copy is gone', async () => {
     serve(api)
     const { container } = render(

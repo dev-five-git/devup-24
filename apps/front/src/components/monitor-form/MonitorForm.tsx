@@ -1,7 +1,7 @@
 'use client'
 
 import { Flex, Grid, Text, VStack } from '@devup-ui/react'
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 
 import { monitorAction } from '@/actions/monitor-form'
 import type { MonitorFormState } from '@/actions/monitor-form-state'
@@ -17,7 +17,7 @@ import { AdvancedFields } from './AdvancedFields'
 import { type ChannelChoice, ChannelFields } from './ChannelFields'
 import { CheckFields } from './CheckFields'
 import { DnsFields } from './DnsFields'
-import { ErrorSummary } from './ErrorSummary'
+import { ErrorSummary, focusFirstError } from './ErrorSummary'
 import { JobFields } from './JobFields'
 import { JobNote } from './JobNote'
 import { JsonFields } from './JsonFields'
@@ -37,6 +37,8 @@ export interface MonitorFormProps {
   timezone: string
   /** Where 취소 goes: the dashboard, or 감시 상세 when editing. */
   cancelHref: string
+  /** From 03-D3 or 04-8: the focus goes to the first box to fill again. */
+  toFirstError?: boolean
   /** Editing a batch job (05-7): where 신호 주기 counts from. */
   countFrom?: { at: string; label: string }
 }
@@ -54,6 +56,7 @@ export function MonitorForm({
   tagSuggestions,
   timezone,
   cancelHref,
+  toFirstError = false,
   countFrom,
 }: MonitorFormProps) {
   const [state, formAction, pending] = useActionState(monitorAction, initial)
@@ -64,7 +67,11 @@ export function MonitorForm({
   const v = state.values
   const web = v.kind === 'http' || v.kind === 'json'
   const job = v.kind === 'heartbeat'
-  const count = Object.keys(state.errors).length
+  // Opened with values the server cannot read (05-7-2), nothing was refused yet.
+  const count = state.version > 0 ? Object.keys(state.errors).length : 0
+  useEffect(() => {
+    if (toFirstError) focusFirstError()
+  }, [toFirstError])
 
   function test() {
     setIntent('test')

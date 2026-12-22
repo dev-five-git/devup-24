@@ -6,7 +6,7 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { FormHeader } from '@/components/monitor-form/FormHeader'
 import { MonitorForm } from '@/components/monitor-form/MonitorForm'
 import { getMonitor } from '@/lib/monitor'
-import { valuesOf } from '@/lib/monitor-form'
+import { lostErrors, valuesOf } from '@/lib/monitor-form'
 import { loadFormData } from '@/lib/monitor-form-data'
 
 export async function generateMetadata({
@@ -18,6 +18,8 @@ export async function generateMetadata({
 
 interface EditMonitorPageProps {
   params: Promise<{ id: string }>
+  /** focus=secret: from [다시 넣기] (03-D3-2) or [토큰 다시 넣기] (04-8). */
+  searchParams?: Promise<{ focus?: string }>
 }
 
 /**
@@ -26,8 +28,10 @@ interface EditMonitorPageProps {
  */
 export default async function EditMonitorPage({
   params,
+  searchParams,
 }: EditMonitorPageProps) {
   const id = Number((await params).id)
+  const focus = (await searchParams)?.focus
   const detail = await getMonitor(id)
   const m = detail.data
   if (!m) notFound()
@@ -63,7 +67,7 @@ export default async function EditMonitorPage({
           customerId={m.customerId}
           id={id}
           initial={{
-            errors: {},
+            errors: lostErrors(m),
             message: null,
             peek: null,
             test: null,
@@ -72,6 +76,7 @@ export default async function EditMonitorPage({
           }}
           tagSuggestions={data.tags}
           timezone={data.timezone}
+          toFirstError={focus === 'secret'}
         />
       </VStack>
     </>

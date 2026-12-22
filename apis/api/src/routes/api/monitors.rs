@@ -26,10 +26,11 @@ use crate::models::status_page_monitor;
 use crate::models::{
     check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
 };
+use crate::services::headers::{self, LostHeaders};
+use crate::services::incidents;
 use crate::services::stats::{self, Day, Span};
 use crate::services::summaries::{self, DayCount};
 use crate::services::{self, RecentCheck};
-use crate::services::{headers, incidents};
 use crate::utils::AppState;
 
 const RENOTIFY_CHOICES: [i32; 5] = [10, 30, 60, 360, 1440];
@@ -420,6 +421,8 @@ pub struct MonitorListItem {
     /// DNS monitors: the record type shown as "name · A 레코드".
     pub dns_record_type: Option<DnsRecordType>,
     pub status: MonitorStatus,
+    /// 확인 멈춤, whatever `status` last was: its token cannot be read (secret.key).
+    pub checks_stopped: bool,
     pub last_checked_at: Option<DateTime<Utc>>,
     /// Batch jobs: when the job last called its push URL; null before the first signal.
     pub last_signal_at: Option<DateTime<Utc>>,
@@ -443,8 +446,8 @@ pub async fn list(
     }
     let mut rows = query.all(&state.db).await?;
     rows.sort_by(|a, b| {
-        services::status_rank(&a.status)
-            .cmp(&services::status_rank(&b.status))
+        services::rank(a)
+            .cmp(&services::rank(b))
             .then_with(|| a.name.cmp(&b.name))
     });
     let ids: Vec<i32> = rows.iter().map(|m| m.id).collect();
@@ -457,6 +460,7 @@ pub async fn list(
             None
         };
         out.push(MonitorListItem {
+            checks_stopped: headers::stops_checks(&m),
             last_signal_at,
             port: m.port,
             dns_record_type: m.dns_record_type,
@@ -486,6 +490,8 @@ pub struct StatusCounts {
     pub pending: i64,
     pub maintenance: i64,
     pub paused: i64,
+    /// 확인 멈춤; not counted in the others.
+    pub stopped: i64,
 }
 
 #[vespera::route(get, path = "/counts", tags = ["monitors"])]
@@ -500,6 +506,10 @@ pub async fn counts(
     let mut c = StatusCounts::default();
     for m in query.all(&state.db).await? {
         c.total += 1;
+        if headers::stops_checks(&m) {
+            c.stopped += 1;
+            continue;
+        }
         match m.status {
             MonitorStatus::Up => c.up += 1,
             MonitorStatus::Down => c.down += 1,
@@ -563,6 +573,10 @@ pub struct MonitorDetail {
     pub request_headers: BTreeMap<String, String>,
     /// 아이디 of the 기본 인증 in them.
     pub auth_user: Option<String>,
+    /// Those of them that cannot be read any more (secret.key): empty, to be typed again.
+    pub lost: Option<LostHeaders>,
+    /// 확인 멈춤, whatever `status` last was.
+    pub checks_stopped: bool,
     pub request_body: Option<String>,
     pub ignore_tls_errors: bool,
     pub cert_expiry_alert_days: Vec<i32>,
@@ -667,6 +681,8 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
     let (request_headers, auth_user) = headers::shown(m.request_headers.as_ref());
     Ok(MonitorDetail {
         heartbeat_path: m.heartbeat_token.as_ref().map(|t| format!("/api/push/{t}")),
+        lost: headers::lost(m.request_headers.as_ref()),
+        checks_stopped: headers::stops_checks(&m),
         request_headers,
         auth_user,
         cert_expiry_alert_days: m

@@ -19,6 +19,8 @@ export interface Channel {
   kind: ChannelKind
   /** Masked webhook (its first 4 secret characters) or the recipients. */
   destination: string
+  /** 보낼 수 없음 (07-9): its webhook, or the mail server's password, cannot be read. */
+  secretLost: boolean
   isDefault: boolean
   monitorCount: number
   lastSentAt?: string | null
@@ -31,12 +33,17 @@ export interface SmtpSummary {
   port: number
 }
 
-/** "성공 · 14:03", "실패 · 11/04 · 채널을 찾을 수 없음", or none yet (SCR-07 최근 발송). */
+/**
+ * "성공 · 14:03", "실패 · 11/04 · 채널을 찾을 수 없음", or none yet (SCR-07 최근 발송). One that
+ * cannot send at all says so instead (07-9 56:54785).
+ */
 export function lastSent(
   c: Channel,
   timeZone: string,
   now: Date,
 ): string | null {
+  if (c.secretLost)
+    return `보낼 수 없음 · ${c.kind === 'email' ? '메일 비밀번호를' : '웹훅 주소를'} 읽지 못함`
   if (!c.lastSentAt) return null
   const at = zonedParts(timeZone, new Date(c.lastSentAt))
   const today = zonedParts(timeZone, now)
@@ -51,13 +58,20 @@ export function lastSent(
     : `실패 · ${when} · ${c.lastReason ?? '보내지 못함'}`
 }
 
-/** Everything SCR-07 알림 채널 needs. */
-export async function loadChannels(asked?: string) {
+/** Whether the last send of the row is good news: 최근 발송 is red when not. */
+export const sendsWell = (c: Channel) => !c.secretLost && Boolean(c.lastSuccess)
+
+/**
+ * Everything SCR-07 알림 채널 needs. `edit`: the channel whose window opens at once, also another
+ * customer's (03-D3-2).
+ */
+export async function loadChannels(asked?: string, edit?: string) {
   const [api, scope] = await Promise.all([serverApi(), loadScope()])
-  const [me, settings, channels] = await Promise.all([
+  const [me, settings, channels, every] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/settings'),
     api.get('/api/channels', { query: ofCustomer(scope.current) }),
+    edit ? api.get('/api/channels', { query: {} }) : null,
   ])
   const smtp = settings.data?.smtp
   const timezone =
@@ -68,6 +82,9 @@ export async function loadChannels(asked?: string) {
   return {
     /** null: the list could not be loaded. */
     channels: (channels.data ?? null) as Channel[] | null,
+    editing: ((every?.data ?? []) as Channel[]).find(
+      (c) => String(c.id) === edit,
+    ),
     ...newFor(scope, asked),
     now,
     /** The 미리보기 message time: now, where the install is (07-3). */

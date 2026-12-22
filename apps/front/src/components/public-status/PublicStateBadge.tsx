@@ -1,7 +1,7 @@
 import { Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
-import { PAGE_STATE, type PageState } from '@/lib/status-pages'
+import { PAGE_STATE, type PageState } from '@/lib/page-state'
 
 /** A service's state on the public page (4:2825): 정상 · 장애 · 점검 중, colour + icon + words. */
 export function PublicStateBadge({ state }: { state: PageState }) {
@@ -13,6 +13,7 @@ export function PublicStateBadge({ state }: { state: PageState }) {
         {
           down: '$statusDownBg',
           maintenance: '$statusMaintenanceBg',
+          paused: '$statusPausedBg',
           up: '$statusUpBg',
         }[t]
       }
@@ -28,6 +29,7 @@ export function PublicStateBadge({ state }: { state: PageState }) {
           {
             down: '$statusDownFg',
             maintenance: '$statusMaintenanceFg',
+            paused: '$statusPausedFg',
             up: '$statusUpFg',
           }[t]
         }
@@ -36,6 +38,7 @@ export function PublicStateBadge({ state }: { state: PageState }) {
             {
               down: 'x-circle-fill',
               maintenance: 'wrench-fill',
+              paused: 'pause-circle-fill',
               up: 'check-circle-fill',
             } as const
           )[t]
@@ -47,6 +50,7 @@ export function PublicStateBadge({ state }: { state: PageState }) {
           {
             down: '$statusDownFg',
             maintenance: '$statusMaintenanceFg',
+            paused: '$statusPausedFg',
             up: '$statusUpFg',
           }[t]
         }

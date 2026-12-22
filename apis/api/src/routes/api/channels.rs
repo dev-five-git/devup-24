@@ -24,6 +24,7 @@ use crate::notify::failure::describe;
 use crate::notify::{Alert, AlertKind};
 use crate::routes::api::monitors::Deleted;
 use crate::services::secrets::{self, Secret};
+use crate::services::settings;
 use crate::utils::AppState;
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -56,6 +57,8 @@ pub struct ChannelItem {
     pub kind: NotificationKind,
     /// Masked webhook (its first 4 secret characters) or recipient list.
     pub destination: String,
+    /// 보낼 수 없음: its webhook, or for 메일 the mail server's password, cannot be read any more.
+    pub secret_lost: bool,
     pub is_default: bool,
     pub monitor_count: i64,
     pub last_sent_at: Option<DateTime<Utc>>,
@@ -110,6 +113,14 @@ fn destination(c: &notification_channel::Model) -> String {
     }
 }
 
+/// The stored webhook is of another key (secret.key).
+pub fn webhook_lost(c: &notification_channel::Model) -> bool {
+    c.config
+        .get("webhookUrl")
+        .and_then(Value::as_str)
+        .is_some_and(|url| secrets::open(Secret::Webhook, url).is_err())
+}
+
 fn valid_email(s: &str) -> bool {
     let s = s.trim();
     match s.split_once('@') {
@@ -157,6 +168,8 @@ fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value,
                 None => previous
                     .and_then(|p| p.get("webhookUrl"))
                     .and_then(Value::as_str)
+                    // One that cannot be read any more is no address to keep.
+                    .filter(|sealed| secrets::open(Secret::Webhook, sealed).is_ok())
                     .map(str::to_string)
                     .ok_or_else(|| ApiError::invalid("웹훅 주소를 입력해 주세요"))?,
             };
@@ -179,7 +192,14 @@ async fn to_item(
         .order_by_desc(notification_log::Column::SentAt)
         .one(&state.db)
         .await?;
+    let secret_lost = match c.kind {
+        NotificationKind::Email => settings::smtp(&state.db)
+            .await?
+            .is_some_and(|s| s.password_lost),
+        _ => webhook_lost(&c),
+    };
     Ok(ChannelItem {
+        secret_lost,
         destination: destination(&c),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
         last_reason: last

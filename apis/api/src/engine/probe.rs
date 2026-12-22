@@ -12,6 +12,7 @@ use std::net::{IpAddr, Ipv6Addr};
 use chrono::{DateTime, Duration, Utc};
 
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
+use crate::services::headers;
 
 pub const SHARE_PERCENT: usize = 80;
 pub const MIN_TARGETS: usize = 3;
@@ -73,6 +74,7 @@ pub fn is_external(m: &monitor::Model) -> bool {
     m.kind != MonitorKind::Heartbeat
         && m.status != MonitorStatus::Paused
         && m.status != MonitorStatus::Maintenance
+        && !headers::stops_checks(m)
         && !m.target.as_deref().is_none_or(is_private_target)
 }
 

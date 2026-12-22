@@ -128,6 +128,26 @@ describe('/settings 설정', () => {
     )
   })
 
+  it('asks for a password it cannot read any more, until one is typed (13-9)', async () => {
+    serve({
+      retentionDays: 90,
+      smtp: { ...SMTP, hasPassword: false, passwordLost: true },
+    })
+    const { container } = render(
+      await SettingsPage({
+        searchParams: Promise.resolve({ focus: 'password' }),
+      }),
+    )
+    const said = '저장한 비밀번호를 읽지 못했습니다. 다시 넣어 주세요.'
+    const box = container.querySelector('[name=password]') as HTMLInputElement
+    expect(container.textContent).toContain(said)
+    expect(document.activeElement).toBe(box)
+    await act(async () => {
+      fireEvent.input(box, { target: { value: 'new' } })
+    })
+    expect(container.textContent).not.toContain(said)
+  })
+
   it('starts empty when nothing is saved yet', async () => {
     serve(undefined, undefined)
     render(await SettingsPage())

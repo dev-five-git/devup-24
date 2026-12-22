@@ -1,4 +1,5 @@
 import type { MonitorKind } from './labels'
+import type { LostHeaders } from './lost'
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'head'
 export type DnsRecordType = 'a' | 'aaaa' | 'cname' | 'mx' | 'ns' | 'txt'
@@ -106,6 +107,12 @@ export interface MonitorValues {
   acceptedStatusCodes: string
   maxRedirects: string
   requestHeaders: string
+  /**
+   * Names of 요청 머리글 whose value has to be typed, one a line: 복제 leaves a secret one behind
+   * (headersWhy 'copied'), or the server cannot read it any more (secret.key).
+   */
+  headersBlank: string
+  headersWhy: string
   /** 인증: none, bearer (토큰) or basic (아이디·비밀번호) → an Authorization header. */
   authKind: string
   authToken: string
@@ -173,6 +180,8 @@ export function blankValues(
     recoveryThreshold: job ? '1' : '2',
     renotifyMinutes: '',
     requestBody: '',
+    headersBlank: '',
+    headersWhy: '',
     requestHeaders: '',
     tags: [],
     target: '',
@@ -217,6 +226,8 @@ export function readValues(data: FormData): MonitorValues {
     recoveryThreshold: text(data, 'recoveryThreshold'),
     renotifyMinutes: text(data, 'renotifyMinutes'),
     requestBody: String(data.get('requestBody') ?? ''),
+    headersBlank: text(data, 'headersBlank'),
+    headersWhy: text(data, 'headersWhy'),
     requestHeaders: String(data.get('requestHeaders') ?? ''),
     tags: data
       .getAll('tags')
@@ -241,6 +252,21 @@ export function parseHeaders(lines: string): Record<string, string> | null {
     out[line.slice(0, at).trim()] = line.slice(at + 1).trim()
   }
   return out
+}
+
+/** What the server sends in place of a saved secret; sent back, the saved one stays. */
+export const DOTS = '••••••••'
+
+/** The first of headersBlank still without its value; 인증 makes Authorization itself. */
+function blankHeader(v: MonitorValues): string | undefined {
+  const headers = parseHeaders(v.requestHeaders) ?? {}
+  return v.headersBlank
+    .split('\n')
+    .find(
+      (name) =>
+        headers[name] === '' &&
+        (name !== 'Authorization' || v.authKind === 'none'),
+    )
 }
 
 export const AUTH_KINDS: Choice[] = [
@@ -306,6 +332,9 @@ export function validate(v: MonitorValues): FieldErrors {
     e.timeoutSeconds = `확인 주기(${secondsLabel(interval)})보다 짧아야 합니다`
   if (v.kind === 'http' && parseHeaders(v.requestHeaders) === null)
     e.requestHeaders = "한 줄에 하나씩 '이름: 값'으로 넣어 주세요"
+  const blank = blankHeader(v)
+  if (URL_KINDS.includes(v.kind) && blank)
+    e.requestHeaders = `${blank} 값을 넣어 주세요`
   if (URL_KINDS.includes(v.kind) && v.authKind !== v.authSaved) {
     if (v.authKind === 'bearer' && !v.authToken)
       e.authToken = '토큰을 넣어 주세요'
@@ -393,6 +422,8 @@ export interface SavedMonitor {
   requestHeaders: Record<string, string>
   /** 아이디 of the 기본 인증 in them. */
   authUser?: string | null
+  /** Those of them the server cannot read any more; their values come empty. */
+  lost?: LostHeaders | null
   requestBody?: string | null
   ignoreTlsErrors: boolean
   certExpiryAlertDays: number[]
@@ -419,7 +450,11 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
   const auth = headers.Authorization ?? ''
   let authKind = 'none'
   let authUser = ''
-  if (auth.startsWith('Bearer ')) {
+  if (m.lost?.auth) {
+    // Which box to fill is known, its value is not (05-7-2 56:54742).
+    authKind = m.lost.auth === 'unknown' ? 'none' : m.lost.auth
+    delete headers.Authorization
+  } else if (auth.startsWith('Bearer ')) {
     authKind = 'bearer'
     delete headers.Authorization
   } else if (auth.startsWith('Basic ') && m.authUser != null) {
@@ -433,7 +468,7 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
     acceptedStatusCodes: text(m.acceptedStatusCodes, blank.acceptedStatusCodes),
     authKind,
     authPassword: '',
-    authSaved: authKind === 'none' ? '' : authKind,
+    authSaved: authKind === 'none' || m.lost?.auth ? '' : authKind,
     authToken: '',
     authUser,
     certAlertDays: m.certExpiryAlertDays.map(String),
@@ -460,6 +495,8 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
     recoveryThreshold: String(m.recoveryThreshold),
     renotifyMinutes: m.renotifyMinutes == null ? '' : String(m.renotifyMinutes),
     requestBody: text(m.requestBody),
+    headersBlank: (m.lost?.headers ?? []).join('\n'),
+    headersWhy: '',
     requestHeaders: Object.entries(headers)
       .map(([k, v]) => `${k}: ${v}`)
       .join('\n'),
@@ -469,19 +506,47 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
   }
 }
 
+/** The boxes of 수정 whose saved value cannot be read any more (05-7-2 56:54742). */
+export function lostErrors(m: SavedMonitor): FieldErrors {
+  const e: FieldErrors = {}
+  if (m.lost?.auth === 'bearer')
+    e.authToken = '저장한 토큰을 읽지 못했습니다. 다시 넣어 주세요.'
+  if (m.lost?.auth === 'basic')
+    e.authPassword = '저장한 비밀번호를 읽지 못했습니다. 다시 넣어 주세요.'
+  if (m.lost?.auth === 'unknown')
+    e.authKind =
+      '저장한 인증 값을 읽지 못했습니다. 방식을 고르고 다시 넣어 주세요.'
+  if (m.lost?.headers.length)
+    e.requestHeaders = `${m.lost.headers.join(', ')} 값을 읽지 못했습니다. 다시 넣어 주세요.`
+  return e
+}
+
 const COPY_MARK = ' (복사본)'
 
 /**
  * 복제 (FR-018, 49:48414): the saved monitor as a new one, named '… (복사본)' within 100 characters.
- * Its token or password does not come along and has to be typed again.
+ * Its token, password or other secret header does not come along and has to be typed again; of a
+ * header the name stays.
  */
 export function copyValues(m: SavedMonitor): MonitorValues {
   const values = valuesOf(m)
+  const secret = values.requestHeaders
+    .split('\n')
+    .filter((line) => line.endsWith(DOTS) || line.endsWith(': '))
+    .map((line) => line.slice(0, line.indexOf(':')))
   const room = 100 - [...COPY_MARK].length
   return {
     ...values,
-    authCopied: values.authSaved,
+    authCopied: values.authKind === 'none' ? '' : values.authKind,
     authSaved: '',
+    headersBlank: secret.join('\n'),
+    headersWhy: secret.length ? 'copied' : '',
+    requestHeaders: values.requestHeaders
+      .split('\n')
+      .map((line) =>
+        line.endsWith(DOTS) ? line.slice(0, line.indexOf(':') + 2) : line,
+      )
+      .join('\n'),
     name: [...m.name].slice(0, room).join('') + COPY_MARK,
   }
 }

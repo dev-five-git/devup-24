@@ -20,7 +20,7 @@ use serde::Serialize;
 use vespera::Schema;
 
 use crate::engine::check::{HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
-use crate::models::monitor::MonitorStatus;
+use crate::models::monitor::{self, MonitorStatus};
 use crate::models::{check_result, monitor_tag, tag};
 use sea_orm::ActiveEnum;
 
@@ -164,8 +164,18 @@ pub async fn tags_by_monitor<C: ConnectionTrait>(
     Ok(out)
 }
 
-/// Dashboard order: problems first (SCR-03 화면 설명 5), then name.
-pub fn status_rank(s: &MonitorStatus) -> u8 {
+/// Dashboard order: problems first (SCR-03 화면 설명 5), 확인 멈춤 after 장애, then name.
+pub fn rank(m: &monitor::Model) -> u8 {
+    if headers::stops_checks(m) {
+        return 1;
+    }
+    match status_rank(&m.status) {
+        0 => 0,
+        n => n + 1,
+    }
+}
+
+fn status_rank(s: &MonitorStatus) -> u8 {
     match s {
         MonitorStatus::Down => 0,
         MonitorStatus::Pending => 1,
@@ -186,6 +196,28 @@ mod tests {
         assert_eq!(uptime_percent(&[(true, 1439), (false, 1)]), Some(99.93));
         assert_eq!(uptime_percent(&[(false, 3)]), Some(0.0));
         assert_eq!(uptime_percent(&[(true, 2), (false, 1)]), Some(66.66));
+    }
+
+    #[tokio::test]
+    async fn stopped_checks_come_after_the_outages() {
+        let m = summaries::testing::monitor(&summaries::testing::db().await).await;
+        let ranked = |status, lost: bool| {
+            rank(&monitor::Model {
+                status,
+                request_headers: lost.then(|| serde_json::json!({ "Cookie": "enc:v1:AAAA" })),
+                ..m.clone()
+            })
+        };
+        let order = [
+            ranked(MonitorStatus::Down, false),
+            ranked(MonitorStatus::Down, true),
+            ranked(MonitorStatus::Pending, false),
+            ranked(MonitorStatus::Maintenance, false),
+            ranked(MonitorStatus::Up, false),
+            ranked(MonitorStatus::Paused, true),
+        ];
+        assert!(order.is_sorted_by(|a, b| a < b), "{order:?}");
+        assert_eq!(ranked(MonitorStatus::Up, true), order[1]);
     }
 
     #[test]
