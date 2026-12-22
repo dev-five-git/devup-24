@@ -19,11 +19,11 @@ import { useKeyActions } from './actions'
 
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '이름' },
+  { label: '상태', w: '122px' },
+  { label: '만료일', w: '122px' },
   { label: '앞 8자리', w: '122px' },
   { label: '역할', w: '102px' },
-  { label: '만료일', w: '122px' },
   { label: '마지막 사용', w: '122px' },
-  { label: '상태', w: '122px' },
 ]
 
 /** A cell of plain words. */
@@ -40,7 +40,8 @@ function words(children: ReactNode) {
 }
 
 /**
- * API 키 목록 (SCR-12 31:39150, 12-M 79:30062, 12-5 31:40247). What can be done follows the state:
+ * API 키 목록 (SCR-12 31:39150, 12-M 79:30062, 12-5 31:40247), 상태 right after the name so that it is
+ * seen where the table scrolls (검수 12/23 00:24). What can be done follows the state:
  * [끄기]; [켜기] [삭제]; expired only [삭제]. One ⋯ under 1280, a card each under 768.
  */
 export function KeyTable({
@@ -179,6 +180,12 @@ export function KeyTable({
                     <Owner name={ownerOf(k)} />
                   </Box>
                   <Box as="td" p="0" pl="12px">
+                    {badge(k)}
+                  </Box>
+                  <Box as="td" p="0" pl="12px">
+                    {words(k.expiresOn ?? '만료 없음')}
+                  </Box>
+                  <Box as="td" p="0" pl="12px">
                     <Text
                       as="code"
                       color="$textDefault"
@@ -192,13 +199,7 @@ export function KeyTable({
                     {words(ROLE[k.role])}
                   </Box>
                   <Box as="td" p="0" pl="12px">
-                    {words(k.expiresOn ?? '만료 없음')}
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
                     {words(lastUsed(k, timezone, now))}
-                  </Box>
-                  <Box as="td" p="0" pl="12px">
-                    {badge(k)}
                   </Box>
                   <Box
                     as="td"

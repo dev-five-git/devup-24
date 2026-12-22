@@ -72,6 +72,27 @@ pub struct CurrentAdmin {
     pub session_id: i32,
 }
 
+impl CurrentAdmin {
+    /// A program with an API 키 (v1.rs): its name, and no account.
+    pub fn key(name: String) -> Self {
+        Self {
+            id: 0,
+            username: name,
+            session_id: 0,
+        }
+    }
+
+    /// What an event says of who changed it.
+    pub fn changed(&self) -> String {
+        let by = if self.id == 0 {
+            "API 키로 바꿈"
+        } else {
+            "바꾼 사람"
+        };
+        format!("{by}: {}", self.username)
+    }
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }

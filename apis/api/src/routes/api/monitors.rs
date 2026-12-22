@@ -837,14 +837,14 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
     Ok(Json(Deleted { id }))
 }
 
-/// Pauses or resumes one monitor; the event records who did it ("바꾼 사람: admin"). A pause
+/// Pauses or resumes one monitor; the event says who did it (`by`: "바꾼 사람: admin"). A pause
 /// closes the outage going on (감시 중지로 종료). Returns how many it closed, or None when the
 /// monitor already was as asked.
 async fn set_paused(
     state: &AppState,
     id: i32,
     paused: bool,
-    by: &str,
+    by: String,
 ) -> Result<Option<i32>, ApiError> {
     let now = Utc::now().fixed_offset();
     let txn = state.db.begin().await?;
@@ -898,7 +898,7 @@ async fn set_paused(
         } else {
             MonitorEventKind::Resumed
         }),
-        message: Set(Some(format!("바꾼 사람: {by}"))),
+        message: Set(Some(by)),
         occurred_at: Set(now),
         ..Default::default()
     }
@@ -922,7 +922,7 @@ pub async fn pause(
     Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
 ) -> ApiResult<PauseResult> {
-    let closed = set_paused(&state, id, true, &admin.username).await?;
+    let closed = set_paused(&state, id, true, admin.changed()).await?;
     Ok(Json(PauseResult {
         closed_incidents: closed.unwrap_or(0),
     }))
@@ -934,7 +934,7 @@ pub async fn resume(
     Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
 ) -> ApiResult<MonitorDetail> {
-    set_paused(&state, id, false, &admin.username).await?;
+    set_paused(&state, id, false, admin.changed()).await?;
     Ok(Json(detail(&state, id).await?))
 }
 
@@ -978,7 +978,7 @@ pub async fn bulk(
         closed_incidents: 0,
     };
     for id in req.ids {
-        match set_paused(&state, id, pause, &admin.username).await {
+        match set_paused(&state, id, pause, admin.changed()).await {
             Ok(Some(closed)) => {
                 out.changed += 1;
                 out.closed_incidents += closed;
@@ -1539,7 +1539,9 @@ mod tests {
         let state = crate::services::summaries::testing::state().await;
         let m = down(&state).await;
         assert_eq!(
-            set_paused(&state, m.id, true, "admin").await.unwrap(),
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
             Some(1)
         );
         let i = incident::Entity::find()
@@ -1551,10 +1553,17 @@ mod tests {
         let lasted = i.resolved_at.unwrap() - i.started_at;
         assert_eq!(lasted.num_minutes(), 60);
         // Pressed again (another tab): nothing changes, nothing is written down twice.
-        assert_eq!(set_paused(&state, m.id, true, "admin").await.unwrap(), None);
+        assert_eq!(
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
+            None
+        );
         // On again: 확인 중, counted from the first; the closed outage stays closed.
         assert_eq!(
-            set_paused(&state, m.id, false, "admin").await.unwrap(),
+            set_paused(&state, m.id, false, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
             Some(0)
         );
         let on = monitor::Entity::find_by_id(m.id)
@@ -1580,7 +1589,11 @@ mod tests {
             .collect();
         // No 회복: nobody knows whether it did.
         assert_eq!(kinds, [MonitorEventKind::Paused, MonitorEventKind::Resumed]);
-        assert!(set_paused(&state, 999, true, "admin").await.is_err());
+        assert!(
+            set_paused(&state, 999, true, "바꾼 사람: admin".to_string())
+                .await
+                .is_err()
+        );
     }
 
     /// Paused before or during a 점검, and resumed while that goes on.
@@ -1609,15 +1622,21 @@ mod tests {
         .insert(&state.db)
         .await
         .unwrap();
-        set_paused(&state, m.id, true, "admin").await.unwrap();
+        set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+            .await
+            .unwrap();
         maintenance::step(&state.db, now).await.unwrap();
         for (until, expected) in [
             (now, MonitorStatus::Maintenance),
             (now + Duration::hours(1), MonitorStatus::Pending),
         ] {
             maintenance::step(&state.db, until).await.unwrap();
-            set_paused(&state, m.id, true, "admin").await.unwrap();
-            set_paused(&state, m.id, false, "admin").await.unwrap();
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap();
+            set_paused(&state, m.id, false, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap();
             let on = monitor::Entity::find_by_id(m.id)
                 .one(&state.db)
                 .await

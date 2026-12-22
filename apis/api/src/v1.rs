@@ -582,12 +582,7 @@ async fn answer(
         header::CONTENT_TYPE,
         HeaderValue::from_static("application/json"),
     );
-    // What the routes write down as who did it: '바꾼 사람: API 키 배포 자동화'.
-    parts.extensions.insert(CurrentAdmin {
-        id: 0,
-        username: format!("API 키 {}", key.name),
-        session_id: 0,
-    });
+    parts.extensions.insert(CurrentAdmin::key(key.name.clone()));
     parts.extensions.insert(ByKey);
     let response = next.run(Request::from_parts(parts, Body::from(body))).await;
 
@@ -1098,7 +1093,7 @@ mod tests {
         assert!(
             events
                 .iter()
-                .any(|e| e.message.as_deref() == Some("바꾼 사람: API 키 배포 자동화"))
+                .any(|e| e.message.as_deref() == Some("API 키로 바꿈: 배포 자동화"))
         );
     }
 
