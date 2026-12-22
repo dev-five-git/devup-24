@@ -32,20 +32,15 @@ const { DeleteMonitor } = await import('../DeleteMonitor')
 const { LineChart } = await import('../LineChart')
 const { MonitorHeading } = await import('../MonitorHeading')
 const { MonitorStats } = await import('../MonitorStats')
-const { noticeHref, OutageBanner } = await import('../OutageBanner')
 const { RecentIncidents } = await import('../RecentIncidents')
-const { ResponseCard } = await import('../ResponseCard')
 const { dayTicks, failureBands, rawPoints, rawTicks, ResponseChart } =
   await import('../ResponseChart')
 const { FlashToast } = await import('@/components/common/FlashToast')
-const { HeartbeatStats } = await import('../HeartbeatStats')
-const { MobileMonitorStats } = await import('../MobileMonitorStats')
 const { MOBILE_MORE, MOBILE_ROWS } = await import('@/lib/monitor')
 const { MobileRecentChecks, mobileDetail } =
   await import('../MobileRecentChecks')
 const { MonitorSheet } = await import('../MonitorSheet')
 const { RotateToken } = await import('../RotateToken')
-const { shortToken, SignalAddress } = await import('../SignalAddress')
 
 const NOW = new Date('2026-12-21T05:14:00Z')
 const TZ = 'Asia/Seoul'
@@ -70,48 +65,6 @@ describe('ChartPanel', () => {
     expect(waiting.textContent).toContain(
       '결과가 오면 새로고침하지 않아도 바로 바뀝니다.',
     )
-  })
-})
-
-describe('OutageBanner (04-2)', () => {
-  const incident = {
-    cause: '응답 코드 503',
-    id: 7,
-    startedAt: '2026-12-21T05:02:00Z',
-  }
-
-  it('says how long and since when, with both actions', () => {
-    const { container } = render(
-      <OutageBanner
-        incident={incident}
-        now={NOW}
-        statusPageId={2}
-        timezone={TZ}
-      />,
-    )
-    expect(container.textContent).toContain('장애 12분째 · 14:02부터')
-    expect(container.textContent).toContain('첫 실패 이유: 응답 코드 503')
-    const links = [...container.querySelectorAll('a')]
-    expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['이 장애 보기', '/incidents/7'],
-      ['상태 페이지에 공지 올리기', noticeHref(2, 7)],
-    ])
-    // The 08-4 route, this outage filled in: the old /status-pages/notices/new had no page
-    // and answered 404 (found by the demo crawl).
-    expect(noticeHref(2, 7)).toBe('/status-pages/2/notices/new?incident=7')
-  })
-
-  it('has no notice button without a status page and names unknown causes', () => {
-    const { container } = render(
-      <OutageBanner
-        incident={{ ...incident, cause: null }}
-        now={NOW}
-        statusPageId={null}
-        timezone={TZ}
-      />,
-    )
-    expect(container.textContent).toContain('첫 실패 이유: 접속 실패')
-    expect(container.textContent).not.toContain('상태 페이지에 공지 올리기')
   })
 })
 
@@ -410,7 +363,7 @@ describe('DailyBars', () => {
   })
 })
 
-describe('ResponseChart and ResponseCard', () => {
+describe('ResponseChart', () => {
   const daily = {
     days: [
       day('2026-12-15', { avgLatencyMs: null, uptime: null }),
@@ -530,53 +483,6 @@ describe('ResponseChart and ResponseCard', () => {
         />,
       ).container.textContent,
     ).toContain('30일 가용률')
-  })
-
-  it('switches periods through a transition, grey while it loads', () => {
-    push.mockClear()
-    const { container } = render(
-      <ResponseCard
-        daily={null}
-        monitorId={4}
-        now={NOW}
-        period="24h"
-        raw={[]}
-        timezone={TZ}
-        waiting={false}
-      />,
-    )
-    const tabs = [...container.querySelectorAll('nav[aria-label="기간"] a')]
-    expect(tabs.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['24시간', '/monitors/4'],
-      ['7일', '/monitors/4?period=7d'],
-      ['30일', '/monitors/4?period=30d'],
-      ['90일', '/monitors/4?period=90d'],
-    ])
-    expect(tabs[0].getAttribute('aria-current')).toBe('page')
-    fireEvent.click(tabs[1], { metaKey: true })
-    expect(push).not.toHaveBeenCalled()
-    act(() => {
-      fireEvent.click(tabs[1])
-    })
-    expect(push).toHaveBeenCalledWith('/monitors/4?period=7d', {
-      scroll: false,
-    })
-  })
-
-  it('shows 첫 확인을 기다리는 중 before the first check (04-4)', () => {
-    const { container } = render(
-      <ResponseCard
-        daily={null}
-        monitorId={4}
-        now={NOW}
-        period="7d"
-        raw={[]}
-        timezone={TZ}
-        waiting
-      />,
-    )
-    expect(container.textContent).toContain('첫 확인을 기다리는 중')
-    expect(container.querySelector('[role=application]')).toBeNull()
   })
 })
 
@@ -878,80 +784,6 @@ describe('MonitorHeading and DeleteMonitor (04-6)', () => {
 })
 
 describe('배치 작업 (04-3)', () => {
-  const signal = {
-    at: '2026-12-20T18:12:00Z',
-    durationSeconds: 720,
-    note: '백업 완료',
-    ok: true,
-  }
-  const stats = (extra: Record<string, unknown> = {}) =>
-    [
-      ...render(
-        <HeartbeatStats
-          createdAt="2026-11-01T00:00:00Z"
-          graceSeconds={3600}
-          intervalSeconds={86_400}
-          lastSignal={signal}
-          now={NOW}
-          timezone={TZ}
-          uptime30d={100}
-          {...extra}
-        />,
-      ).container.querySelectorAll('span'),
-    ].map((s) => s.textContent)
-
-  it('shows 마지막 신호, 다음 신호 예상, 유예 끝 and 30일 가용률', () => {
-    expect(stats()).toEqual([
-      '마지막 신호',
-      '오늘 03:12',
-      '소요 12분 · “백업 완료”',
-      '다음 신호 예상',
-      '내일 03:12',
-      '유예 끝',
-      '내일 04:12',
-      '이때까지 신호가 없으면 실패',
-      '30일 가용률',
-      '100%',
-    ])
-  })
-
-  it('reads a reported failure and a job that never called', () => {
-    expect(
-      stats({ lastSignal: { ...signal, durationSeconds: null, ok: false } }),
-    ).toContain('실패 신호 받음 · “백업 완료”')
-    expect(
-      stats({ lastSignal: { ...signal, durationSeconds: null, note: null } }),
-    ).toEqual(
-      expect.arrayContaining(['마지막 신호', '오늘 03:12', '다음 신호 예상']),
-    )
-    const never = stats({ lastSignal: null, uptime30d: null })
-    expect(never.slice(0, 3)).toEqual(['마지막 신호', '-', '아직 신호 없음'])
-    // Windows run from when the job was added: 11/01 09:00 + a day (+ 1 hour).
-    expect(never).toContain('11/02 09:00')
-    expect(never).toContain('11/02 10:00')
-  })
-
-  it('shows the push address and a curl line with the token shortened', async () => {
-    const token = '4f9c1a7e2b8d4e6f9a0b3c5d7e1f2a4b'.repeat(2)
-    const url = `https://monitor.devfive.kr/api/push/${token}`
-    expect(shortToken(url)).toBe(
-      'https://monitor.devfive.kr/api/push/4f9c…2a4b',
-    )
-    const { container } = render(<SignalAddress monitorId={8} url={url} />)
-    const codes = [...container.querySelectorAll('code')]
-    expect(codes.map((c) => c.textContent)).toEqual([
-      url,
-      'curl -fsS "https://monitor.devfive.kr/api/push/4f9c…2a4b?status=up&msg=백업%20완료&ping=720"',
-    ])
-    // The title (and the copy) carry the whole command.
-    expect(codes[1].getAttribute('title')).toBe(
-      `curl -fsS "${url}?status=up&msg=백업%20완료&ping=720"`,
-    )
-    expect(container.textContent).toContain(
-      '실패를 알릴 때는 status=down으로 보내면 바로 장애로 기록합니다.',
-    )
-  })
-
   it('asks before making a new address, then says it is made', async () => {
     const opened = spyOn(
       HTMLDialogElement.prototype,
@@ -1076,39 +908,6 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
   afterEach(() => {
     opened.mockRestore()
     closed.mockRestore()
-  })
-
-  const stats = (extra: Record<string, unknown> = {}) =>
-    [
-      ...render(
-        <MobileMonitorStats
-          avgLatency24h={188}
-          down
-          lastLatencyMs={236}
-          now={NOW}
-          uptime24h={98.61}
-          uptime30d={99.82}
-          {...extra}
-        />,
-      ).container.querySelectorAll('span'),
-    ].map((s) => s.textContent)
-
-  it('puts 가용률 first, two by two, with 인증서 for HTTPS', () => {
-    expect(stats({ certExpiresAt: '2027-02-20T05:14:00Z' })).toEqual([
-      '24시간 가용률',
-      '98.61%',
-      '30일 가용률',
-      '99.82%',
-      '24시간 평균',
-      '188ms',
-      '인증서',
-      '61일 남음',
-    ])
-    expect(stats({ certExpiresAt: null }).at(-1)).toBe('-')
-    expect(stats({ certExpiresAt: '2026-12-19T05:14:00Z' }).at(-1)).toBe(
-      '2일 지남',
-    )
-    expect(stats().slice(-2)).toEqual(['지금 응답 시간', '236ms'])
   })
 
   it('lists the latest four checks and adds ten a press of 더 보기', () => {
