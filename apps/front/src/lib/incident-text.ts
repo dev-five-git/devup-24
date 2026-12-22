@@ -98,10 +98,6 @@ export interface CheckLine {
   valueChange?: string | null
 }
 
-/**
- * 확인 기록 내용 (11:14187): "시간 초과 30초 (확인 중 1/3)", "… → 장애 시작", "회복 확인 1/2",
- * "회복 확인 2/2 → 회복".
- */
 /** 내용 of a check: the values of a DNS answer that changed, after the reason of a failure. */
 export function checkedText({
   ok,
@@ -112,21 +108,27 @@ export function checkedText({
   return ok ? valueChange : `${text} · ${valueChange}`
 }
 
-export function checkText(c: CheckLine): string {
-  // The values come last: an arrow after them would read as a third (검수 12/23 01:25).
+/**
+ * 확인 기록 내용 (11:14187): "시간 초과 30초 (확인 중 1/3)", "… → 장애 시작", "회복 확인 1/2",
+ * "회복 확인 2/2 → 회복". What a failure did to the outage comes apart, as `after`: only the reason
+ * before it may be cut (명세 31:57640). With a DNS value that changed nothing is, and it is all text.
+ */
+export function checkText(c: CheckLine): { text: string; after?: string } {
+  const after = {
+    confirming: `(확인 중 ${c.step}/${c.of})`,
+    recovered: undefined,
+    recovering: undefined,
+    started: '→ 장애 시작',
+  }[c.phase ?? 'recovered']
+  if (after)
+    // The values come last: an arrow after them would read as a third (검수 12/23 01:25).
+    return c.valueChange
+      ? { text: `${c.text} ${after} · ${c.valueChange}` }
+      : { after, text: c.text }
+  if (!c.phase) return { text: checkedText(c) }
+  const done = c.phase === 'recovered' ? ' → 회복' : ''
   const change = c.valueChange ? ` · ${c.valueChange}` : ''
-  switch (c.phase) {
-    case 'confirming':
-      return `${c.text} (확인 중 ${c.step}/${c.of})${change}`
-    case 'started':
-      return `${c.text} → 장애 시작${change}`
-    case 'recovering':
-      return `회복 확인 ${c.step}/${c.of}${change}`
-    case 'recovered':
-      return `회복 확인 ${c.step}/${c.of} → 회복${change}`
-    default:
-      return checkedText(c)
-  }
+  return { text: `회복 확인 ${c.step}/${c.of}${done}${change}` }
 }
 
 export interface DeliveryLine {

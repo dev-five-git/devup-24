@@ -1,5 +1,6 @@
 import { Box, Text } from '@devup-ui/react'
 
+import { CheckNote } from '@/components/checks/CheckNote'
 import { CheckText } from '@/components/checks/CheckText'
 import { ReceivedBelow } from '@/components/checks/ReceivedBelow'
 import { ReceivedRow } from '@/components/checks/ReceivedRow'
@@ -61,8 +62,9 @@ export function IncidentChecks({
               </Text>
             </Box>
           ) : (
-            // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393); a failure has no
-            // 응답 시간 line (검수 03:19: a line with no value only makes the card longer).
+            // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393); a failure without an
+            // answer has no 응답 시간 line (검수 03:19: a line with no value only makes the card
+            // longer).
             <Box key={c.checkedAt} as="li">
               <ListCard
                 badge={<ResultMark ok={c.ok} />}
@@ -75,9 +77,15 @@ export function IncidentChecks({
                     )
                   )
                 }
-                note={checkText(c)}
+                note={
+                  c.valueChange ? (
+                    checkText(c).text
+                  ) : (
+                    <CheckNote {...checkText(c)} />
+                  )
+                }
                 sub={
-                  c.ok
+                  c.ok || c.latencyMs != null
                     ? `응답 시간 ${latencyLabel(c.latencyMs ?? null)}`
                     : undefined
                 }
@@ -136,7 +144,8 @@ export function IncidentChecks({
                 typography="devup24Body14Regular"
                 whiteSpace="pre"
               >
-                {c.ok ? latencyLabel(c.latencyMs ?? null) : '-'}
+                {/* Also of a failure that was an answer (유진 12/23 03:24). */}
+                {latencyLabel(c.latencyMs ?? null)}
               </Text>
             </Box>
           </>
@@ -150,7 +159,7 @@ export function IncidentChecks({
               received={c.received}
               side="24px"
               strong={strong}
-              text={checkText(c)}
+              {...checkText(c)}
             >
               {cells}
             </ReceivedRow>
@@ -181,7 +190,7 @@ export function IncidentChecks({
             <Box as="td" p="0" pl="12px" pr="24px">
               <CheckText
                 strong={strong}
-                text={checkText(c)}
+                {...checkText(c)}
                 valueChanged={Boolean(c.valueChange)}
               />
             </Box>

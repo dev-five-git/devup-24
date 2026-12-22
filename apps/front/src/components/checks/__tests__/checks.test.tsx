@@ -125,3 +125,51 @@ test.each([
     says + '값 바뀜',
   )
 })
+
+// 명세 31:57640: a TXT value may be over 800 letters long.
+const LONG = '값이 다름 · 실제 ' + 'v=spf1 include:_spf.example.com '.repeat(20)
+test.each([
+  ['confirming', '(확인 중 1/3)', null],
+  ['started', '→ 장애 시작', null],
+  ['started', '→ 장애 시작', PAGE],
+])(
+  '%s: %s stands apart from the reason, which is cut',
+  (phase, after, received) => {
+    const line = {
+      checkedAt: '2026-11-06T02:17:20Z',
+      latencyMs: 4,
+      of: 3,
+      ok: false,
+      phase,
+      received,
+      step: 1,
+      text: LONG,
+    }
+    const { container } = render(outage([line] as never))
+    const cell = container.querySelector('tbody td:last-child') as HTMLElement
+    const reason = cell.querySelector('[title]')
+    expect(reason?.textContent).toBe(LONG)
+    expect(reason?.nextElementSibling?.textContent).toBe(' ' + after)
+    const card = container.querySelector('ul > li')
+    expect(card?.textContent).toContain(`${LONG} ${after}`)
+  },
+)
+
+test.each([
+  ['an answer', 4, '4ms', true],
+  ['no answer', null, '-', false],
+])('a failure with %s: 응답 시간', (_, latencyMs, says, onCard) => {
+  const line = {
+    checkedAt: '2026-11-06T02:17:20Z',
+    latencyMs,
+    ok: false,
+    text: '응답 코드 503',
+  }
+  const { container } = render(outage([line] as never))
+  expect(container.querySelector('tbody td:nth-child(3)')?.textContent).toBe(
+    says,
+  )
+  expect(
+    container.querySelector('ul > li')?.textContent?.includes('응답 시간 4ms'),
+  ).toBe(onCard)
+})
