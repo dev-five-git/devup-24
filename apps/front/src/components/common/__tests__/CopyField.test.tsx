@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, mock } from 'bun:test'
 import { render } from 'bun-test-env-dom'
 import { act } from 'react'
 
-import { COPIED_MS, CopyField, copyShortcut } from '../CopyField'
+import { CopyField } from '../CopyField'
+import { COPIED_MS, copyShortcut } from '../useCopy'
 
 function clipboard(writeText: () => Promise<void>) {
   Object.defineProperty(navigator, 'clipboard', {

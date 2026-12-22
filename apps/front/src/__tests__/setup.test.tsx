@@ -3,13 +3,11 @@ import { fireEvent, render } from 'bun-test-env-dom'
 
 const post = mock()
 const get = mock()
-const forwardSessionCookie = mock(async () => true)
 const redirect = mock((url: string) => {
   throw new Error(`redirect:${url}`)
 })
 
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ get, post }) }))
-mock.module('@/lib/session', () => ({ forwardSessionCookie }))
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
   notFound: () => {
@@ -20,6 +18,7 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({ refresh: () => undefined }),
 }))
 
+const { cookieJar, withCookies } = await import('../../test-preload')
 const { setupAction } = await import('@/actions/setup')
 const { initialSetupState } = await import('@/actions/setup-state')
 const { timezoneOptions } = await import('@/lib/timezone-options')
@@ -45,7 +44,6 @@ beforeEach(() => {
   post.mockReset()
   get.mockReset()
   redirect.mockClear()
-  forwardSessionCookie.mockClear()
 })
 
 describe('setupAction', () => {
@@ -120,7 +118,7 @@ describe('setupAction', () => {
   })
 
   it('signs in and goes to the dashboard', async () => {
-    const response = new Response(null)
+    const response = withCookies('devup24_session=t')
     post.mockResolvedValue({ isError: false, response })
     await expect(
       setupAction(initialSetupState, new FormData()),
@@ -128,7 +126,10 @@ describe('setupAction', () => {
     await expect(setupAction(initialSetupState, form(valid))).rejects.toThrow(
       'redirect:/',
     )
-    expect(forwardSessionCookie).toHaveBeenCalledWith(response)
+    expect(cookieJar.set.mock.lastCall?.slice(0, 2)).toEqual([
+      'devup24_session',
+      't',
+    ])
   })
 })
 

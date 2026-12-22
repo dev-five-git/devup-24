@@ -251,6 +251,7 @@ mod tests {
         LoginEventsQuery, LoginRequest, LoginResponse, SecondStep, abandon_login, events,
         finish_login, login, waiting,
     };
+    use crate::routes::api::system::warnings;
     use crate::services::summaries::testing::state;
     use rstest::rstest;
     use sea_orm::PaginatorTrait;
@@ -703,6 +704,9 @@ mod tests {
         let _ = it.second(&cookies, &codes[0], true).await.unwrap();
         let Json(shown) = status(it.state(), it.admin.clone()).await.unwrap();
         assert!(shown.enabled && shown.secret_lost);
+        // The dashboard warns before anyone signs out (SCR-03-D3-3).
+        let Json(warned) = warnings(it.state(), it.admin.clone()).await.unwrap();
+        assert!(warned.secrets.is_some_and(|lost| lost.two_factor));
         let off = |typed: &str| {
             disable(
                 it.state(),
@@ -722,6 +726,8 @@ mod tests {
         let _ = off(&codes[1]).await.unwrap();
         let Json(shown) = status(it.state(), it.admin.clone()).await.unwrap();
         assert!(!shown.enabled && !shown.secret_lost);
+        let Json(warned) = warnings(it.state(), it.admin.clone()).await.unwrap();
+        assert!(warned.secrets.is_none());
     }
 
     #[tokio::test]

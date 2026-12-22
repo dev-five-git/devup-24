@@ -8077,12 +8077,17 @@
             "items": {
               "$ref": "#/components/schemas/LostSecret"
             }
+          },
+          "twoFactor": {
+            "type": "boolean",
+            "description": "The asking admin's 2단계 인증: only a recovery code signs in until it is turned off."
           }
         },
         "required": [
           "monitors",
           "channels",
-          "mail"
+          "mail",
+          "twoFactor"
         ]
       },
       "SendResult": {

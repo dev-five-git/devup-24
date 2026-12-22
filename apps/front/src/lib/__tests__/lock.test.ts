@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { lockMinutesLeft, remainingMinutes } from '../lock'
+import { lockMinutesLeft, msLeft, remainingMinutes } from '../lock'
 
 describe('lock helpers', () => {
   const now = Date.parse('2026-12-21T03:00:00Z')
@@ -9,6 +9,11 @@ describe('lock helpers', () => {
     expect(remainingMinutes('2026-12-21T03:09:01Z', now)).toBe(10)
     expect(remainingMinutes('2026-12-21T03:09:00Z', now)).toBe(9)
     expect(remainingMinutes('2026-12-21T02:59:00Z', now)).toBe(1)
+  })
+
+  it('counts the milliseconds a login still waits', () => {
+    expect(msLeft('2026-12-21T03:00:01Z', now)).toBe(1000)
+    expect(msLeft(new Date(Date.now() - 1).toISOString())).toBeLessThan(0)
   })
 
   it('reports only a lock that is still ahead', () => {

@@ -5,7 +5,7 @@ exports[`CopyField shows the command with a copy button (Default) 1`] = `
   <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 ">
     <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255">
-        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
           devup24 setup-code
         </code>
       </div>
@@ -28,7 +28,7 @@ exports[`CopyField copies, says 복사됨 and returns to 복사 (Copied) 1`] = `
   <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 ">
     <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle--255 border-0-solid_s_1px_s__dl_borderDefault--255">
-        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
           devup24 setup-code
         </code>
       </div>
@@ -54,7 +54,7 @@ exports[`CopyField selects the command and explains Ctrl+C when copying fails (F
   <div class="display-0-flex--0 flex-direction-0-column--0 max-width-0-100_pc_--255 width-0-100_pc_--255 gap-0-8px--255">
     <div class="display-0-flex--0 align-items-0-center--255 gap-0-8px--255 max-width-0-100_pc_--255">
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-8px--255 flex-0-1--255 height-0-40px--255 min-width-0-0--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_primarySubtle--255 border-0-solid_s_1px_s__dl_ring--255">
-        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
+        <code title="devup24 setup-code" class="color-0-_dl_title--255 flex-0-1--255 font-variant-ligatures-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14Medium white-space-0-nowrap--255">
           devup24 setup-code
         </code>
       </div>

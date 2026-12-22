@@ -48,8 +48,8 @@ export function GettingStarted({
         </Text>
         <Text
           color="$sub"
+          textAlign="center"
           typography="devup24Body14Regular"
-          whiteSpace="pre"
           wordBreak="keep-all"
         >
           웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.

@@ -6,6 +6,7 @@ import { AddressCard } from '@/components/pages/settings/AddressCard'
 import { RetentionCard } from '@/components/pages/settings/RetentionCard'
 import { SmtpCard } from '@/components/pages/settings/SmtpCard'
 import { UpdateCard } from '@/components/pages/settings/UpdateCard'
+import { SettingsTabs } from '@/components/settings/SettingsTabs'
 import { loadSettings } from '@/lib/settings'
 
 export const metadata: Metadata = { title: '설정' }
@@ -27,26 +28,28 @@ export default async function SettingsPage({
       <AdminHeader live={false} title="설정" username={data.username} />
       <VStack
         as="main"
-        gap="16px"
-        maxW="944px"
+        gap={['16px', null, '24px']}
         pb={['24px', null, '40px']}
-        pt={['16px', null, '24px']}
+        pt={['8px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <AddressCard
-          jobs={data.jobs}
-          saved={data.externalUrl}
-          timezone={data.timezone}
-        />
-        <SmtpCard focusPassword={focus === 'password'} saved={data.smtp} />
-        <RetentionCard days={data.retentionDays} />
-        {data.update && (
-          <UpdateCard
-            now={data.now}
+        <SettingsTabs current="/settings" />
+        <VStack gap={['16px', null, '24px']} maxW="880px">
+          <AddressCard
+            jobs={data.jobs}
+            saved={data.externalUrl}
             timezone={data.timezone}
-            update={data.update}
           />
-        )}
+          <SmtpCard focusPassword={focus === 'password'} saved={data.smtp} />
+          <RetentionCard days={data.retentionDays} />
+          {data.update && (
+            <UpdateCard
+              now={data.now}
+              timezone={data.timezone}
+              update={data.update}
+            />
+          )}
+        </VStack>
       </VStack>
     </>
   )

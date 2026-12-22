@@ -1,24 +1,19 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 
-import { cookieJar, realSession } from '../../../test-preload'
+import { cookieJar, withCookies } from '../../../test-preload'
+import { forwardCookie } from '../session'
 
 const { set } = cookieJar
 beforeEach(() => set.mockClear())
 
-const { forwardSessionCookie } = realSession
-
-// The DOM test environment's Response drops Set-Cookie, so use a stand-in.
-function response(setCookie: string[]): Response {
-  return { headers: { getSetCookie: () => setCookie } } as unknown as Response
-}
-
-describe('forwardSessionCookie', () => {
-  it('copies the session cookie with its lifetime', async () => {
-    const ok = await forwardSessionCookie(
-      response([
+describe('forwardCookie', () => {
+  it('copies the named cookie with its lifetime', async () => {
+    const ok = await forwardCookie(
+      withCookies(
         'other=1; Path=/',
         'devup24_session=tok=en; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000',
-      ]),
+      ),
+      'devup24_session',
     )
     expect(ok).toBe(true)
     expect(set).toHaveBeenLastCalledWith('devup24_session', 'tok=en', {
@@ -30,11 +25,12 @@ describe('forwardSessionCookie', () => {
     })
   })
 
-  it('keeps the Secure flag and allows a session cookie without Max-Age', async () => {
-    await forwardSessionCookie(
-      response(['devup24_session=abc; Path=/; HttpOnly; Secure']),
+  it('keeps the Secure flag and allows a cookie without Max-Age', async () => {
+    await forwardCookie(
+      withCookies('devup24_2fa=abc; Path=/; HttpOnly; Secure'),
+      'devup24_2fa',
     )
-    expect(set).toHaveBeenLastCalledWith('devup24_session', 'abc', {
+    expect(set).toHaveBeenLastCalledWith('devup24_2fa', 'abc', {
       httpOnly: true,
       maxAge: undefined,
       path: '/',
@@ -44,8 +40,7 @@ describe('forwardSessionCookie', () => {
   })
 
   it('reports a missing cookie', async () => {
-    set.mockClear()
-    expect(await forwardSessionCookie(response([]))).toBe(false)
+    expect(await forwardCookie(withCookies(), 'devup24_session')).toBe(false)
     expect(set).not.toHaveBeenCalled()
   })
 })

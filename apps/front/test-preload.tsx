@@ -1,4 +1,4 @@
-import { mock, spyOn } from 'bun:test'
+import { afterEach, mock, spyOn } from 'bun:test'
 import type { ComponentProps } from 'react'
 
 // next/link is provided by vinext at build time and is not resolvable under bun test.
@@ -25,10 +25,9 @@ mock.module('next/headers', () => ({
   headers: async () => requestHeaders,
 }))
 
-// The real modules, copied before any test file mocks them: Bun leaves a mocked module patched
-// for the files that run after it, and that order follows the folders. Their own tests use these.
+// The real module, copied before any test file mocks it: Bun leaves a mocked module patched
+// for the files that run after it, and that order follows the folders. Its own test uses this.
 export const realApi = { ...(await import('./src/lib/api')) }
-export const realSession = { ...(await import('./src/lib/session')) }
 
 // next/navigation: every name the screens import, here first. A test file that mocks the module
 // again gives every name its screens use: Bun 1.4 cannot add a name later, Bun 1.5 (CI) drops
@@ -74,6 +73,16 @@ export function leftFor(): string | undefined {
   assign.mockClear()
   window.dispatchEvent(new Event('pageshow'))
   return to
+}
+// A test that does not ask leaves the wait to the next one, in whatever file: its actions would
+// never be drawn. The order of the files differs from one checkout to another.
+afterEach(() => {
+  leftFor()
+})
+
+/** An answer of the API that sets cookies: the DOM test environment's Response drops them. */
+export function withCookies(...setCookie: string[]): Response {
+  return { headers: { getSetCookie: () => setCookie } } as unknown as Response
 }
 
 // next/form (the GET forms: 조건, 검색, 종류 고르기): the plain form it renders.

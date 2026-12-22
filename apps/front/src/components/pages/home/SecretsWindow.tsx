@@ -15,6 +15,10 @@ interface Place {
   name: string
   /** '감시 대상 · 데브파이브(사내) · 토큰'. */
   what: string
+  /** In orange under it: what happens until then (03-D3-4 61:58134). */
+  note?: string
+  /** What the button says; [다시 넣기]. */
+  again?: string
   href: string
 }
 
@@ -45,6 +49,19 @@ function placesOf(w: SecretsWarning): Place[] {
           },
         ]
       : []),
+    ...(w.twoFactor
+      ? [
+          {
+            again: '다시 켜기',
+            href: '/settings/security',
+            icon: 'shield-check' as const,
+            key: 'two-factor',
+            name: '2단계 인증',
+            note: '로그아웃하면 복구 코드로만 들어올 수 있습니다',
+            what: '설정 · 보안',
+          },
+        ]
+      : []),
   ]
 }
 
@@ -70,6 +87,15 @@ function words(p: Place) {
         >
           {p.what}
         </Text>
+        {p.note && (
+          <Text
+            color="$statusPendingFg"
+            typography="devup24Caption12Medium"
+            wordBreak="keep-all"
+          >
+            {p.note}
+          </Text>
+        )}
       </VStack>
     </>
   )
@@ -77,7 +103,7 @@ function words(p: Place) {
 
 /**
  * [다시 넣을 곳 보기] (SCR-03-D3-2 55:52201, 휴대폰 55:53461): every place whose value has to be
- * typed again, 감시 대상 → 알림 채널 → 메일 서버. A row leads to its box; on a phone the whole row
+ * typed again, 감시 대상 → 알림 채널 → 메일 서버 → 2단계 인증. A row leads to its box; on a phone the whole row
  * is pressed. Opening another customer's does not change the chosen one.
  */
 export function SecretsWindow({ warning }: { warning: SecretsWarning }) {
@@ -131,12 +157,12 @@ export function SecretsWindow({ warning }: { warning: SecretsWarning }) {
               >
                 {words(p)}
                 <Button
-                  aria-label={`${p.name} 다시 넣기`}
+                  aria-label={`${p.name} ${p.again ?? '다시 넣기'}`}
                   href={p.href}
                   size="sm"
                   variant="secondary"
                 >
-                  다시 넣기
+                  {p.again ?? '다시 넣기'}
                 </Button>
               </Flex>
               <Flex

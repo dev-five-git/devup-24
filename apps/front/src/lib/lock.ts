@@ -20,3 +20,8 @@ export function lockMinutesLeft(
     ? undefined
     : remainingMinutes(lockedUntil, now)
 }
+
+/** Milliseconds left until a time. */
+export function msLeft(until: string, now = Date.now()): number {
+  return new Date(until).getTime() - now
+}

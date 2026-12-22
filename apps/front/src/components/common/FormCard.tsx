@@ -6,6 +6,7 @@ export function FormCard({
   title,
   description,
   action,
+  wrap = false,
   children,
 }: {
   title: string
@@ -13,7 +14,9 @@ export function FormCard({
   description?: ReactNode
   /** On the right of the title: the switch of 새 버전 확인 (31:36329). */
   action?: ReactNode
-  children: ReactNode
+  /** Under 768 a part of the action that is as wide as the card goes under the title. */
+  wrap?: boolean
+  children?: ReactNode
 }) {
   const heading = (
     <VStack gap="4px">
@@ -40,7 +43,11 @@ export function FormCard({
       p="24px"
     >
       {action ? (
-        <Flex alignItems="center" gap="16px">
+        <Flex
+          alignItems={wrap ? ['flex-start', null, 'center'] : 'center'}
+          flexWrap={wrap ? ['wrap', null, 'nowrap'] : undefined}
+          gap="16px"
+        >
           <Box flex="1" minW="0">
             {heading}
           </Box>
