@@ -1,5 +1,3 @@
-import { Box, Flex } from '@devup-ui/react'
-
 import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
@@ -8,6 +6,8 @@ import {
   type FieldErrors,
   type MonitorValues,
 } from '@/lib/monitor-form'
+
+import { FieldRow, NarrowField, WideField } from './FieldRow'
 
 /**
  * DNS 조회 (SCR-05-5 11:12756): the domain, the record to ask for and the server to ask; with
@@ -22,8 +22,8 @@ export function DnsFields({
 }) {
   return (
     <FormCard title="DNS 조회">
-      <Flex gap="16px">
-        <Box flex="1" minW="0">
+      <FieldRow>
+        <WideField>
           <TextField
             defaultValue={values.target}
             error={errors.target}
@@ -31,24 +31,27 @@ export function DnsFields({
             name="target"
             w="100%"
           />
-        </Box>
-        <SelectField
-          defaultValue={values.dnsRecordType}
-          helper="A · AAAA · CNAME · MX · TXT · NS"
-          label="레코드 종류"
-          name="dnsRecordType"
-          options={DNS_TYPES}
-          w="200px"
-        />
-        <TextField
-          defaultValue={values.dnsResolver}
-          error={errors.dnsResolver}
-          inputMode="decimal"
-          label="DNS 서버"
-          name="dnsResolver"
-          w="200px"
-        />
-      </Flex>
+        </WideField>
+        <NarrowField w={200}>
+          <SelectField
+            defaultValue={values.dnsRecordType}
+            helper="A · AAAA · CNAME · MX · TXT · NS"
+            label="레코드 종류"
+            name="dnsRecordType"
+            options={DNS_TYPES}
+          />
+        </NarrowField>
+        <NarrowField w={200}>
+          <TextField
+            defaultValue={values.dnsResolver}
+            error={errors.dnsResolver}
+            inputMode="decimal"
+            label="DNS 서버"
+            name="dnsResolver"
+            w="100%"
+          />
+        </NarrowField>
+      </FieldRow>
       <TextField
         defaultValue={values.dnsExpected}
         error={errors.dnsExpected}
