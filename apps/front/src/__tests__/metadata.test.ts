@@ -59,15 +59,28 @@ describe('siteMetadata', () => {
     expect(data.metadataBase?.toString()).toBe(address as string)
     expect(data.title).toEqual({ default: 'Devup24', template: '%s · Devup24' })
     expect(data.openGraph).toMatchObject({
-      images: [{ url: '/brand/devup24-icon-512.png' }],
+      images: [
+        {
+          alt: 'Devup24, 서비스 상태 확인과 장애 알림',
+          height: 630,
+          url: '/brand/devup24-og-1200x630.png',
+          width: 1200,
+        },
+      ],
       siteName: 'Devup24',
     })
+    expect(data.twitter).toEqual({ card: 'summary_large_image' })
   })
 
   it('has the picture it names, and the phone icon', () => {
-    const png = (file: string) => readFileSync(join(APP, file)).readUInt32BE(16)
-    expect(png('../../public/brand/devup24-icon-512.png')).toBe(512)
-    expect(png('apple-icon.png')).toBe(180)
+    const size = (file: string) => {
+      const png = readFileSync(join(APP, file))
+      return [png.readUInt32BE(16), png.readUInt32BE(20)]
+    }
+    expect(size('../../public/brand/devup24-og-1200x630.png')).toEqual([
+      1200, 630,
+    ])
+    expect(size('apple-icon.png')).toEqual([180, 180])
   })
 })
 

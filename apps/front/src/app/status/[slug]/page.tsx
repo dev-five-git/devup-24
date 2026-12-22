@@ -25,6 +25,8 @@ export async function generateMetadata({
       type: 'website',
     },
     title: { absolute: page.title },
+    // A logo is small and near square; the large card would cut it.
+    twitter: { card: 'summary' },
   }
 }
 

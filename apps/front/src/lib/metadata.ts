@@ -5,33 +5,35 @@ import { requestOrigin } from './origin'
 
 export const APP_NAME = 'Devup24'
 
-/** The app icon, what a shared link shows beside its title. */
-const SHARED_ICON = {
-  alt: APP_NAME,
-  height: 512,
-  url: '/brand/devup24-icon-512.png',
-  width: 512,
+const DESCRIPTION = '서비스 상태 확인과 장애 알림'
+
+/** What a shared link shows over its title (Figma 51:50523). */
+const SHARED_PICTURE = {
+  alt: `${APP_NAME}, ${DESCRIPTION}`,
+  height: 630,
+  url: '/brand/devup24-og-1200x630.png',
+  width: 1200,
 }
 
 /**
- * What every screen starts from: '장애 이력 · Devup24' in the tab, and a title, a line and the
- * icon where its link is shared. Pictures need a whole address there, so it is the one the
+ * What every screen starts from: '장애 이력 · Devup24' in the tab, and a title, a line and a
+ * picture where its link is shared. Pictures need a whole address there, so it is the one the
  * visitor opened (an install has no address of its own).
  */
 export async function siteMetadata(): Promise<Metadata> {
   const address = (await requestOrigin()) + BASE_PATH
   return {
     applicationName: APP_NAME,
-    description: '서비스 상태 확인과 장애 알림',
+    description: DESCRIPTION,
     metadataBase: URL.canParse(address) ? new URL(address) : null,
     openGraph: {
-      images: [SHARED_ICON],
+      images: [SHARED_PICTURE],
       locale: 'ko_KR',
       siteName: APP_NAME,
       type: 'website',
     },
     title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-    twitter: { card: 'summary' },
+    twitter: { card: 'summary_large_image' },
   }
 }
 
