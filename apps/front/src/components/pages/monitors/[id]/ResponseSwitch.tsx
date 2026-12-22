@@ -7,20 +7,17 @@ import { Link } from '@/components/common/Link'
 import { withoutBase } from '@/lib/base-path'
 import { useMove } from '@/lib/useMove'
 
+import { monitorHref, type MonitorView } from './address'
 import { ChartPanel } from './ChartPanel'
 import { type Period, PERIODS } from './periods'
 
 export interface ResponseSwitchProps {
   monitorId: number
   period: Period
+  /** What the list under the graph shows: another period leaves it as it is. */
+  list?: Omit<MonitorView, 'period'>
   /** The graph of `period`, rendered on the server. */
   children: ReactNode
-}
-
-function hrefFor(id: number, period: Period): string {
-  return period === '24h'
-    ? `/monitors/${id}`
-    : `/monitors/${id}?period=${period}`
 }
 
 /**
@@ -30,6 +27,7 @@ function hrefFor(id: number, period: Period): string {
 export function ResponseSwitch({
   monitorId,
   period,
+  list,
   children,
 }: ResponseSwitchProps) {
   const move = useMove()
@@ -84,7 +82,7 @@ export function ResponseSwitch({
               h={['40px', null, null, '32px']}
               props={{
                 'aria-current': p.value === period ? 'page' : undefined,
-                href: hrefFor(monitorId, p.value),
+                href: monitorHref(monitorId, { ...list, period: p.value }),
                 onClick: pick,
                 scroll: false,
               }}

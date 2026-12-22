@@ -324,6 +324,38 @@ describe('MonitorPage (SCR-04)', () => {
     })
   })
 
+  it('changes the graph alone with another 기간: the list stays (명세 82:33677)', async () => {
+    const history = {
+      items: [],
+      page: 2,
+      pageSize: 10,
+      total: 40,
+    }
+    serve(api({ '/api/monitors/{id}/history': history }))
+    const { container } = render(await page('4', { failed: '1', page: '2' }))
+    const tabs = [...container.querySelectorAll('[aria-label="기간"] a')]
+    expect(tabs.map((a) => a.getAttribute('href'))).toEqual([
+      '/monitors/4?failed=1&page=2',
+      '/monitors/4?period=7d&failed=1&page=2',
+      '/monitors/4?period=30d&failed=1&page=2',
+      '/monitors/4?period=90d&failed=1&page=2',
+    ])
+  })
+
+  it('keeps the rows opened on the phone, a hundred at most', async () => {
+    serve(api())
+    const { container } = render(await page('4', { more: '99' }))
+    expect(
+      container
+        .querySelectorAll('[aria-label="기간"] a')[1]
+        ?.getAttribute('href'),
+    ).toBe('/monitors/4?period=7d&more=10')
+    expect(get).toHaveBeenCalledWith('/api/monitors/{id}/history', {
+      params: { id: 4 },
+      query: { page: 1, pageSize: 100 },
+    })
+  })
+
   it('is not found for a missing monitor or a bad id', async () => {
     serve({})
     await expect(page('4')).rejects.toThrow('notFound')

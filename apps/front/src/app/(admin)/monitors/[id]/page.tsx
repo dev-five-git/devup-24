@@ -350,7 +350,15 @@ export default async function MonitorPage({
               pt={['16px', null, '20px']}
               px={['16px', null, '24px']}
             >
-              <ResponseSwitch monitorId={m.id} period={data.period}>
+              <ResponseSwitch
+                list={{
+                  failedOnly: data.failedOnly,
+                  more: data.more,
+                  page: data.history.page,
+                }}
+                monitorId={m.id}
+                period={data.period}
+              >
                 {waiting ? (
                   <ChartPanel waiting />
                 ) : (
@@ -373,6 +381,7 @@ export default async function MonitorPage({
             monitorId={m.id}
             more={data.more}
             now={now}
+            period={data.period}
             timezone={timezone}
             total={data.mobileHistory.total}
           />

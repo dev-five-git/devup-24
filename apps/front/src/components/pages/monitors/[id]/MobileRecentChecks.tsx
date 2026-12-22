@@ -5,11 +5,13 @@ import { Link } from '@/components/common/Link'
 import { ListCard } from '@/components/common/ListCard'
 import { ResultMark } from '@/components/common/ResultMark'
 import { duration } from '@/lib/format'
-import { MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
+import { MOBILE_MAX, MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { latencyLabel } from '@/lib/rowText'
 import { eventTime } from '@/lib/timezone'
 
+import { monitorHref } from './address'
 import type { HistoryData } from './CheckHistory'
+import type { Period } from './periods'
 
 export interface MobileRecentChecksProps {
   monitorId: number
@@ -18,6 +20,8 @@ export interface MobileRecentChecksProps {
   more: number
   /** Checks there are in all. */
   total: number
+  /** The graph's 기간, kept in the link. */
+  period?: Period
   timezone: string
   now: Date
   /** A batch job lists 신호 기록. */
@@ -54,6 +58,7 @@ export function MobileRecentChecks({
   items,
   more,
   total,
+  period,
   timezone,
   now,
   job = false,
@@ -112,9 +117,23 @@ export function MobileRecentChecks({
       </Flex>
     )
   }
-  // 확인 기록 더 보기 / 신호 기록 더 보기: ten more each press, the page keeping its place.
-  const moreLink = (alone: boolean) =>
-    total > rows.length && (
+  // 확인 기록 더 보기 / 신호 기록 더 보기: ten more each press, the page keeping its place. At the
+  // most the list shows, a line in its place says so (명세 82:33677).
+  const moreLink = (alone: boolean) => {
+    if (total <= rows.length) return null
+    if (rows.length >= MOBILE_MAX)
+      return (
+        <Center
+          borderTop={alone ? undefined : 'solid 1px $borderDefault'}
+          h="48px"
+          px="16px"
+        >
+          <Text color="$sub" typography="devup24Caption12Regular">
+            최근 기록 {MOBILE_MAX}건까지 보입니다.
+          </Text>
+        </Center>
+      )
+    return (
       <Center
         _active={{ bg: '$pressed' }}
         _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
@@ -127,7 +146,7 @@ export function MobileRecentChecks({
         gap="4px"
         h="48px"
         props={{
-          href: `/monitors/${monitorId}?more=${more + 1}`,
+          href: monitorHref(monitorId, { more: more + 1, period }),
           scroll: false,
         }}
         px="16px"
@@ -139,6 +158,7 @@ export function MobileRecentChecks({
         <Icon bg="$link" name="caret-down" size="16px" />
       </Center>
     )
+  }
   // 04-3 on the phone had no design: 신호 기록 as the list cards (명세 32:26393, 검수 02:23) —
   // 1줄 시각 and 결과, 2줄 소요 시간, 3줄 내용; no line without a value (검수 03:19).
   function card(item: HistoryData['items'][number]) {
