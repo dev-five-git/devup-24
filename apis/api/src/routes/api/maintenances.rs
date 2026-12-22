@@ -1068,10 +1068,15 @@ mod tests {
             let q = Query(PublicQuery {
                 offset_minutes: None,
             });
-            status_page(State(self.state.clone()), Path("some".to_string()), q)
-                .await
-                .unwrap()
-                .0
+            status_page(
+                State(self.state.clone()),
+                Path("some".to_string()),
+                q,
+                Default::default(),
+            )
+            .await
+            .unwrap()
+            .0
         }
 
         async fn status(&self, id: i32) -> MonitorStatus {

@@ -154,6 +154,7 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         engine,
         day_counts: Default::default(),
         address_lock: Default::default(),
+        page_lock: Default::default(),
         unknown_names: Default::default(),
     };
     let port = state.config.port;

@@ -142,6 +142,10 @@ pub fn session_token(headers: &HeaderMap) -> Option<String> {
 
 /// The 64-character token in the cookie of this name.
 pub fn cookie_token(headers: &HeaderMap, name: &str) -> Option<String> {
+    cookie_value(headers, name).filter(|v| v.len() == 64)
+}
+
+pub fn cookie_value(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
         .get_all(header::COOKIE)
         .iter()
@@ -150,11 +154,10 @@ pub fn cookie_token(headers: &HeaderMap, name: &str) -> Option<String> {
         .filter_map(|pair| pair.trim().split_once('='))
         .find(|(k, _)| *k == name)
         .map(|(_, v)| v.to_string())
-        .filter(|v| v.len() == 64)
 }
 
 /// A cookie only this server reads; without `max_age` it ends with the browser.
-fn cookie(name: &str, token: &str, max_age: Option<i64>, secure: bool) -> HeaderValue {
+pub fn cookie(name: &str, token: &str, max_age: Option<i64>, secure: bool) -> HeaderValue {
     let secure = if secure { "; Secure" } else { "" };
     let max_age = max_age
         .map(|s| format!("; Max-Age={s}"))
@@ -246,39 +249,45 @@ pub async fn ensure_setup_code(db: &DatabaseConnection) -> Result<(), sea_orm::D
     Ok(())
 }
 
+/// Whose live session the request carries.
+pub async fn signed_in(
+    db: &DatabaseConnection,
+    headers: &HeaderMap,
+) -> Result<Option<CurrentAdmin>, sea_orm::DbErr> {
+    let Some(token) = session_token(headers) else {
+        return Ok(None);
+    };
+    let Some(session) = admin_session::Entity::find()
+        .filter(admin_session::Column::TokenHash.eq(sha256_hex(&token)))
+        .filter(admin_session::Column::ExpiresAt.gt(Utc::now().fixed_offset()))
+        .one(db)
+        .await?
+    else {
+        return Ok(None);
+    };
+    let admin = admin_user::Entity::find_by_id(session.admin_user_id)
+        .one(db)
+        .await?;
+    Ok(admin.map(|admin| CurrentAdmin {
+        id: admin.id,
+        username: admin.username,
+        session_id: session.id,
+    }))
+}
+
 /// Middleware: every /api route except PUBLIC_PATHS needs a live session.
 pub async fn guard(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
     if !needs_auth(req.uri().path()) {
         return next.run(req).await;
     }
-    let Some(token) = session_token(req.headers()) else {
-        return ApiError::unauthorized().into_response();
-    };
-    let now = Utc::now().fixed_offset();
-    let found = admin_session::Entity::find()
-        .filter(admin_session::Column::TokenHash.eq(sha256_hex(&token)))
-        .filter(admin_session::Column::ExpiresAt.gt(now))
-        .one(&state.db)
-        .await;
-    let session = match found {
-        Ok(Some(s)) => s,
-        Ok(None) => return ApiError::unauthorized().into_response(),
-        Err(e) => return ApiError::internal(e).into_response(),
-    };
-    let admin = match admin_user::Entity::find_by_id(session.admin_user_id)
-        .one(&state.db)
-        .await
-    {
-        Ok(Some(a)) => a,
-        Ok(None) => return ApiError::unauthorized().into_response(),
-        Err(e) => return ApiError::internal(e).into_response(),
-    };
-    req.extensions_mut().insert(CurrentAdmin {
-        id: admin.id,
-        username: admin.username,
-        session_id: session.id,
-    });
-    next.run(req).await
+    match signed_in(&state.db, req.headers()).await {
+        Ok(Some(admin)) => {
+            req.extensions_mut().insert(admin);
+            next.run(req).await
+        }
+        Ok(None) => ApiError::unauthorized().into_response(),
+        Err(e) => ApiError::internal(e).into_response(),
+    }
 }
 
 #[cfg(test)]

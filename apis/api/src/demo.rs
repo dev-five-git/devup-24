@@ -64,6 +64,7 @@ pub async fn start(db: &DatabaseConnection, config: &Config) -> Result<(), ApiEr
         engine: engine::idle(db.clone()),
         day_counts: Default::default(),
         address_lock: Default::default(),
+        page_lock: Default::default(),
         unknown_names: Default::default(),
     };
     fill(&state, now).await?;
@@ -932,6 +933,7 @@ mod tests {
             config,
             day_counts: Default::default(),
             address_lock: Default::default(),
+            page_lock: Default::default(),
             unknown_names: Default::default(),
         }
     }

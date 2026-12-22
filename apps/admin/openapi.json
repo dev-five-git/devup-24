@@ -3321,7 +3321,167 @@
               }
             }
           },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/status/{slug}/door": {
+      "get": {
+        "operationId": "door",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDoor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "open_door",
+        "tags": [
+          "public"
+        ],
+        "summary": "The right password opens the page to this browser for seven days.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoorOpened"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -4598,6 +4758,136 @@
         }
       }
     },
+    "/api/status-pages/{id}/visibility": {
+      "get": {
+        "operationId": "visibility",
+        "tags": [
+          "status-pages"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageVisibility"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "set_visibility",
+        "tags": [
+          "status-pages"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageVisibilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageVisibility"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/stream": {
       "get": {
         "operationId": "api_stream_events",
@@ -5330,6 +5620,31 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "Block": {
+        "type": "object",
+        "description": "No password is taken for this long. Those let in before still see the page.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/BlockKind"
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "kind",
+          "seconds"
+        ]
+      },
+      "BlockKind": {
+        "type": "string",
+        "description": "Whose wrong ones they were: what the screen says of the block (SCR-09-5-3, 09-5-4).",
+        "enum": [
+          "address",
+          "page"
         ]
       },
       "BulkAction": {
@@ -6089,6 +6404,30 @@
           "mx",
           "ns",
           "txt"
+        ]
+      },
+      "DoorInput": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "DoorOpened": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
         ]
       },
       "EventItem": {
@@ -8271,6 +8610,59 @@
           "targets"
         ]
       },
+      "PageDoor": {
+        "type": "object",
+        "description": "What a 비공개 page shows before the password (SCR-09-5): whose it is, and nothing of its state.",
+        "properties": {
+          "block": {
+            "description": "None: this visitor may try a password.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Block"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "logoAlt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poweredBy": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "logoUrl",
+          "logoAlt",
+          "footer",
+          "poweredBy",
+          "language",
+          "block"
+        ]
+      },
       "PageMonitor": {
         "type": "object",
         "properties": {
@@ -8388,6 +8780,50 @@
         },
         "required": [
           "customerId"
+        ]
+      },
+      "PageVisibility": {
+        "type": "object",
+        "description": "공개 설정 (SCR-08-6). The password itself is never told, only that there is one.",
+        "properties": {
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "'Powered by Devup24' 보이기."
+          }
+        },
+        "required": [
+          "isPrivate",
+          "hasPassword",
+          "poweredBy"
+        ]
+      },
+      "PageVisibilityInput": {
+        "type": "object",
+        "properties": {
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A new password; none or empty keeps the one there is. Read only with isPrivate.",
+            "maxLength": 128
+          },
+          "poweredBy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isPrivate",
+          "poweredBy"
         ]
       },
       "PasswordChange": {
@@ -8801,6 +9237,10 @@
             ],
             "description": "아래쪽 글."
           },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "비공개: search engines must not list it (noindex)."
+          },
           "language": {
             "type": "string",
             "description": "ko or en."
@@ -8852,6 +9292,10 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시: 'Powered by Devup24' below it."
+          },
           "timezone": {
             "type": "string",
             "description": "The zone times are shown in: the page's, else the install's."
@@ -8870,6 +9314,8 @@
           "logoUrl",
           "logoAlt",
           "footer",
+          "poweredBy",
+          "isPrivate",
           "language",
           "timezone",
           "offsetMinutes",
@@ -9755,6 +10201,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "비공개: only with the password (FR-036)."
+          },
           "isPublished": {
             "type": "boolean"
           },
@@ -9786,6 +10236,7 @@
           "slug",
           "title",
           "isPublished",
+          "isPrivate",
           "monitorCount",
           "activeNoticeCount",
           "path",

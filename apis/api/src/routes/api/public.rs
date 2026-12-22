@@ -1,19 +1,25 @@
 //! Public status page data (SCR-09). No session; only published pages, no targets or raw errors.
+//! A 비공개 page (FR-036) tells its title, logo and 아래쪽 글 only, until the password is right.
 
 use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, FixedOffset, NaiveDate, Utc};
-use sea_orm::{ColumnTrait, ConnectionTrait, EntityTrait, QueryFilter, QueryOrder};
+use garde::Validate;
+use sea_orm::{
+    ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder,
+};
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
+use vespera::Validated;
 use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
-use vespera::axum::http::{HeaderValue, header};
+use vespera::axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use vespera::axum::response::{IntoResponse, Response};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 
+use crate::auth;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorStatus};
 use crate::models::status_notice::NoticeState;
@@ -23,9 +29,10 @@ use crate::models::{
 };
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::day_counts::DayCounts;
+use crate::services::page_door::{Block, BlockKind};
 use crate::services::stats::{Span, outages_on};
 use crate::services::summaries::{Counts, DayCount};
-use crate::services::{headers, maintenance as schedule, settings};
+use crate::services::{headers, maintenance as schedule, page_door, settings};
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
@@ -99,6 +106,10 @@ pub struct PublicStatusPage {
     pub logo_alt: Option<String>,
     /// 아래쪽 글.
     pub footer: Option<String>,
+    /// 아래쪽 표시: 'Powered by Devup24' below it.
+    pub powered_by: bool,
+    /// 비공개: search engines must not list it (noindex).
+    pub is_private: bool,
     /// ko or en.
     pub language: String,
     /// The zone times are shown in: the page's, else the install's.
@@ -429,18 +440,127 @@ pub async fn page_maintenances<C: ConnectionTrait>(
     Ok((going, past))
 }
 
-#[vespera::route(get, path = "/status/{slug}", tags = ["public"], error_status = [404])]
+async fn published(db: &DatabaseConnection, slug: &str) -> Result<status_page::Model, ApiError> {
+    status_page::Entity::find()
+        .filter(status_page::Column::Slug.eq(slug))
+        .filter(status_page::Column::IsPublished.eq(true))
+        .one(db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("상태 페이지"))
+}
+
+/// What a 비공개 page shows before the password (SCR-09-5): whose it is, and nothing of its state.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PageDoor {
+    pub title: String,
+    pub logo_url: Option<String>,
+    pub logo_alt: Option<String>,
+    pub footer: Option<String>,
+    pub powered_by: bool,
+    pub language: String,
+    /// None: this visitor may try a password.
+    pub block: Option<Block>,
+}
+
+#[vespera::route(get, path = "/status/{slug}/door", tags = ["public"], error_status = [404])]
+pub async fn door(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+    headers: HeaderMap,
+) -> ApiResult<PageDoor> {
+    let page = published(&state.db, &slug).await?;
+    Ok(Json(PageDoor {
+        block: page_door::blocked(&state.page_lock, page.id, &headers),
+        title: page.title,
+        logo_url: page.logo_url,
+        logo_alt: page.logo_alt,
+        footer: page.footer,
+        powered_by: page.powered_by_hidden != Some(true),
+        language: page.language.unwrap_or_else(|| "ko".to_string()),
+    }))
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct DoorInput {
+    #[garde(length(chars, min = 1, max = 128))]
+    pub password: String,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DoorOpened {
+    pub title: String,
+}
+
+/// SCR-09-5-3 and 09-5-4 copy.
+fn door_blocked(block: Block) -> ApiError {
+    let (code, message) = match block.kind {
+        BlockKind::Address => (
+            "page_blocked",
+            "지금 접속한 곳(IP)에서 10분 안에 10번 틀려 10분 동안 막았습니다.",
+        ),
+        BlockKind::Page => (
+            "page_busy",
+            "틀린 비밀번호가 짧은 시간에 너무 많이 들어와 1분 동안 받지 않습니다.",
+        ),
+    };
+    ApiError::new(StatusCode::TOO_MANY_REQUESTS, code, message).with_retry_after(block.seconds)
+}
+
+/// The right password opens the page to this browser for seven days.
+#[vespera::route(post, path = "/status/{slug}/door", tags = ["public"], error_status = [401, 404, 422, 429])]
+pub async fn open_door(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+    headers: HeaderMap,
+    Validated(Json(input)): Validated<Json<DoorInput>>,
+) -> Result<(HeaderMap, Json<DoorOpened>), ApiError> {
+    let page = published(&state.db, &slug).await?;
+    let mut out = HeaderMap::new();
+    // Made public while the password was typed: there is nothing to open.
+    if page.is_private == Some(true) {
+        // Nothing is awaited from here until a wrong password is counted.
+        if let Some(block) = page_door::blocked(&state.page_lock, page.id, &headers) {
+            return Err(door_blocked(block));
+        }
+        let hash = page.password_hash.as_deref().unwrap_or_default();
+        if !auth::verify_password(&input.password, hash) {
+            return Err(match page_door::wrong(&state.page_lock, &page, &headers) {
+                Some(block) => door_blocked(block),
+                // SCR-09-5-2 copy.
+                None => ApiError::new(
+                    StatusCode::UNAUTHORIZED,
+                    "wrong_password",
+                    "비밀번호가 맞지 않습니다.",
+                ),
+            });
+        }
+        out.insert(
+            header::SET_COOKIE,
+            page_door::cookie(page.id, hash, Utc::now(), state.config.secure_cookies),
+        );
+    }
+    Ok((out, Json(DoorOpened { title: page.title })))
+}
+
+#[vespera::route(get, path = "/status/{slug}", tags = ["public"], error_status = [401, 404])]
 pub async fn status_page(
     State(state): State<AppState>,
     Path(slug): Path<String>,
     Query(q): Query<PublicQuery>,
+    headers: HeaderMap,
 ) -> ApiResult<PublicStatusPage> {
-    let page = status_page::Entity::find()
-        .filter(status_page::Column::Slug.eq(slug))
-        .filter(status_page::Column::IsPublished.eq(true))
-        .one(&state.db)
-        .await?
-        .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
+    let page = published(&state.db, &slug).await?;
+    let now = Utc::now();
+    if !page_door::may_see(&state.db, &page, &headers, now).await? {
+        return Err(ApiError::new(
+            StatusCode::UNAUTHORIZED,
+            "password_needed",
+            "비밀번호를 넣어야 볼 수 있습니다",
+        ));
+    }
     let links = status_page_monitor::Entity::find()
         .filter(status_page_monitor::Column::StatusPageId.eq(page.id))
         .order_by_asc(status_page_monitor::Column::SortOrder)
@@ -455,7 +575,6 @@ pub async fn status_page(
             .all(&state.db)
             .await?
     };
-    let now = Utc::now();
     let (offset_minutes, offset) = day_offset(q.offset_minutes)?;
     let mut history = histories(
         &state.db,
@@ -500,6 +619,8 @@ pub async fn status_page(
         logo_url: page.logo_url,
         logo_alt: page.logo_alt,
         footer: page.footer,
+        powered_by: page.powered_by_hidden != Some(true),
+        is_private: page.is_private == Some(true),
         language: page.language.unwrap_or_else(|| "ko".to_string()),
         timezone,
         offset_minutes,

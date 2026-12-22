@@ -34,6 +34,8 @@ pub enum Secret {
     Header,
     /// What the authenticator app was given (FR-005).
     TwoFactor,
+    /// The cookie of a browser let into a 비공개 상태 페이지 (FR-036).
+    PagePass,
 }
 
 impl Secret {
@@ -43,6 +45,7 @@ impl Secret {
             Self::Webhook => b"webhook",
             Self::Header => b"header",
             Self::TwoFactor => b"two-factor",
+            Self::PagePass => b"page-pass",
         }
     }
 }
@@ -285,6 +288,7 @@ mod tests {
     #[case::webhook(Secret::Webhook)]
     #[case::header(Secret::Header)]
     #[case::two_factor(Secret::TwoFactor)]
+    #[case::page_pass(Secret::PagePass)]
     fn what_is_sealed_opens_again_and_shows_nothing(#[case] what: Secret) {
         let sealed = seal(what, "s3cret 비밀");
         assert!(sealed.starts_with(SEALED) && !sealed.contains("s3cret"));

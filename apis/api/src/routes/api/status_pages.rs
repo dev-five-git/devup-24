@@ -14,6 +14,7 @@ use vespera::Validated;
 use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
 
+use crate::auth;
 use crate::error::{ApiError, ApiResult};
 use crate::models::status_notice::{self, NoticeState};
 use crate::models::status_notice_update::{self, NoticeUpdateState};
@@ -27,6 +28,7 @@ use crate::routes::api::public::{
     histories, overall, page_maintenances, page_notices, public_state,
 };
 use crate::routes::api::uploads;
+use crate::services::page_door::MIN_PASSWORD_CHARS;
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema)]
@@ -107,6 +109,8 @@ pub struct StatusPageItem {
     pub slug: String,
     pub title: String,
     pub is_published: bool,
+    /// 비공개: only with the password (FR-036).
+    pub is_private: bool,
     pub monitor_count: i64,
     pub active_notice_count: i64,
     pub path: String,
@@ -186,6 +190,7 @@ pub async fn list(
             slug: p.slug,
             title: p.title,
             is_published: p.is_published,
+            is_private: p.is_private == Some(true),
             monitor_count,
             active_notice_count,
             overall: overall(&states),
@@ -504,6 +509,82 @@ pub async fn update(
     let d = detail(&txn, id).await?;
     txn.commit().await?;
     Ok(Json(d))
+}
+
+/// 공개 설정 (SCR-08-6). The password itself is never told, only that there is one.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PageVisibility {
+    pub is_private: bool,
+    pub has_password: bool,
+    /// 'Powered by Devup24' 보이기.
+    pub powered_by: bool,
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct PageVisibilityInput {
+    #[garde(skip)]
+    pub is_private: bool,
+    /// A new password; none or empty keeps the one there is. Read only with isPrivate.
+    #[garde(length(chars, max = 128))]
+    pub password: Option<String>,
+    #[garde(skip)]
+    pub powered_by: bool,
+}
+
+fn visibility_of(p: &status_page::Model) -> PageVisibility {
+    PageVisibility {
+        is_private: p.is_private == Some(true),
+        has_password: p.password_hash.is_some(),
+        powered_by: p.powered_by_hidden != Some(true),
+    }
+}
+
+#[vespera::route(get, path = "/{id}/visibility", tags = ["status-pages"], error_status = [404])]
+pub async fn visibility(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+) -> ApiResult<PageVisibility> {
+    let p = status_page::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
+    Ok(Json(visibility_of(&p)))
+}
+
+#[vespera::route(put, path = "/{id}/visibility", tags = ["status-pages"], error_status = [404, 422])]
+pub async fn set_visibility(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Validated(Json(input)): Validated<Json<PageVisibilityInput>>,
+) -> ApiResult<PageVisibility> {
+    let p = status_page::Entity::find_by_id(id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
+    let password = input
+        .password
+        .as_deref()
+        .filter(|p| input.is_private && !p.is_empty());
+    if password.is_none() && input.is_private && p.password_hash.is_none() {
+        return Err(ApiError::invalid("비밀번호를 넣어 주세요"));
+    }
+    if password.is_some_and(|p| p.chars().count() < MIN_PASSWORD_CHARS) {
+        return Err(ApiError::invalid(format!(
+            "{MIN_PASSWORD_CHARS}자 이상 넣어 주세요"
+        )));
+    }
+    let mut am = p.into_active_model();
+    if let Some(password) = password {
+        am.password_hash = Set(Some(auth::hash_password(password)?));
+    } else if !input.is_private {
+        am.password_hash = Set(None);
+    }
+    am.is_private = Set(Some(input.is_private));
+    am.powered_by_hidden = Set(Some(!input.powered_by));
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    Ok(Json(visibility_of(&am.update(&state.db).await?)))
 }
 
 #[vespera::route(delete, path = "/{id}", tags = ["status-pages"], error_status = [404])]

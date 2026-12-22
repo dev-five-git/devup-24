@@ -1,5 +1,5 @@
-//! Wrong sign-ins counted per address (FR-006). The lock of an account does not stop someone who
-//! goes on with another username.
+//! Wrong passwords counted per address: sign-ins (FR-006), where the lock of an account does not
+//! stop someone who goes on with another username, and 비공개 상태 페이지 (FR-036).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -8,11 +8,24 @@ use std::time::{Duration, Instant};
 pub const MAX_WRONG: usize = 20;
 pub const BLOCK_MINUTES: u64 = 10;
 const WINDOW: Duration = Duration::from_secs(BLOCK_MINUTES * 60);
+
+/// `max` wrong ones within `window` block for as long again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Limit {
+    pub max: usize,
+    pub window: Duration,
+}
+
+/// Sign-ins from one address (FR-006).
+pub const SIGN_IN: Limit = Limit {
+    max: MAX_WRONG,
+    window: WINDOW,
+};
 /// Addresses or usernames kept at once, so many of them cannot fill the memory.
 pub const MAX_KEPT: usize = 10_000;
 
 struct Tries {
-    /// The wrong ones of the last ten minutes, oldest first.
+    /// The wrong ones within the window, oldest first.
     wrong: Vec<Instant>,
     last: Instant,
     blocked_until: Option<Instant>,
@@ -37,9 +50,8 @@ impl AddressLock {
         (!left.is_zero()).then(|| left.as_millis().div_ceil(1000) as i64)
     }
 
-    /// One more wrong try. true: the twentieth within ten minutes, and the address is blocked for
-    /// the next ten.
-    pub fn wrong(&self, address: &str, now: Instant) -> bool {
+    /// One more wrong try. true: that was one too many, and the address is blocked from now.
+    pub fn wrong(&self, address: &str, limit: Limit, now: Instant) -> bool {
         let mut all = self.all();
         if !all.contains_key(address) {
             make_room(&mut all, now, WINDOW, |t| t.last);
@@ -52,13 +64,13 @@ impl AddressLock {
         tries.last = now;
         tries
             .wrong
-            .retain(|at| now.saturating_duration_since(*at) < WINDOW);
+            .retain(|at| now.saturating_duration_since(*at) < limit.window);
         tries.wrong.push(now);
-        if tries.wrong.len() < MAX_WRONG {
+        if tries.wrong.len() < limit.max {
             return false;
         }
         tries.wrong.clear();
-        tries.blocked_until = Some(now + WINDOW);
+        tries.blocked_until = Some(now + limit.window);
         true
     }
 }
@@ -98,7 +110,7 @@ mod tests {
         let start = Instant::now();
         (0..wrong).fold((false, start), |_, i| {
             let at = start + Duration::from_secs(i * apart);
-            (lock.wrong(HERE, at), at)
+            (lock.wrong(HERE, SIGN_IN, at), at)
         })
     }
 
@@ -130,7 +142,7 @@ mod tests {
         let now = at + Duration::from_millis(after_ms);
         assert_eq!(lock.blocked(HERE, now), left);
         // Counted from the start again.
-        assert!(!lock.wrong(HERE, now));
+        assert!(!lock.wrong(HERE, SIGN_IN, now));
     }
 
     #[rstest]
@@ -139,12 +151,12 @@ mod tests {
     fn a_full_list_makes_room(#[case] later: u64, #[case] kept: usize) {
         let lock = AddressLock::default();
         let start = Instant::now();
-        lock.wrong(HERE, start);
+        lock.wrong(HERE, SIGN_IN, start);
         let next = start + Duration::from_millis(1);
         for i in 1..MAX_KEPT {
-            lock.wrong(&i.to_string(), next);
+            lock.wrong(&i.to_string(), SIGN_IN, next);
         }
-        lock.wrong("new", next + Duration::from_secs(later));
+        lock.wrong("new", SIGN_IN, next + Duration::from_secs(later));
         let all = lock.all();
         assert_eq!(all.len(), kept);
         assert!(all.contains_key("new") && !all.contains_key(HERE));
