@@ -21,8 +21,8 @@ export default async function StatusPagesPage({
       <VStack
         as="main"
         gap="24px"
-        pb="40px"
-        pt="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
         {/* 목록 머리 (명세 32:26393): under 600 the line on its own, the button full width under it. */}

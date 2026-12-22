@@ -20,8 +20,8 @@ export default async function SettingsPage() {
         as="main"
         gap="16px"
         maxW="944px"
-        pb="40px"
-        pt="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
         <AddressCard

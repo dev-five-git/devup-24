@@ -32,8 +32,8 @@ export default async function NewNoticePage({
       <VStack
         as="main"
         gap="24px"
-        pb="40px"
-        pt="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
         <VStack gap="8px">
