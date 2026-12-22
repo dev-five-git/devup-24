@@ -35,6 +35,16 @@ describe('the addresses a GET form leads to', () => {
     ])
   })
 
+  it('stops at two hundred combinations', () => {
+    const select = (name: string) =>
+      `<select name="${name}">${Array.from({ length: 15 }, (_, i) => `<option value="${i}">${i}</option>`).join('')}</select>`
+    const urls = formUrls(
+      `<form action="/incidents">${select('a')}${select('b')}</form>`,
+    )
+    expect(urls).toHaveLength(200)
+    expect(urls[0]).toBe('/incidents?a=0&b=0')
+  })
+
   it('leaves out forms that send something', () => {
     expect(
       formUrls(
