@@ -1,19 +1,23 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { VStack } from '@devup-ui/react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { TOO_MANY_TITLE } from '@/lib/rate-limit'
 
-import { PublicMessage } from './PublicMessage'
+import { PublicMessage, PublicMessageText } from './PublicMessage'
 
-const never = () => () => undefined
+const WHY = '요청이 많아 잠시 멈췄습니다.'
 
 /**
  * 요청이 너무 많음 (09-6-3 39:40009, 09-6-4 39:40041, NFR-004): the seconds count down and the
  * same address opens again at 0. Nothing is announced as they change (no live region), so a
- * screen reader reads them once. The server's HTML is 09-6-4, for a browser without scripts:
- * the number stands still there, so it has a link instead.
+ * screen reader reads them once.
+ *
+ * The server sends this version, and the one for a browser without scripts inside <noscript>:
+ * the number stands still there, so it has a link instead. With scripts nothing moves as the
+ * page starts (검수 13:10).
  */
 export function TooManyRequests({
   seconds,
@@ -22,11 +26,6 @@ export function TooManyRequests({
   seconds: number
   path: string
 }) {
-  const scripted = useSyncExternalStore(
-    never,
-    () => true,
-    () => false,
-  )
   const [left, setLeft] = useState(seconds)
 
   // An effect, not a handler: nobody presses anything here. By the clock, because a browser
@@ -44,16 +43,21 @@ export function TooManyRequests({
   }, [seconds])
 
   return (
-    <PublicMessage
-      icon="hourglass-medium"
-      text={`요청이 많아 잠시 멈췄습니다.\n${left}초 뒤에 ${scripted ? '저절로 다시 열립니다.' : '다시 열 수 있습니다.'}`}
-      title={TOO_MANY_TITLE}
-    >
-      {!scripted && (
-        <Button href={path} tall variant="secondary">
-          다시 열기
-        </Button>
-      )}
+    <PublicMessage icon="hourglass-medium" title={TOO_MANY_TITLE}>
+      <PublicMessageText id="reopens">
+        {`${WHY}\n${left}초 뒤에 저절로 다시 열립니다.`}
+      </PublicMessageText>
+      <noscript>
+        <style>{'#reopens{display:none}'}</style>
+        <VStack alignItems="center" gap="16px">
+          <PublicMessageText>
+            {`${WHY}\n${seconds}초 뒤에 다시 열 수 있습니다.`}
+          </PublicMessageText>
+          <Button href={path} tall variant="secondary">
+            다시 열기
+          </Button>
+        </VStack>
+      </noscript>
     </PublicMessage>
   )
 }

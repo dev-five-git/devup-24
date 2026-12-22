@@ -81,13 +81,18 @@ describe('TooManyRequests (09-6-3)', () => {
     expect(clearInterval).toHaveBeenCalledWith(9)
   })
 
-  it('is a still number and a link without scripts (09-6-4)', () => {
+  it('sends the same screen first, and a still number with a link in noscript (09-6-4)', () => {
     const html = renderToString(
       <TooManyRequests path="/status/a?x=1" seconds={42} />,
     )
-    expect(html).toContain('42초 뒤에 다시 열 수 있습니다.')
-    expect(html).toContain('href="/status/a?x=1"')
-    expect(html).toContain('다시 열기')
+    const [before, inside] = html.split('<noscript>')
+    // What a browser with scripts shows does not change as the page starts.
+    expect(before).toContain('42초 뒤에 저절로 다시 열립니다.')
+    expect(before).not.toContain('다시 열기')
+    expect(inside).toContain('#reopens{display:none}')
+    expect(inside).toContain('42초 뒤에 다시 열 수 있습니다.')
+    expect(inside).toContain('href="/status/a?x=1"')
+    expect(before).toContain('id="reopens"')
   })
 })
 
