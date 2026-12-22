@@ -49,7 +49,7 @@ export function EditorTabs({ id, current }: { id: number; current: Tab }) {
             key={t.key}
             _focusVisible={{
               outline: '2px solid $ring',
-              outlineOffset: '-2px',
+              outlineOffset: '2px',
             }}
             _hover={{ color: on ? '$primary' : '$title' }}
             alignItems="center"
