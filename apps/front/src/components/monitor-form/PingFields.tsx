@@ -1,5 +1,3 @@
-import { Box, Flex } from '@devup-ui/react'
-
 import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
@@ -8,6 +6,8 @@ import {
   type MonitorValues,
   PING_COUNTS,
 } from '@/lib/monitor-form'
+
+import { FieldRow, NarrowField, WideField } from './FieldRow'
 
 /** Ping (SCR-05-5-3 11:13338): the server, and how many pings to send — any reply passes. */
 export function PingFields({
@@ -19,8 +19,8 @@ export function PingFields({
 }) {
   return (
     <FormCard title="Ping">
-      <Flex gap="16px">
-        <Box flex="1" minW="0">
+      <FieldRow>
+        <WideField>
           <TextField
             defaultValue={values.target}
             error={errors.target}
@@ -29,16 +29,17 @@ export function PingFields({
             name="target"
             w="100%"
           />
-        </Box>
-        <SelectField
-          defaultValue={values.pingCount}
-          helper="1 ~ 5번 · 하나라도 응답하면 성공"
-          label="보낼 횟수"
-          name="pingCount"
-          options={PING_COUNTS}
-          w="240px"
-        />
-      </Flex>
+        </WideField>
+        <NarrowField w={240}>
+          <SelectField
+            defaultValue={values.pingCount}
+            helper="1 ~ 5번 · 하나라도 응답하면 성공"
+            label="보낼 횟수"
+            name="pingCount"
+            options={PING_COUNTS}
+          />
+        </NarrowField>
+      </FieldRow>
     </FormCard>
   )
 }
