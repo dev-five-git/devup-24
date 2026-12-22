@@ -1,6 +1,6 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
-import { describe, expect, it, mock } from 'bun:test'
+import { describe, expect, it, mock, test } from 'bun:test'
 
 import { register } from '../../instrumentation'
 import { LIMIT, SHARED_LIMIT } from '../rate-limit'
@@ -42,46 +42,38 @@ function useUp(address: string) {
 }
 
 describe('publicPagePath', () => {
-  it('counts the page and the data it refreshes with', () => {
-    expect(publicPagePath('/status/devfive')).toBe('page')
-    expect(publicPagePath('/status/devfive?x=1')).toBe('page')
-    expect(publicPagePath('/api/public/status/devfive?offsetMinutes=540')).toBe(
-      'data',
-    )
-  })
-
-  it('counts other spellings of the same address', () => {
-    for (const url of [
-      '//status/a',
-      '/st%61tus/a',
-      '/x/../status/a',
-      '/\\status/a',
-    ])
-      expect(publicPagePath(url)).toBe('page')
-    expect(publicPagePath('/devup-24/status/a', '/devup-24')).toBe('page')
-  })
-
-  it('leaves logos, files, signals and the admin screens alone', () => {
-    for (const url of [
-      '/api/public/files/1',
-      '/fonts/PretendardVariable.woff2',
-      '/api/push/abc',
-      '/status-pages/1',
-      '/status/',
-      '/',
-      '/status/%zz',
-    ])
-      expect(publicPagePath(url)).toBeNull()
+  test.each([
+    ['/status/devfive', '', 'page'],
+    ['/status/devfive?x=1', '', 'page'],
+    ['/api/public/status/devfive?offsetMinutes=540', '', 'data'],
+    // Other spellings of the same address.
+    ['//status/a', '', 'page'],
+    ['/st%61tus/a', '', 'page'],
+    ['/x/../status/a', '', 'page'],
+    ['/\\status/a', '', 'page'],
+    ['/devup-24/status/a', '/devup-24', 'page'],
+    // Logos, files, signals and the admin screens are not counted.
+    ['/api/public/files/1', '', null],
+    ['/fonts/PretendardVariable.woff2', '', null],
+    ['/api/push/abc', '', null],
+    ['/status-pages/1', '', null],
+    ['/status/', '', null],
+    ['/', '', null],
+    ['/status/%zz', '', null],
+  ] as const)('%s under %p is %p', (url, basePath, kind) => {
+    expect(publicPagePath(url, basePath)).toBe(kind)
   })
 })
 
 describe('guardRequest', () => {
-  it('stops the 61st page or data request of a visitor in a minute', () => {
-    for (let i = 0; i < LIMIT; i++)
-      expect(
+  it('stops the 61st request of a visitor in a minute, page or data', () => {
+    const answers = Array.from(
+      { length: LIMIT },
+      (_, i) =>
         ask(i % 2 ? '/status/a' : '/api/public/status/a', '198.51.100.1')
           .answered,
-      ).toBe(false)
+    )
+    expect(answers).not.toContain(true)
 
     const data = ask('/api/public/status/a', '198.51.100.1')
     expect(data.answered).toBe(true)
@@ -89,26 +81,30 @@ describe('guardRequest', () => {
       429,
       { 'content-type': 'application/json' },
     ])
-    expect(data.res.setHeader.mock.calls[0]).toEqual([
-      'cache-control',
-      'no-store',
-    ])
+    const headers = new Map(
+      data.res.setHeader.mock.calls as [string, unknown][],
+    )
+    expect(headers.get('cache-control')).toBe('no-store')
+    expect(headers.get('retry-after')).toBeGreaterThan(0)
     expect(JSON.parse(data.res.end.mock.calls[0][0])).toMatchObject({
       code: 'too_many_requests',
     })
+  })
 
-    const [name, wait] = data.res.setHeader.mock.calls[1]
-    expect(name).toBe('retry-after')
-    expect(wait).toBeGreaterThan(0)
-
-    // Everything else, and everyone else, goes on.
-    expect(ask('/api/public/files/1', '198.51.100.1').answered).toBe(false)
-    expect(ask('/status/a', '198.51.100.2').answered).toBe(false)
+  test.each([
+    ['a logo for the same visitor', '/api/public/files/1', '198.51.100.30'],
+    ['the page for another visitor', '/status/a', '198.51.100.31'],
+  ])('goes on past the limit: %s', (_name, url, address) => {
+    useUp('198.51.100.30')
+    expect(ask(url, address).answered).toBe(false)
   })
 
   it('allows 600 for a nearby address many visitors may share', () => {
-    for (let i = 0; i < SHARED_LIMIT; i++)
-      expect(ask('/status/a', '172.17.0.1').answered).toBe(false)
+    const answers = Array.from(
+      { length: SHARED_LIMIT },
+      () => ask('/status/a', '172.17.0.1').answered,
+    )
+    expect(answers).not.toContain(true)
     expect(ask('/api/public/status/a', '172.17.0.1').answered).toBe(true)
     // A visitor the proxy names has a count of their own.
     expect(
