@@ -4,6 +4,7 @@ import { dismissUpdate } from '@/actions/update'
 import { Banner } from '@/components/common/Banner'
 import { Button } from '@/components/common/Button'
 import { IconButton } from '@/components/common/IconButton'
+import { versionSubject } from '@/lib/particle'
 
 /** 업데이트 방법: the update section of the install guide (starts with backing up). */
 export const UPDATE_DOC = 'https://github.com/dev-five-git/devup-24#업데이트'
@@ -66,8 +67,8 @@ export function UpdateBanner({ update }: { update: UpdateInfo }) {
       icon="warning-fill"
       title={
         latest.security
-          ? `보안 수정이 들어간 새 버전 v${latest.version}가 나왔습니다`
-          : `새 버전 v${latest.version}가 나왔습니다`
+          ? `보안 수정이 들어간 새 버전 ${versionSubject(latest.version)} 나왔습니다`
+          : `새 버전 ${versionSubject(latest.version)} 나왔습니다`
       }
       tone="warning"
     >

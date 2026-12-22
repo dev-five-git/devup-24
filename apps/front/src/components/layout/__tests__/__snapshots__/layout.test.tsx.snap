@@ -601,7 +601,7 @@ exports[`UpdateBanner names an ordinary release plainly and hides when closed 1`
     </div>
     <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255">
       <span class="typo-devup24Body14SemiBold word-break-0-keep-all--255 color-0-_dl_statusPendingFg--255">
-        새 버전 v0.2.0가 나왔습니다
+        새 버전 v0.2.0이 나왔습니다
       </span>
       <span class="color-0-_dl_textDefault--255 typo-devup24Body14Regular word-break-0-keep-all--255">
         지금 쓰는 버전은 v0.1.0입니다. 업데이트하기 전에 백업해 주세요.
