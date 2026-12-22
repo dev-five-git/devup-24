@@ -10,15 +10,21 @@ import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
-import { type Channel, CHANNEL_LABEL, lastSent } from '@/lib/channels'
+import {
+  type Channel,
+  CHANNEL_LABEL,
+  lastSent,
+  sendsWell,
+} from '@/lib/channels'
 import { type Customer, nameOf } from '@/lib/customer'
 
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '이름' },
   { label: '종류', w: '88px' },
-  { label: '기본', w: '72px' },
-  { label: '연결된 감시', w: '96px' },
-  { label: '최근 발송', w: '260px' },
+  { label: '기본', w: '60px' },
+  { label: '연결된 감시', w: '84px' },
+  // '보낼 수 없음 · 메일 비밀번호를 읽지 못함' and room before [시험].
+  { label: '최근 발송', w: '284px' },
 ]
 
 /**
@@ -103,7 +109,7 @@ export function ChannelTable({
           <Box
             as="table"
             borderCollapse="collapse"
-            minW={['788px', null, null, null, '944px']}
+            minW={['812px', null, null, null, '968px']}
             tableLayout="fixed"
             w="100%"
           >
@@ -238,9 +244,9 @@ export function ChannelTable({
                       {sent ? (
                         <Flex alignItems="center" gap="6px" minW="0">
                           <Icon
-                            bg={c.lastSuccess ? '$statusUpFg' : '$statusDownFg'}
+                            bg={sendsWell(c) ? '$statusUpFg' : '$statusDownFg'}
                             name={
-                              c.lastSuccess
+                              sendsWell(c)
                                 ? 'check-circle-fill'
                                 : 'x-circle-fill'
                             }
@@ -248,7 +254,7 @@ export function ChannelTable({
                           />
                           <Text
                             color={
-                              c.lastSuccess ? '$textDefault' : '$statusDownFg'
+                              sendsWell(c) ? '$textDefault' : '$statusDownFg'
                             }
                             overflow="hidden"
                             textOverflow="ellipsis"
@@ -364,7 +370,7 @@ export function ChannelTable({
             const sent = lastSent(c, timezone, now)
             // A failed last send in red, as in the table.
             const lastSend = sent ? (
-              <Box as="span" color={c.lastSuccess ? '$title' : '$statusDownFg'}>
+              <Box as="span" color={sendsWell(c) ? '$title' : '$statusDownFg'}>
                 {sent}
               </Box>
             ) : (

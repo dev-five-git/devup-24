@@ -38,6 +38,7 @@ echo "ok screens show sudo devup24 setup-code"
 
 # /var/lib/devup24 is 750 devup24: look inside it as root.
 [ "$(sudo stat -c %U /var/lib/devup24/devup24.db)" = devup24 ] || fail "db owner"
+[ "$(sudo stat -c '%U %a' /var/lib/devup24/secret.key)" = "devup24 600" ] || fail "secret.key owner and mode"
 out=$(sudo devup24 setup-code) || fail "sudo devup24 setup-code exited $?"
 grep -q "첫 설정 코드" <<< "$out" || fail "sudo devup24 setup-code: $out"
 if devup24 setup-code 2> /dev/null; then fail "ran without sudo"; fi
@@ -76,6 +77,7 @@ sudo "$dir/install.sh" --uninstall
 systemctl is-active --quiet devup24 && fail "still running after uninstall"
 [ ! -e /opt/devup24 ] && [ ! -e /usr/local/bin/devup24 ] || fail "program left after uninstall"
 sudo test -f /var/lib/devup24/devup24.db || fail "uninstall removed the data"
+sudo test -f /var/lib/devup24/secret.key || fail "uninstall removed secret.key"
 echo "ok uninstall keeps the data"
 
 sudo "$dir/install.sh" --purge

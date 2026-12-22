@@ -12,10 +12,11 @@ export const metadata: Metadata = { title: '알림 채널' }
 export default async function ChannelsPage({
   searchParams,
 }: {
-  searchParams?: Promise<NewThing>
+  /** edit=3: that channel's window at once, from [다시 넣기] (03-D3-2). */
+  searchParams?: Promise<NewThing & { edit?: string }>
 } = {}) {
   const query = (await searchParams) ?? {}
-  const data = await loadChannels(query.customer)
+  const data = await loadChannels(query.customer, query.edit)
   return (
     <>
       <AdminHeader live={false} title="알림 채널" username={data.username} />
@@ -30,6 +31,7 @@ export default async function ChannelsPage({
           channels={data.channels}
           customer={data.customer}
           customers={data.customers}
+          editing={data.editing}
           now={data.now.toISOString()}
           preview={data.preview}
           smtp={data.smtp}

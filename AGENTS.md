@@ -93,7 +93,17 @@ apps/front/src/
   other names Next.js reads, metadata files such as `favicon.ico` included. No
   component, server action, state, helper or test goes there, not even one used by
   that page alone. `apps/front/src/__tests__/app-files.test.ts` fails otherwise.
-- A component used by **one page** goes to `components/pages/<route>/`: the folders
+- **A file of `app/` draws its screen itself.** `return <PublicNotFound />` is wrong, and
+  so is a shared header over one component that holds the rest: opening `page.tsx` has
+  to show how the screen is built (header, main, sections with their titles, buttons,
+  the empty and failed states). What only this page uses and a Server Component can draw
+  is written there as JSX, not taken out. Take a part out only when
+  1. it needs `'use client'`: that part alone, not the screen around it,
+  2. two or more places use it, or
+  3. it is a long table or list that would hide the rest of the page.
+
+  `app-files.test.ts` fails for a file that returns a single element.
+- A part taken out for **one page** goes to `components/pages/<route>/`: the folders
   of `app/` without the route group, `home` for `/`
   (`app/(admin)/monitors/[id]/page.tsx` → `components/pages/monitors/[id]/`).
   When a second page needs it, move it to `common/` or to a shared group: a page

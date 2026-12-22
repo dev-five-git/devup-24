@@ -26,6 +26,7 @@ use crate::models::status_page_monitor;
 use crate::models::{
     check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
 };
+use crate::services::headers::{self, LostHeaders};
 use crate::services::incidents;
 use crate::services::stats::{self, Day, Span};
 use crate::services::summaries::{self, DayCount};
@@ -67,8 +68,12 @@ pub struct MonitorInput {
     pub accepted_status_codes: Option<String>,
     #[garde(range(min = 0, max = 20))]
     pub max_redirects: Option<i32>,
+    /// A secret one may be left as the dots it came with: the saved value stays.
     #[garde(skip)]
     pub request_headers: Option<BTreeMap<String, String>>,
+    /// 지금 시험 while editing: the monitor whose saved headers the dots stand for.
+    #[garde(skip)]
+    pub saved_id: Option<i32>,
     #[garde(length(max = 65536))]
     pub request_body: Option<String>,
     #[serde(default)]
@@ -215,7 +220,11 @@ impl From<&MonitorInput> for CheckSpec {
             http_method: i.http_method.clone(),
             accepted_status_codes: non_empty(&i.accepted_status_codes),
             max_redirects: i.max_redirects,
-            request_headers: headers_json(&i.request_headers),
+            request_headers: Ok(i
+                .request_headers
+                .as_ref()
+                .filter(|h| !h.is_empty())
+                .and_then(|h| serde_json::to_value(h).ok())),
             request_body: i.request_body.clone(),
             ignore_tls_errors: i.ignore_tls_errors,
             keyword: keyword_of(i),
@@ -257,13 +266,13 @@ fn ping_count_of(i: &MonitorInput) -> Option<i32> {
         .flatten()
 }
 
-fn headers_json(h: &Option<BTreeMap<String, String>>) -> Option<Value> {
-    h.as_ref()
-        .filter(|m| !m.is_empty())
-        .map(|m| serde_json::to_value(m).unwrap_or(Value::Null))
+/// The headers as they are stored; `saved` is what the monitor has.
+fn sealed_headers(i: &MonitorInput, saved: Option<&Value>) -> Result<Option<Value>, ApiError> {
+    headers::seal(i.request_headers.as_ref(), saved)
+        .map_err(|name| ApiError::invalid(format!("‘{name}’ 값을 다시 넣어 주세요")))
 }
 
-fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput) {
+fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput, headers: Option<Value>) {
     am.customer_id = Set(i.customer_id);
     am.name = Set(i.name.trim().to_string());
     am.kind = Set(i.kind.clone());
@@ -285,7 +294,7 @@ fn fill(am: &mut monitor::ActiveModel, i: &MonitorInput) {
     am.http_method = Set(i.http_method.clone());
     am.accepted_status_codes = Set(non_empty(&i.accepted_status_codes));
     am.max_redirects = Set(i.max_redirects);
-    am.request_headers = Set(headers_json(&i.request_headers));
+    am.request_headers = Set(headers);
     am.request_body = Set(i.request_body.clone().filter(|b| !b.is_empty()));
     am.ignore_tls_errors = Set(i.ignore_tls_errors);
     let has_keyword = keyword_of(i).is_some();
@@ -412,6 +421,8 @@ pub struct MonitorListItem {
     /// DNS monitors: the record type shown as "name · A 레코드".
     pub dns_record_type: Option<DnsRecordType>,
     pub status: MonitorStatus,
+    /// 확인 멈춤, whatever `status` last was: its token cannot be read (secret.key).
+    pub checks_stopped: bool,
     pub last_checked_at: Option<DateTime<Utc>>,
     /// Batch jobs: when the job last called its push URL; null before the first signal.
     pub last_signal_at: Option<DateTime<Utc>>,
@@ -435,8 +446,8 @@ pub async fn list(
     }
     let mut rows = query.all(&state.db).await?;
     rows.sort_by(|a, b| {
-        services::status_rank(&a.status)
-            .cmp(&services::status_rank(&b.status))
+        services::rank(a)
+            .cmp(&services::rank(b))
             .then_with(|| a.name.cmp(&b.name))
     });
     let ids: Vec<i32> = rows.iter().map(|m| m.id).collect();
@@ -449,6 +460,7 @@ pub async fn list(
             None
         };
         out.push(MonitorListItem {
+            checks_stopped: headers::stops_checks(&m),
             last_signal_at,
             port: m.port,
             dns_record_type: m.dns_record_type,
@@ -478,6 +490,8 @@ pub struct StatusCounts {
     pub pending: i64,
     pub maintenance: i64,
     pub paused: i64,
+    /// 확인 멈춤; not counted in the others.
+    pub stopped: i64,
 }
 
 #[vespera::route(get, path = "/counts", tags = ["monitors"])]
@@ -492,6 +506,10 @@ pub async fn counts(
     let mut c = StatusCounts::default();
     for m in query.all(&state.db).await? {
         c.total += 1;
+        if headers::stops_checks(&m) {
+            c.stopped += 1;
+            continue;
+        }
         match m.status {
             MonitorStatus::Up => c.up += 1,
             MonitorStatus::Down => c.down += 1,
@@ -551,7 +569,14 @@ pub struct MonitorDetail {
     pub http_method: Option<HttpMethod>,
     pub accepted_status_codes: Option<String>,
     pub max_redirects: Option<i32>,
+    /// Secret ones as dots (Bearer ••••••••): they never leave the server.
     pub request_headers: BTreeMap<String, String>,
+    /// 아이디 of the 기본 인증 in them.
+    pub auth_user: Option<String>,
+    /// Those of them that cannot be read any more (secret.key): empty, to be typed again.
+    pub lost: Option<LostHeaders>,
+    /// 확인 멈춤, whatever `status` last was.
+    pub checks_stopped: bool,
     pub request_body: Option<String>,
     pub ignore_tls_errors: bool,
     pub cert_expiry_alert_days: Vec<i32>,
@@ -653,13 +678,13 @@ async fn detail(state: &AppState, id: i32) -> Result<MonitorDetail, ApiError> {
             .uptime(),
         avg_latency_24h: stats::average_latency(&latencies),
     };
+    let (request_headers, auth_user) = headers::shown(m.request_headers.as_ref());
     Ok(MonitorDetail {
         heartbeat_path: m.heartbeat_token.as_ref().map(|t| format!("/api/push/{t}")),
-        request_headers: m
-            .request_headers
-            .as_ref()
-            .and_then(|v| serde_json::from_value(v.clone()).ok())
-            .unwrap_or_default(),
+        lost: headers::lost(m.request_headers.as_ref()),
+        checks_stopped: headers::stops_checks(&m),
+        request_headers,
+        auth_user,
         cert_expiry_alert_days: m
             .cert_expiry_alert_days
             .as_ref()
@@ -750,7 +775,7 @@ pub async fn create(
         heartbeat_token: Set((input.kind == MonitorKind::Heartbeat).then(auth::random_token)),
         ..Default::default()
     };
-    fill(&mut am, &input);
+    fill(&mut am, &input, sealed_headers(&input, None)?);
     let m = am.insert(&txn).await?;
     link(&txn, m.id, &input).await?;
     txn.commit().await?;
@@ -773,8 +798,9 @@ pub async fn update(
     ensure_customer(&txn, input.customer_id).await?;
     let kind_changed = m.kind != input.kind;
     let had_token = m.heartbeat_token.is_some();
+    let headers = sealed_headers(&input, m.request_headers.as_ref())?;
     let mut am = m.into_active_model();
-    fill(&mut am, &input);
+    fill(&mut am, &input, headers);
     if input.kind == MonitorKind::Heartbeat && !had_token {
         am.heartbeat_token = Set(Some(auth::random_token()));
     } else if input.kind != MonitorKind::Heartbeat {
@@ -990,7 +1016,19 @@ pub async fn test(
             "배치 작업 감시는 작업이 신호를 보내야 확인할 수 있습니다",
         ));
     }
-    let o = state.engine.check_once(&CheckSpec::from(&input)).await;
+    let saved = match input.saved_id {
+        Some(id) => monitor::Entity::find_by_id(id).one(&state.db).await?,
+        None => None,
+    };
+    let sealed = sealed_headers(
+        &input,
+        saved.as_ref().and_then(|m| m.request_headers.as_ref()),
+    )?;
+    let spec = CheckSpec {
+        request_headers: headers::open(sealed.as_ref()),
+        ..CheckSpec::from(&input)
+    };
+    let o = state.engine.check_once(&spec).await;
     Ok(Json(TestResult {
         ok: o.ok,
         status_code: o.status_code,
@@ -1360,6 +1398,7 @@ mod tests {
             accepted_status_codes: None,
             max_redirects: None,
             request_headers: None,
+            saved_id: None,
             request_body: None,
             ignore_tls_errors: false,
             cert_expiry_alert_days: None,

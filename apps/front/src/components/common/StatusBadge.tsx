@@ -2,7 +2,9 @@ import { Flex, Text } from '@devup-ui/react'
 
 import { Icon, type IconName } from './Icon'
 
-export type MonitorStatus = 'up' | 'down' | 'pending' | 'maintenance' | 'paused'
+/** unchecked: 확인 멈춤, its token cannot be read (SCR-04-8 56:54212). */
+export type MonitorStatus =
+  'up' | 'down' | 'pending' | 'maintenance' | 'paused' | 'unchecked'
 
 const LABEL: Record<MonitorStatus, string> = {
   up: '정상',
@@ -10,6 +12,7 @@ const LABEL: Record<MonitorStatus, string> = {
   pending: '확인 중',
   maintenance: '점검 중',
   paused: '일시 정지',
+  unchecked: '확인 멈춤',
 }
 
 const ICON: Record<MonitorStatus, IconName> = {
@@ -18,6 +21,7 @@ const ICON: Record<MonitorStatus, IconName> = {
   pending: 'clock-countdown-fill',
   maintenance: 'wrench-fill',
   paused: 'pause-circle-fill',
+  unchecked: 'warning-circle-fill',
 }
 
 export interface StatusBadgeProps {
@@ -36,6 +40,7 @@ export function StatusBadge({
     pending: '$statusPendingFg',
     maintenance: '$statusMaintenanceFg',
     paused: '$statusPausedFg',
+    unchecked: '$statusPausedFg',
   }[status]
   return (
     <Flex
@@ -47,6 +52,7 @@ export function StatusBadge({
           pending: '$statusPendingBg',
           maintenance: '$statusMaintenanceBg',
           paused: '$statusPausedBg',
+          unchecked: '$statusPausedBg',
         }[status]
       }
       borderRadius="999px"
@@ -64,6 +70,7 @@ export function StatusBadge({
             pending: '$statusPendingFg',
             maintenance: '$statusMaintenanceFg',
             paused: '$statusPausedFg',
+            unchecked: '$statusPausedFg',
           }[status]
         }
         overflowWrap="break-word"

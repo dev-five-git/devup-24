@@ -167,7 +167,7 @@ export function AddressCard({
           </Flex>
         )}
         <VStack>
-          <Text color="$title" typography="devup24Body14SemiBold">
+          <Text color="$title" pb="8px" typography="devup24Body14SemiBold">
             이 주소를 쓰는 곳
           </Text>
           {uses.map((use) => (

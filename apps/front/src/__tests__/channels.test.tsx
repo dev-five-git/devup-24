@@ -812,6 +812,46 @@ describe('channel actions', () => {
     ).toBe('메일 서버를 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.')
   })
 
+  it.each([
+    ['slack', '보낼 수 없음 · 웹훅 주소를 읽지 못함'],
+    ['email', '보낼 수 없음 · 메일 비밀번호를 읽지 못함'],
+  ])('says a %s channel cannot send (07-9)', async (kind, said) => {
+    const c = { ...slack, destination: '', kind, secretLost: true }
+    serve({ ...api, '/api/channels': [c] })
+    // In the table and on the card.
+    expect((await page()).textContent?.split(said)).toHaveLength(3)
+  })
+
+  it('opens the window of /channels?edit=, another customer’s too, asking for the webhook (07-9-2)', async () => {
+    const lost = {
+      ...slack,
+      customerId: 9,
+      destination: '',
+      id: 7,
+      name: '잔디 운영팀',
+      secretLost: true,
+    }
+    get.mockImplementation(async (path: string, o?: { query?: object }) => ({
+      data:
+        path === '/api/channels'
+          ? Object.keys(o?.query ?? {}).length
+            ? [slack]
+            : [slack, lost]
+          : api[path as keyof typeof api],
+    }))
+    render(await ChannelsPage({ searchParams: Promise.resolve({ edit: '7' }) }))
+    const box = dialog().querySelector('[name=webhookUrl]') as HTMLInputElement
+    expect(dialog().textContent).toContain('잔디 운영팀')
+    expect(dialog().textContent).toContain(
+      '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.',
+    )
+    expect(document.activeElement).toBe(box)
+    await act(async () => {
+      fireEvent.input(box, { target: { value: 'https://hooks.slack.com/x' } })
+    })
+    expect(dialog().textContent).not.toContain('읽지 못했습니다')
+  })
+
   it('writes the last send', () => {
     expect(
       lastSent(

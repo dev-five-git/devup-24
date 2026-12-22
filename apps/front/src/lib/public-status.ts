@@ -1,5 +1,5 @@
 import { API_ORIGIN } from '@/lib/api-origin'
-import type { PageState } from '@/lib/status-pages'
+import { PAGE_STATE, type PageState } from '@/lib/page-state'
 import { offsetMinutes } from '@/lib/timezone'
 
 import { duration, isoDate, monthDay } from './format'
@@ -65,12 +65,24 @@ export interface PublicPage {
   pastNotices: PublicNotice[]
 }
 
-/** 지금 상태 headline (SCR-09 4:2825, 09-2 11:20677). */
-export const OVERALL_TEXT: Record<PageState, string> = {
-  degraded: '일부 서비스에 장애가 있습니다',
-  maintenance: '일부 서비스가 점검 중입니다',
-  operational: '모든 서비스가 정상입니다',
-  outage: '모든 서비스에 장애가 있습니다',
+/**
+ * 지금 상태 headline (SCR-09 4:2825, 09-2 11:20677). With a service in 감시 중지 it speaks of the
+ * watched ones only (09-7 56:55087, 유진 2026-12-22).
+ */
+export function overallText(
+  overall: PageState,
+  services: { state: PageState }[],
+): string {
+  const watched = services.some((s) => s.state === 'unwatched')
+    ? '감시 중인 '
+    : ''
+  return {
+    degraded: '일부 서비스에 장애가 있습니다',
+    maintenance: '일부 서비스가 점검 중입니다',
+    operational: `${watched}모든 서비스가 정상입니다`,
+    outage: `${watched}모든 서비스에 장애가 있습니다`,
+    unwatched: '모든 서비스의 감시가 중지되었습니다',
+  }[overall]
 }
 
 /** The page's address in the API for a visitor's browser (through the /api proxy). */
@@ -144,7 +156,8 @@ export function noticeDay(iso: string, timeZone: string): string {
 
 /**
  * The toast for a service whose state changed between two refreshes (09-4):
- * "‘Golden5 API’ 서비스가 정상으로 돌아왔습니다". Several changes read as one line.
+ * "‘Golden5 API’ 서비스가 정상으로 돌아왔습니다". Several changes read as one line. After 감시 중지
+ * nothing is said to be back to normal: it may never have been down (09-7).
  */
 export function changeText(
   before: PublicService[],
@@ -158,13 +171,11 @@ export function changeText(
   if (changed.length > 1)
     return `서비스 ${changed.length}개의 상태가 바뀌었습니다`
   const [s] = changed
-  const now = {
-    degraded: '일부 장애',
-    maintenance: '점검 중',
-    operational: '정상',
-    outage: '장애',
-  }[s.state]
-  return s.state === 'operational'
-    ? `‘${s.name}’ 서비스가 정상으로 돌아왔습니다`
-    : `‘${s.name}’ 서비스가 ${now} 상태로 바뀌었습니다`
+  if (s.state === 'unwatched')
+    return `‘${s.name}’ 서비스의 감시가 중지되었습니다`
+  if (s.state === 'operational')
+    return was.get(s.name) === 'unwatched'
+      ? `‘${s.name}’ 서비스의 감시를 다시 시작했습니다`
+      : `‘${s.name}’ 서비스가 정상으로 돌아왔습니다`
+  return `‘${s.name}’ 서비스가 ${PAGE_STATE[s.state].label} 상태로 바뀌었습니다`
 }

@@ -47,6 +47,36 @@ fn main() {
     }
 }
 
+/// The key first, then what earlier versions stored in the clear (services/secrets.rs).
+async fn keep_secrets(db: &sea_orm::DatabaseConnection, config: &Config) {
+    if cfg!(feature = "demo") {
+        return;
+    }
+    if let Err(e) = services::secrets::init(&config.data_dir) {
+        say_err!("[비밀값] 열쇠를 준비하지 못해 시작하지 않습니다. {e}");
+        std::process::exit(1);
+    }
+    match services::secrets::seal_stored(db).await {
+        Ok(found) => {
+            if found.sealed > 0 {
+                say!(
+                    "[비밀값] 저장된 비밀번호·토큰·웹훅 주소 {}개를 암호화했습니다. 백업할 때 {}도 함께 복사해 주세요.",
+                    found.sealed,
+                    config.data_dir.join(services::secrets::KEY_FILE).display()
+                );
+            }
+            for whose in &found.unreadable {
+                say_err!(
+                    "[비밀값] {whose}의 저장된 값을 읽지 못했습니다. 열쇠가 바뀌었습니다. 원래 열쇠 파일을 되돌리거나 값을 다시 넣어 주세요."
+                );
+            }
+        }
+        Err(e) => {
+            say_err!("[비밀값] 저장된 값을 암호화하지 못했습니다. 다음에 켤 때 다시 합니다: {e}")
+        }
+    }
+}
+
 fn runtime() -> tokio::runtime::Runtime {
     tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -104,6 +134,7 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
     if let Err(e) = services::incidents::close_left_open(&db).await {
         say_err!("[장애] 정지한 감시의 장애를 닫지 못했습니다. 다음에 켤 때 다시 합니다: {e}");
     }
+    keep_secrets(&db, &config).await;
     let engine = engine::start(db.clone());
     let state = AppState {
         db,

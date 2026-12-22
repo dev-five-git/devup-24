@@ -212,9 +212,9 @@ describe('/status-pages/:id 편집 (08-2)', () => {
     expect(shown.querySelector('h1')?.textContent).toBe(
       '일부 서비스에 장애가 있습니다',
     )
-    expect(
-      [...shown.querySelectorAll('main h3')].map((h) => h.textContent),
-    ).toEqual(['데브파이브 홈페이지', 'Braillify Studio', 'Golden5 API'])
+    expect([...shown.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(
+      ['데브파이브 홈페이지', 'Braillify Studio', 'Golden5 API'],
+    )
     // Its query asked for the page's own offset.
     expect(
       get.mock.calls.find(
@@ -257,7 +257,7 @@ describe('/status-pages/:id 편집 (08-2)', () => {
       'Golden5',
     )
     expect(
-      [...shown.querySelectorAll('main h3')].map((h) => h.textContent),
+      [...shown.querySelectorAll('h3')].map((h) => h.textContent),
     ).toContain('Golden5')
     // Without a logo the header names the page.
     fireEvent.click(button('지우기'))

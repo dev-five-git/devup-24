@@ -15,7 +15,8 @@ use serde_json::{Value, json};
 use crate::models::notification_channel::{self, NotificationKind};
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{monitor, monitor_channel, status_page, status_page_monitor};
-use crate::services::settings::{self, SMTP_KEY, SmtpSecurity, SmtpSettings};
+use crate::services::secrets::{self, Secret};
+use crate::services::settings::{self, SmtpSecurity, SmtpSettings};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlertKind {
@@ -283,6 +284,10 @@ fn lines_with_address(t: &Text) -> Vec<String> {
     lines
 }
 
+/// The key file is not the one it was stored with (services/secrets.rs).
+const WEBHOOK_LOST: &str = "저장한 웹훅 주소를 읽지 못했습니다";
+const PASSWORD_LOST: &str = "저장한 메일 비밀번호를 읽지 못했습니다";
+
 pub fn jandi_payload(t: &Text) -> Value {
     json!({
         "body": t.title,
@@ -291,12 +296,21 @@ pub fn jandi_payload(t: &Text) -> Value {
     })
 }
 
-fn webhook_url(config: &Value) -> Result<&str, String> {
-    config
+/// The webhook of a stored channel, in the clear.
+fn webhook_url(config: &Value) -> Result<String, String> {
+    let stored = config
         .get("webhookUrl")
         .and_then(Value::as_str)
-        .filter(|u| u.starts_with("https://"))
-        .ok_or_else(|| "웹훅 주소가 없거나 https://로 시작하지 않습니다".to_string())
+        .unwrap_or_default();
+    secrets::open(Secret::Webhook, stored)
+        .map_err(|_| WEBHOOK_LOST.to_string())
+        .and_then(|url| {
+            if url.starts_with("https://") {
+                Ok(url)
+            } else {
+                Err("웹훅 주소가 없거나 https://로 시작하지 않습니다".to_string())
+            }
+        })
 }
 
 /// Cheap to clone: the HTTP client and the pool are shared.
@@ -343,6 +357,9 @@ pub async fn send_mail(
     use lettre::message::Mailbox;
     use lettre::message::header::ContentType;
     use lettre::transport::smtp::authentication::Credentials;
+    if smtp.password_lost {
+        return Err(PASSWORD_LOST.to_string());
+    }
     use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
     let from: Mailbox = smtp
@@ -423,19 +440,19 @@ impl Notifier {
         });
         match channel.kind {
             NotificationKind::Slack => {
-                self.post(webhook_url(&channel.config)?, &slack_payload(&text), None)
+                self.post(&webhook_url(&channel.config)?, &slack_payload(&text), None)
                     .await
             }
             NotificationKind::Jandi => {
                 self.post(
-                    webhook_url(&channel.config)?,
+                    &webhook_url(&channel.config)?,
                     &jandi_payload(&text),
                     Some("application/vnd.tosslab.jandi-v2+json"),
                 )
                 .await
             }
             NotificationKind::Email => {
-                let smtp: SmtpSettings = settings::get(&self.db, SMTP_KEY)
+                let smtp = settings::smtp(&self.db)
                     .await
                     .map_err(|e| format!("메일 서버 설정을 읽지 못했습니다: {e}"))?
                     .ok_or_else(|| "메일 서버(SMTP)가 설정되지 않았습니다".to_string())?;
@@ -850,6 +867,10 @@ mod tests {
     fn webhook_must_be_https() {
         assert!(webhook_url(&json!({"webhookUrl": "http://x"})).is_err());
         assert!(webhook_url(&json!({})).is_err());
+        assert_eq!(
+            webhook_url(&json!({"webhookUrl": "enc:v1:AAAA"})),
+            Err(WEBHOOK_LOST.to_string())
+        );
         assert_eq!(
             webhook_url(&json!({"webhookUrl": "https://hooks.slack.com/a"})).unwrap(),
             "https://hooks.slack.com/a"

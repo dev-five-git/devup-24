@@ -29,6 +29,7 @@ import { MobileStatusCounts } from '../MobileStatusCounts'
 import { ProbeBanner } from '../ProbeBanner'
 import { ProbeDetails } from '../ProbeDetails'
 import { barTone, RecentBars, SLOTS } from '../RecentBars'
+import { SecretsBanner } from '../SecretsBanner'
 import { StatusCounts } from '../StatusCounts'
 import { events, failing, monitors, moreKinds } from './fixtures'
 
@@ -108,7 +109,14 @@ describe('filterMonitors', () => {
 
 describe('StatusCounts', () => {
   it('outlines 장애 only while something is down', () => {
-    const counts = { down: 1, paused: 1, pending: 1, total: 4, up: 1 }
+    const counts = {
+      down: 1,
+      paused: 1,
+      pending: 1,
+      total: 4,
+      unchecked: 0,
+      up: 1,
+    }
     const { container } = render(<StatusCounts counts={counts} filter={{}} />)
     expect(container).toMatchSnapshot()
     const quiet = render(
@@ -121,7 +129,14 @@ describe('StatusCounts', () => {
   })
 
   it('sets the status filter and returns to 전체 from the chosen card', () => {
-    const counts = { down: 1, paused: 1, pending: 1, total: 4, up: 1 }
+    const counts = {
+      down: 1,
+      paused: 1,
+      pending: 1,
+      total: 4,
+      unchecked: 0,
+      up: 1,
+    }
     const links = (filter: { q?: string; status?: string; tag?: string }) =>
       [
         ...render(
@@ -509,9 +524,110 @@ describe('RecentEvents', () => {
   })
 })
 
+describe('확인 멈춤 among the counts (03-D3)', () => {
+  const counts = {
+    down: 1,
+    paused: 2,
+    pending: 0,
+    total: 7,
+    unchecked: 1,
+    up: 3,
+  }
+  it.each([
+    [
+      'PC',
+      <StatusCounts key="pc" counts={counts} filter={{}} />,
+      ['전체7', '정상3', '장애1', '확인 중0', '확인 멈춤1', '일시 정지2'],
+    ],
+    [
+      'the phone',
+      <MobileStatusCounts key="phone" counts={counts} />,
+      ['장애1', '확인 중0', '확인 멈춤1', '일시 정지2', '정상3'],
+    ],
+  ])('stands before 일시 정지 on %s', (_, view, shown) => {
+    const section = render(view).container.querySelector('section')
+    expect([...(section?.children ?? [])].map((c) => c.textContent)).toEqual(
+      shown,
+    )
+  })
+
+  it('filters the list', () => {
+    const { container } = render(<StatusCounts counts={counts} filter={{}} />)
+    expect(
+      container.querySelector('a[href="/?status=unchecked"]')?.textContent,
+    ).toBe('확인 멈춤1')
+  })
+})
+
+describe('SecretsBanner (03-D3, 03-D3-2)', () => {
+  const token = {
+    customerName: '데브파이브(사내)',
+    id: 4,
+    lost: { auth: 'bearer' as const, headers: [] },
+    name: '고객 문의 폼 API',
+  }
+  const key = {
+    customerName: '가나다 복지관',
+    id: 9,
+    lost: { auth: null, headers: ['X-Api-Key'] },
+    name: '예약 API',
+  }
+  const jandi = { customerName: '데브파이브(사내)', id: 2, name: '잔디 운영팀' }
+
+  it('leads to every box to fill again, in the window and as rows on a phone', () => {
+    const { container } = render(
+      <SecretsBanner
+        warning={{ channels: [jandi], mail: true, monitors: [token, key] }}
+      />,
+    )
+    expect(container.textContent).toContain(
+      '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다.',
+    )
+    const press = (text: string) =>
+      fireEvent.click(
+        [...container.querySelectorAll('button')].find(
+          (b) => b.textContent === text,
+        ) as HTMLElement,
+      )
+    press('다시 넣을 곳 보기')
+    const rows = [...container.querySelectorAll('dialog li')].map((li) => [
+      li.querySelector('a')?.getAttribute('href'),
+      li.lastElementChild?.textContent,
+      li.querySelectorAll('a').length,
+    ])
+    expect(rows).toEqual([
+      [
+        '/monitors/4/edit?focus=secret',
+        '고객 문의 폼 API감시 대상 · 데브파이브(사내) · 토큰',
+        2,
+      ],
+      [
+        '/monitors/9/edit?focus=secret',
+        '예약 API감시 대상 · 가나다 복지관 · X-Api-Key',
+        2,
+      ],
+      [
+        '/channels?edit=2',
+        '잔디 운영팀알림 채널 · 데브파이브(사내) · 웹훅 주소',
+        2,
+      ],
+      ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
+    ])
+    press('닫기')
+    expect(container.querySelector('dialog li')).toBeNull()
+  })
+})
+
 describe('MobileStatusCounts', () => {
   it('shows four cards worst first and outlines 장애 while anything is down', () => {
-    const counts = { down: 1, paused: 2, pending: 0, total: 6, up: 3 }
+    const counts = {
+      down: 1,
+      paused: 2,
+      pending: 0,
+      total: 6,
+      unchecked: 0,
+      up: 3,
+    }
     const { container } = render(<MobileStatusCounts counts={counts} />)
     const cards = [...container.querySelectorAll('section > div')]
     expect(cards.map((card) => card.textContent)).toEqual([

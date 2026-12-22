@@ -4,8 +4,18 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
 
-function first() {
-  document.querySelector<HTMLElement>('form [aria-invalid="true"]')?.focus()
+/**
+ * To the first box to fix. In 요청 머리글 the caret waits after the first name without a value, so
+ * the value can be pasted at once.
+ */
+export function focusFirstError() {
+  const box = document.querySelector<HTMLElement>('form [aria-invalid="true"]')
+  box?.focus()
+  if (!(box instanceof HTMLTextAreaElement)) return
+  const blank = /:[ \t]*$/m.exec(box.value)
+  if (!blank) return
+  const at = blank.index + blank[0].length
+  box.setSelectionRange(at, at)
 }
 
 /**
@@ -43,7 +53,7 @@ export function ErrorSummary({ count }: { count: number }) {
           cursor="pointer"
           gap="4px"
           mt="4px"
-          onClick={first}
+          onClick={focusFirstError}
           p="0"
           type="button"
         >

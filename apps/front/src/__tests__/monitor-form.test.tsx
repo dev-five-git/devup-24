@@ -39,6 +39,8 @@ mock.module('next/navigation', () => ({
 const { monitorAction } = await import('@/actions/monitor-form')
 const { default: NewMonitorPage } =
   await import('@/app/(admin)/monitors/new/page')
+const { focusFirstError } =
+  await import('@/components/monitor-form/ErrorSummary')
 const { MonitorForm } = await import('@/components/monitor-form/MonitorForm')
 const { blankValues } = await import('@/lib/monitor-form')
 const { SelectField } = await import('@/components/common/SelectField')
@@ -422,24 +424,27 @@ describe('/monitors/new', () => {
   }
   const NOT_COPIED = '복사되지 않습니다. 다시 넣어 주세요.'
   it.each([
-    ['no 인증', {}, undefined, null],
+    ['no 인증', { requestHeaders: {} }, undefined, null],
     [
       'a token',
-      { Authorization: 'Bearer s3cret' },
+      { requestHeaders: { Authorization: 'Bearer ••••••••' } },
       'authToken',
       `원래 감시의 토큰은 ${NOT_COPIED}`,
     ],
     [
       'a password',
-      { Authorization: `Basic ${btoa('admin:s3cret')}` },
+      {
+        authUser: 'admin',
+        requestHeaders: { Authorization: 'Basic ••••••••' },
+      },
       'authPassword',
       `원래 감시의 비밀번호는 ${NOT_COPIED}`,
     ],
-  ])('copies a monitor with %s', async (_, requestHeaders, field, said) => {
+  ])('copies a monitor with %s', async (_, auth, field, said) => {
     serve({
       ...api,
       '/api/customers': two,
-      '/api/monitors/{id}': { ...copied, requestHeaders },
+      '/api/monitors/{id}': { ...copied, ...auth },
     })
     const { container } = render(
       await NewMonitorPage({
@@ -454,7 +459,8 @@ describe('/monitors/new', () => {
     // Not asked for whom; whose it is stands on top.
     expect(container.textContent).toContain('가나다 복지관알림 채널과 태그는')
     expect(container.querySelector('input[name=id]')).toBeNull()
-    expect(container.innerHTML).not.toContain('s3cret')
+    // The dots of the original's do not go into the form as if they were a token.
+    expect(container.innerHTML).not.toContain('••••••••')
     // Folded unless there is a secret to type again.
     expect(container.querySelector('details')?.open).toBe(Boolean(field))
     if (field) {
@@ -464,6 +470,115 @@ describe('/monitors/new', () => {
       )
     }
   })
+
+  it.each([
+    [
+      '복제',
+      () => NewMonitorPage({ searchParams: Promise.resolve({ copy: '7' }) }),
+      { requestHeaders: { 'X-Api-Key': '••••••••' } },
+      'X-Api-Key: ',
+      true,
+      '원래 감시의 비밀값은 복사되지 않습니다. 값을 다시 넣어 주세요.',
+    ],
+    [
+      '수정',
+      () => EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+      { requestHeaders: { 'X-Api-Key': '••••••••' } },
+      'X-Api-Key: ••••••••',
+      false,
+      '점으로 보이는 값은 저장되어 있습니다. 바꿀 때만 새로 넣어 주세요.',
+    ],
+    [
+      '수정, value lost',
+      () => EditMonitorPage({ params: Promise.resolve({ id: '7' }) }),
+      {
+        lost: { auth: null, headers: ['X-Api-Key'] },
+        requestHeaders: { 'X-Api-Key': '' },
+      },
+      'X-Api-Key: ',
+      true,
+      'X-Api-Key 값을 읽지 못했습니다. 다시 넣어 주세요.',
+    ],
+  ])(
+    'says what became of a secret header: %s',
+    async (_, open, m, line, unfolded, said) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': { ...copied, ...m },
+      })
+      const { container } = render(await open())
+      const box = container.querySelector('textarea[name=requestHeaders]')
+      expect((box as HTMLTextAreaElement).value).toBe(line)
+      expect(container.querySelector('details')?.open).toBe(unfolded)
+      expect(container.querySelector('details')?.textContent).toContain(said)
+    },
+  )
+
+  it.each([
+    ['secret', 'authToken'],
+    [undefined, undefined],
+  ])(
+    'focus=%s puts the focus on the first box to fill again',
+    async (focus, name) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': {
+          ...copied,
+          lost: { auth: 'bearer', headers: [] },
+          requestHeaders: { Authorization: '' },
+        },
+      })
+      const { container } = render(
+        await EditMonitorPage({
+          params: Promise.resolve({ id: '7' }),
+          searchParams: Promise.resolve({ focus }),
+        }),
+      )
+      expect(document.activeElement?.getAttribute('name') ?? undefined).toBe(
+        name,
+      )
+      // Nothing was refused yet: no 고칠 곳 above the form.
+      expect(container.textContent).not.toContain('고칠 곳이')
+    },
+  )
+
+  it.each([
+    [
+      'after the first name without a value',
+      { Accept: 'text/plain', 'X-Api-Key': '', 'X-Site': '' },
+      ['X-Api-Key', 'X-Site'],
+      'Accept: text/plain\nX-Api-Key: '.length,
+    ],
+    ['where the browser puts it, none blank', { Accept: 'a' }, ['Accept'], 0],
+  ])(
+    'the caret in 요청 머리글 waits %s',
+    async (_, requestHeaders, headers, at) => {
+      serve({
+        ...api,
+        '/api/customers': two,
+        '/api/monitors/{id}': {
+          ...copied,
+          lost: { auth: null, headers },
+          requestHeaders,
+        },
+      })
+      const { container } = render(
+        await EditMonitorPage({
+          params: Promise.resolve({ id: '7' }),
+          searchParams: Promise.resolve({}),
+        }),
+      )
+      const box = container.querySelector(
+        'textarea[name=requestHeaders]',
+      ) as HTMLTextAreaElement
+      box.setSelectionRange(0, 0)
+      focusFirstError()
+      expect(document.activeElement).toBe(box)
+      expect([box.selectionStart, box.selectionEnd]).toEqual([at, at])
+    },
+  )
 
   it('opens the empty form when the one to copy is gone', async () => {
     serve(api)
@@ -706,10 +821,17 @@ describe('form parts', () => {
         '[id$=-message]',
       ),
     ).toBeNull()
-    expect(
-      render(<TextAreaField helper="2000자까지" label="설명" />).container
-        .textContent,
-    ).toContain('2000자까지')
+    const area = render(<TextAreaField helper="2000자까지" label="설명" />)
+    expect(area.container.textContent).toContain('2000자까지')
+    // The error takes the helper's place, and the field says it is wrong (56:57304).
+    area.rerender(
+      <TextAreaField error="틀림" helper="2000자까지" label="설명" />,
+    )
+    const field = area.container.querySelector('textarea')
+    expect(field?.getAttribute('aria-invalid')).toBe('true')
+    const said = field?.getAttribute('aria-describedby') as string
+    expect(document.getElementById(said)?.textContent).toBe('틀림')
+    expect(area.container.textContent).not.toContain('2000자까지')
   })
 })
 
@@ -935,6 +1057,14 @@ describe('응답 보기 (05-3)', () => {
     )
     expect(Object.keys(noAddress.errors)).toEqual(['target'])
     expect(noAddress.peek).toBe(before)
+    // A header that would not be sent as typed is asked for first.
+    const asked = post.mock.calls.length
+    const badHeader = await monitorAction(
+      initial,
+      form([...json, ['requestHeaders', 'X-Site-Id 1024']]),
+    )
+    expect(Object.keys(badHeader.errors)).toEqual(['requestHeaders'])
+    expect(post.mock.calls).toHaveLength(asked)
   })
 
   const values = {
@@ -1260,7 +1390,7 @@ describe('/monitors/:id/edit (05-7)', () => {
     kind: 'http',
     name: 'Braillify Studio',
     recoveryThreshold: 2,
-    requestHeaders: { Authorization: 'Bearer abc', 'X-Key': '1' },
+    requestHeaders: { Authorization: 'Bearer ••••••••', 'X-Key': '1' },
     tags: ['운영'],
     target: 'https://studio.braillify.kr',
     timeoutSeconds: 30,
@@ -1303,7 +1433,7 @@ describe('/monitors/:id/edit (05-7)', () => {
       '비워 두면 저장된 값을 그대로 씁니다',
     )
     expect(value('authSaved')).toBe('bearer')
-    expect(container.innerHTML).not.toContain('Bearer abc')
+    expect(container.innerHTML).not.toContain('Bearer ••••••••')
     expect(container.textContent).toContain('체크한 채널로 알림을 보냅니다.')
     expect(value('requestHeaders')).toBe('X-Key: 1')
     expect(
@@ -1347,9 +1477,9 @@ describe('/monitors/:id/edit (05-7)', () => {
       'redirect:/monitors/7?saved=1',
     )
     expect(put.mock.calls[0][1].body.requestHeaders).toEqual({
-      Authorization: 'Bearer abc',
+      Authorization: 'Bearer ••••••••',
     })
-    // A new token replaces it; 지금 시험 uses the saved one too.
+    // A new token replaces it; 지금 시험 uses the saved one too (savedId says whose).
     put.mockResolvedValueOnce({ data: { id: 7 } })
     await expect(
       monitorAction(initial, form([...edit, ['authToken', 'new']])),
@@ -1361,14 +1491,21 @@ describe('/monitors/:id/edit (05-7)', () => {
       data: { ok: true, testedAt: '2026-12-21T05:05:41Z' },
     })
     await monitorAction(initial, form([...edit, ['intent', 'test']]))
-    expect(post.mock.calls[0][1].body.requestHeaders).toEqual({
-      Authorization: 'Bearer abc',
+    expect(post.mock.calls[0][1].body).toMatchObject({
+      requestHeaders: { Authorization: 'Bearer ••••••••' },
+      savedId: 7,
     })
   })
 
   it('asks for the password again when the 기본 인증 user changes', async () => {
-    const basic = `Basic ${btoa('admin:pw')}`
-    serve(api({ ...saved, requestHeaders: { Authorization: basic } }))
+    const basic = 'Basic ••••••••'
+    serve(
+      api({
+        ...saved,
+        authUser: 'admin',
+        requestHeaders: { Authorization: basic },
+      }),
+    )
     const edit: [string, string][] = [
       ...filled,
       ['id', '7'],

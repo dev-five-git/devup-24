@@ -28,14 +28,30 @@ export interface SavedSmtp {
   username: string | null
   from: string
   hasPassword: boolean
+  /** The saved password cannot be read any more (secret.key). */
+  passwordLost: boolean
 }
 
 /**
  * 메일 서버 (명세 11:23952): the server every mail channel uses. Not set yet, the fields are
  * empty with their placeholders; a saved password reads '저장됨 · 바꿀 때만 입력' and an empty
- * field keeps it. [저장] says 저장했습니다.
+ * field keeps it. One that cannot be read any more is asked for (13-9 56:54979). [저장] says
+ * 저장했습니다.
  */
-export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
+export function SmtpCard({
+  saved,
+  focusPassword = false,
+}: {
+  saved: SavedSmtp | null
+  /** From [다시 넣기] of 03-D3-2. */
+  focusPassword?: boolean
+}) {
+  const [typed, setTyped] = useState(false)
+  const card = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (focusPassword)
+      card.current?.querySelector<HTMLElement>('[name=password]')?.focus()
+  }, [focusPassword])
   const [state, action, saving] = useActionState(saveSmtp, START)
   const [toast, setToast] = useState(0)
   const seen = useRef(state.saved)
@@ -51,6 +67,7 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
       title="메일 서버 (SMTP)"
     >
       <Flex
+        ref={card}
         as="form"
         flexDirection="column"
         gap="20px"
@@ -100,10 +117,16 @@ export function SmtpCard({ saved }: { saved: SavedSmtp | null }) {
           />
           <TextField
             autoComplete="new-password"
+            error={
+              saved?.passwordLost && !typed
+                ? '저장한 비밀번호를 읽지 못했습니다. 다시 넣어 주세요.'
+                : undefined
+            }
             // Same line as 07-3-4; the placeholder already says an empty field keeps it.
             helper="저장한 비밀번호는 다시 보이지 않습니다"
             label="비밀번호"
             name="password"
+            onInput={() => setTyped(true)}
             placeholder={
               saved?.hasPassword ? '저장됨 · 바꿀 때만 입력' : undefined
             }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Grid, Text, VStack } from '@devup-ui/react'
 import { type ChangeEvent, useState } from 'react'
 
 import { FormCard } from '@/components/common/FormCard'
@@ -25,8 +25,8 @@ function between(a: Date, b: Date, timeZone: string, now: Date): string {
 
 /**
  * 신호 주기 (SCR-05-4 11:12442): how often the job runs and how long to wait past it. The line
- * below counts from the last signal (from now for a new job) and follows the selects. Under 768
- * its three parts keep their proportions and are named in a list (05-4-M 56:57239).
+ * below counts from the last signal (from now for a new job) and follows the selects. Its three
+ * parts keep their proportions at any width; under 768 they are named in a list (05-4-M 56:57239).
  */
 export function JobFields({
   values,
@@ -52,10 +52,9 @@ export function JobFields({
     {
       label: countFrom?.label ?? '지금',
       value: clock(from.toISOString(), timezone),
-      w: '380px',
     },
-    { label: '다음 예상', value: due(next, timezone, now), w: '200px' },
-    { label: '유예 끝', value: due(end, timezone, now), w: undefined },
+    { label: '다음 예상', value: due(next, timezone, now) },
+    { label: '유예 끝', value: due(end, timezone, now) },
   ]
   const parts = [
     {
@@ -112,14 +111,12 @@ export function JobFields({
         gap={['12px', null, '8px']}
         p="16px"
       >
-        <Flex display={['none', null, 'flex']}>
+        <Grid
+          display={['none', null, 'grid']}
+          gridTemplateColumns="380fr 200fr 218fr"
+        >
           {marks.map((m) => (
-            <VStack
-              key={m.label}
-              flex={m.w ? undefined : '1'}
-              gap="2px"
-              w={m.w}
-            >
+            <VStack key={m.label} gap="2px">
               <Text color="$sub" typography="devup24Caption12Medium">
                 {m.label}
               </Text>
@@ -128,26 +125,16 @@ export function JobFields({
               </Text>
             </VStack>
           ))}
-        </Flex>
-        <Flex aria-hidden h="12px">
-          <Box
-            bg="$primary"
-            borderRadius="6px 0 0 6px"
-            flex={['380', null, '0 0 380px']}
-            h="12px"
-          />
-          <Box
-            bg="$statusPendingBar"
-            flex={['230', null, '0 0 200px']}
-            h="12px"
-          />
-          <Box
-            bg="$statusDownBar"
-            borderRadius="0 6px 6px 0"
-            flex={['150', null, '1']}
-            h="12px"
-          />
-        </Flex>
+        </Grid>
+        <Grid
+          aria-hidden
+          gridTemplateColumns={['380fr 230fr 150fr', null, '380fr 200fr 218fr']}
+          h="12px"
+        >
+          <Box bg="$primary" borderRadius="6px 0 0 6px" />
+          <Box bg="$statusPendingBar" />
+          <Box bg="$statusDownBar" borderRadius="0 6px 6px 0" />
+        </Grid>
         <VStack
           as="ul"
           display={['flex', null, 'none']}
@@ -183,29 +170,17 @@ export function JobFields({
             </Flex>
           ))}
         </VStack>
-        <Flex display={['none', null, 'flex']}>
-          <Text
-            color="$textDefault"
-            typography="devup24Caption12Medium"
-            w="380px"
-          >
-            예상 주기
-          </Text>
-          <Text
-            color="$textDefault"
-            typography="devup24Caption12Medium"
-            w="200px"
-          >
-            유예 시간
-          </Text>
-          <Text
-            color="$textDefault"
-            flex="1"
-            typography="devup24Caption12Medium"
-          >
+        <Grid
+          color="$textDefault"
+          display={['none', null, 'grid']}
+          gridTemplateColumns="380fr 200fr 218fr"
+        >
+          <Text typography="devup24Caption12Medium">예상 주기</Text>
+          <Text typography="devup24Caption12Medium">유예 시간</Text>
+          <Text typography="devup24Caption12Medium">
             이 뒤에도 신호가 없으면 실패
           </Text>
-        </Flex>
+        </Grid>
       </VStack>
     </FormCard>
   )

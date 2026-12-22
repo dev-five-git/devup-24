@@ -150,7 +150,14 @@ describe('loadDashboard', () => {
     const data = await loadDashboard()
     expect(data).toEqual({
       addressNotice: false,
-      counts: { down: 0, paused: 0, pending: 0, total: 0, up: 0 },
+      counts: {
+        down: 0,
+        paused: 0,
+        pending: 0,
+        total: 0,
+        unchecked: 0,
+        up: 0,
+      },
       customers: [],
       events: [],
       monitors: [],
@@ -159,7 +166,7 @@ describe('loadDashboard', () => {
       timezone: 'Asia/Seoul',
       update: { current: '', latest: null, show: false },
       username: '',
-      warnings: { delivery: null, probe: null },
+      warnings: { delivery: null, probe: null, secrets: null },
     })
     expect(get).toHaveBeenCalledWith('/api/system/update')
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })

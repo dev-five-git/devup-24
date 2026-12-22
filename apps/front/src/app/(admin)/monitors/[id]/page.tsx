@@ -17,6 +17,7 @@ import { OutageBanner } from '@/components/pages/monitors/[id]/OutageBanner'
 import { RecentIncidents } from '@/components/pages/monitors/[id]/RecentIncidents'
 import { ResponseCard } from '@/components/pages/monitors/[id]/ResponseCard'
 import { SignalAddress } from '@/components/pages/monitors/[id]/SignalAddress'
+import { StoppedBanner } from '@/components/pages/monitors/[id]/StoppedBanner'
 import { getMonitor, loadMonitor, type MonitorQuery } from '@/lib/monitor'
 import { requestOrigin } from '@/lib/origin'
 import { currentLatency } from '@/lib/rowText'
@@ -94,6 +95,15 @@ export default async function MonitorPage({
           timezone={data.timezone}
         />
         <ConnectionBanner />
+        {m.checksStopped && m.lost && (
+          <StoppedBanner
+            id={m.id}
+            lastCheckedAt={m.lastCheckedAt}
+            lost={m.lost}
+            now={data.now}
+            timezone={data.timezone}
+          />
+        )}
         {m.openIncident && (
           <OutageBanner
             incident={m.openIncident}
