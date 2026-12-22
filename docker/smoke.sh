@@ -53,6 +53,22 @@ wait_ready
 docker exec "$name" devup24 setup-code >/dev/null || fail "setup-code after restart"
 echo "ok restart keeps /data"
 
+# NFR-004, through the real server: 60 a minute, then 429.
+last_of_61() {
+  for i in $(seq 1 61); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$base$(printf "$1" "$i")")
+    [ "$i" = 61 ] || [ "$code" = 404 ] || fail "$1 request $i: $code" >&2
+  done
+  echo "$code"
+}
+code=$(last_of_61 '/api/public/status/none?n=%d')
+[ "$code" = 429 ] || fail "61st status request: $code"
+code=$(last_of_61 '/api/push/%064d')
+[ "$code" = 429 ] || fail "61st unknown signal: $code"
+code=$(curl -s -o /dev/null -w '%{http_code}' "$base/login")
+[ "$code" = 200 ] || [ "$code" = 307 ] || fail "/login past the limit: $code"
+echo "ok 60 requests a minute"
+
 docker exec "$name" sh -c 'kill $(pidof devup24 | cut -d" " -f1)'
 for _ in $(seq 1 15); do
   [ "$(docker inspect -f '{{.State.Running}}' "$name")" = false ] && break
