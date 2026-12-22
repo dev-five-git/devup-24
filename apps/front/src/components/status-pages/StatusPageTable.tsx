@@ -22,7 +22,7 @@ export interface StatusPageRow {
 
 const COLUMNS: { label: string; w?: string }[] = [
   { label: '제목' },
-  { label: '주소', w: '320px' },
+  { label: '주소' },
   { label: '지금 상태', w: '120px' },
   { label: '서비스', w: '72px' },
 ]
@@ -55,7 +55,9 @@ export function StatusPageTable({
             <Box
               as="table"
               borderCollapse="collapse"
-              minW={['788px', null, null, null, '944px']}
+              // 752 with a 284 address under 1280 (검수 12:36): at 768 the whole 지금 상태 badge
+              // stands before the fade.
+              minW={['752px', null, null, null, '944px']}
               tableLayout="fixed"
               w="100%"
             >
@@ -70,7 +72,11 @@ export function StatusPageTable({
                       pl={i === 0 ? '24px' : '12px'}
                       scope="col"
                       textAlign="left"
-                      w={c.w}
+                      w={
+                        c.label === '주소'
+                          ? ['284px', null, null, null, '320px']
+                          : c.w
+                      }
                     >
                       <Text
                         color="$sub"
