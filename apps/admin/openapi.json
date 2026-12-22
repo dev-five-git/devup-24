@@ -5656,6 +5656,12 @@
             "format": "uint64",
             "minimum": 0
           },
+          "maintenances": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "점검 일정, with those over but still in the list (30 days).",
+            "minimum": 0
+          },
           "monitors": {
             "type": "integer",
             "format": "uint64",
@@ -5670,6 +5676,7 @@
         "required": [
           "monitors",
           "statusPages",
+          "maintenances",
           "channels"
         ]
       },

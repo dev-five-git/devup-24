@@ -263,6 +263,52 @@ describe('SecondStepForm (02-12, 02-13)', () => {
     expect(field(container).value).toBe(recovery ? 'aaaa-aaaa' : '123 456')
   })
 
+  it.each([false, true])(
+    'does not send one number twice: each counts as a try (recovery: %p)',
+    async (recovery) => {
+      const { container } = render(
+        <SecondStepForm leftMs={60_000} recovery={recovery} username="admin" />,
+      )
+      const wrong = {
+        error: { attemptsLeft: 4, code: 'wrong_number' },
+        isError: true,
+      }
+      const { promise, resolve } = Promise.withResolvers<unknown>()
+      post.mockReturnValueOnce(promise).mockResolvedValue(wrong)
+      const enter = (value: string) =>
+        act(async () => {
+          field(container).value = value
+          fireEvent.submit(field(container).form as HTMLFormElement)
+        })
+      const [first, again, other] = recovery
+        ? ['aaaa-aaaa', 'AAAA aaaa', 'bbbb-bbbb']
+        : ['123456', '123 456', '654321']
+      // Enter while the answer is on its way, then with the same number once refused.
+      await enter(first)
+      await enter(first)
+      await act(async () => resolve(wrong))
+      await enter(again)
+      expect(post).toHaveBeenCalledTimes(1)
+      expect(document.activeElement).toBe(field(container))
+      expect(container.textContent).toContain('남은 시도 4번')
+      await enter(other)
+      expect(post).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('sends the same one again when it was not refused as wrong', async () => {
+    const { container } = render(
+      <SecondStepForm leftMs={60_000} recovery={false} username="admin" />,
+    )
+    post.mockResolvedValue({ error: { code: 'internal' }, isError: true })
+    for (let i = 0; i < 2; i += 1)
+      await act(async () => {
+        field(container).value = '123456'
+        fireEvent.submit(field(container).form as HTMLFormElement)
+      })
+    expect(post).toHaveBeenCalledTimes(2)
+  })
+
   it('asks for the number before it is sent', async () => {
     const { container } = render(
       <SecondStepForm leftMs={60_000} recovery={false} username="admin" />,
