@@ -53,7 +53,7 @@ const other = {
   statusPageCount: 1,
   timezone: 'Europe/London',
 }
-const NONE = { channels: 0, monitors: 0, statusPages: 0 }
+const NONE = { apiKeys: 0, channels: 0, monitors: 0, statusPages: 0 }
 
 function serve(customers: unknown, impact?: unknown) {
   get.mockImplementation(async (path: string) => ({
@@ -311,8 +311,13 @@ describe('고객 삭제 (11-3)', () => {
 
   it.each([
     [
-      { channels: 2, monitors: 6, statusPages: 1 },
-      ['감시 대상 6개와 확인 기록', '상태 페이지 1개', '알림 채널 2개'],
+      { apiKeys: 3, channels: 2, monitors: 6, statusPages: 1 },
+      [
+        '감시 대상 6개와 확인 기록',
+        '상태 페이지 1개',
+        '알림 채널 2개',
+        'API 키 3개',
+      ],
     ],
     [{ ...NONE, channels: 1 }, ['알림 채널 1개']],
     [NONE, []],

@@ -1,6 +1,9 @@
 pub mod admin_recovery_code;
 pub mod admin_session;
 pub mod admin_user;
+pub mod api_key;
+pub mod api_key_event;
+pub mod api_request;
 pub mod app_setting;
 pub mod check_result;
 pub mod check_summary;

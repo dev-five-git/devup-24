@@ -17,7 +17,7 @@ use vespera::axum::extract::{Path, Query, State};
 
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::MonitorStatus;
-use crate::models::{customer, monitor, notification_channel, status_page};
+use crate::models::{api_key, customer, monitor, notification_channel, status_page};
 use crate::routes::api::monitors::Deleted;
 use crate::services::headers;
 use crate::services::settings::valid_timezone;
@@ -201,6 +201,7 @@ pub struct CustomerImpact {
     pub monitors: u64,
     pub status_pages: u64,
     pub channels: u64,
+    pub api_keys: u64,
 }
 
 /// SCR-11-3: what deleting the customer removes with it.
@@ -221,6 +222,10 @@ pub async fn impact(
             .await?,
         channels: notification_channel::Entity::find()
             .filter(notification_channel::Column::CustomerId.eq(id))
+            .count(&state.db)
+            .await?,
+        api_keys: api_key::Entity::find()
+            .filter(api_key::Column::CustomerId.eq(id))
             .count(&state.db)
             .await?,
     }))
@@ -356,6 +361,16 @@ mod tests {
         let Json(other) = create(State(state.clone()), input("남는 고객", None))
             .await
             .unwrap();
+        let key = api_key::ActiveModel {
+            customer_id: Set(m.customer_id),
+            name: Set("배포 자동화".to_string()),
+            starts_with: Set("d24_7Fa2".to_string()),
+            key_hash: Set("시험".to_string()),
+            role: Set(api_key::ApiKeyRole::Read),
+            created_at: Set(Utc::now().fixed_offset()),
+            ..Default::default()
+        };
+        key.insert(&state.db).await.unwrap();
         let Json(before) = impact(State(state.clone()), Path(m.customer_id))
             .await
             .unwrap();
@@ -363,6 +378,7 @@ mod tests {
             (before.monitors, before.status_pages, before.channels),
             (1, 0, 0)
         );
+        assert_eq!(before.api_keys, 1);
 
         let typo = remove(&state, m.customer_id, "요약").await;
         assert_eq!(typo.unwrap_err().status, StatusCode::UNPROCESSABLE_ENTITY);
@@ -379,6 +395,7 @@ mod tests {
         let Json(all) = list(State(state.clone())).await.unwrap();
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].id, all[0].monitor_count), (other.id, 0));
+        assert_eq!(api_key::Entity::find().count(&state.db).await.unwrap(), 0);
         let gone = impact(State(state), Path(m.customer_id)).await;
         assert_eq!(gone.unwrap_err().status, StatusCode::NOT_FOUND);
     }

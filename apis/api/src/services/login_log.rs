@@ -6,6 +6,7 @@ use sea_orm::{
 };
 use vespera::axum::http::HeaderMap;
 
+use crate::models::api_key_event::{self, ApiKeyEventKind};
 use crate::models::login_event::{self, LoginEventKind};
 
 pub const KEPT_DAYS: i64 = 90;
@@ -69,11 +70,33 @@ pub async fn record<C: ConnectionTrait>(
     Ok(())
 }
 
+/// What was done with an API 키, or what one was refused (FR-040). It is of no admin: all see it.
+pub async fn record_key<C: ConnectionTrait>(
+    db: &C,
+    kind: ApiKeyEventKind,
+    address: Option<String>,
+    note: String,
+) -> Result<(), DbErr> {
+    api_key_event::ActiveModel {
+        kind: Set(kind),
+        note: Set(note),
+        address: Set(address),
+        occurred_at: Set(Utc::now().fixed_offset()),
+        ..Default::default()
+    }
+    .insert(db)
+    .await?;
+    Ok(())
+}
+
 pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(), DbErr> {
+    let old = (now - Duration::days(KEPT_DAYS)).fixed_offset();
     login_event::Entity::delete_many()
-        .filter(
-            login_event::Column::OccurredAt.lt((now - Duration::days(KEPT_DAYS)).fixed_offset()),
-        )
+        .filter(login_event::Column::OccurredAt.lt(old))
+        .exec(db)
+        .await?;
+    api_key_event::Entity::delete_many()
+        .filter(api_key_event::Column::OccurredAt.lt(old))
         .exec(db)
         .await?;
     Ok(())

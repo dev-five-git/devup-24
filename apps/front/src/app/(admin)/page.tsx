@@ -13,12 +13,14 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
 import { DashboardList } from '@/components/pages/home/DashboardList'
 import { GettingStarted } from '@/components/pages/home/GettingStarted'
+import { KeysButton } from '@/components/pages/home/KeysButton'
 import { ListMemory } from '@/components/pages/home/ListMemory'
 import { MonitorCard } from '@/components/pages/home/MonitorCard'
 import { ProbeDetails } from '@/components/pages/home/ProbeDetails'
 import { RecentEvents } from '@/components/pages/home/RecentEvents'
 import { SecretsWindow } from '@/components/pages/home/SecretsWindow'
 import { type Counts, StatusCounts } from '@/components/pages/home/StatusCounts'
+import { keysLine } from '@/lib/api-keys'
 import { nameOf } from '@/lib/customer'
 import { loadDashboard } from '@/lib/dashboard'
 import type { MonitorFilter } from '@/lib/filter'
@@ -89,7 +91,8 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [data, filter] = await Promise.all([loadDashboard(), searchParams])
   const { deleted, ...active } = filter ?? {}
   const { counts, customers, servedAt: now, timezone } = data
-  const { delivery, probe, secrets } = data.warnings
+  const { delivery, keys, probe, secrets } = data.warnings
+  const soon = keys && keysLine(keys)
   const release = data.update.show ? data.update.latest : null
   const stopped = counts.unchecked > 0
   return (
@@ -167,6 +170,25 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             tone="warning"
           >
             {`${delivery.channelName}${delivery.otherChannels > 0 ? ` 외 ${delivery.otherChannels}곳` : ''} · ${eventTime(delivery.alertAt, timezone, now)} · 1분 뒤, 5분 뒤 다시 보냈지만 모두 실패했습니다.`}
+          </Banner>
+        )}
+        {/* SCR-03-K1 (79:30541): API 키 of every customer that expire within 7 days. No ✕: it goes
+            when they are turned off, deleted or expired. */}
+        {keys && soon && (
+          <Banner
+            action={
+              <KeysButton
+                everyone={
+                  data.chosen !== null &&
+                  keys.customerIds.some((id) => id !== data.chosen)
+                }
+              />
+            }
+            icon="warning-fill"
+            title={soon.title}
+            tone="warning"
+          >
+            {soon.text}
           </Banner>
         )}
         <ConnectionBanner />

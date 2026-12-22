@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "api_key_event",
+  "description": "What was done with API 키 (FR-040), shown with the 로그인 기록 as 보안 기록 and kept for 90 days as well. It points at nothing: the names stay when the key or its customer is deleted.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "api_key_event_kind",
+        "values": [
+          "issued",
+          "on",
+          "off",
+          "deleted",
+          "refused"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "nullable": false,
+      "comment": "배포 자동화 · 데브파이브(사내), and what was refused."
+    },
+    {
+      "name": "address",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": true,
+      "comment": "Where it came from. Shown with its last two parts hidden."
+    },
+    {
+      "name": "occurred_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    }
+  ]
+}

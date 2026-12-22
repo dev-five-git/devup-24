@@ -115,6 +115,13 @@ exports[`AdminSidebar shows the logo, menu and version 1`] = `
             고객 관리
           </span>
         </a>
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/api-keys">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/key.svg);">
+          </div>
+          <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
+            API 키
+          </span>
+        </a>
         <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/settings">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/gear-six.svg);">
           </div>
@@ -575,6 +582,13 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
             고객 관리
+          </span>
+        </a>
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/api-keys">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/key.svg);">
+          </div>
+          <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
+            API 키
           </span>
         </a>
         <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/settings">

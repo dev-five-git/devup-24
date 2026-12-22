@@ -1165,11 +1165,14 @@ pub struct HistoryQuery {
     pub failed_only: Option<bool>,
     /// Rows a page (1 to 100). Default 10; Mobile 360 asks for 4 + 10 a press of 더 보기 (04-M).
     pub page_size: Option<u64>,
+    /// Only those older than this id: pages that new checks do not shift (/api/v1).
+    pub before: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryItem {
+    pub id: i64,
     pub checked_at: DateTime<Utc>,
     pub ok: bool,
     pub latency_ms: Option<i32>,
@@ -1215,6 +1218,9 @@ pub async fn history(
                 .add(check_result::Column::Ok.eq(false)),
         );
     }
+    if let Some(before) = q.before {
+        query = query.filter(check_result::Column::Id.lt(before));
+    }
     let pages = query
         .order_by_desc(check_result::Column::CheckedAt)
         .order_by_desc(check_result::Column::Id)
@@ -1226,6 +1232,7 @@ pub async fn history(
         .await?
         .into_iter()
         .map(|r| HistoryItem {
+            id: r.id,
             text: history_text(job, &r),
             checked_at: r.checked_at.with_timezone(&Utc),
             ok: r.ok,

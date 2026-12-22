@@ -4,7 +4,7 @@ import { Icon } from '@/components/common/Icon'
 
 export type SecurityTone = 'up' | 'down' | 'warning' | 'plain'
 
-/** 켜짐 · 꺼짐 and the 결과 of 로그인 기록 (SCR-13-2 31:34285, 31:34309): plain has no mark. */
+/** 켜짐 · 꺼짐, the 결과 of 보안 기록 (SCR-13-2 31:34285, 31:34309) and the state of API 키 (SCR-12): plain has no mark. */
 export function SecurityBadge({
   tone,
   children,

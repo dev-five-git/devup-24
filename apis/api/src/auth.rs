@@ -18,6 +18,7 @@ use vespera::axum::response::{IntoResponse, Response};
 use crate::error::ApiError;
 use crate::models::{admin_session, admin_user, app_setting};
 use crate::utils::AppState;
+use crate::v1::ByKey;
 
 pub const SESSION_COOKIE: &str = "devup24_session";
 /// A login that waits for its 2단계 인증 number (/login/2fa).
@@ -275,9 +276,10 @@ pub async fn signed_in(
     }))
 }
 
-/// Middleware: every /api route except PUBLIC_PATHS needs a live session.
+/// Middleware: every /api route except PUBLIC_PATHS needs a live session, or comes from the gate of
+/// the API keys (v1.rs), which has looked at the key.
 pub async fn guard(State(state): State<AppState>, mut req: Request, next: Next) -> Response {
-    if !needs_auth(req.uri().path()) {
+    if !needs_auth(req.uri().path()) || req.extensions().get::<ByKey>().is_some() {
         return next.run(req).await;
     }
     match signed_in(&state.db, req.headers()).await {

@@ -66,6 +66,7 @@ pub async fn start(db: &DatabaseConnection, config: &Config) -> Result<(), ApiEr
         address_lock: Default::default(),
         page_lock: Default::default(),
         unknown_names: Default::default(),
+        api_keys: Default::default(),
     };
     fill(&state, now).await?;
     crate::services::summaries::fill(db).await?;
@@ -935,6 +936,7 @@ mod tests {
             address_lock: Default::default(),
             page_lock: Default::default(),
             unknown_names: Default::default(),
+            api_keys: Default::default(),
         }
     }
 

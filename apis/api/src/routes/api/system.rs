@@ -10,12 +10,14 @@ use sea_orm::{
 };
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
-use vespera::axum::extract::State;
+use vespera::axum::extract::{Query, State};
 use vespera::axum::{Extension, Json};
 
 use crate::auth::CurrentAdmin;
 use crate::models::{admin_session, admin_user};
 use crate::routes::api::channels::webhook_lost;
+use crate::routes::api::keys::{self, ApiKeysQuery};
+use crate::services::api_keys::{self, KeyState};
 use crate::services::headers::{self, LostHeaders};
 use crate::services::settings;
 use crate::services::two_factor;
@@ -38,6 +40,23 @@ pub struct SystemWarnings {
     pub delivery: Option<DeliveryWarning>,
     /// Stored secrets that cannot be read any more (orange, of every customer): null when all can.
     pub secrets: Option<SecretsWarning>,
+    /// API 키 that expire within 7 days (orange, of every customer): null when none does.
+    pub keys: Option<KeysWarning>,
+}
+
+/// 곧 만료될 API 키 (SCR-03-K1): only those that are on. It goes when they are turned off, deleted
+/// or expired.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct KeysWarning {
+    pub count: usize,
+    /// The one that expires first, and whose it is.
+    pub name: String,
+    pub customer_name: String,
+    /// 0 on its last day.
+    pub days_left: i64,
+    /// Whose they all are: the list opens in 전체 보기 when one is not the chosen customer's.
+    pub customer_ids: Vec<i32>,
 }
 
 /// The key file is not the one they were stored with: until they are typed again, or the file is
@@ -230,6 +249,41 @@ pub async fn warnings(
         probe: probe_warning(&state).await?,
         delivery: delivery_warning(&state).await?,
         secrets: secrets_warning(&state, &admin).await?,
+        keys: keys_warning(&state).await?,
+    }))
+}
+
+pub(super) async fn keys_warning(state: &AppState) -> Result<Option<KeysWarning>, ApiError> {
+    let Json(all) = keys::list(
+        State(state.clone()),
+        Query(ApiKeysQuery { customer_id: None }),
+    )
+    .await?;
+    let mut soon: Vec<_> = all
+        .into_iter()
+        .filter(|k| k.state == KeyState::On)
+        .filter_map(|k| Some((k.days_left?, k)))
+        .filter(|(left, _)| *left <= api_keys::WARNED_DAYS)
+        .collect();
+    soon.sort_by_key(|(left, k)| (*left, k.id));
+    let mut customer_ids: Vec<i32> = soon.iter().map(|(_, k)| k.customer_id).collect();
+    customer_ids.sort_unstable();
+    customer_ids.dedup();
+    let count = soon.len();
+    let Some((days_left, first)) = soon.into_iter().next() else {
+        return Ok(None);
+    };
+    let customer_name = customer::Entity::find_by_id(first.customer_id)
+        .one(&state.db)
+        .await?
+        .map(|c| c.name)
+        .unwrap_or_default();
+    Ok(Some(KeysWarning {
+        count,
+        name: first.name,
+        customer_name,
+        days_left,
+        customer_ids,
     }))
 }
 

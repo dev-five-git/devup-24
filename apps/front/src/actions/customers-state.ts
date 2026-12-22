@@ -18,4 +18,5 @@ export interface CustomerImpact {
   monitors: number
   statusPages: number
   channels: number
+  apiKeys: number
 }

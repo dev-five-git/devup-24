@@ -146,7 +146,36 @@ devup24 reset-password <아이디>
 devup24 disable-2fa <아이디>
 ```
 
-인증 앱과 복구 코드를 모두 잃었을 때 씁니다. 그 계정은 비밀번호만으로 로그인하게 되고, 로그인 기록에 남습니다. 로그인한 뒤 설정 > 보안에서 다시 켭니다.
+인증 앱과 복구 코드를 모두 잃었을 때 씁니다. 그 계정은 비밀번호만으로 로그인하게 되고, 보안 기록에 남습니다. 로그인한 뒤 설정 > 보안에서 다시 켭니다.
+
+## API
+
+다른 프로그램에서 Devup24를 쓰려면 관리 화면의 **API 키**에서 키를 발급합니다. 키는 발급할 때 한 번만 보입니다. 키 하나로는 고객 한 곳의 자료만 다루고, 읽기 전용 키로는 바꿀 수 없습니다. 고객, API 키, 설정, 비공개, 자체 도메인은 어떤 키로도 바꿀 수 없습니다.
+
+주소는 관리 화면과 같고 `/api/v1`로 시작합니다. 키는 `Authorization` 머리글에 넣습니다. 상태 페이지의 자체 도메인에서는 열리지 않습니다.
+
+```bash
+# 감시 목록 보기
+curl https://monitor.example.com/api/v1/monitors \
+  -H "Authorization: Bearer $DEVUP24_KEY"
+
+# 웹 감시 만들기 (편집 키)
+curl https://monitor.example.com/api/v1/monitors \
+  -H "Authorization: Bearer $DEVUP24_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: homepage-2026-12-23" \
+  -d '{"name":"홈페이지","kind":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":10,"failureThreshold":3,"recoveryThreshold":1,"tagNames":["운영"],"channelIds":[]}'
+
+# 배포하는 동안 감시 멈추기, 다시 시작하기
+curl -X POST https://monitor.example.com/api/v1/monitors/1/pause -H "Authorization: Bearer $DEVUP24_KEY"
+curl -X POST https://monitor.example.com/api/v1/monitors/1/resume -H "Authorization: Bearer $DEVUP24_KEY"
+```
+
+- **요청 제한:** 키마다 1분에 120번입니다. 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
+- **목록:** 최근 것부터 한 번에 100개까지 `{"items": [...], "next": "..."}`로 나옵니다. `next`가 있으면 그 값을 `?cursor=`에 넣어 다음 쪽을 부릅니다. `?limit=`으로 한 번에 받을 수를 줄일 수 있습니다.
+- **같은 요청 두 번 막기:** `Idempotency-Key`에 겹치지 않는 값을 넣으면, 24시간 안에 같은 요청을 다시 보내도 한 번만 처리하고 처음과 같은 답을 줍니다.
+- **배치 작업의 신호 주소**(`heartbeatPath`)는 감시를 만들 때의 답에만 나옵니다.
+- **다룰 수 있는 것:** `customers`, `tags`(보기), `monitors`(`/{id}/pause`, `/resume`, `/checks`), `incidents`(보기, `/{id}/note`), `channels`(`/{id}/test`), `status-pages`(`/{id}/notices`), `notices`(`/{id}/updates`), `maintenances`(`?state=upcoming|running|ended`, `/turns/{id}/extend`, `/end`)
 
 ## 개발
 

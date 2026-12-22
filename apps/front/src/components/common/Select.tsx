@@ -12,6 +12,8 @@ export interface SelectProps extends Omit<
   invalid?: boolean
   /** 44 under 768, where a finger picks it. */
   tall?: boolean
+  /** Nothing is chosen yet: what it asks for is as light as a placeholder (12-2-2). */
+  empty?: boolean
 }
 
 /** Select (Figma 4:864). Native select; states: focus (focus-within), disabled, error. */
@@ -19,6 +21,7 @@ export function Select({
   w = '200px',
   invalid = false,
   tall = false,
+  empty = false,
   children,
   ...props
 }: SelectProps) {
@@ -47,7 +50,7 @@ export function Select({
         as="select"
         bg="transparent"
         border="none"
-        color="$title"
+        color={empty ? '$sub' : '$title'}
         cursor="pointer"
         flex="1"
         h="100%"

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "api_request",
+  "description": "요청 고유값 (FR-039): what a key sent once with an Idempotency-Key and what it was told, for 24 hours. The same again is answered from here and not done again.",
+  "columns": [
+    {
+      "name": "api_key_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "api_key",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      }
+    },
+    {
+      "name": "request_key",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false,
+      "primary_key": true
+    },
+    {
+      "name": "digest",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "comment": "SHA-256 of the method, the address and the body: the same key with another request is refused."
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "nullable": true,
+      "comment": "null: still being done."
+    },
+    {
+      "name": "answer",
+      "type": "text",
+      "nullable": true,
+      "comment": "The body, sealed (services/secrets.rs): it may hold the address a batch job signals to."
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    }
+  ]
+}

@@ -26,7 +26,7 @@ use crate::models::{admin_session, check_result, incident, login_challenge, noti
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::headers;
 use crate::services::settings::{self, RETENTION_KEY, Retention};
-use crate::services::{login_log, maintenance, summaries};
+use crate::services::{api_requests, login_log, maintenance, summaries};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -327,6 +327,7 @@ pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
         .exec(db)
         .await?;
     login_log::prune(db, now).await?;
+    api_requests::prune(db, now).await?;
     maintenance::prune(db, now).await?;
     Ok(())
 }
