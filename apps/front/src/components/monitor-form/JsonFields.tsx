@@ -14,6 +14,7 @@ import {
   type MonitorValues,
 } from '@/lib/monitor-form'
 
+import { FieldRow, NarrowField, WideField } from './FieldRow'
 import { PeekBox } from './PeekBox'
 
 /**
@@ -55,8 +56,12 @@ export function JsonFields({
       title="응답 값 확인"
     >
       <VStack ref={card} gap="8px">
-        <Flex alignItems="flex-start" gap="8px">
-          <Box flex="1" minW="0">
+        <Flex
+          alignItems={['stretch', null, 'flex-start']}
+          flexDirection={['column', null, 'row']}
+          gap="8px"
+        >
+          <Box flex={['none', null, '1']} minW="0">
             <TextField
               defaultValue={values.jsonPath}
               error={errors.jsonPath}
@@ -67,12 +72,14 @@ export function JsonFields({
               w="100%"
             />
           </Box>
-          {/* Sits on the input line: the label above the field is 20px and the gap 8px. */}
-          <Box pt="28px">
+          {/* On the input line: the label above the field is 20px and the gap 8px. Under 768
+              below the field and its help, the card's full width. */}
+          <VStack pt={['0', null, '28px']}>
             {shown ? (
               <Button
                 icon="caret-up"
                 onClick={() => setOpen(false)}
+                stacked
                 variant="secondary"
               >
                 응답 접기
@@ -83,6 +90,7 @@ export function JsonFields({
                 icon="eye"
                 name="intent"
                 onClick={() => setOpen(true)}
+                stacked
                 type="submit"
                 value="peek"
                 variant="secondary"
@@ -90,20 +98,21 @@ export function JsonFields({
                 응답 보기
               </Button>
             )}
-          </Box>
+          </VStack>
         </Flex>
         {shown && <PeekBox path={path} peek={preview} />}
       </VStack>
-      <Flex gap="16px">
-        <SelectField
-          defaultValue={values.jsonOperator}
-          helper="같음 · 다름 · 포함 · 크다 · 작다"
-          label="비교 방법"
-          name="jsonOperator"
-          options={JSON_OPERATORS}
-          w="240px"
-        />
-        <Box flex="1" minW="0">
+      <FieldRow>
+        <NarrowField w={240}>
+          <SelectField
+            defaultValue={values.jsonOperator}
+            helper="같음 · 다름 · 포함 · 크다 · 작다"
+            label="비교 방법"
+            name="jsonOperator"
+            options={JSON_OPERATORS}
+          />
+        </NarrowField>
+        <WideField>
           <TextField
             defaultValue={values.jsonExpected}
             error={errors.jsonExpected}
@@ -111,8 +120,8 @@ export function JsonFields({
             name="jsonExpected"
             w="100%"
           />
-        </Box>
-      </Flex>
+        </WideField>
+      </FieldRow>
     </FormCard>
   )
 }

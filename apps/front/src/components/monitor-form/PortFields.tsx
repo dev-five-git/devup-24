@@ -1,8 +1,8 @@
-import { Box, Flex } from '@devup-ui/react'
-
 import { FormCard } from '@/components/common/FormCard'
 import { TextField } from '@/components/common/TextField'
 import type { FieldErrors, MonitorValues } from '@/lib/monitor-form'
+
+import { FieldRow, NarrowField, WideField } from './FieldRow'
 
 /** 포트 연결 (SCR-05-5-2 11:13070): the server and the port that must accept a connection. */
 export function PortFields({
@@ -14,8 +14,8 @@ export function PortFields({
 }) {
   return (
     <FormCard title="포트 연결">
-      <Flex gap="16px">
-        <Box flex="1" minW="0">
+      <FieldRow>
+        <WideField>
           <TextField
             defaultValue={values.target}
             error={errors.target}
@@ -24,17 +24,19 @@ export function PortFields({
             name="target"
             w="100%"
           />
-        </Box>
-        <TextField
-          defaultValue={values.port}
-          error={errors.port}
-          helper="1 ~ 65535"
-          inputMode="numeric"
-          label="포트"
-          name="port"
-          w="200px"
-        />
-      </Flex>
+        </WideField>
+        <NarrowField w={200}>
+          <TextField
+            defaultValue={values.port}
+            error={errors.port}
+            helper="1 ~ 65535"
+            inputMode="numeric"
+            label="포트"
+            name="port"
+            w="100%"
+          />
+        </NarrowField>
+      </FieldRow>
     </FormCard>
   )
 }
