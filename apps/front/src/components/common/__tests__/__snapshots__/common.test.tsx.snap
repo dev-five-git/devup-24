@@ -64,7 +64,7 @@ exports[`Button renders danger variant 1`] = `
 
 exports[`Checkbox for table rows keeps the label for screen readers only and draws the indeterminate mark 1`] = `
 "<div>
-  <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+  <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 min-height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
     <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
       <input data-select-all="" class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox">
       <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
@@ -156,21 +156,23 @@ exports[`Select renders a native select with options 1`] = `
 
 exports[`Checkbox and Toggle renders a labelled native checkbox 1`] = `
 "<div>
-  <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
-    <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
-      <input class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" checked="">
-      <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
-        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+  <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 min-height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
+    <div class="display-0-flex--0 align-items-0-flex-start--255 gap-0-8px--255 min-width-0-0--255">
+      <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
+        <input class="background-0-_dl_disabled-_a__c_checked_c_disabled-255 background-0-_dl_primary-_a__c_checked-255 border-0-none-_a__c_checked-255 background-0-_dl_muted-_a__c_disabled-255 border-0-solid_s_1_d_5px_s__dl_borderDefault-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1_d_5px_s__dl_strong--255 border-radius-0-4px--255 height-0-20px--255 width-0-20px--255 cursor-0-inherit--255 margin-0-0--255 background-0-_dl_primary-_a__c_indeterminate-255 border-0-none-_a__c_indeterminate-255 " type="checkbox" checked="">
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_checked_s__pl__s__a_-255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: #FFF; --height-0-: 14px; --width-0-: 14px; --mask-image-0-: url(/icons/check-bold.svg);">
+          </div>
+        </div>
+        <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
+          <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
+          </div>
         </div>
       </div>
-      <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 inset-0-0--255 opacity-0-0--255 pointer-events-0-none--255 position-0-absolute--255 opacity-0-1-input_c_indeterminate_s__tl__s__a_-255">
-        <div class="background-0-_h_FFF--255 border-radius-0-1px--255 height-0-2px--255 width-0-10px--255">
-        </div>
-      </div>
+      <span class="min-width-0-0--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 typo-devup24Body14Regular white-space-0-pre-wrap--255 word-break-0-keep-all--255">
+        Slack #장애알림
+      </span>
     </div>
-    <span class="overflow-wrap-0-break-word--255 typo-devup24Body14Regular white-space-0-pre--255 word-break-0-keep-all--255">
-      Slack #장애알림
-    </span>
   </label>
 </div>"
 `;
