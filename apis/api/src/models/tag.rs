@@ -18,6 +18,10 @@ pub struct Model {
     pub monitor_tags: HasMany<super::monitor_tag::Entity>,
     #[sea_orm(has_many, via = "monitor_tag")]
     pub monitors_via_monitor_tag: HasMany<super::monitor::Entity>,
+    #[sea_orm(has_many)]
+    pub maintenance_tags: HasMany<super::maintenance_tag::Entity>,
+    #[sea_orm(has_many, via = "maintenance_tag")]
+    pub maintenances_via_maintenance_tag: HasMany<super::maintenance::Entity>,
 }
 
 // Index definitions (SeaORM uses Statement builders externally)

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "maintenance_tag",
+  "columns": [
+    {
+      "name": "maintenance_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "maintenance",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "tag_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "tag",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    }
+  ]
+}

@@ -30,6 +30,10 @@ pub struct Model {
     #[sea_orm(belongs_to, from = "customer_id", to = "id")]
     pub customer: HasOne<super::customer::Entity>,
     #[sea_orm(has_many)]
+    pub maintenance_pages: HasMany<super::maintenance_page::Entity>,
+    #[sea_orm(has_many, via = "maintenance_page")]
+    pub maintenances_via_maintenance_page: HasMany<super::maintenance::Entity>,
+    #[sea_orm(has_many)]
     pub status_notices: HasMany<super::status_notice::Entity>,
     #[sea_orm(has_many)]
     pub status_page_monitors: HasMany<super::status_page_monitor::Entity>,

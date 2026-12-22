@@ -5,6 +5,8 @@ pub mod day_counts;
 pub mod headers;
 pub mod incidents;
 pub mod login_log;
+pub mod maintenance;
+pub mod recurrence;
 pub mod secrets;
 pub mod settings;
 pub mod stats;

@@ -179,6 +179,10 @@ pub struct Model {
     #[sea_orm(has_many, via = "monitor_tag")]
     pub tags_via_monitor_tag: HasMany<super::tag::Entity>,
     #[sea_orm(has_many)]
+    pub maintenance_monitors: HasMany<super::maintenance_monitor::Entity>,
+    #[sea_orm(has_many, via = "maintenance_monitor")]
+    pub maintenances_via_maintenance_monitor: HasMany<super::maintenance::Entity>,
+    #[sea_orm(has_many)]
     pub monitor_channels: HasMany<super::monitor_channel::Entity>,
     #[sea_orm(has_many, via = "monitor_channel")]
     pub notification_channels_via_monitor_channel: HasMany<super::notification_channel::Entity>,
@@ -192,6 +196,10 @@ pub struct Model {
     pub notification_logs: HasMany<super::notification_log::Entity>,
     #[sea_orm(has_many)]
     pub check_results: HasMany<super::check_result::Entity>,
+    #[sea_orm(has_many)]
+    pub maintenance_turn_monitors: HasMany<super::maintenance_turn_monitor::Entity>,
+    #[sea_orm(has_many, via = "maintenance_turn_monitor")]
+    pub maintenance_turns_via_maintenance_turn_monitor: HasMany<super::maintenance_turn::Entity>,
 }
 
 // Index definitions (SeaORM uses Statement builders externally)

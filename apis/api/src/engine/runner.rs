@@ -26,7 +26,7 @@ use crate::models::{admin_session, check_result, incident, login_challenge, noti
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::headers;
 use crate::services::settings::{self, RETENTION_KEY, Retention};
-use crate::services::{login_log, summaries};
+use crate::services::{login_log, maintenance, summaries};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -196,6 +196,8 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     tokio::spawn(supervise(engine.shared.clone(), rx));
     tokio::spawn(crate::services::update::run(db.clone()));
     tokio::spawn(summaries::fill_in_background(db.clone()));
+    let handle = engine.clone();
+    tokio::spawn(maintenance::run(db.clone(), move |id| handle.reload(id)));
     tokio::spawn(housekeeping(db));
     engine
 }
@@ -261,6 +263,10 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
                 }
                 match monitor::Entity::find_by_id(id).one(&shared.db).await {
                     Ok(Some(m)) if m.status != MonitorStatus::Paused => {
+                        // A 점검 began: its failures are no sign of an outage of this server.
+                        if m.status == MonitorStatus::Maintenance {
+                            shared.forget_failure(id);
+                        }
                         tasks.insert(
                             id,
                             tokio::spawn(run_monitor(shared.clone(), id, Duration::ZERO)),
@@ -320,6 +326,7 @@ pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
         .exec(db)
         .await?;
     login_log::prune(db, now).await?;
+    maintenance::prune(db, now).await?;
     Ok(())
 }
 
@@ -458,14 +465,23 @@ async fn apply(
     // Paused or deleted while the check was on its way: its result would open the outage the pause
     // closed, or switch the monitor on again. Asked after the first write, which keeps others out
     // until the commit in SQLite; the lock does that in Postgres.
-    let still_on = monitor::Entity::find_by_id(m.id)
+    let Some(now_is) = monitor::Entity::find_by_id(m.id)
         .filter(monitor::Column::Status.ne(MonitorStatus::Paused))
         .lock(LockType::NoKeyUpdate)
         .one(&txn)
         .await?
-        .is_some();
-    if !still_on {
+    else {
         return txn.rollback().await;
+    };
+    // A 점검 began or ended meanwhile: judged as before it, the result would undo 점검 중 or bring
+    // it back for good. Judged again as things are now, not dropped: a batch job signals once.
+    if (now_is.status == MonitorStatus::Maintenance) != (m.status == MonitorStatus::Maintenance) {
+        txn.rollback().await?;
+        let now_is = monitor::Model {
+            failure_threshold: m.failure_threshold,
+            ..now_is
+        };
+        return Box::pin(apply(shared, &now_is, outcome)).await;
     }
 
     let open_incident = incident::Entity::find()
@@ -710,6 +726,7 @@ async fn event<C: sea_orm::ConnectionTrait>(
 #[cfg(test)]
 mod tests {
     use super::lasted;
+    use crate::models::monitor::MonitorStatus;
     use chrono::Duration;
 
     #[tokio::test]
@@ -725,10 +742,9 @@ mod tests {
         };
         engine.heartbeat(&m, done.clone()).await.unwrap();
         engine.heartbeat(&m, Signal::default()).await.unwrap();
-        let in_maintenance = monitor::Model {
-            status: MonitorStatus::Maintenance,
-            ..m.clone()
-        };
+        let mut am = m.clone().into_active_model();
+        am.status = Set(MonitorStatus::Maintenance);
+        let in_maintenance = am.update(&db).await.unwrap();
         engine.heartbeat(&in_maintenance, done).await.unwrap();
         let counts = summaries::since(&db, m.id, Utc::now() - Duration::from_secs(3600))
             .await
@@ -811,6 +827,51 @@ mod tests {
         assert_eq!(status, paused.then_some(MonitorStatus::Paused));
         assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 0);
         assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 0);
+    }
+
+    /// A 점검 began (or ended) while the check was on its way: the result is kept, and judged by
+    /// what the monitor is now.
+    #[rstest::rstest]
+    #[case::began(MonitorStatus::Up, MonitorStatus::Maintenance, 0)]
+    #[case::ended(MonitorStatus::Maintenance, MonitorStatus::Pending, 1)]
+    #[tokio::test]
+    async fn a_check_across_the_edge_of_a_maintenance(
+        #[case] was: MonitorStatus,
+        #[case] is: MonitorStatus,
+        #[case] outages: u64,
+    ) {
+        use super::*;
+        use crate::services::summaries::testing;
+        use sea_orm::PaginatorTrait;
+        let db = testing::db().await;
+        let mut before = testing::monitor(&db).await;
+        let mut am = before.clone().into_active_model();
+        am.status = Set(is.clone());
+        am.update(&db).await.unwrap();
+        before.status = was;
+        let engine = handle(db.clone()).0;
+        // 실패를 알린 배치 작업: an outage at once, unless it is 점검 중.
+        engine.heartbeat(&before, Signal::default()).await.unwrap();
+        let kept = check_result::Entity::find()
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(kept.in_maintenance, is == MonitorStatus::Maintenance);
+        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 1);
+        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), outages);
+        let status = monitor::Entity::find()
+            .one(&db)
+            .await
+            .unwrap()
+            .unwrap()
+            .status;
+        let expected = if outages == 0 {
+            is
+        } else {
+            MonitorStatus::Down
+        };
+        assert_eq!(status, expected);
     }
 
     /// 원본 보관 기간 (90 days) takes the checks, not the days they made; two years take those too.

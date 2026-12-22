@@ -1,4 +1,5 @@
-//! Closing an outage because its monitor was paused (FR-018): 감시 중지로 종료.
+//! Closing an outage although nobody knows whether it recovered: its monitor was paused (FR-018,
+//! 감시 중지로 종료), or a 점검 began (FR-037, 점검 시작으로 종료).
 
 use chrono::{DateTime, FixedOffset};
 use sea_orm::{ColumnTrait, ConnectionTrait, DbErr, EntityTrait, QueryFilter, QueryOrder, Set};
@@ -30,6 +31,26 @@ pub async fn close_by_pause<C: ConnectionTrait>(
         .exec(db)
         .await?;
     Ok(i32::try_from(done.rows_affected).unwrap_or(i32::MAX))
+}
+
+/// The same for monitors whose 점검 begins.
+pub async fn close_by_maintenance<C: ConnectionTrait>(
+    db: &C,
+    monitors: &[i32],
+    at: DateTime<FixedOffset>,
+) -> Result<u64, DbErr> {
+    let done = incident::Entity::update_many()
+        .set(incident::ActiveModel {
+            resolved_at: Set(Some(at)),
+            closed_by_maintenance: Set(Some(true)),
+            updated_at: Set(Some(at)),
+            ..Default::default()
+        })
+        .filter(incident::Column::MonitorId.is_in(monitors.to_vec()))
+        .filter(incident::Column::ResolvedAt.is_null())
+        .exec(db)
+        .await?;
+    Ok(done.rows_affected)
 }
 
 /// Up to v0.1.1 a pause left the outage open: it kept growing, and stayed open for good when the

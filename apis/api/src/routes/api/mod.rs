@@ -6,6 +6,7 @@ pub mod customers;
 pub mod events;
 pub mod health;
 pub mod incidents;
+pub mod maintenances;
 pub mod monitors;
 pub mod notices;
 pub mod public;

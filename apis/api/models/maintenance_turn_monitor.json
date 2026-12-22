@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "maintenance_turn_monitor",
+  "description": "The targets settled when the turn began; they do not change until it ends.",
+  "columns": [
+    {
+      "name": "maintenance_turn_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "maintenance_turn",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "monitor_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "monitor",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    }
+  ]
+}
