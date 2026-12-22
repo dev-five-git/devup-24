@@ -152,6 +152,7 @@ describe('loadDashboard', () => {
       addressNotice: false,
       counts: {
         down: 0,
+        maintenance: 0,
         paused: 0,
         pending: 0,
         total: 0,
@@ -588,11 +589,12 @@ describe('DashboardPage', () => {
       -1,
     ) as HTMLElement
 
-  it('sums up in four cards on a phone, worst first, 장애 outlined (11:8112)', async () => {
+  it('sums up in five cards on a phone, worst first, 장애 outlined (66:59380)', async () => {
     const cards = phoneCounts(
       await main({
         '/api/monitors/counts': {
           down: 1,
+          maintenance: 1,
           paused: 2,
           pending: 0,
           stopped: 0,
@@ -604,6 +606,7 @@ describe('DashboardPage', () => {
     expect([...cards.children].map((card) => card.textContent)).toEqual([
       '장애1',
       '확인 중0',
+      '점검 중1',
       '일시 정지2',
       '정상3',
     ])
@@ -615,6 +618,7 @@ describe('DashboardPage', () => {
       await main({
         '/api/monitors/counts': {
           down: 1,
+          maintenance: 1,
           paused: 2,
           pending: 0,
           stopped: 1,
@@ -626,6 +630,7 @@ describe('DashboardPage', () => {
     expect([...cards.children].map((card) => card.textContent)).toEqual([
       '장애1',
       '확인 중0',
+      '점검 중1',
       '확인 멈춤1',
       '일시 정지2',
       '정상3',
@@ -650,16 +655,16 @@ describe('DashboardPage', () => {
         '야간 정산 배치아직 신호 없음확인 중최근 0회 중 0회 실패24시간 가용률-',
       ],
       [
-        '/monitors/4',
-        '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%',
-      ],
-      [
         '/monitors/2',
         'Braillify Studiohttps://studio.braillify.kr정상최근 30회 중 0회 실패24시간 가용률100%응답182ms',
       ],
+      [
+        '/monitors/4',
+        '사내 NAS10.0.0.12일시 정지최근 5회 중 0회 실패24시간 가용률99.90%',
+      ],
     ])
     expect(links[0]).toMatchSnapshot()
-    // 점검 중 goes before 정상.
+    // 점검 중 goes before 정상 (명세 30:18821).
     const maintained = await main({
       '/api/monitors': [
         monitors[1],

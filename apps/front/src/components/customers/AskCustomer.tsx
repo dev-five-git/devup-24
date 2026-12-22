@@ -1,8 +1,9 @@
 'use client'
 
-import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { type Customer, withCustomer } from '@/lib/customer'
 import { useMove } from '@/lib/useMove'
+
+import { CustomerPicker } from './CustomerPicker'
 
 /**
  * /monitors/new opened in 전체 보기 without a customer, or with one that is gone: the window comes

@@ -55,6 +55,7 @@ const LISTS = [
   '/channels',
   '/customers',
   '/incidents',
+  '/maintenances',
   '/settings',
   '/status-pages',
 ]
@@ -84,12 +85,6 @@ export function findCustomers<T extends { name: string }>(
 ): T[] {
   const q = words.trim().toLowerCase()
   return customers.filter((c) => c.name.toLowerCase().includes(q))
-}
-
-/** '‘가온’과', '‘나라’와': 과 after a final consonant, 와 after anything else. */
-export function andParticle(word: string): '과' | '와' {
-  const code = (word.trim().at(-1) ?? '').charCodeAt(0) - 0xac00
-  return code >= 0 && code <= 11171 && code % 28 > 0 ? '과' : '와'
 }
 
 /** Whose it is, in 전체 보기. Empty for one just added while the screen was loading. */

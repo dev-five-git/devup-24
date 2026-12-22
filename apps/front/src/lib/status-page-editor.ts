@@ -1,5 +1,11 @@
 import type { PageState } from '@/lib/page-state'
-import type { PublicDay, PublicNotice, PublicPage } from '@/lib/public-status'
+import type {
+  PastMaintenance,
+  PublicDay,
+  PublicMaintenance,
+  PublicNotice,
+  PublicPage,
+} from '@/lib/public-status'
 import { slugError } from '@/lib/status-pages'
 
 /** One shown service in the editor (08-2 보여 줄 서비스). */
@@ -70,6 +76,9 @@ export interface PagePreview {
   services: PreviewService[]
   activeNotices: PublicNotice[]
   pastNotices: PublicNotice[]
+  /** Their targets are ids of services: the names and the order are the editor's. */
+  maintenances: PublicMaintenance[]
+  pastMaintenances: PastMaintenance[]
 }
 
 let groupCount = 0
@@ -192,6 +201,13 @@ export function previewPage(
       ]
     }),
   )
+  const shown = state.groups.flatMap((g) => g.items)
+  const named = <T extends { targets: string[] }>(m: T): T => ({
+    ...m,
+    targets: shown
+      .filter((i) => m.targets.includes(String(i.monitorId)))
+      .map((i) => i.displayName.trim() || i.monitorName),
+  })
   return {
     activeNotices: preview.activeNotices,
     description: state.description.trim() || null,
@@ -199,9 +215,11 @@ export function previewPage(
     language: state.language,
     logoAlt: state.logo ? state.logoAlt : null,
     logoUrl: state.logo?.url ?? null,
+    maintenances: preview.maintenances.map(named),
     monitors,
     offsetMinutes: preview.offsetMinutes,
     overall: overallOf(monitors.map((m) => m.state)),
+    pastMaintenances: preview.pastMaintenances.map(named),
     pastNotices: preview.pastNotices,
     timezone: state.timezone,
     title: state.title,

@@ -31,10 +31,7 @@ export const metadata: Metadata = { title: '대시보드' }
 /** 업데이트 방법: the update section of the install guide (starts with backing up). */
 const UPDATE_DOC = 'https://github.com/dev-five-git/devup-24#업데이트'
 
-/**
- * Mobile 360 order (명세 11:11591: 장애 → 확인 중 → 점검 중 → 정상). Phase 1 has no
- * maintenance, so 일시 정지 takes its place as on the PC summary.
- */
+/** Mobile 360 order (03-S1-M 66:59380): what is wrong first, 정상 last. */
 const PHONE_COUNTS: {
   key: keyof Counts
   label: string
@@ -47,6 +44,12 @@ const PHONE_COUNTS: {
     icon: 'clock-countdown-fill',
     key: 'pending',
     label: '확인 중',
+  },
+  {
+    color: '$statusMaintenanceFg',
+    icon: 'wrench-fill',
+    key: 'maintenance',
+    label: '점검 중',
   },
   {
     color: '$statusPausedFg',
@@ -63,11 +66,11 @@ const PHONE_COUNTS: {
   { color: '$statusUpFg', icon: 'check-circle-fill', key: 'up', label: '정상' },
 ]
 
-/** 명세 11:11591: 장애 → 확인 멈춤 → 확인 중 → 점검 중 → 정상; 일시 정지 sits where 점검 중 would. */
+/** 장애 → 확인 멈춤 → 확인 중 → 점검 중 → 정상 → 일시 정지 (명세 30:18821), as the API has them. */
 const WORST_FIRST: Record<MonitorStatus, number> = {
   down: 0,
   maintenance: 3,
-  paused: 3,
+  paused: 5,
   pending: 2,
   unchecked: 1,
   up: 4,
@@ -247,9 +250,8 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           </Banner>
         )}
         <StatusCounts counts={counts} filter={active} />
-        {/* Mobile 360 (11:8112): four cards in two rows; 장애 is outlined while anything is down.
-            While some are in 확인 멈춤 it is the third of five, and 정상 takes the last row
-            (55:52951). */}
+        {/* Mobile 360 (03-S1-M 66:59380): two in a row; 장애 is outlined while anything is down.
+            확인 멈춤 is there only while some are; without it 정상 takes the last row. */}
         <Box display={['block', null, 'none']}>
           <Grid
             aria-label="상태별 개수"
@@ -273,7 +275,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
                   borderRadius="12px"
                   gap="4px"
                   gridColumn={
-                    stopped && card.key === 'up' ? '1 / -1' : undefined
+                    !stopped && card.key === 'up' ? '1 / -1' : undefined
                   }
                   px={alert ? '13px' : '14px'}
                   py={alert ? '11px' : '12px'}

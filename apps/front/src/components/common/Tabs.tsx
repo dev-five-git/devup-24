@@ -1,6 +1,16 @@
+'use client'
+
 import { Box, Flex } from '@devup-ui/react'
+import { useCallback } from 'react'
 
 import { Link } from './Link'
+
+/**
+ * The tabs just taken off the screen. Pages that are tabs of each other draw their own, so a
+ * pressed tab goes away with its page and the keyboard would start over at the top of the next.
+ * Its address tells whether the new ones are its own: another page's tabs lead elsewhere.
+ */
+let left: string | null = null
 
 /** Tabs that are links, each a page of its own; the current one is underlined (31:34255). */
 export function Tabs({
@@ -14,8 +24,28 @@ export function Tabs({
   /** The href of the open one. */
   current: string
 }) {
+  // From one tab to the other the focus goes along to the one now open (검수 17:36). The old
+  // tabs leave and the new ones come in one commit; anything later is another visit.
+  const drawn = useCallback(
+    (nav: HTMLElement) => {
+      const links = [...nav.querySelectorAll('a')]
+      if (
+        left !== current &&
+        links.some((a) => a.getAttribute('href') === left)
+      )
+        links.find((a) => a.getAttribute('href') === current)?.focus()
+      return () => {
+        left = current
+        setTimeout(() => {
+          left = null
+        })
+      }
+    },
+    [current],
+  )
   return (
     <Flex
+      ref={drawn}
       aria-label={label}
       as="nav"
       borderBottom="solid 1px $borderDefault"
@@ -32,14 +62,13 @@ export function Tabs({
             }}
             _hover={{ color: on ? '$primary' : '$title' }}
             alignItems="center"
-            aria-current={on ? 'page' : undefined}
             as={Link}
             borderBottom={on ? 'solid 2px $primary' : 'solid 2px transparent'}
             color={on ? '$primary' : '$sub'}
             display="flex"
             h="44px"
             mb="-1px"
-            props={{ href: t.href }}
+            props={{ 'aria-current': on ? 'page' : undefined, href: t.href }}
             textDecoration="none"
             typography={on ? 'devup24Body14SemiBold' : 'devup24Body14Medium'}
           >

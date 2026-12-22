@@ -8,18 +8,16 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
-import { CLOSED_BY_PAUSE } from '@/lib/incident-text'
+import { CLOSED, closerOf, type Closing, endText } from '@/lib/incident-text'
 
 import { NoIncidents } from './NoIncidents'
 
-export interface IncidentListRow {
+export interface IncidentListRow extends Closing {
   id: number
   monitorId: number
   monitorName: string
   startedAt: string
   resolvedAt?: string | null
-  /** 감시 중지로 종료: the monitor was paused then. */
-  closedByPause: boolean
   durationSeconds: number
   cause?: string | null
   alertsSent: number
@@ -103,6 +101,7 @@ export function IncidentTable({
               <Box as="tbody">
                 {incidents.map((i, index) => {
                   const open = !i.resolvedAt
+                  const closer = closerOf(i)
                   const last = index === incidents.length - 1
                   return (
                     <Box
@@ -179,7 +178,7 @@ export function IncidentTable({
                           {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '-'}
                         </Text>
                         {/* 49:47892 */}
-                        {i.closedByPause && (
+                        {closer && (
                           <Text
                             color="$sub"
                             display="block"
@@ -187,7 +186,7 @@ export function IncidentTable({
                             typography="devup24Caption12Regular"
                             whiteSpace="pre"
                           >
-                            {CLOSED_BY_PAUSE}
+                            {CLOSED[closer].label}
                           </Text>
                         )}
                       </Box>
@@ -285,7 +284,7 @@ export function IncidentTable({
                   // An ongoing one says when it began, as the 장애 띠 does (00:28부터).
                   sub={
                     i.resolvedAt
-                      ? `${dayTime(i.startedAt, timezone)} ~ ${dayTime(i.resolvedAt, timezone)}${i.closedByPause ? ` · ${CLOSED_BY_PAUSE}` : ''}`
+                      ? `${dayTime(i.startedAt, timezone)} ~ ${endText(i.resolvedAt, i, timezone)}`
                       : `${dayTime(i.startedAt, timezone)}부터`
                   }
                   title={i.monitorName}

@@ -310,6 +310,71 @@ describe('/status/:slug (SCR-09)', () => {
   })
 })
 
+describe('점검 (09-3, 09-8)', () => {
+  const soon = {
+    description: null,
+    endsAt: '2026-12-26T19:00:00Z',
+    goingOn: false,
+    startsAt: '2026-12-26T18:00:00Z',
+    targets: ['사내 위키', '고객 문의'],
+    title: '사내 위키 서버 정기 점검',
+  }
+
+  it('tells of what goes on and what is to come, above the services', async () => {
+    const { container } = await open(
+      page({
+        maintenances: [
+          {
+            ...soon,
+            description: '접속할 수 없습니다.',
+            endsAt: '2026-12-21T06:00:00Z',
+            goingOn: true,
+            startsAt: '2026-12-21T05:00:00Z',
+            targets: [],
+            title: '배포 점검',
+          },
+          soon,
+        ],
+      }),
+    )
+    const section = container.querySelector('[aria-label="점검"]')
+    expect([...(section?.children ?? [])].map((c) => text(c))).toEqual([
+      '점검 중 · 15:00 (GMT+9)에 끝날 예정배포 점검접속할 수 없습니다.',
+      '예정된 점검 · 12월 27일(일) 03:00~04:00 (GMT+9)사내 위키 서버 정기 점검대상: 사내 위키, 고객 문의',
+    ])
+  })
+
+  it('opens a past one, and shows all 30 days on request', async () => {
+    const past = (i: number) => ({
+      description: i ? null : '새 버전을 배포합니다.',
+      endedAt: `2026-12-${20 - i}T05:32:00Z`,
+      plannedEnd: `2026-12-${20 - i}T06:00:00Z`,
+      startsAt: `2026-12-${20 - i}T05:00:00Z`,
+      targets: i ? [] : ['사내 위키'],
+      title: `점검 ${i + 1}`,
+    })
+    const { container } = await open(
+      page({ pastMaintenances: [0, 1, 2, 3, 4, 5].map(past) }),
+    )
+    const rows = () => [
+      ...container.querySelectorAll('#past-maintenances ~ ul > li'),
+    ]
+    expect(rows()).toHaveLength(5)
+    const first = rows()[0].querySelector('button') as HTMLElement
+    expect(text(first)).toBe('12월 20일점검 1끝남 · 32분')
+    fireEvent.click(first)
+    expect(text(first.nextElementSibling as Element)).toBe(
+      '14:00~14:32 (GMT+9) · 예정보다 일찍 끝났습니다새 버전을 배포합니다.대상: 사내 위키',
+    )
+    fireEvent.click(rows()[1].querySelector('button') as HTMLElement)
+    expect(text(rows()[1].querySelector('button + div') as Element)).toBe(
+      '14:00~14:32 (GMT+9) · 예정보다 일찍 끝났습니다',
+    )
+    fireEvent.click(button('지난 30일 점검 모두 보기'))
+    expect(rows()).toHaveLength(6)
+  })
+})
+
 describe('refresh (09-4, 09-6)', () => {
   it('asks every minute and says a changed service once', async () => {
     const { container, unmount } = await open()

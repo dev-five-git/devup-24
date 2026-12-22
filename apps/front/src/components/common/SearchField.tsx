@@ -3,16 +3,22 @@
 import { Box, Center, Flex } from '@devup-ui/react'
 import { useRef } from 'react'
 
-import { Icon } from '@/components/common/Icon'
+import { Icon } from './Icon'
 
 /**
- * 고객 이름으로 찾기 (03-6-5 39:35266): above a list of customers too long to look through. Its ✕
- * (03-6-6) stands for the browser's own, which differs from one to the next.
+ * Above a list too long to look through (03-6-5 39:35266, 10-2-4 65:58142). Its ✕ (03-6-6) stands
+ * for the browser's own, which differs from one to the next.
  */
-export function CustomerSearch({
+export function SearchField({
+  label,
+  clearLabel,
   words,
   onSearch,
 }: {
+  /** '고객 이름으로 찾기' */
+  label: string
+  /** '찾는 이름 지우기' */
+  clearLabel: string
   words: string
   onSearch: (words: string) => void
 }) {
@@ -38,7 +44,7 @@ export function CustomerSearch({
         ref={field}
         _placeholder={{ color: '$sub' }}
         appearance="none"
-        aria-label="고객 이름으로 찾기"
+        aria-label={label}
         as="input"
         bg="transparent"
         border="none"
@@ -49,7 +55,7 @@ export function CustomerSearch({
         onChange={(event) => onSearch(event.currentTarget.value)}
         outline="none"
         p="0"
-        placeholder="고객 이름으로 찾기"
+        placeholder={label}
         selectors={{ '&::-webkit-search-cancel-button': { display: 'none' } }}
         type="search"
         typography="devup24Body14Regular"
@@ -60,7 +66,7 @@ export function CustomerSearch({
           _focusVisible={{ outline: '2px solid $ring' }}
           _hover={{ bg: '$muted' }}
           appearance="none"
-          aria-label="찾는 이름 지우기"
+          aria-label={clearLabel}
           as="button"
           bg="transparent"
           border="none"

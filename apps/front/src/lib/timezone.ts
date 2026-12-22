@@ -54,6 +54,20 @@ export function zonedParts(timeZone: string, date: Date) {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/** What the clocks of a zone show, as a datetime-local field has it: "2026-12-27T03:00". */
+export function wallClock(timeZone: string, date: Date): string {
+  const p = zonedParts(timeZone, date)
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`
+}
+
+/** The moment the clocks of a zone show "2026-12-27T03:00". */
+export function wallInstant(wall: string, timeZone: string): Date {
+  const read = new Date(`${wall}Z`).getTime()
+  const near = read - offsetMinutes(timeZone, new Date(read)) * 60_000
+  // Its own offset: summer time may begin or end between the two.
+  return new Date(read - offsetMinutes(timeZone, new Date(near)) * 60_000)
+}
+
 /** "14:02" today, "11/05 18:30" on another day, in the install's time zone. */
 export function eventTime(iso: string, timeZone: string, now: Date): string {
   const at = zonedParts(timeZone, new Date(iso))

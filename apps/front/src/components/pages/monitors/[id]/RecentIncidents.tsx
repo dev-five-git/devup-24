@@ -4,14 +4,12 @@ import { Icon } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
-import { CLOSED_BY_PAUSE } from '@/lib/incident-text'
+import { type Closing, endText } from '@/lib/incident-text'
 
-export interface IncidentRow {
+export interface IncidentRow extends Closing {
   id: number
   startedAt: string
   resolvedAt: string | null
-  /** 감시 중지로 종료: the monitor was paused then. */
-  closedByPause: boolean
   durationSeconds: number
   cause: string | null
 }
@@ -127,7 +125,7 @@ export function RecentIncidents({
                   whiteSpace="pre"
                 >
                   {i.resolvedAt
-                    ? `${dayTime(i.resolvedAt, timezone)}${i.closedByPause ? ` · ${CLOSED_BY_PAUSE}` : ''}`
+                    ? endText(i.resolvedAt, i, timezone)
                     : '진행 중'}
                 </Text>
               </Box>

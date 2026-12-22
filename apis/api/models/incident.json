@@ -47,6 +47,12 @@
       "comment": "true = 감시 중지로 종료 (FR-018): the monitor was paused during it, so resolved_at is the pause; null/false = it recovered. Nullable so SQLite adds it without a table rebuild."
     },
     {
+      "name": "closed_by_maintenance",
+      "type": "boolean",
+      "nullable": true,
+      "comment": "true = 점검 시작으로 종료 (FR-037): a 점검 began during it, so resolved_at is that moment. Nullable so SQLite adds it without a table rebuild."
+    },
+    {
       "name": "cause",
       "type": "text",
       "nullable": true

@@ -1,22 +1,27 @@
 'use client'
 
 import { Box, Flex, Text } from '@devup-ui/react'
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 
 import { Icon } from '@/components/common/Icon'
-import { noticeDay, type PublicNotice, resolvedIn } from '@/lib/public-status'
 
-import { NoticeTimeline } from './NoticeTimeline'
-
-/** 지난 장애 one line (4:2825): day, title, 해결 · N분; opening it shows its 기록. */
-export function PastNoticeRow({
-  notice,
-  timeZone,
-  now,
+/** 지난 장애 or 지난 점검, one line (4:2825, 09-8 66:60152): day, title, how it ended; it opens. */
+export function PastRow({
+  day,
+  title,
+  ended,
+  maintenance = false,
+  children,
 }: {
-  notice: PublicNotice
-  timeZone: string
-  now: Date
+  /** "11월 6일" */
+  day: string
+  title: string
+  /** "해결 · 9분", "끝남 · 32분" */
+  ended: string
+  /** 지난 점검: blue, with the wrench. */
+  maintenance?: boolean
+  /** What opening it shows. */
+  children: ReactNode
 }) {
   const [open, setOpen] = useState(false)
   const id = useId()
@@ -50,7 +55,7 @@ export function PastNoticeRow({
       >
         <Flex flexShrink="0" w={['auto', null, '96px']}>
           <Text color="$sub" typography="devup24Body14Medium" whiteSpace="pre">
-            {noticeDay(notice.createdAt, timeZone)}
+            {day}
           </Text>
         </Flex>
         <Text
@@ -63,11 +68,11 @@ export function PastNoticeRow({
           typography="devup24Body16Medium"
           wordBreak="keep-all"
         >
-          {notice.title}
+          {title}
         </Text>
         <Flex
           alignItems="center"
-          bg="$statusUpBg"
+          bg={maintenance ? '$statusMaintenanceBg' : '$statusUpBg'}
           borderRadius="999px"
           flexShrink="0"
           gap="4px"
@@ -75,13 +80,17 @@ export function PastNoticeRow({
           pr="12px"
           py="4px"
         >
-          <Icon bg="$statusUpFg" name="check-circle-fill" size="16px" />
+          <Icon
+            bg={maintenance ? '$statusMaintenanceFg' : '$statusUpFg'}
+            name={maintenance ? 'wrench-fill' : 'check-circle-fill'}
+            size="16px"
+          />
           <Text
-            color="$statusUpFg"
+            color={maintenance ? '$statusMaintenanceFg' : '$statusUpFg'}
             typography="devup24Caption12SemiBold"
             whiteSpace="pre"
           >
-            {resolvedIn(notice)}
+            {ended}
           </Text>
         </Flex>
         <Box
@@ -93,13 +102,7 @@ export function PastNoticeRow({
         </Box>
       </Flex>
       <Box hidden={!open} id={id} pb="20px" px={['16px', null, '24px']}>
-        {open && (
-          <NoticeTimeline
-            now={now}
-            timeZone={timeZone}
-            updates={notice.updates}
-          />
-        )}
+        {open && children}
       </Box>
     </Box>
   )

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "maintenance_turn",
+  "description": "One 회차 that began: what was planned, and when it really ended.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "maintenance_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "maintenance",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true,
+      "unique": [
+        "maintenance_id__day"
+      ]
+    },
+    {
+      "name": "day",
+      "type": "date",
+      "nullable": false,
+      "unique": [
+        "maintenance_id__day"
+      ],
+      "comment": "The day it began, in the schedule's zone. One turn a day at most."
+    },
+    {
+      "name": "title",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false,
+      "comment": "As it was then: a later change of the schedule does not rewrite it."
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "starts_at",
+      "type": "timestamptz",
+      "nullable": false
+    },
+    {
+      "name": "planned_end",
+      "type": "timestamptz",
+      "nullable": false,
+      "comment": "예정 15:00까지."
+    },
+    {
+      "name": "ends_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "comment": "planned_end, or later after [30분 늘리기]. Once ended_at is set: when it was to end last."
+    },
+    {
+      "name": "ended_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "When it really ended, with [지금 끝내기] or by itself. Null while it goes on.",
+      "index": true
+    }
+  ]
+}

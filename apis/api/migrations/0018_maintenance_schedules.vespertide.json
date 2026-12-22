@@ -1,0 +1,380 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "title",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "description",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "comment": "IANA zone the times below are meant in, and shown in.",
+          "name": "timezone",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "comment": "한 번: from here to ends_at. Null when it repeats.",
+          "name": "starts_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "name": "ends_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "요일마다: 1 (월) to 7 (일). Null when it is once.",
+          "name": "weekdays",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "comment": "요일마다: '03:00' on the clocks of timezone.",
+          "name": "start_time",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 5
+          }
+        },
+        {
+          "comment": "요일마다: how long a turn takes.",
+          "name": "length_minutes",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "comment": "요일마다: the first day a turn may begin.",
+          "name": "repeat_from",
+          "nullable": true,
+          "type": "date"
+        },
+        {
+          "comment": "반복 끝 (선택): the last one.",
+          "name": "repeat_until",
+          "nullable": true,
+          "type": "date"
+        },
+        {
+          "comment": "이번만 건너뛰기: the days ('2027-01-03') that are left out.",
+          "name": "skipped",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "comment": "태그로 고르기: the targets are those of maintenance_tag when a turn begins.",
+          "default": "false",
+          "name": "by_tag",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "comment": "며칠 전부터 알리기, 1 to 30.",
+          "default": "7",
+          "name": "notice_days",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "comment": "취소: no turn begins any more. The one going on runs to its end, and the ended ones stay for 30 days.",
+          "index": true,
+          "name": "cancelled_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "maintenance"
+          },
+          "index": true,
+          "name": "maintenance_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance_monitor",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "maintenance"
+          },
+          "index": true,
+          "name": "maintenance_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_page"
+          },
+          "index": true,
+          "name": "status_page_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance_page",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "maintenance"
+          },
+          "index": true,
+          "name": "maintenance_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "tag"
+          },
+          "index": true,
+          "name": "tag_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance_tag",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "maintenance"
+          },
+          "index": true,
+          "name": "maintenance_id",
+          "nullable": false,
+          "type": "integer",
+          "unique": [
+            "maintenance_id__day"
+          ]
+        },
+        {
+          "comment": "The day it began, in the schedule's zone. One turn a day at most.",
+          "name": "day",
+          "nullable": false,
+          "type": "date",
+          "unique": [
+            "maintenance_id__day"
+          ]
+        },
+        {
+          "comment": "As it was then: a later change of the schedule does not rewrite it.",
+          "name": "title",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "name": "description",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "name": "starts_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "예정 15:00까지.",
+          "name": "planned_end",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "planned_end, or later after [30분 늘리기]. Once ended_at is set: when it was to end last.",
+          "name": "ends_at",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "When it really ended, with [지금 끝내기] or by itself. Null while it goes on.",
+          "index": true,
+          "name": "ended_at",
+          "nullable": true,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance_turn",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "maintenance_turn"
+          },
+          "index": true,
+          "name": "maintenance_turn_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "monitor"
+          },
+          "index": true,
+          "name": "monitor_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        }
+      ],
+      "constraints": [],
+      "table": "maintenance_turn_monitor",
+      "type": "create_table"
+    },
+    {
+      "column": {
+        "comment": "true = 점검 시작으로 종료 (FR-037): a 점검 began during it, so resolved_at is that moment. Nullable so SQLite adds it without a table rebuild.",
+        "name": "closed_by_maintenance",
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fill_with": null,
+      "table": "incident",
+      "type": "add_column"
+    }
+  ],
+  "comment": "maintenance schedules",
+  "created_at": "2026-12-22T10:27:25Z",
+  "id": "967c9da5-781c-4947-9bed-3455652eb28e",
+  "version": 18
+}

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'bun:test'
 
-import { eventTime, gmtLabel, offsetMinutes, zonedParts } from '../timezone'
+import {
+  eventTime,
+  gmtLabel,
+  offsetMinutes,
+  wallClock,
+  wallInstant,
+  zonedParts,
+} from '../timezone'
 
 describe('offsetMinutes', () => {
   it('reads fixed and daylight-saving offsets', () => {
@@ -62,5 +69,19 @@ describe('eventTime', () => {
       '11/05 18:30',
     )
     expect(eventTime('2026-12-20T14:59:00Z', 'UTC', now)).toBe('12/20 14:59')
+  })
+})
+
+describe('wallClock and wallInstant', () => {
+  it.each([
+    ['Asia/Seoul', '2026-12-27T03:00', '2026-12-26T18:00:00.000Z'],
+    ['UTC', '2026-12-27T03:00', '2026-12-27T03:00:00.000Z'],
+    // The hours around summer time beginning (3/8 02:00) and ending (11/1 02:00).
+    ['America/New_York', '2026-03-08T01:30', '2026-03-08T06:30:00.000Z'],
+    ['America/New_York', '2026-03-08T03:30', '2026-03-08T07:30:00.000Z'],
+    ['America/New_York', '2026-11-01T03:30', '2026-11-01T08:30:00.000Z'],
+  ])('%s %s', (zone, wall, iso) => {
+    expect(wallInstant(wall, zone).toISOString()).toBe(iso)
+    expect(wallClock(zone, new Date(iso))).toBe(wall)
   })
 })

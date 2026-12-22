@@ -13,6 +13,7 @@ import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 import { useConfirm } from '@/components/common/useConfirm'
+import { LEAVE, useLeaveGuard } from '@/components/common/useLeaveGuard'
 import {
   type EditorErrors,
   editorErrors,
@@ -28,7 +29,6 @@ import { EditorPreview } from './EditorPreview'
 import { LogoField } from './LogoField'
 import { SaveFailed } from './SaveFailed'
 import { ServicesEditor } from './ServicesEditor'
-import { LEAVE, useLeaveGuard } from './useLeaveGuard'
 
 /** 표시 언어 (1차 한국어 only, 대표 12:25). */
 const LANGUAGES = [{ label: '한국어', value: 'ko' }]

@@ -6,11 +6,17 @@ import { IncidentBadge } from '@/components/common/IncidentBadge'
 import { Link } from '@/components/common/Link'
 import { TextLink } from '@/components/common/TextLink'
 import { clock } from '@/lib/format'
-import { incidentLength, incidentSpan } from '@/lib/incident-text'
+import {
+  CLOSED,
+  closerOf,
+  type Closing,
+  incidentLength,
+  incidentSpan,
+} from '@/lib/incident-text'
 
 /**
  * Top of 장애 상세 (SCR-06-2 11:14187): back to 장애 이력, the monitor (its name opens 감시
- * 상세), 진행 중 / 끝남 / 감시 중지로 종료, [상태 페이지 공지 보기] to the notice posted for it — or [공지 올리기]
+ * 상세), 진행 중 / 끝남 / what closed it, [상태 페이지 공지 보기] to the notice posted for it — or [공지 올리기]
  * on the status page that shows the monitor (명세 11:14793) — then when, how long and why.
  */
 export function IncidentHeading({
@@ -20,13 +26,12 @@ export function IncidentHeading({
   timezone,
   now,
 }: {
-  incident: {
+  incident: Closing & {
     id: number
     monitorId: number
     monitorName: string
     startedAt: string
     resolvedAt?: string | null
-    closedByPause: boolean
     durationSeconds: number
     cause?: string | null
   }
@@ -35,6 +40,7 @@ export function IncidentHeading({
   timezone: string
   now: Date
 }) {
+  const closer = closerOf(incident)
   const facts: { icon: IconName; text: string }[] = [
     {
       icon: 'calendar-blank',
@@ -45,12 +51,12 @@ export function IncidentHeading({
       icon: 'warning-circle',
       text: `첫 실패 이유: ${incident.cause ?? '접속 실패'}`,
     },
-    // 06-5 49:47690.
-    ...(incident.closedByPause && incident.resolvedAt
+    // 06-5 49:47690, 06-6 66:61812.
+    ...(closer && incident.resolvedAt
       ? [
           {
-            icon: 'pause' as const,
-            text: `${clock(incident.resolvedAt, timezone)}에 일시 정지하면서 닫힘`,
+            icon: CLOSED[closer].icon,
+            text: `${clock(incident.resolvedAt, timezone)}${CLOSED[closer].at}`,
           },
         ]
       : []),
@@ -86,10 +92,7 @@ export function IncidentHeading({
           </Text>
           <Icon bg="$link" name="caret-right" size="20px" />
         </Flex>
-        <IncidentBadge
-          byPause={incident.closedByPause}
-          open={!incident.resolvedAt}
-        />
+        <IncidentBadge closer={closer} open={!incident.resolvedAt} />
         <Flex flex="1" />
         {notice ? (
           <Button

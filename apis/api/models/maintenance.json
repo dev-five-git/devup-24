@@ -1,0 +1,132 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "maintenance",
+  "description": "점검 일정 (SCR-10, FR-037, FR-038): once, or every week on some days.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "title",
+      "type": {
+        "kind": "varchar",
+        "length": 100
+      },
+      "nullable": false
+    },
+    {
+      "name": "description",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "timezone",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "comment": "IANA zone the times below are meant in, and shown in."
+    },
+    {
+      "name": "starts_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "한 번: from here to ends_at. Null when it repeats."
+    },
+    {
+      "name": "ends_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "weekdays",
+      "type": "json",
+      "nullable": true,
+      "comment": "요일마다: 1 (월) to 7 (일). Null when it is once."
+    },
+    {
+      "name": "start_time",
+      "type": {
+        "kind": "varchar",
+        "length": 5
+      },
+      "nullable": true,
+      "comment": "요일마다: '03:00' on the clocks of timezone."
+    },
+    {
+      "name": "length_minutes",
+      "type": "integer",
+      "nullable": true,
+      "comment": "요일마다: how long a turn takes."
+    },
+    {
+      "name": "repeat_from",
+      "type": "date",
+      "nullable": true,
+      "comment": "요일마다: the first day a turn may begin."
+    },
+    {
+      "name": "repeat_until",
+      "type": "date",
+      "nullable": true,
+      "comment": "반복 끝 (선택): the last one."
+    },
+    {
+      "name": "skipped",
+      "type": "json",
+      "nullable": true,
+      "comment": "이번만 건너뛰기: the days ('2027-01-03') that are left out."
+    },
+    {
+      "name": "by_tag",
+      "type": "boolean",
+      "nullable": false,
+      "default": "false",
+      "comment": "태그로 고르기: the targets are those of maintenance_tag when a turn begins."
+    },
+    {
+      "name": "notice_days",
+      "type": "integer",
+      "nullable": false,
+      "default": "7",
+      "comment": "며칠 전부터 알리기, 1 to 30."
+    },
+    {
+      "name": "cancelled_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "취소: no turn begins any more. The one going on runs to its end, and the ended ones stay for 30 days.",
+      "index": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    },
+    {
+      "name": "updated_at",
+      "type": "timestamptz",
+      "nullable": true
+    }
+  ]
+}

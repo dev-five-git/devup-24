@@ -1604,6 +1604,463 @@
         }
       }
     },
+    "/api/maintenances": {
+      "get": {
+        "operationId": "api_maintenances_list",
+        "tags": [
+          "maintenances"
+        ],
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceLists"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "api_maintenances_create",
+        "tags": [
+          "maintenances"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenances/plan": {
+      "post": {
+        "operationId": "plan",
+        "tags": [
+          "maintenances"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenances/turns/{id}/end": {
+      "post": {
+        "operationId": "end",
+        "tags": [
+          "maintenances"
+        ],
+        "summary": "[지금 끝내기] of a turn going on.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenances/turns/{id}/extend": {
+      "post": {
+        "operationId": "extend",
+        "tags": [
+          "maintenances"
+        ],
+        "summary": "[30분 늘리기] of a turn going on.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Extended"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/maintenances/{id}": {
+      "get": {
+        "operationId": "get",
+        "tags": [
+          "maintenances"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "api_maintenances_update",
+        "tags": [
+          "maintenances"
+        ],
+        "summary": "While a turn goes on: 한 번 changes at once, except its start; 요일마다 from the next turn.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancel",
+        "tags": [
+          "maintenances"
+        ],
+        "summary": "[점검 취소]: 요일마다 as a whole. A turn going on runs to its end.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/monitors": {
       "get": {
         "operationId": "api_monitors_list",
@@ -5715,6 +6172,19 @@
           "limit"
         ]
       },
+      "Extended": {
+        "type": "object",
+        "properties": {
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "'15:30까지 늘렸습니다'."
+          }
+        },
+        "required": [
+          "endsAt"
+        ]
+      },
       "ExternalUrlCheck": {
         "type": "object",
         "properties": {
@@ -6039,6 +6509,10 @@
               "null"
             ]
           },
+          "closedByMaintenance": {
+            "type": "boolean",
+            "description": "점검 시작으로 종료 (FR-037): a 점검 began then."
+          },
           "closedByPause": {
             "type": "boolean",
             "description": "감시 중지로 종료: the monitor was paused at resolved_at; it may not have recovered."
@@ -6083,6 +6557,7 @@
           "startedAt",
           "resolvedAt",
           "closedByPause",
+          "closedByMaintenance",
           "durationSeconds",
           "cause",
           "note",
@@ -6457,6 +6932,313 @@
         },
         "required": [
           "to"
+        ]
+      },
+      "MaintenanceDetail": {
+        "type": "object",
+        "description": "The form filled in (SCR-10-8): times on the clocks of its zone.",
+        "properties": {
+          "byTag": {
+            "type": "boolean"
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitorIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "noticeDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repeat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runningUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "A turn of it goes on until then."
+          },
+          "starts": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "title",
+          "description",
+          "timezone",
+          "starts",
+          "ends",
+          "repeat",
+          "byTag",
+          "monitorIds",
+          "tagNames",
+          "pageIds",
+          "noticeDays",
+          "runningUntil"
+        ]
+      },
+      "MaintenanceInput": {
+        "type": "object",
+        "properties": {
+          "byTag": {
+            "type": "boolean",
+            "description": "태그로 고르기: tagNames count, else monitorIds."
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "ends": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 19
+          },
+          "monitorIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "maxItems": 1000
+          },
+          "noticeDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "며칠 전부터 알리기.",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "pageIds": {
+            "type": "array",
+            "description": "알릴 상태 페이지.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "maxItems": 200
+          },
+          "repeat": {
+            "description": "요일마다; null is 한 번.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepeatInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "한 번: \"2026-12-27T03:00\" on the clocks of timezone.",
+            "maxLength": 19
+          },
+          "tagNames": {
+            "type": "array",
+            "description": "The customer's tags, by name as on a monitor.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone the times are meant in.",
+            "maxLength": 64
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "customerId",
+          "title",
+          "timezone",
+          "byTag",
+          "monitorIds",
+          "tagNames",
+          "pageIds",
+          "noticeDays"
+        ]
+      },
+      "MaintenanceItem": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pages": {
+            "type": "array",
+            "description": "Titles of 알릴 상태 페이지.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repeat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runningUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "A turn of it goes on until then: 취소 does not end that one."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The next turn: 한 번's, or the first one to come that is not skipped."
+          },
+          "tags": {
+            "type": "array",
+            "description": "The tags, when chosen by tag.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "targets": {
+            "type": "array",
+            "description": "By name. By tag: those that have one of the tags now.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "title",
+          "timezone",
+          "startsAt",
+          "endsAt",
+          "repeat",
+          "targets",
+          "tags",
+          "pages",
+          "runningUntil"
+        ]
+      },
+      "MaintenanceLists": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "type": "array",
+            "description": "끝남, the latest first, 30 days.",
+            "items": {
+              "$ref": "#/components/schemas/TurnItem"
+            }
+          },
+          "running": {
+            "type": "array",
+            "description": "진행 중, the one that ends first on top.",
+            "items": {
+              "$ref": "#/components/schemas/TurnItem"
+            }
+          },
+          "upcoming": {
+            "type": "array",
+            "description": "예정, soonest first.",
+            "items": {
+              "$ref": "#/components/schemas/MaintenanceItem"
+            }
+          }
+        },
+        "required": [
+          "upcoming",
+          "running",
+          "ended"
         ]
       },
       "MeResponse": {
@@ -7465,6 +8247,30 @@
           "cause"
         ]
       },
+      "Overlap": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "targets": {
+            "type": "array",
+            "description": "The monitors both are for, by name.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "title",
+          "targets"
+        ]
+      },
       "PageMonitor": {
         "type": "object",
         "properties": {
@@ -7524,9 +8330,22 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "maintenances": {
+            "type": "array",
+            "description": "Their targets are monitor ids, as text: the names and the order are the editor's.",
+            "items": {
+              "$ref": "#/components/schemas/PublicMaintenance"
+            }
+          },
           "offsetMinutes": {
             "type": "integer",
             "format": "int32"
+          },
+          "pastMaintenances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PastMaintenance"
+            }
           },
           "pastNotices": {
             "type": "array",
@@ -7551,7 +8370,9 @@
           "updatedAt",
           "services",
           "activeNotices",
-          "pastNotices"
+          "pastNotices",
+          "maintenances",
+          "pastMaintenances"
         ]
       },
       "PageQuery": {
@@ -7602,6 +8423,47 @@
           "password"
         ]
       },
+      "PastMaintenance": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it really ended: before planned_end 일찍, after it 늦게."
+          },
+          "plannedEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "startsAt",
+          "plannedEnd",
+          "endedAt",
+          "targets"
+        ]
+      },
       "PauseResult": {
         "type": "object",
         "properties": {
@@ -7613,6 +8475,80 @@
         },
         "required": [
           "closedIncidents"
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "properties": {
+          "overlap": {
+            "description": "The first time it meets another 점검 for some of the same monitors.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Overlap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turns": {
+            "type": "array",
+            "description": "앞으로 5번, the skipped ones too.",
+            "items": {
+              "$ref": "#/components/schemas/PlannedTurn"
+            }
+          }
+        },
+        "required": [
+          "turns",
+          "overlap"
+        ]
+      },
+      "PlanInput": {
+        "type": "object",
+        "description": "What the form asks as its times change (SCR-10-3).",
+        "properties": {
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The one being changed: it does not overlap itself."
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/MaintenanceInput"
+          }
+        },
+        "required": [
+          "schedule"
+        ]
+      },
+      "PlannedTurn": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "건너뜀."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "day",
+          "startsAt",
+          "endsAt",
+          "skipped"
         ]
       },
       "PreviewService": {
@@ -7686,6 +8622,47 @@
           "failed",
           "total",
           "monitors"
+        ]
+      },
+      "PublicMaintenance": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "goingOn": {
+            "type": "boolean",
+            "description": "점검 중, not 예정."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targets": {
+            "type": "array",
+            "description": "Services of this page only, by their names on it. That there are others is not told: the\nnames of internal monitors, and even their number, stay inside.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "startsAt",
+          "endsAt",
+          "goingOn",
+          "targets"
         ]
       },
       "PublicMonitor": {
@@ -7840,6 +8817,13 @@
               "null"
             ]
           },
+          "maintenances": {
+            "type": "array",
+            "description": "점검 중, then 예정된 점검 (FR-033), each in the order they end or begin.",
+            "items": {
+              "$ref": "#/components/schemas/PublicMaintenance"
+            }
+          },
           "monitors": {
             "type": "array",
             "items": {
@@ -7853,6 +8837,13 @@
           },
           "overall": {
             "$ref": "#/components/schemas/PublicState"
+          },
+          "pastMaintenances": {
+            "type": "array",
+            "description": "지난 점검: ended in the last 30 days, the latest first.",
+            "items": {
+              "$ref": "#/components/schemas/PastMaintenance"
+            }
           },
           "pastNotices": {
             "type": "array",
@@ -7886,7 +8877,9 @@
           "updatedAt",
           "monitors",
           "activeNotices",
-          "pastNotices"
+          "pastNotices",
+          "maintenances",
+          "pastMaintenances"
         ]
       },
       "PushAck": {
@@ -8022,6 +9015,113 @@
           "version",
           "security",
           "notesUrl"
+        ]
+      },
+      "Repeat": {
+        "type": "object",
+        "description": "요일마다.",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "\"03:00\" on the clocks of timezone.",
+            "minLength": 5,
+            "maxLength": 5
+          },
+          "days": {
+            "type": "array",
+            "description": "1 (월) to 7 (일).",
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "maxItems": 7
+          },
+          "lengthMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "진행 시간. A turn is over before the next day's begins.",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "skipped": {
+            "type": "array",
+            "description": "이번만 건너뛰기.",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "maxItems": 400
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "반복 끝 (선택): the last day."
+          }
+        },
+        "required": [
+          "days",
+          "at",
+          "lengthMinutes",
+          "until",
+          "skipped"
+        ]
+      },
+      "RepeatInput": {
+        "type": "object",
+        "description": "요일마다.",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "\"03:00\" on the clocks of timezone.",
+            "minLength": 5,
+            "maxLength": 5
+          },
+          "days": {
+            "type": "array",
+            "description": "1 (월) to 7 (일).",
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "maxItems": 7
+          },
+          "lengthMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "진행 시간. A turn is over before the next day's begins.",
+            "minimum": 5,
+            "maximum": 1440
+          },
+          "skipped": {
+            "type": "array",
+            "description": "이번만 건너뛰기.",
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "maxItems": 400
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "반복 끝 (선택): the last day."
+          }
+        },
+        "required": [
+          "days",
+          "at",
+          "lengthMinutes",
+          "skipped"
         ]
       },
       "RetentionInput": {
@@ -8692,6 +9792,31 @@
           "overall"
         ]
       },
+      "StillOn": {
+        "type": "object",
+        "description": "'‘서버 이전 점검’이 16:00까지 남아 있어 사내 위키는 계속 점검 중입니다' (SCR-10-7-5).",
+        "properties": {
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targets": {
+            "type": "array",
+            "description": "The shared targets.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "endsAt",
+          "targets"
+        ]
+      },
       "StreamQuery": {
         "type": "object",
         "properties": {
@@ -8844,6 +9969,116 @@
           "sent",
           "body",
           "testedAt"
+        ]
+      },
+      "TurnItem": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it really ended; null while it goes on."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends now, after [30분 늘리기]."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maintenanceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The next turn of a repeating one."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "plannedEnd": {
+            "type": "string",
+            "format": "date-time",
+            "description": "예정 15:00까지."
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repeat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "still": {
+            "description": "Another turn that goes on for some of its targets: [지금 끝내기] leaves those 점검 중.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StillOn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "targets": {
+            "type": "array",
+            "description": "Settled when it began.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "maintenanceId",
+          "customerId",
+          "title",
+          "timezone",
+          "startsAt",
+          "plannedEnd",
+          "endsAt",
+          "endedAt",
+          "repeat",
+          "targets",
+          "tags",
+          "pages",
+          "nextAt",
+          "still"
         ]
       },
       "TurnOffInput": {
@@ -9111,6 +10346,9 @@
     },
     {
       "name": "incidents"
+    },
+    {
+      "name": "maintenances"
     },
     {
       "name": "monitors"

@@ -1,14 +1,15 @@
 import { Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
+import { CLOSED, type Closer } from '@/lib/incident-text'
 
-/** 일시 정지 in the same place: nothing was checked (06-5 49:47482). */
-export function PausedMark() {
+/** 일시 정지 or 점검 시작 in the same place: nothing was checked (06-5 49:47482, 06-6 66:61812). */
+export function ClosedMark({ closer }: { closer: Closer }) {
   return (
     <Flex alignItems="center" gap="6px">
-      <Icon bg="$sub" name="pause" size="16px" />
+      <Icon bg="$sub" name={CLOSED[closer].icon} size="16px" />
       <Text color="$sub" typography="devup24Body14SemiBold" whiteSpace="pre">
-        일시 정지
+        {CLOSED[closer].mark}
       </Text>
     </Flex>
   )

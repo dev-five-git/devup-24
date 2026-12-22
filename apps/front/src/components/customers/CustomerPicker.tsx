@@ -7,11 +7,11 @@ import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { Modal } from '@/components/common/Modal'
+import { NoMatch } from '@/components/common/NoMatch'
+import { SearchField } from '@/components/common/SearchField'
 import { type Customer, findCustomers } from '@/lib/customer'
 
 import { CustomerChoice } from './CustomerChoice'
-import { CustomerSearch } from './CustomerSearch'
-import { NoCustomer } from './NoCustomer'
 
 /** 10곳을 넘으면(11곳부터) 위에 찾기 칸 (명세 39:39977). */
 const SEARCH_OVER = 10
@@ -57,7 +57,14 @@ export function CustomerPicker({
     >
       <VStack as="form" gap={['16px', null, '24px']} onSubmit={next}>
         <VStack gap="16px">
-          {searchable && <CustomerSearch onSearch={setWords} words={words} />}
+          {searchable && (
+            <SearchField
+              clearLabel="찾는 이름 지우기"
+              label="고객 이름으로 찾기"
+              onSearch={setWords}
+              words={words}
+            />
+          )}
           <VStack gap="8px">
             <VStack
               aria-labelledby={`${id}-title`}
@@ -86,7 +93,13 @@ export function CustomerPicker({
                   title="고객을 불러오지 못했습니다"
                 />
               ) : (
-                shown.length === 0 && <NoCustomer words={words} />
+                shown.length === 0 && (
+                  <NoMatch
+                    hint="이름을 다시 확인해 주세요."
+                    what="고객"
+                    words={words}
+                  />
+                )
               )}
             </VStack>
             {missing && (

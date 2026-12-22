@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "maintenance_page",
+  "description": "알릴 상태 페이지.",
+  "columns": [
+    {
+      "name": "maintenance_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "maintenance",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "status_page_id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": true,
+      "foreign_key": {
+        "ref_table": "status_page",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    }
+  ]
+}

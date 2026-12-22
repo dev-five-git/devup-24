@@ -106,9 +106,10 @@ describe('StatusCounts', () => {
   it('outlines 장애 only while something is down', () => {
     const counts = {
       down: 1,
+      maintenance: 1,
       paused: 1,
       pending: 1,
-      total: 4,
+      total: 5,
       unchecked: 0,
       up: 1,
     }
@@ -126,9 +127,10 @@ describe('StatusCounts', () => {
   it('sets the status filter and returns to 전체 from the chosen card', () => {
     const counts = {
       down: 1,
+      maintenance: 1,
       paused: 1,
       pending: 1,
-      total: 4,
+      total: 5,
       unchecked: 0,
       up: 1,
     }
@@ -143,14 +145,15 @@ describe('StatusCounts', () => {
         a.getAttribute('aria-current'),
       ])
     expect(links({})).toEqual([
-      ['전체4', '/', null],
+      ['전체5', '/', null],
       ['정상1', '/?status=up', null],
       ['장애1', '/?status=down', null],
       ['확인 중1', '/?status=pending', null],
+      ['점검 중1', '/?status=maintenance', null],
       ['일시 정지1', '/?status=paused', null],
     ])
     expect(links({ q: '쇼핑', status: 'down', tag: '운영' })).toEqual([
-      ['전체4', '/?q=%EC%87%BC%ED%95%91&tag=%EC%9A%B4%EC%98%81', null],
+      ['전체5', '/?q=%EC%87%BC%ED%95%91&tag=%EC%9A%B4%EC%98%81', null],
       [
         '정상1',
         '/?q=%EC%87%BC%ED%95%91&status=up&tag=%EC%9A%B4%EC%98%81',
@@ -160,6 +163,11 @@ describe('StatusCounts', () => {
       [
         '확인 중1',
         '/?q=%EC%87%BC%ED%95%91&status=pending&tag=%EC%9A%B4%EC%98%81',
+        null,
+      ],
+      [
+        '점검 중1',
+        '/?q=%EC%87%BC%ED%95%91&status=maintenance&tag=%EC%9A%B4%EC%98%81',
         null,
       ],
       [
@@ -522,6 +530,7 @@ describe('RecentEvents', () => {
 describe('확인 멈춤 among the counts (03-D3)', () => {
   const counts = {
     down: 1,
+    maintenance: 0,
     paused: 2,
     pending: 0,
     total: 7,
@@ -537,6 +546,7 @@ describe('확인 멈춤 among the counts (03-D3)', () => {
       '정상3',
       '장애1',
       '확인 중0',
+      '점검 중0',
       '확인 멈춤1',
       '일시 정지2',
     ])

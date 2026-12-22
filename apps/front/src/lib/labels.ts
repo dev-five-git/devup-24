@@ -55,11 +55,12 @@ export const EVENT: Record<
   up: { color: '$statusUpFg', icon: 'check-circle-fill', label: '회복' },
 }
 
-/** Status filter of the toolbar; maintenance is hidden in phase 1. */
+/** Status filter of the toolbar. */
 export const STATUS_FILTERS: { value: MonitorStatus; label: string }[] = [
   { label: '정상', value: 'up' },
   { label: '장애', value: 'down' },
   { label: '확인 중', value: 'pending' },
+  { label: '점검 중', value: 'maintenance' },
   { label: '확인 멈춤', value: 'unchecked' },
   { label: '일시 정지', value: 'paused' },
 ]

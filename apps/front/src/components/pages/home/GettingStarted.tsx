@@ -2,7 +2,7 @@ import { Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
-import { AddForCustomer } from '@/components/pages/home/AddForCustomer'
+import { AddForCustomer } from '@/components/customers/AddForCustomer'
 import type { Customer } from '@/lib/customer'
 
 const STEPS = [

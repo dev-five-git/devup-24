@@ -1,18 +1,18 @@
 import { Flex, Text } from '@devup-ui/react'
 
 import { Icon } from '@/components/common/Icon'
-import { CLOSED_BY_PAUSE } from '@/lib/incident-text'
+import { CLOSED, type Closer } from '@/lib/incident-text'
 
 /**
  * 진행 중 / 끝남 (SCR-06 11:13639): red while the outage lasts, grey once it ended. 장애 상세 says
- * 감시 중지로 종료 instead when a pause closed it (06-5 49:47686).
+ * 감시 중지로 종료 or 점검 시작으로 종료 instead when that closed it (06-5 49:47686, 06-6 66:61812).
  */
 export function IncidentBadge({
   open,
-  byPause = false,
+  closer = null,
 }: {
   open: boolean
-  byPause?: boolean
+  closer?: Closer | null
 }) {
   return (
     <Flex
@@ -21,12 +21,12 @@ export function IncidentBadge({
       borderRadius="12px"
       gap="4px"
       h="24px"
-      pl={byPause ? '10px' : '6px'}
+      pl={closer ? '10px' : '6px'}
       pr="10px"
       py="2px"
       w="fit-content"
     >
-      {!byPause && (
+      {!closer && (
         <Icon
           bg={open ? '$statusDownFg' : '$textDefault'}
           name={open ? 'x-circle-fill' : 'check-circle'}
@@ -38,7 +38,7 @@ export function IncidentBadge({
         typography="devup24Caption12SemiBold"
         whiteSpace="pre"
       >
-        {open ? '진행 중' : byPause ? CLOSED_BY_PAUSE : '끝남'}
+        {open ? '진행 중' : closer ? CLOSED[closer].label : '끝남'}
       </Text>
     </Flex>
   )

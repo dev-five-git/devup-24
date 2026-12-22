@@ -11,8 +11,10 @@ import {
   barsSummary,
   changeText,
   dayTone,
+  endedIn,
   groupServices,
   loadPublicPage,
+  maintenanceTime,
   noticeDay,
   overallText,
   publicPath,
@@ -165,8 +167,18 @@ describe('groups and notices', () => {
     ],
     [
       'maintenance',
-      ['maintenance', 'unwatched'],
+      ['maintenance', 'operational', 'unwatched'],
       '일부 서비스가 점검 중입니다',
+    ],
+    [
+      'maintenance',
+      ['maintenance', 'maintenance'],
+      '모든 서비스가 점검 중입니다',
+    ],
+    [
+      'maintenance',
+      ['maintenance', 'unwatched'],
+      '감시 중인 모든 서비스가 점검 중입니다',
     ],
     ['unwatched', ['unwatched'], '모든 서비스의 감시가 중지되었습니다'],
   ])('headline of %s with %j (09-7)', (overall, states, said) => {
@@ -215,5 +227,31 @@ describe('groups and notices', () => {
     ).toBe('서비스 2개의 상태가 바뀌었습니다')
     // A service that was not there before is not a change.
     expect(changeText([], [service()])).toBeNull()
+  })
+})
+
+describe('지난 점검 (09-8)', () => {
+  const past = {
+    endedAt: '2026-12-20T05:32:00Z',
+    plannedEnd: '2026-12-20T06:00:00Z',
+    startsAt: '2026-12-20T05:00:00Z',
+    targets: [],
+    title: '배포 점검',
+  }
+  it.each([
+    [
+      '2026-12-20T05:32:00Z',
+      '14:00~14:32 (GMT+9) · 예정보다 일찍 끝났습니다',
+      '끝남 · 32분',
+    ],
+    ['2026-12-20T06:00:03Z', '14:00~15:00 (GMT+9)', '끝남 · 1시간'],
+    [
+      '2026-12-20T15:30:00Z',
+      '14:00~12월 21일(월) 00:30 (GMT+9) · 예정보다 늦게 끝났습니다',
+      '끝남 · 10시간 30분',
+    ],
+  ])('ended %s', (endedAt, time, badge) => {
+    expect(maintenanceTime({ ...past, endedAt }, 'Asia/Seoul')).toBe(time)
+    expect(endedIn({ ...past, endedAt })).toBe(badge)
   })
 })

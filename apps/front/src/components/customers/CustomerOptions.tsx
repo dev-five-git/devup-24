@@ -7,13 +7,13 @@ import { useState, useTransition } from 'react'
 import { chooseCustomer } from '@/actions/customers'
 import { Icon } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
+import { NoMatch } from '@/components/common/NoMatch'
+import { SearchField } from '@/components/common/SearchField'
 import { type Customer, findCustomers } from '@/lib/customer'
 import { leaveFor } from '@/lib/leave-for'
 
 import { CustomerOption } from './CustomerOption'
-import { CustomerSearch } from './CustomerSearch'
 import { CustomerState } from './CustomerState'
-import { NoCustomer } from './NoCustomer'
 
 /** 고객이 8곳을 넘으면 맨 위에 찾기 칸을 둡니다 (명세 30:18821). */
 const SEARCH_OVER = 8
@@ -46,7 +46,12 @@ export function CustomerOptions({
     <VStack maxH="100%" minH="0">
       {customers.length > SEARCH_OVER && (
         <Box flexShrink="0" pb="8px">
-          <CustomerSearch onSearch={setWords} words={words} />
+          <SearchField
+            clearLabel="찾는 이름 지우기"
+            label="고객 이름으로 찾기"
+            onSearch={setWords}
+            words={words}
+          />
         </Box>
       )}
       <VStack
@@ -61,7 +66,11 @@ export function CustomerOptions({
       >
         {customers.length > 0 && shown.length === 0 && (
           <li>
-            <NoCustomer words={words} />
+            <NoMatch
+              hint="이름을 다시 확인해 주세요."
+              what="고객"
+              words={words}
+            />
           </li>
         )}
         {shown.map((c) => (

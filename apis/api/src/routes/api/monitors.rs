@@ -28,6 +28,7 @@ use crate::models::{
 };
 use crate::services::headers::{self, LostHeaders};
 use crate::services::incidents;
+use crate::services::maintenance;
 use crate::services::stats::{self, Day, Span};
 use crate::services::summaries::{self, DayCount};
 use crate::services::{self, RecentCheck};
@@ -847,13 +848,19 @@ async fn set_paused(
 ) -> Result<Option<i32>, ApiError> {
     let now = Utc::now().fixed_offset();
     let txn = state.db.begin().await?;
+    // Resumed while a 점검 for it goes on: 점검 중 until that ends (FR-037).
+    let resumed_as = if maintenance::covered(&txn, &[id]).await?.contains(&id) {
+        MonitorStatus::Maintenance
+    } else {
+        MonitorStatus::Pending
+    };
     // Asked and changed in one statement: a check that ends right now cannot come in between.
     let changed = monitor::Entity::update_many()
         .set(monitor::ActiveModel {
             status: Set(if paused {
                 MonitorStatus::Paused
             } else {
-                MonitorStatus::Pending
+                resumed_as
             }),
             consecutive_failures: Set(0),
             consecutive_successes: Set(0),
@@ -1567,6 +1574,50 @@ mod tests {
         // No 회복: nobody knows whether it did.
         assert_eq!(kinds, [MonitorEventKind::Paused, MonitorEventKind::Resumed]);
         assert!(set_paused(&state, 999, true, "admin").await.is_err());
+    }
+
+    /// Paused before or during a 점검, and resumed while that goes on.
+    #[tokio::test]
+    async fn resumed_during_a_maintenance_it_is_in_maintenance() {
+        use crate::models::{maintenance as schedule, maintenance_monitor};
+        let state = crate::services::summaries::testing::state().await;
+        let m = crate::services::summaries::testing::monitor(&state.db).await;
+        let now = Utc::now();
+        let planned = schedule::ActiveModel {
+            customer_id: Set(m.customer_id),
+            title: Set("서버 점검".to_string()),
+            timezone: Set("Asia/Seoul".to_string()),
+            starts_at: Set(Some(now.fixed_offset())),
+            ends_at: Set(Some((now + Duration::hours(1)).fixed_offset())),
+            created_at: Set(now.fixed_offset()),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await
+        .unwrap();
+        maintenance_monitor::ActiveModel {
+            maintenance_id: Set(planned.id),
+            monitor_id: Set(m.id),
+        }
+        .insert(&state.db)
+        .await
+        .unwrap();
+        set_paused(&state, m.id, true, "admin").await.unwrap();
+        maintenance::step(&state.db, now).await.unwrap();
+        for (until, expected) in [
+            (now, MonitorStatus::Maintenance),
+            (now + Duration::hours(1), MonitorStatus::Pending),
+        ] {
+            maintenance::step(&state.db, until).await.unwrap();
+            set_paused(&state, m.id, true, "admin").await.unwrap();
+            set_paused(&state, m.id, false, "admin").await.unwrap();
+            let on = monitor::Entity::find_by_id(m.id)
+                .one(&state.db)
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(on.status, expected);
+        }
     }
 
     #[test]

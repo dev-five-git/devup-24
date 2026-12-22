@@ -17,12 +17,15 @@ use base64::engine::general_purpose::STANDARD;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorStatus};
 use crate::models::status_notice::NoticeState;
-use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
+use crate::models::{
+    incident, maintenance, maintenance_page, maintenance_turn, status_page, status_page_monitor,
+    uploaded_file,
+};
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::day_counts::DayCounts;
 use crate::services::stats::{Span, outages_on};
 use crate::services::summaries::{Counts, DayCount};
-use crate::services::{headers, settings};
+use crate::services::{headers, maintenance as schedule, settings};
 use crate::utils::AppState;
 
 const DAYS: i64 = 90;
@@ -109,6 +112,36 @@ pub struct PublicStatusPage {
     pub active_notices: Vec<PublicNotice>,
     /// 지난 장애: resolved notices of the last 90 days, newest first.
     pub past_notices: Vec<PublicNotice>,
+    /// 점검 중, then 예정된 점검 (FR-033), each in the order they end or begin.
+    pub maintenances: Vec<PublicMaintenance>,
+    /// 지난 점검: ended in the last 30 days, the latest first.
+    pub past_maintenances: Vec<PastMaintenance>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicMaintenance {
+    pub title: String,
+    pub description: Option<String>,
+    pub starts_at: DateTime<Utc>,
+    pub ends_at: DateTime<Utc>,
+    /// 점검 중, not 예정.
+    pub going_on: bool,
+    /// Services of this page only, by their names on it. That there are others is not told: the
+    /// names of internal monitors, and even their number, stay inside.
+    pub targets: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PastMaintenance {
+    pub title: String,
+    pub description: Option<String>,
+    pub starts_at: DateTime<Utc>,
+    pub planned_end: DateTime<Utc>,
+    /// When it really ended: before planned_end 일찍, after it 늦게.
+    pub ended_at: DateTime<Utc>,
+    pub targets: Vec<String>,
 }
 
 pub fn public_state(m: &monitor::Model) -> PublicState {
@@ -311,6 +344,91 @@ pub async fn page_notices<C: ConnectionTrait>(
     ))
 }
 
+/// The 점검 this page was chosen to tell of. `shown`: its services in their order, monitor id and
+/// name on the page.
+pub async fn page_maintenances<C: ConnectionTrait>(
+    db: &C,
+    page_id: i32,
+    shown: &[(i32, String)],
+    now: DateTime<Utc>,
+) -> Result<(Vec<PublicMaintenance>, Vec<PastMaintenance>), ApiError> {
+    let schedules: Vec<maintenance::Model> = maintenance_page::Entity::find()
+        .filter(maintenance_page::Column::StatusPageId.eq(page_id))
+        .find_also_related(maintenance::Entity)
+        .all(db)
+        .await?
+        .into_iter()
+        .filter_map(|(_, m)| m)
+        .collect();
+    let on_page = |ids: &[i32]| -> Vec<String> {
+        shown
+            .iter()
+            .filter(|(id, _)| ids.contains(id))
+            .map(|(_, name)| name.clone())
+            .collect()
+    };
+    let turns = maintenance_turn::Entity::find()
+        .filter(maintenance_turn::Column::MaintenanceId.is_in(schedules.iter().map(|m| m.id)))
+        .all(db)
+        .await?;
+    let mut coming = Vec::new();
+    for m in &schedules {
+        // The same title under 점검 중 and 예정된 점검 would read as two (검수 19:42).
+        if turns
+            .iter()
+            .any(|t| t.maintenance_id == m.id && t.ended_at.is_none())
+        {
+            continue;
+        }
+        let until = now + Duration::days(i64::from(m.notice_days));
+        // The next one only: the turns after it say nothing new.
+        let next = schedule::turns(m, now, 2)
+            .into_iter()
+            .find(|t| t.start > now)
+            .filter(|t| t.start <= until);
+        if let Some(turn) = next {
+            coming.push(PublicMaintenance {
+                title: m.title.clone(),
+                description: m.description.clone(),
+                starts_at: turn.start,
+                ends_at: turn.end,
+                going_on: false,
+                targets: on_page(&schedule::targets(db, m).await?),
+            });
+        }
+    }
+    coming.sort_by_key(|m| m.starts_at);
+    let (mut going, mut past) = (Vec::new(), Vec::new());
+    let since = now - Duration::days(schedule::KEPT_DAYS);
+    for t in turns {
+        let targets = on_page(&schedule::of_turn(db, t.id).await?);
+        let starts_at = t.starts_at.with_timezone(&Utc);
+        match t.ended_at.map(|at| at.with_timezone(&Utc)) {
+            None => going.push(PublicMaintenance {
+                title: t.title,
+                description: t.description,
+                starts_at,
+                ends_at: t.ends_at.with_timezone(&Utc),
+                going_on: true,
+                targets,
+            }),
+            Some(ended_at) if ended_at > since => past.push(PastMaintenance {
+                title: t.title,
+                description: t.description,
+                starts_at,
+                planned_end: t.planned_end.with_timezone(&Utc),
+                ended_at,
+                targets,
+            }),
+            Some(_) => {}
+        }
+    }
+    going.sort_by_key(|m| m.ends_at);
+    past.sort_by_key(|m| std::cmp::Reverse(m.ended_at));
+    going.extend(coming);
+    Ok((going, past))
+}
+
 #[vespera::route(get, path = "/status/{slug}", tags = ["public"], error_status = [404])]
 pub async fn status_page(
     State(state): State<AppState>,
@@ -350,6 +468,7 @@ pub async fn status_page(
     .await?;
     let names: HashMap<i32, &str> = monitors.iter().map(|m| (m.id, m.name.as_str())).collect();
     let mut shown: HashMap<i32, String> = HashMap::new();
+    let mut in_order: Vec<(i32, String)> = Vec::new();
     let mut out = Vec::new();
     for l in links {
         let (Some(h), Some(own)) = (history.remove(&l.monitor_id), names.get(&l.monitor_id)) else {
@@ -357,6 +476,7 @@ pub async fn status_page(
         };
         let name = l.display_name.unwrap_or_else(|| (*own).to_string());
         shown.insert(l.monitor_id, name.clone());
+        in_order.push((l.monitor_id, name.clone()));
         out.push(PublicMonitor {
             name,
             group_name: l.group_name,
@@ -367,6 +487,8 @@ pub async fn status_page(
     }
     let states: Vec<PublicState> = out.iter().map(|m| m.state.clone()).collect();
     let (active_notices, past_notices) = page_notices(&state.db, page.id, &shown, now).await?;
+    let (maintenances, past_maintenances) =
+        page_maintenances(&state.db, page.id, &in_order, now).await?;
     // The page's own, then its customer's, then the install's (FR-044).
     let timezone = match page.timezone {
         Some(own) => own,
@@ -386,6 +508,8 @@ pub async fn status_page(
         monitors: out,
         active_notices,
         past_notices,
+        maintenances,
+        past_maintenances,
     }))
 }
 
