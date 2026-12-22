@@ -13,6 +13,7 @@ import { ReceivedToggle } from './ReceivedToggle'
  * cells before 내용.
  */
 export function ReceivedRow({
+  after,
   children,
   columns,
   line,
@@ -21,6 +22,8 @@ export function ReceivedRow({
   strong,
   text,
 }: {
+  /** What it did to an outage. */
+  after?: string
   children: ReactNode
   columns: number
   /** Where the table draws the line between its rows. */
@@ -50,7 +53,7 @@ export function ReceivedRow({
           pl={{ bottom: '0', top: '12px' }[line]}
           pr={{ '20px': '20px', '24px': '24px' }[side]}
         >
-          <CheckText strong={strong} text={text}>
+          <CheckText after={after} strong={strong} text={text}>
             {/* Its hit area is higher than its line; the row keeps its height. */}
             <Box mx="-2px" my="-4px">
               <ReceivedToggle
