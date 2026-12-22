@@ -116,6 +116,7 @@ describe('/status/:slug (SCR-09)', () => {
         type: 'website',
       },
       title: { absolute: '데브파이브 서비스 상태' },
+      twitter: { card: 'summary' },
     })
     serve(json(page({ description: '설명', logoAlt: null, logoUrl: null })))
     expect(
