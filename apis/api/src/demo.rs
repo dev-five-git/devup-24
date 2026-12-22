@@ -23,9 +23,11 @@ use vespera::axum::Json;
 use vespera::axum::extract::{Path, State};
 
 use crate::auth;
+use crate::auth::sha256_hex;
 use crate::config::Config;
 use crate::engine::{self, check::JsonOperator, check::KeywordRule};
 use crate::error::ApiError;
+use crate::models::api_key::{self, ApiKeyRole};
 use crate::models::monitor::{self, DnsRecordType, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::notification_channel::{self, NotificationKind};
@@ -41,6 +43,7 @@ use crate::routes::api::monitors::{self, MonitorInput};
 use crate::routes::api::notices::{self, NoticeUpdateInput};
 use crate::routes::api::setup::DEFAULT_CUSTOMER_NAME;
 use crate::routes::api::status_pages::{self, NoticeInput, PageMonitor, StatusPageInput};
+use crate::services::api_keys;
 use crate::services::settings::{self, GENERAL_KEY, General, SmtpSecurity, SmtpSettings};
 use crate::utils::AppState;
 
@@ -771,6 +774,60 @@ async fn write_maintenance(
     Ok(())
 }
 
+/// API 키: two in use and one turned off. None expires within a week, which would put a band over the
+/// dashboard, and nobody knows the keys themselves.
+async fn write_keys(state: &AppState, clock: Clock, customer_id: i32) -> Result<(), ApiError> {
+    let last = |days: i64| {
+        let day = (clock.now + Duration::days(days)).with_timezone(&Clock::seoul());
+        api_keys::last_second(day.date_naive(), chrono_tz::Asia::Seoul).map(|t| t.fixed_offset())
+    };
+    let used = |minutes: i64| Some((clock.now - Duration::minutes(minutes)).fixed_offset());
+    let off = clock.at(31, 10, 5).fixed_offset();
+    for (name, role, added, expires_at, last_used_at, turned_off_at) in [
+        (
+            "옛 스크립트",
+            ApiKeyRole::Edit,
+            95,
+            None,
+            Some(off),
+            Some(off),
+        ),
+        (
+            "고객 대시보드 연동",
+            ApiKeyRole::Read,
+            60,
+            last(305),
+            used(4),
+            None,
+        ),
+        (
+            "배포 자동화",
+            ApiKeyRole::Edit,
+            46,
+            last(319),
+            used(95),
+            None,
+        ),
+    ] {
+        let key = api_keys::random_key();
+        api_key::ActiveModel {
+            customer_id: Set(customer_id),
+            name: Set(name.to_string()),
+            starts_with: Set(api_keys::starts_with(&key)),
+            key_hash: Set(sha256_hex(&key)),
+            role: Set(role),
+            expires_at: Set(expires_at),
+            last_used_at: Set(last_used_at),
+            turned_off_at: Set(turned_off_at),
+            created_at: Set(clock.at(added, 14, 0).fixed_offset()),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await?;
+    }
+    Ok(())
+}
+
 /// Everything the 체험판 shows, standing at 'now'.
 pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> {
     let db = &state.db;
@@ -952,6 +1009,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     };
     let Json(page) = status_pages::create(State(state.clone()), Validated(Json(page))).await?;
     write_maintenance(state, clock, customer_id, by_key[SERVICED].id, page.id).await?;
+    write_keys(state, clock, customer_id).await?;
 
     // The notice for the outage going on, then two finished ones on their outage days.
     let notice = |title: &str, body: &str, key: &str, incident_id| NoticeInput {
@@ -1147,6 +1205,18 @@ mod tests {
             .await
             .expect("logs");
         assert_eq!(failed, 0);
+        let keys = api_key::Entity::find()
+            .order_by_asc(api_key::Column::Id)
+            .all(&state.db)
+            .await
+            .expect("keys");
+        use api_keys::KeyState::{Off, On};
+        assert_eq!(
+            keys.iter()
+                .map(|k| api_keys::state(k, now + Duration::days(api_keys::WARNED_DAYS + 1)))
+                .collect::<Vec<_>>(),
+            [Off, On, On]
+        );
         let system = system_event::Entity::find().count(&state.db).await;
         assert_eq!(system.expect("events"), 0);
         // The account the 체험판 is signed in with.
