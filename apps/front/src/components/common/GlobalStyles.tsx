@@ -26,6 +26,10 @@ globalCss({
     overflowWrap: 'break-word',
     wordBreak: 'keep-all',
   },
+  // The reset makes every dialog absolute: a window opened on a scrolled page came up at its top
+  // out of sight, and a sheet on its way in or out made the page longer. Not only :modal, which
+  // a dialog stops being as it starts to leave.
+  dialog: { position: 'fixed' },
 })
 
 /**
