@@ -49,6 +49,8 @@ pub struct IncidentItem {
     pub monitor_name: String,
     pub started_at: DateTime<Utc>,
     pub resolved_at: Option<DateTime<Utc>>,
+    /// 감시 중지로 종료: the monitor was paused at resolved_at; it may not have recovered.
+    pub closed_by_pause: bool,
     pub duration_seconds: i64,
     pub cause: Option<String>,
     pub note: Option<String>,
@@ -68,6 +70,7 @@ fn item(i: incident::Model, name: String, alerts_sent: i64) -> IncidentItem {
         monitor_name: name,
         started_at: started,
         resolved_at: resolved,
+        closed_by_pause: i.closed_by_pause == Some(true),
         cause: i.cause,
         note: i.note,
         alerts_sent,

@@ -11,6 +11,8 @@ pub struct Model {
     pub started_at: DateTimeWithTimeZone,
     #[sea_orm(indexed)]
     pub resolved_at: Option<DateTimeWithTimeZone>,
+    /// true = 감시 중지로 종료 (FR-018): the monitor was paused during it, so resolved_at is the pause; null/false = it recovered. Nullable so SQLite adds it without a table rebuild.
+    pub closed_by_pause: Option<bool>,
     pub cause: Option<String>,
     /// Operator memo (SCR-06-2).
     pub note: Option<String>,

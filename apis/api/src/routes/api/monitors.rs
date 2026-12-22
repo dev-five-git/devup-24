@@ -26,6 +26,7 @@ use crate::models::status_page_monitor;
 use crate::models::{
     check_result, customer, incident, monitor_channel, monitor_tag, notification_channel, tag,
 };
+use crate::services::incidents;
 use crate::services::stats::{self, Day, Span};
 use crate::services::summaries::{self, DayCount};
 use crate::services::{self, RecentCheck};
@@ -809,28 +810,53 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
     Ok(Json(Deleted { id }))
 }
 
-/// Pauses or resumes one monitor; the event records who did it ("바꾼 사람: admin").
-async fn set_paused(state: &AppState, id: i32, paused: bool, by: &str) -> Result<bool, ApiError> {
-    let m = monitor::Entity::find_by_id(id)
-        .one(&state.db)
-        .await?
-        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
-    let is_paused = m.status == MonitorStatus::Paused;
-    if is_paused == paused {
-        return Ok(false);
-    }
-    let customer_id = m.customer_id;
+/// Pauses or resumes one monitor; the event records who did it ("바꾼 사람: admin"). A pause
+/// closes the outage going on (감시 중지로 종료). Returns how many it closed, or None when the
+/// monitor already was as asked.
+async fn set_paused(
+    state: &AppState,
+    id: i32,
+    paused: bool,
+    by: &str,
+) -> Result<Option<i32>, ApiError> {
+    let now = Utc::now().fixed_offset();
     let txn = state.db.begin().await?;
-    let mut am = m.into_active_model();
-    am.status = Set(if paused {
-        MonitorStatus::Paused
+    // Asked and changed in one statement: a check that ends right now cannot come in between.
+    let changed = monitor::Entity::update_many()
+        .set(monitor::ActiveModel {
+            status: Set(if paused {
+                MonitorStatus::Paused
+            } else {
+                MonitorStatus::Pending
+            }),
+            consecutive_failures: Set(0),
+            consecutive_successes: Set(0),
+            updated_at: Set(Some(now)),
+            ..Default::default()
+        })
+        .filter(monitor::Column::Id.eq(id))
+        .filter(if paused {
+            monitor::Column::Status.ne(MonitorStatus::Paused)
+        } else {
+            monitor::Column::Status.eq(MonitorStatus::Paused)
+        })
+        .exec(&txn)
+        .await?
+        .rows_affected
+        > 0;
+    let customer_id = monitor::Entity::find_by_id(id)
+        .one(&txn)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?
+        .customer_id;
+    if !changed {
+        return Ok(None);
+    }
+    let closed = if paused {
+        incidents::close_by_pause(&txn, id, now).await?
     } else {
-        MonitorStatus::Pending
-    });
-    am.consecutive_failures = Set(0);
-    am.consecutive_successes = Set(0);
-    am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    am.update(&txn).await?;
+        0
+    };
     monitor_event::ActiveModel {
         customer_id: Set(customer_id),
         monitor_id: Set(id),
@@ -840,14 +866,21 @@ async fn set_paused(state: &AppState, id: i32, paused: bool, by: &str) -> Result
             MonitorEventKind::Resumed
         }),
         message: Set(Some(format!("바꾼 사람: {by}"))),
-        occurred_at: Set(Utc::now().fixed_offset()),
+        occurred_at: Set(now),
         ..Default::default()
     }
     .insert(&txn)
     .await?;
     txn.commit().await?;
     state.engine.reload(id);
-    Ok(true)
+    Ok(Some(closed))
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct PauseResult {
+    /// Outages the pause closed (감시 중지로 종료), for the second line of the toast.
+    pub closed_incidents: i32,
 }
 
 #[vespera::route(post, path = "/{id}/pause", tags = ["monitors"], error_status = [404])]
@@ -855,9 +888,11 @@ pub async fn pause(
     State(state): State<AppState>,
     Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
-) -> ApiResult<MonitorDetail> {
-    set_paused(&state, id, true, &admin.username).await?;
-    Ok(Json(detail(&state, id).await?))
+) -> ApiResult<PauseResult> {
+    let closed = set_paused(&state, id, true, &admin.username).await?;
+    Ok(Json(PauseResult {
+        closed_incidents: closed.unwrap_or(0),
+    }))
 }
 
 #[vespera::route(post, path = "/{id}/resume", tags = ["monitors"], error_status = [404])]
@@ -892,6 +927,8 @@ pub struct BulkResult {
     pub changed: i32,
     /// Monitors that could not be changed (e.g. deleted meanwhile); the rest still apply.
     pub failed: Vec<i32>,
+    /// Outages the pauses closed (감시 중지로 종료).
+    pub closed_incidents: i32,
 }
 
 /// SCR-03-9: pause or resume several monitors at once.
@@ -905,11 +942,15 @@ pub async fn bulk(
     let mut out = BulkResult {
         changed: 0,
         failed: Vec::new(),
+        closed_incidents: 0,
     };
     for id in req.ids {
         match set_paused(&state, id, pause, &admin.username).await {
-            Ok(true) => out.changed += 1,
-            Ok(false) => {}
+            Ok(Some(closed)) => {
+                out.changed += 1;
+                out.closed_incidents += closed;
+            }
+            Ok(None) => {}
             Err(_) => out.failed.push(id),
         }
     }
@@ -1420,6 +1461,73 @@ mod tests {
         let mut job = input(MonitorKind::Heartbeat, None);
         job.timeout_seconds = 300;
         assert!(validate_input(&job).is_ok());
+    }
+
+    /// A monitor in 장애 since an hour ago, on one of 1 + `others` monitors in 장애.
+    async fn down(state: &AppState) -> monitor::Model {
+        let m = crate::services::summaries::testing::monitor(&state.db).await;
+        let mut am = m.into_active_model();
+        am.status = Set(MonitorStatus::Down);
+        am.consecutive_failures = Set(9);
+        let m = am.update(&state.db).await.unwrap();
+        incident::ActiveModel {
+            monitor_id: Set(m.id),
+            started_at: Set((Utc::now() - Duration::hours(1)).fixed_offset()),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await
+        .unwrap();
+        m
+    }
+
+    #[tokio::test]
+    async fn a_pause_closes_the_outage_and_says_so_once() {
+        let state = crate::services::summaries::testing::state().await;
+        let m = down(&state).await;
+        assert_eq!(
+            set_paused(&state, m.id, true, "admin").await.unwrap(),
+            Some(1)
+        );
+        let i = incident::Entity::find()
+            .one(&state.db)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(i.closed_by_pause, Some(true));
+        let lasted = i.resolved_at.unwrap() - i.started_at;
+        assert_eq!(lasted.num_minutes(), 60);
+        // Pressed again (another tab): nothing changes, nothing is written down twice.
+        assert_eq!(set_paused(&state, m.id, true, "admin").await.unwrap(), None);
+        // On again: 확인 중, counted from the first; the closed outage stays closed.
+        assert_eq!(
+            set_paused(&state, m.id, false, "admin").await.unwrap(),
+            Some(0)
+        );
+        let on = monitor::Entity::find_by_id(m.id)
+            .one(&state.db)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (on.status, on.consecutive_failures),
+            (MonitorStatus::Pending, 0)
+        );
+        assert_eq!(
+            incident::Entity::find().one(&state.db).await.unwrap(),
+            Some(i)
+        );
+        let kinds: Vec<_> = monitor_event::Entity::find()
+            .order_by_asc(monitor_event::Column::Id)
+            .all(&state.db)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|e| e.kind)
+            .collect();
+        // No 회복: nobody knows whether it did.
+        assert_eq!(kinds, [MonitorEventKind::Paused, MonitorEventKind::Resumed]);
+        assert!(set_paused(&state, 999, true, "admin").await.is_err());
     }
 
     #[test]

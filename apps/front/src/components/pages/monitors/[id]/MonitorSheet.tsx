@@ -4,10 +4,11 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 import { type MouseEvent, useRef } from 'react'
 
-import { togglePause } from '@/actions/monitor'
 import { Icon, type IconName } from '@/components/common/Icon'
 
 import { openDeleteMonitor } from './DeleteMonitor'
+import { PauseToast } from './PauseToast'
+import { usePause } from './usePause'
 
 export interface MonitorSheetProps {
   id: number
@@ -54,6 +55,7 @@ function rowBody(icon: IconName, label: string, danger = false) {
  */
 export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
   const sheet = useRef<HTMLDialogElement>(null)
+  const pause = usePause()
 
   function open() {
     sheet.current?.showModal()
@@ -130,7 +132,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
               {name}
             </Text>
           </Flex>
-          <form action={togglePause} onSubmit={close}>
+          <form action={pause.action} onSubmit={close}>
             <input name="id" type="hidden" value={id} />
             <input name="paused" type="hidden" value={String(paused)} />
             <Flex {...ROW} as="button" type="submit">
@@ -151,6 +153,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
           </Flex>
         </VStack>
       </Box>
+      <PauseToast {...pause.result} />
     </>
   )
 }

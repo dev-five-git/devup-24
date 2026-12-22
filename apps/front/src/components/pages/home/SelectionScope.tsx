@@ -121,7 +121,6 @@ export function SelectionScope({
   }
 
   const toast = dismissed === state.id ? null : bulkToast(state)
-  const danger = toast?.tone === 'danger'
   return (
     <>
       <VStack
@@ -138,14 +137,7 @@ export function SelectionScope({
       </VStack>
       {/* Outside the form: React resets a form after its action, and a form reset empties <output>. Stays mounted so screen readers announce each result. */}
       <ToastRegion>
-        {toast && (
-          <Toast
-            key={state.id}
-            onClose={dismiss}
-            text={toast.text}
-            tone={danger ? 'danger' : 'success'}
-          />
-        )}
+        {toast && <Toast key={state.id} {...toast} onClose={dismiss} />}
       </ToastRegion>
     </>
   )

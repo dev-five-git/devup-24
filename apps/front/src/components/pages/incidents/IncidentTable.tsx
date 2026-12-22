@@ -8,6 +8,7 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
 import { dayTime, duration, ongoingFor } from '@/lib/format'
+import { CLOSED_BY_PAUSE } from '@/lib/incident-text'
 
 import { NoIncidents } from './NoIncidents'
 
@@ -17,6 +18,8 @@ export interface IncidentListRow {
   monitorName: string
   startedAt: string
   resolvedAt?: string | null
+  /** 감시 중지로 종료: the monitor was paused then. */
+  closedByPause: boolean
   durationSeconds: number
   cause?: string | null
   alertsSent: number
@@ -175,6 +178,18 @@ export function IncidentTable({
                         >
                           {i.resolvedAt ? dayTime(i.resolvedAt, timezone) : '-'}
                         </Text>
+                        {/* 49:47892 */}
+                        {i.closedByPause && (
+                          <Text
+                            color="$sub"
+                            display="block"
+                            mt="2px"
+                            typography="devup24Caption12Regular"
+                            whiteSpace="pre"
+                          >
+                            {CLOSED_BY_PAUSE}
+                          </Text>
+                        )}
                       </Box>
                       <Box as="td" p="0" pl="12px">
                         <Text
@@ -264,7 +279,7 @@ export function IncidentTable({
                   // An ongoing one says when it began, as the 장애 띠 does (00:28부터).
                   sub={
                     i.resolvedAt
-                      ? `${dayTime(i.startedAt, timezone)} ~ ${dayTime(i.resolvedAt, timezone)}`
+                      ? `${dayTime(i.startedAt, timezone)} ~ ${dayTime(i.resolvedAt, timezone)}${i.closedByPause ? ` · ${CLOSED_BY_PAUSE}` : ''}`
                       : `${dayTime(i.startedAt, timezone)}부터`
                   }
                   title={i.monitorName}

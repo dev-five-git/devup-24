@@ -1,7 +1,7 @@
 import { Box, Text } from '@devup-ui/react'
 
 import { ListCard } from '@/components/common/ListCard'
-import { ResultMark } from '@/components/common/ResultMark'
+import { PausedMark, ResultMark } from '@/components/common/ResultMark'
 import { type CheckLine, checkText, rowTime } from '@/lib/incident-text'
 import { latencyLabel } from '@/lib/rowText'
 
@@ -20,49 +20,67 @@ const COLUMNS = [
   { label: '내용' },
 ]
 
+const PAUSED = '감시를 일시 정지해서 장애를 닫았습니다'
+
 /**
  * 확인 기록 (SCR-06-2 11:14187): the last success before the outage, the failures that
  * confirmed it, and the successes that ended it; the turning rows (→ 장애 시작, → 회복) are
- * darker. A long outage shows how many checks lie between its two ends.
+ * darker. A long outage shows how many checks lie between its two ends. One a pause closed ends
+ * with the pause (06-5 49:47479).
  */
 export function IncidentChecks({
   checks,
   startedAt,
+  pausedAt,
   timezone,
 }: {
   checks: IncidentCheckRow[]
   startedAt: string
+  /** When the pause that closed it was. */
+  pausedAt?: string | null
   timezone: string
 }) {
   return (
     <DetailTable
-      cards={checks.map((c) =>
-        c.skipped ? (
-          <Box key={`gap-${c.checkedAt}`} as="li" py="4px" textAlign="center">
-            <Text color="$sub" typography="devup24Caption12Medium">
-              {`이 사이 확인 ${c.skipped}번은 생략했습니다`}
-            </Text>
-          </Box>
-        ) : (
-          // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393); a failure has no
-          // 응답 시간 line (검수 03:19: a line with no value only makes the card longer).
-          <Box key={c.checkedAt} as="li">
+      cards={[
+        ...checks.map((c) =>
+          c.skipped ? (
+            <Box key={`gap-${c.checkedAt}`} as="li" py="4px" textAlign="center">
+              <Text color="$sub" typography="devup24Caption12Medium">
+                {`이 사이 확인 ${c.skipped}번은 생략했습니다`}
+              </Text>
+            </Box>
+          ) : (
+            // 1줄 시각 and 결과, 2줄 응답 시간, 3줄 내용 (명세 32:26393); a failure has no
+            // 응답 시간 line (검수 03:19: a line with no value only makes the card longer).
+            <Box key={c.checkedAt} as="li">
+              <ListCard
+                badge={<ResultMark ok={c.ok} />}
+                note={checkText(c)}
+                sub={
+                  c.ok
+                    ? `응답 시간 ${latencyLabel(c.latencyMs ?? null)}`
+                    : undefined
+                }
+                title={rowTime(c.checkedAt, startedAt, timezone)}
+              />
+            </Box>
+          ),
+        ),
+        pausedAt && (
+          <Box key="paused" as="li">
             <ListCard
-              badge={<ResultMark ok={c.ok} />}
-              note={checkText(c)}
-              sub={
-                c.ok
-                  ? `응답 시간 ${latencyLabel(c.latencyMs ?? null)}`
-                  : undefined
-              }
-              title={rowTime(c.checkedAt, startedAt, timezone)}
+              badge={<PausedMark />}
+              note={PAUSED}
+              title={rowTime(pausedAt, startedAt, timezone)}
             />
           </Box>
         ),
-      )}
+      ]}
       columns={COLUMNS}
       empty={
-        checks.length === 0 && (
+        checks.length === 0 &&
+        !pausedAt && (
           <Text
             color="$sub"
             display="block"
@@ -138,6 +156,36 @@ export function IncidentChecks({
             </Box>
           </Box>
         ),
+      )}
+      {pausedAt && (
+        <Box as="tr" borderTop="solid 1px $borderDefault" h="44px">
+          <Box as="td" p="0" pl="24px">
+            <Text
+              color="$textDefault"
+              typography="devup24Body14Regular"
+              whiteSpace="pre"
+            >
+              {rowTime(pausedAt, startedAt, timezone)}
+            </Text>
+          </Box>
+          <Box as="td" p="0" pl="12px">
+            <PausedMark />
+          </Box>
+          <Box as="td" p="0" pl="12px">
+            <Text color="$textDefault" typography="devup24Body14Regular">
+              -
+            </Text>
+          </Box>
+          <Box as="td" p="0" pl="12px" pr="24px">
+            <Text
+              color="$title"
+              typography="devup24Body14Regular"
+              whiteSpace="nowrap"
+            >
+              {PAUSED}
+            </Text>
+          </Box>
+        </Box>
       )}
     </DetailTable>
   )

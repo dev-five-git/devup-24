@@ -2,6 +2,9 @@ import { zonedParts } from '@/lib/timezone'
 
 import { checkTime, clock, dayTime, duration, ongoingFor, span } from './format'
 
+/** An outage closed because its monitor was paused, not because it recovered (FR-018). */
+export const CLOSED_BY_PAUSE = '감시 중지로 종료'
+
 /** "11/06 11:16 ~ 11:20", "11/05 23:50 ~ 11/06 00:10", "11/06 14:02 ~" (SCR-06-2 기간). */
 export function incidentSpan(
   startedAt: string,

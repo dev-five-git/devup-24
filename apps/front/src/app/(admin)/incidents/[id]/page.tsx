@@ -49,6 +49,7 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
         />
         <IncidentChecks
           checks={checks}
+          pausedAt={incident.closedByPause ? incident.resolvedAt : null}
           startedAt={incident.startedAt}
           timezone={data.timezone}
         />

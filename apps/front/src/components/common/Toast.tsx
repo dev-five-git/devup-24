@@ -1,6 +1,6 @@
 'use client'
 
-import { Center, Flex, keyframes, Text } from '@devup-ui/react'
+import { Center, Flex, keyframes, Text, VStack } from '@devup-ui/react'
 import { useRef } from 'react'
 
 import { Icon } from './Icon'
@@ -12,8 +12,9 @@ const toastIn = keyframes({
   '100%': { opacity: 1, translate: '0 0' },
 })
 
-/** How long a success toast stays (fade included). */
+/** How long a success toast stays (fade included); two lines take twice as long to read. */
 export const TOAST_MS = 4000
+const TWO_LINES_MS = 8000
 
 // In over the first 200ms (5%) and out over the last 150ms (3.75%) of the 4 seconds.
 const toastLife = keyframes({
@@ -23,18 +24,28 @@ const toastLife = keyframes({
   '100%': { opacity: 0, visibility: 'hidden' },
 })
 
+// The same 200ms and 150ms of 8 seconds.
+const toastLongLife = keyframes({
+  '0%': { opacity: 0, translate: '0 8px' },
+  '2.5%': { opacity: 1, translate: '0 0' },
+  '98.125%': { opacity: 1 },
+  '100%': { opacity: 0, visibility: 'hidden' },
+})
+
 export interface ToastProps {
   tone: 'success' | 'danger'
   text: string
+  /** A second line under it (04-7 49:48291). */
+  detail?: string
   /** ✕ of a danger toast; it stays until closed. */
   onClose?: () => void
 }
 
 /**
  * Toast (Figma 11:5443, 12:10460): bottom centre inside ToastRegion. Success fades after
- * 4 seconds; danger has a red icon and ✕ and stays until closed.
+ * 4 seconds, 8 with a second line; danger has a red icon and ✕ and stays until closed.
  */
-export function Toast({ tone, text, onClose }: ToastProps) {
+export function Toast({ tone, text, detail, onClose }: ToastProps) {
   const danger = tone === 'danger'
   const self = useRef<HTMLDivElement>(null)
   // ✕ fades it over 150ms before it is taken away.
@@ -44,11 +55,13 @@ export function Toast({ tone, text, onClose }: ToastProps) {
   return (
     <Flex
       ref={self}
-      alignItems="center"
+      alignItems={detail ? 'flex-start' : 'center'}
       animation={
         danger
           ? `${toastIn} 200ms ease-out`
-          : `${toastLife} ${TOAST_MS}ms ease-out forwards`
+          : detail
+            ? `${toastLongLife} ${TWO_LINES_MS}ms ease-out forwards`
+            : `${toastLife} ${TOAST_MS}ms ease-out forwards`
       }
       bg="$surface"
       border="solid 1px $borderDefault"
@@ -56,21 +69,46 @@ export function Toast({ tone, text, onClose }: ToastProps) {
       boxShadow="0 8px 24px 0 #12121A29"
       data-motion="toast"
       data-tone={tone}
-      gap="8px"
+      gap={detail ? '10px' : '8px'}
+      maxW={detail ? 'calc(100vw - 32px)' : undefined}
       pl="16px"
       pointerEvents={danger ? 'auto' : 'none'}
       pr={danger ? '8px' : '16px'}
       py={danger ? '8px' : '12px'}
       transform="translateX(-50%)"
+      w={detail ? 'max-content' : undefined}
     >
       <Icon
         bg={danger ? '$danger' : '$statusUpFg'}
         name={danger ? 'x-circle-fill' : 'check-circle-fill'}
         size="20px"
       />
-      <Text color="$title" typography="devup24Body14SemiBold" whiteSpace="pre">
-        {text}
-      </Text>
+      {detail ? (
+        <VStack gap="2px" minW="0">
+          <Text
+            color="$title"
+            typography="devup24Body14SemiBold"
+            wordBreak="keep-all"
+          >
+            {text}
+          </Text>
+          <Text
+            color="$textDefault"
+            typography="devup24Body14Regular"
+            wordBreak="keep-all"
+          >
+            {detail}
+          </Text>
+        </VStack>
+      ) : (
+        <Text
+          color="$title"
+          typography="devup24Body14SemiBold"
+          whiteSpace="pre"
+        >
+          {text}
+        </Text>
+      )}
       {danger && (
         <Center
           _active={{ bg: '$pressed' }}

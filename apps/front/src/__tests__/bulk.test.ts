@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, mock } from 'bun:test'
 const post = mock()
 mock.module('@/lib/api', () => ({ serverApi: async () => ({ post }) }))
 
-const { refresh } = await import('next/cache')
+const { refresh, revalidatePath } = await import('next/cache')
 const { bulkAction } = await import('@/actions/bulk')
 const { bulkToast, initialBulkState } = await import('@/actions/bulk-state')
 
@@ -17,6 +17,7 @@ function form(action: string, ids: string[]): FormData {
 beforeEach(() => {
   post.mockReset()
   ;(refresh as ReturnType<typeof mock>).mockClear()
+  ;(revalidatePath as ReturnType<typeof mock>).mockClear()
 })
 
 describe('bulkAction', () => {
@@ -29,7 +30,7 @@ describe('bulkAction', () => {
     expect(post).toHaveBeenCalledWith('/api/monitors/bulk', {
       body: { action: 'pause', ids: [4, 6] },
     })
-    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(revalidatePath).toHaveBeenCalledTimes(1)
     expect(state).toEqual({
       changed: 2,
       failedIds: [],
@@ -65,7 +66,7 @@ describe('bulkAction', () => {
       isError: false,
     })
     const state = await bulkAction(initialBulkState, form('pause', ['4', '6']))
-    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(revalidatePath).toHaveBeenCalledTimes(1)
     expect(state.failedIds).toEqual([6])
     expect(bulkToast(state)).toEqual({
       text: '2개 중 1개를 일시 정지하지 못했습니다.',
@@ -92,7 +93,7 @@ describe('bulkAction', () => {
       kind: 'pause',
       total: 2,
     })
-    expect(refresh).not.toHaveBeenCalled()
+    expect(revalidatePath).not.toHaveBeenCalled()
     expect(bulkToast(state)).toEqual({
       text: '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
       tone: 'danger',
@@ -101,6 +102,36 @@ describe('bulkAction', () => {
       '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
     )
   })
+
+  const CLOSED = (n: number) =>
+    `진행 중이던 장애 ${n}건을 감시 중지로 종료했습니다. 회복 알림은 보내지 않습니다.`
+  it.each([
+    ['none in 장애', 0, [], '2개를 일시 정지했습니다', undefined],
+    ['one in 장애', 1, [], '2개를 일시 정지했습니다', CLOSED(1)],
+    [
+      'one in 장애, one not changed',
+      1,
+      [6],
+      '2개 중 1개를 일시 정지하지 못했습니다.',
+      CLOSED(1),
+    ],
+  ])(
+    'says what the pause closed: %s',
+    async (_, closed, failed, text, detail) => {
+      post.mockResolvedValue({
+        data: { changed: 2 - failed.length, closedIncidents: closed, failed },
+        isError: false,
+      })
+      const state = await bulkAction(
+        initialBulkState,
+        form('pause', ['4', '6']),
+      )
+      const toast = bulkToast(state)
+      expect([toast?.text, toast?.detail]).toEqual([text, detail])
+      // The sidebar's 장애 이력 count goes down with it.
+      expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+    },
+  )
 
   it('has nothing to say before a request', () => {
     expect(bulkToast(initialBulkState)).toBeNull()

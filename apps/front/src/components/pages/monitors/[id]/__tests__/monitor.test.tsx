@@ -675,6 +675,7 @@ describe('RecentIncidents', () => {
         incidents={[
           {
             cause: '시간 초과 30초',
+            closedByPause: false,
             durationSeconds: 180,
             id: 3,
             resolvedAt: '2026-11-03T00:15:00Z',
@@ -682,10 +683,19 @@ describe('RecentIncidents', () => {
           },
           {
             cause: null,
+            closedByPause: false,
             durationSeconds: 719,
             id: 4,
             resolvedAt: null,
             startedAt: '2026-12-21T05:02:00Z',
+          },
+          {
+            cause: '응답 코드 503',
+            closedByPause: true,
+            durationSeconds: 780,
+            id: 5,
+            resolvedAt: '2026-11-06T05:15:00Z',
+            startedAt: '2026-11-06T05:02:00Z',
           },
         ]}
         now={NOW}
@@ -699,7 +709,11 @@ describe('RecentIncidents', () => {
     expect(container.textContent).toContain('12/21 14:02진행 중12분째접속 실패')
     expect(
       [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
-    ).toEqual(['/incidents/3', '/incidents/4'])
+    ).toEqual(['/incidents/3', '/incidents/4', '/incidents/5'])
+    // 04-7: the pause ended it, not a recovery.
+    expect(container.textContent).toContain(
+      '11/06 14:0211/06 14:15 · 감시 중지로 종료13분응답 코드 503',
+    )
   })
 
   it('reads differently before the first check', () => {
