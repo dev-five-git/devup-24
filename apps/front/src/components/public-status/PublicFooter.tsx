@@ -40,24 +40,24 @@ export function PublicFooter({
         >
           {contactParts(footer).map(({ href, label, text }, i) =>
             href ? (
-              // 24 high to press, without moving the lines of 20.
+              // As the text around it, without a line under it (대표 12/22); 24 high to press,
+              // without moving the lines of 20.
               <Text
                 key={i}
                 _focusVisible={{
                   outline: '2px solid $ring',
                   outlineOffset: '2px',
                 }}
-                _hover={{ color: '$linkHover' }}
+                _hover={{ color: '$link' }}
                 aria-label={label}
                 as="a"
                 borderRadius="4px"
-                color="$link"
+                color="inherit"
                 display="inline-block"
                 href={href}
                 my="-2px"
                 py="2px"
-                textDecoration="underline"
-                textUnderlineOffset="4px"
+                textDecoration="none"
               >
                 {text}
               </Text>
