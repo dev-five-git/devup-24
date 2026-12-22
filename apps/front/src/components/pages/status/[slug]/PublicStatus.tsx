@@ -12,7 +12,7 @@ import { changeText, type PublicPage, publicPath } from '@/lib/public-status'
 export const REFRESH_MS = 60_000
 
 /**
- * SCR-09 공개 상태 페이지 (4:2825, 09-M 4:3571, 명세 11:22858). It refreshes every minute
+ * What changes on a 공개 상태 페이지 while it is open (명세 11:22858). It refreshes every minute
  * without moving focus or the reading place; a changed service is said once in a toast
  * (09-4), and a failed refresh keeps the last answer under a line saying so (09-6).
  */
@@ -52,10 +52,11 @@ export function PublicStatus({
   }, [slug])
 
   return (
-    <PublicStatusView page={page} stale={stale}>
+    <>
+      <PublicStatusView page={page} stale={stale} />
       <ToastRegion>
         {toast && <Toast key={toast.key} text={toast.text} tone="success" />}
       </ToastRegion>
-    </PublicStatusView>
+    </>
   )
 }

@@ -1,5 +1,7 @@
 import { Box, Text, VStack } from '@devup-ui/react'
 
+import { PublicFooter } from '@/components/public-status/PublicFooter'
+import { PublicHeader } from '@/components/public-status/PublicHeader'
 import { PublicStatusView } from '@/components/public-status/PublicStatusView'
 import type { PublicPage } from '@/lib/public-status'
 
@@ -41,7 +43,25 @@ export function EditorPreview({ page }: { page: PublicPage | null }) {
             transformOrigin="top left"
             w="1440px"
           >
-            <PublicStatusView page={page} />
+            <VStack alignItems="center" bg="$canvas" minH="100dvh">
+              <PublicHeader
+                logoAlt={page.logoAlt}
+                logoUrl={page.logoUrl}
+                title={page.title}
+              />
+              <VStack
+                flex="1"
+                gap="32px"
+                maxW="912px"
+                pb="56px"
+                pt="48px"
+                px="16px"
+                w="100%"
+              >
+                <PublicStatusView page={page} />
+              </VStack>
+              <PublicFooter footer={page.footer} />
+            </VStack>
           </Box>
         ) : (
           <Text color="$sub" p="24px" typography="devup24Body14Regular">

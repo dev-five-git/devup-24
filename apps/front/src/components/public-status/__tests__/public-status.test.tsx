@@ -24,7 +24,7 @@ const { default: PublicStatusPage, generateMetadata } =
   await import('../../../app/status/[slug]/page')
 const { default: NotFound, metadata } =
   await import('../../../app/status/[slug]/not-found')
-const { PublicStatus, REFRESH_MS } =
+const { REFRESH_MS } =
   await import('@/components/pages/status/[slug]/PublicStatus')
 const { NoticeTimeline } = await import('../NoticeTimeline')
 
@@ -70,6 +70,13 @@ function serve(...replies: (Response | Error)[]) {
 }
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status })
+/** The page as an address opens it, drawn from this answer of the API. */
+const open = async (data = page()) => {
+  serve(json(data))
+  return render(
+    await PublicStatusPage({ params: Promise.resolve({ slug: 'devfive' }) }),
+  )
+}
 const text = (el: Element | null) =>
   el?.textContent?.replace(/\s+/g, ' ').trim()
 const button = (label: string) =>
@@ -150,10 +157,8 @@ describe('/status/:slug (SCR-09)', () => {
     expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 
-  it('shows 진행 중인 장애 with 영향 and its 기록, newest first', () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+  it('shows 진행 중인 장애 with 영향 and its 기록, newest first', async () => {
+    const { container } = await open()
     const card = container.querySelector('article') as HTMLElement
     expect(text(card.querySelector('h3'))).toBe('Golden5 API 응답 오류')
     expect(text(card.querySelector('h3')?.nextElementSibling ?? null)).toBe(
@@ -169,18 +174,15 @@ describe('/status/:slug (SCR-09)', () => {
     expect(button('기록 모두 보기 (3)')).toBeUndefined()
   })
 
-  it('leaves out 진행 중인 장애, the services and 지난 장애 when there are none (09-2)', () => {
-    const { container } = render(
-      <PublicStatus
-        initial={page({
-          activeNotices: [],
-          logoUrl: null,
-          monitors: [],
-          overall: 'operational',
-          pastNotices: [],
-        })}
-        slug="devfive"
-      />,
+  it('leaves out 진행 중인 장애, the services and 지난 장애 when there are none (09-2)', async () => {
+    const { container } = await open(
+      page({
+        activeNotices: [],
+        logoUrl: null,
+        monitors: [],
+        overall: 'operational',
+        pastNotices: [],
+      }),
     )
     expect(text(container.querySelector('h1'))).toBe('모든 서비스가 정상입니다')
     expect(container.querySelector('#active-notices')).toBeNull()
@@ -192,10 +194,8 @@ describe('/status/:slug (SCR-09)', () => {
     )
   })
 
-  it('shows each 묶음 with its services, bars and 가용률', () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+  it('shows each 묶음 with its services, bars and 가용률', async () => {
+    const { container } = await open()
     const groups = [
       ...container.querySelectorAll(
         'main section[aria-label], main section:not([aria-labelledby])',
@@ -240,20 +240,18 @@ describe('/status/:slug (SCR-09)', () => {
     expect(text(wikiAxis)).toBe('90일 전30일 전오늘 · 기록 없음')
   })
 
-  it('opens 날짜별 표 with the bars’ values, newest first (09-4)', () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
-    const open = [...container.querySelectorAll('button')].filter(
+  it('opens 날짜별 표 with the bars’ values, newest first (09-4)', async () => {
+    const { container } = await open()
+    const opener = [...container.querySelectorAll('button')].filter(
       (b) => b.textContent === '날짜별 표로 보기',
     )[1]
-    expect(open.getAttribute('aria-expanded')).toBe('false')
+    expect(opener.getAttribute('aria-expanded')).toBe('false')
     // Opens on the same screen: ⌄ while closed, ⌃ while open (검수 20:31).
-    expect(iconIn(open)).toBe('caret-down')
-    fireEvent.click(open)
-    expect(open.textContent).toBe('날짜별 표 접기')
-    expect(open.getAttribute('aria-expanded')).toBe('true')
-    expect(iconIn(open)).toBe('caret-up')
+    expect(iconIn(opener)).toBe('caret-down')
+    fireEvent.click(opener)
+    expect(opener.textContent).toBe('날짜별 표 접기')
+    expect(opener.getAttribute('aria-expanded')).toBe('true')
+    expect(iconIn(opener)).toBe('caret-up')
     const table = container.querySelector('table') as HTMLElement
     expect(text(table.querySelector('caption'))).toBe(
       'Braillify Studio 날짜별 가용률과 장애 시간',
@@ -263,14 +261,12 @@ describe('/status/:slug (SCR-09)', () => {
     expect(rows[0]).toBe('12월 21일100%없음')
     expect(rows).toContain('11월 12일99.86%2분 (14:10~14:12)')
     expect(rows).toContain('11월 22일기록 없음없음')
-    fireEvent.click(open)
+    fireEvent.click(opener)
     expect(container.querySelector('table')).toBeNull()
   })
 
-  it('balloons a bar with its day, 가용률 and 장애 or 점검', () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+  it('balloons a bar with its day, 가용률 and 장애 or 점검', async () => {
+    const { container } = await open()
     const bars = container.querySelectorAll(
       '[aria-roledescription="막대 그래프"]',
     )
@@ -288,10 +284,8 @@ describe('/status/:slug (SCR-09)', () => {
     expect(balloon(bars[2], 60)).toBe('11월 22일 · 기록 없음')
   })
 
-  it('opens a past notice and shows all 90 days on request', () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+  it('opens a past notice and shows all 90 days on request', async () => {
+    const { container } = await open()
     const rows = () => [
       ...container.querySelectorAll('#past-notices ~ ul > li'),
     ]
@@ -318,9 +312,7 @@ describe('/status/:slug (SCR-09)', () => {
 
 describe('refresh (09-4, 09-6)', () => {
   it('asks every minute and says a changed service once', async () => {
-    const { container, unmount } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+    const { container, unmount } = await open()
     const changed = page()
     changed.monitors[2] = { ...changed.monitors[2], state: 'operational' }
     const seen = serve(json(changed), json(changed))
@@ -346,14 +338,12 @@ describe('refresh (09-4, 09-6)', () => {
   })
 
   it('keeps the last answer under 최신 상태를 불러오지 못했습니다 until one comes', async () => {
-    const { container } = render(
-      <PublicStatus initial={page()} slug="devfive" />,
-    )
+    const { container } = await open()
     serve(json({}, 502))
     await act(async () => {
       await tick?.()
     })
-    expect(text(container.querySelector('main > output'))).toBe(
+    expect(text(container.querySelector('main > output:first-child'))).toBe(
       '최신 상태를 불러오지 못했습니다마지막 갱신 14:25 (GMT+9) · 1분마다 다시 시도합니다. 아래는 마지막으로 받은 내용입니다.',
     )
     expect(text(container.querySelector('h1'))).toBe(
@@ -368,7 +358,9 @@ describe('refresh (09-4, 09-6)', () => {
       await act(async () => {
         await tick?.()
       })
-      expect(container.querySelector('main > output')).not.toBeNull()
+      expect(
+        container.querySelector('main > output:first-child'),
+      ).not.toBeNull()
       expect(text(container.querySelector('h1'))).toBe(
         '일부 서비스에 장애가 있습니다',
       )
@@ -377,7 +369,7 @@ describe('refresh (09-4, 09-6)', () => {
     await act(async () => {
       await tick?.()
     })
-    expect(container.querySelector('main > output')).toBeNull()
+    expect(container.querySelector('main > output:first-child')).toBeNull()
     expect(
       text(container.querySelector('h1')?.nextElementSibling ?? null),
     ).toBe('마지막 갱신 14:26 (GMT+9)')

@@ -25,13 +25,22 @@ mock.module('next/navigation', () => ({
   useSearchParams: mock().mockReturnValue(new URLSearchParams()),
 }))
 
-const { TooManyRequests } = await import('../TooManyRequests')
 const page = await import('../../../../app/status-wait/page')
 
+/** The page the guard sends a visitor to. */
+const sent = async (path: string, seconds: number) => {
+  requestHeaders.set(WAIT_SECONDS_HEADER, String(seconds))
+  requestHeaders.set(WAIT_FOR_HEADER, path)
+  return page.default()
+}
+afterEach(() => {
+  requestHeaders.delete(WAIT_SECONDS_HEADER)
+  requestHeaders.delete(WAIT_FOR_HEADER)
+})
 const text = (el: Element | null | undefined) =>
   el?.textContent?.replace(/\s+/g, ' ').trim()
 
-describe('TooManyRequests (09-6-3)', () => {
+describe('/status-wait (09-6-3)', () => {
   let tick: () => void = () => undefined
   let now = 1_000_000
   let restore: { mockRestore: () => void }[] = []
@@ -56,9 +65,7 @@ describe('TooManyRequests (09-6-3)', () => {
     })
 
   it('counts down by the clock and opens the same address again at 0', async () => {
-    const { container, unmount } = render(
-      <TooManyRequests path="/status/a" seconds={42} />,
-    )
+    const { container, unmount } = render(await sent('/status/a', 42))
     const main = container.querySelector('main')
     expect(text(main?.querySelector('h1'))).toBe('잠시 후 다시 열어 주세요')
     expect(text(main)).toContain(
@@ -81,10 +88,8 @@ describe('TooManyRequests (09-6-3)', () => {
     expect(clearInterval).toHaveBeenCalledWith(9)
   })
 
-  it('sends the same screen first, and a still number with a link in noscript (09-6-4)', () => {
-    const html = renderToString(
-      <TooManyRequests path="/status/a?x=1" seconds={42} />,
-    )
+  it('sends the same screen first, and a still number with a link in noscript (09-6-4)', async () => {
+    const html = renderToString(await sent('/status/a?x=1', 42))
     const [before, inside] = html.split('<noscript>')
     // What a browser with scripts shows does not change as the page starts.
     expect(before).toContain('42초 뒤에 저절로 다시 열립니다.')
@@ -97,21 +102,12 @@ describe('TooManyRequests (09-6-3)', () => {
 })
 
 describe('/status-wait', () => {
-  afterEach(() => {
-    requestHeaders.delete(WAIT_SECONDS_HEADER)
-    requestHeaders.delete(WAIT_FOR_HEADER)
-  })
-
-  it('has its title and takes the seconds and address from the guard', async () => {
+  it('has its title, and links home when the guard names no address', async () => {
     expect(page.metadata.title).toEqual({
       absolute: '잠시 후 다시 열어 주세요',
     })
     requestHeaders.set(WAIT_SECONDS_HEADER, '42')
-    requestHeaders.set(WAIT_FOR_HEADER, '/status/a')
-    const element = await page.default()
-    expect(element.props).toEqual({ path: '/status/a', seconds: 42 })
-    requestHeaders.delete(WAIT_FOR_HEADER)
-    expect((await page.default()).props.path).toBe('/')
+    expect(renderToString(await page.default())).toContain('href="/"')
   })
 
   it('does not exist when opened by its own address', async () => {
