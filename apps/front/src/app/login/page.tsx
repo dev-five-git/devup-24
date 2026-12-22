@@ -11,7 +11,7 @@ import { AuthTitle } from '@/components/layout/AuthTitle'
 import { CommandHelp } from '@/components/login/CommandHelp'
 import { LoginForm } from '@/components/pages/login/LoginForm'
 import { serverApi } from '@/lib/api'
-import { lockMinutesLeft } from '@/lib/lock'
+import { lockLeft } from '@/lib/lock'
 import { PRIVATE_SCREEN } from '@/lib/metadata'
 
 export const metadata: Metadata = { ...PRIVATE_SCREEN, title: '로그인' }
@@ -46,18 +46,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (setup.data?.needsSetup) redirect('/setup')
   if (me.data) redirect('/')
   const { over, username } = query
-  const lockedMinutes = lockMinutesLeft(query.lockedUntil)
-  const blockedMinutes = lockMinutesLeft(query.blockedUntil)
+  const locked = lockLeft(query.lockedUntil)
+  const left = locked ?? lockLeft(query.blockedUntil)
   const reset = {
     command: setup.data?.resetPasswordCommand ?? 'devup24 reset-password',
     doc: { href: RESET_PASSWORD_DOC, label: '설치 문서: 비밀번호 다시 정하기' },
     text: `${setup.data?.adminShell ?? '서버'}에서 아래 명령을 실행하면 새 임시 비밀번호가 나옵니다. 이 계정의 로그인은 모두 끊깁니다.`,
     title: '비밀번호를 잊었나요?',
   }
-  if (lockedMinutes || blockedMinutes)
+  if (left)
     return (
       <AuthShell>
-        {lockedMinutes ? (
+        {locked ? (
           <AuthTitle title="로그인이 잠겼습니다">
             비밀번호를 5번 틀려 15분 동안 로그인을 막았습니다.
           </AuthTitle>
@@ -67,7 +67,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             막았습니다.
           </AuthTitle>
         )}
-        <RemainingTime minutes={lockedMinutes ?? blockedMinutes ?? 1} />
+        <RemainingTime ms={left} />
         <Flex bg="$subtle" borderRadius="8px" gap="8px" px="16px" py="12px">
           <Icon bg="$sub" name="info" size="16px" />
           <VStack alignItems="flex-start" flex="1" gap="4px">
@@ -78,11 +78,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               typography="devup24Body14Regular"
               wordBreak="keep-all"
             >
-              {lockedMinutes
+              {locked
                 ? '급하면 서버에서 비밀번호를 다시 정해 바로 로그인할 수 있습니다.'
                 : '같은 인터넷을 쓰는 다른 사람이 틀렸을 수도 있습니다. 시간이 지나면 저절로 풀립니다.'}
             </Text>
-            {lockedMinutes && (
+            {locked && (
               <CommandHelp
                 {...reset}
                 icon="caret-right"

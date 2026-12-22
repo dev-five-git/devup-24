@@ -6,7 +6,7 @@ import { AuthShell } from '@/components/layout/AuthShell'
 import { SetupForm } from '@/components/pages/setup/SetupForm'
 import { SetupLocked } from '@/components/pages/setup/SetupLocked'
 import { serverApi } from '@/lib/api'
-import { remainingMinutes } from '@/lib/lock'
+import { msLeft } from '@/lib/lock'
 import { PRIVATE_SCREEN } from '@/lib/metadata'
 import { timezoneOptions } from '@/lib/timezone-options'
 
@@ -25,7 +25,7 @@ export default async function SetupPage() {
       {data?.lockedUntil ? (
         <SetupLocked
           command={data.setupCodeCommand}
-          minutes={remainingMinutes(data.lockedUntil)}
+          ms={msLeft(data.lockedUntil)}
           shell={data.adminShell}
         />
       ) : (
