@@ -2,7 +2,7 @@ import { createApi, type Middleware } from '@devup-api/fetch'
 import { cookies, headers } from 'next/headers'
 
 import { API_ORIGIN } from './api-origin'
-import { SHARED_HEADER, VISITOR_HEADER } from './visitor'
+import { SHARED_HEADER, VISITOR_HEADER } from './visitor-headers'
 
 export { API_ORIGIN }
 

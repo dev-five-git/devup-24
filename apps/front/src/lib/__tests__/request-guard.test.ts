@@ -10,7 +10,7 @@ import {
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
   WAIT_SECONDS_HEADER,
-} from '../visitor'
+} from '../visitor-headers'
 
 function ask(
   url: string | undefined,

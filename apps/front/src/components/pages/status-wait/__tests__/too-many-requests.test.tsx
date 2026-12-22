@@ -10,7 +10,7 @@ import {
 import { act, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
-import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor'
+import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor-headers'
 
 import { requestHeaders } from '../../../../../test-preload'
 
