@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 
-import { cookieJar } from '../../../test-preload'
+import { cookieJar, realSession } from '../../../test-preload'
 
 const { set } = cookieJar
 beforeEach(() => set.mockClear())
 
-const { forwardSessionCookie } = await import('../session')
+const { forwardSessionCookie } = realSession
 
 // The DOM test environment's Response drops Set-Cookie, so use a stand-in.
 function response(setCookie: string[]): Response {

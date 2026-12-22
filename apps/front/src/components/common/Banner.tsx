@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { Icon, type IconName } from './Icon'
 
-export type BannerTone = 'danger' | 'warning' | 'neutral'
+export type BannerTone = 'danger' | 'warning' | 'neutral' | 'info'
 
 export interface BannerProps {
   tone: BannerTone
@@ -19,7 +19,8 @@ export interface BannerProps {
 
 /**
  * 띠 above the dashboard (Figma 11:6292, 11:7094, 11:7081): 감시 서버 인터넷 이상 (danger),
- * 알림 발송 실패 (warning), 연결 끊김 (neutral). Stacked in that order (명세 11:11591).
+ * 알림 발송 실패 (warning), 연결 끊김 (neutral), 외부 접속 주소가 비어 있음 (info, 48:45883).
+ * Stacked in that order (명세 11:11591, 30:18821).
  */
 export function Banner({
   tone,
@@ -35,6 +36,7 @@ export function Banner({
       bg={
         {
           danger: '$statusDownBg',
+          info: '$primarySubtle',
           neutral: '$subtle',
           warning: '$statusPendingBg',
         }[tone]
@@ -42,6 +44,7 @@ export function Banner({
       border={
         {
           danger: 'solid 1px $statusDownFg',
+          info: 'solid 1px $primary',
           neutral: 'solid 1px $strong',
           warning: 'solid 1px $statusPendingFg',
         }[tone]
@@ -62,6 +65,7 @@ export function Banner({
           bg={
             {
               danger: '$statusDownFg',
+              info: '$primary',
               neutral: '$sub',
               warning: '$statusPendingFg',
             }[tone]
@@ -74,6 +78,7 @@ export function Banner({
             color={
               {
                 danger: '$statusDownFg',
+                info: '$title',
                 neutral: '$title',
                 warning: '$statusPendingFg',
               }[tone]

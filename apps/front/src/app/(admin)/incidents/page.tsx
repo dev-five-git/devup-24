@@ -2,9 +2,9 @@ import { Box, Flex, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { LoadFailed } from '@/components/common/LoadFailed'
-import { IncidentFilters } from '@/components/incidents/IncidentFilters'
-import { IncidentTable } from '@/components/incidents/IncidentTable'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { IncidentFilters } from '@/components/pages/incidents/IncidentFilters'
+import { IncidentTable } from '@/components/pages/incidents/IncidentTable'
 import {
   INCIDENT_PAGE,
   type IncidentFilter,
@@ -29,16 +29,24 @@ export default async function IncidentsPage({
   return (
     <>
       <AdminHeader live={false} title="장애 이력" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <IncidentFilters
           count={data.incidents?.length ?? 0}
           filter={data.filter}
           monitors={data.monitors}
+          owners={data.owners}
         />
         {data.incidents ? (
           <IncidentTable
             incidents={data.incidents.slice(0, shown)}
             now={data.now}
+            owners={data.owners}
             timezone={data.timezone}
           />
         ) : (

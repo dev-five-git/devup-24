@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { PublicNotFound } from '@/components/public-status/PublicNotFound'
+import { PublicNotFound } from '@/components/pages/status/[slug]/PublicNotFound'
 
 export const metadata: Metadata = { title: '상태 페이지를 찾을 수 없습니다' }
 

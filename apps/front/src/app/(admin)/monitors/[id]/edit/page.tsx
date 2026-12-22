@@ -21,12 +21,10 @@ export default async function EditMonitorPage({
 }: EditMonitorPageProps) {
   const id = Number((await params).id)
   const api = await serverApi()
-  const [detail, data] = await Promise.all([
-    api.get('/api/monitors/{id}', { params: { id } }),
-    loadFormData(),
-  ])
+  const detail = await api.get('/api/monitors/{id}', { params: { id } })
   const m = detail.data
   if (!m) notFound()
+  const data = await loadFormData(m.customerId)
   const back = `/monitors/${id}`
   return (
     <>
@@ -35,7 +33,13 @@ export default async function EditMonitorPage({
         title="감시 대상 수정"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <FormHeader
           back={{ href: back, label: '감시 상세' }}
           kind={m.kind}

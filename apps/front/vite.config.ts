@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 const basePath = process.env.DEVUP24_BASE_PATH || undefined
 
 export default defineConfig({
+  // Prebundled for the dev server, resetCss() would skip devup-ui's transform and throw at run time.
+  optimizeDeps: { exclude: ['@devup-ui/reset-css'] },
   plugins: [
     devupApi(),
     // One stylesheet for every page: with per-file CSS, a component imported by both a

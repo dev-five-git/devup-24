@@ -3,11 +3,11 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import { useId, useState } from 'react'
 
+import { DailyBars, type DayBar } from '@/components/common/DailyBars'
 import { Icon } from '@/components/common/Icon'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
-import { uptimeLabel } from '@/components/dashboard/labels'
-import { DailyBars, type DayBar } from '@/components/monitor/DailyBars'
-import { dayOutage, monthDay } from '@/components/monitor/format'
+import { dayOutage, monthDay } from '@/lib/format'
+import { uptimeLabel } from '@/lib/labels'
 import { barsSummary, dayTone, type PublicService } from '@/lib/public-status'
 
 import { DayTable } from './DayTable'

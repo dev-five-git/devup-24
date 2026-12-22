@@ -1,13 +1,13 @@
 import { VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
-import { timezoneOptions } from '@/app/setup/timezones'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { StatusPageEditor } from '@/components/pages/status-pages/[id]/StatusPageEditor'
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
-import { StatusPageEditor } from '@/components/status-page-editor/StatusPageEditor'
 import { fromDetail } from '@/lib/status-page-editor'
 import { loadEditor } from '@/lib/status-pages'
+import { timezoneOptions } from '@/lib/timezone-options'
 
 interface EditPageProps {
   params: Promise<{ id: string }>
@@ -26,7 +26,13 @@ export default async function EditStatusPage({ params }: EditPageProps) {
         title="상태 페이지 편집"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <EditorHeader path={data.page.path} title={data.page.title} />
         <EditorTabs current="content" id={id} />
         <StatusPageEditor

@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { EditNoticeTitle } from '@/components/notices/EditNoticeTitle'
-import { NoticeEditor } from '@/components/notices/NoticeEditor'
 import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
+import { EditNoticeTitle } from '@/components/pages/status-pages/[id]/notices/[noticeId]/EditNoticeTitle'
+import { NoticeEditor } from '@/components/pages/status-pages/[id]/notices/[noticeId]/NoticeEditor'
 import { loadNotices } from '@/lib/notices'
 
 interface NoticePageProps {
@@ -27,7 +27,13 @@ export default async function NoticePage({ params }: NoticePageProps) {
         title="상태 페이지 편집"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <VStack gap="8px">
           <Flex alignItems="center" h="32px">
             <TextLink

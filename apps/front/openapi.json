@@ -2967,6 +2967,27 @@
         }
       }
     },
+    "/api/settings/external-url/dismiss": {
+      "post": {
+        "operationId": "dismiss_external_url_notice",
+        "tags": [
+          "settings"
+        ],
+        "summary": "✕ on the 대시보드's notice about the empty address: it stays closed until an address is saved and taken away again.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/general": {
       "put": {
         "operationId": "put_general",
@@ -7221,6 +7242,10 @@
             ],
             "description": "외부 접속 주소: an origin such as \"https://monitor.devfive.kr\"; null while it is empty."
           },
+          "externalUrlNotice": {
+            "type": "boolean",
+            "description": "The address is empty and nobody closed the notice about it (SCR-03-D2)."
+          },
           "heartbeatCount": {
             "type": "integer",
             "format": "uint64",
@@ -7256,6 +7281,7 @@
           "smtp",
           "retentionDays",
           "externalUrl",
+          "externalUrlNotice",
           "heartbeatCount"
         ]
       },

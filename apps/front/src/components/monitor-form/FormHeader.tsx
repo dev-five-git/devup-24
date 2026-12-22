@@ -1,8 +1,9 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 
 import { TextLink } from '@/components/common/TextLink'
-import type { MonitorKind } from '@/components/dashboard/labels'
 import { withBase } from '@/lib/base-path'
+import { withCustomer } from '@/lib/customer'
+import type { MonitorKind } from '@/lib/labels'
 
 import { KINDS } from './kinds'
 
@@ -16,13 +17,17 @@ export function FormHeader({
   back,
   kind,
   changeable = false,
+  customerId,
 }: {
   title: string
   back: { href: string; label: string }
   kind?: MonitorKind
   changeable?: boolean
+  /** 전체 보기: [바꾸기] keeps the customer picked for this one. */
+  customerId?: number
 }) {
   const item = KINDS.find((k) => k.kind === kind)
+  const change = `/monitors/new?change=${kind}`
   return (
     <VStack gap="8px">
       <Flex alignItems="center" h="32px">
@@ -53,7 +58,10 @@ export function FormHeader({
               {`종류: ${item.title}`}
             </Text>
             {changeable && (
-              <TextLink href={`/monitors/new?change=${item.kind}`} size="md">
+              <TextLink
+                href={customerId ? withCustomer(change, customerId) : change}
+                size="md"
+              >
                 바꾸기
               </TextLink>
             )}

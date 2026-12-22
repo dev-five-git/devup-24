@@ -13,7 +13,7 @@ export default function IncidentsLoading() {
       gap="24px"
       pb="40px"
       pt="88px"
-      px="32px"
+      px={['16px', null, '32px']}
     >
       <Box
         bg="$surface"

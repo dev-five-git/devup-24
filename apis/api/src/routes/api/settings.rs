@@ -16,8 +16,9 @@ use crate::notify::send_mail;
 use crate::routes::api::channels::SendResult;
 use crate::routes::api::health::Health;
 use crate::services::settings::{
-    self, BadExternalUrl, EXTERNAL_URL_KEY, GENERAL_KEY, General, Language, RETENTION_KEY,
-    Retention, SMTP_KEY, SmtpSecurity, SmtpSettings, external_origin, valid_timezone,
+    self, BadExternalUrl, EXTERNAL_URL_KEY, EXTERNAL_URL_NOTICE_KEY, GENERAL_KEY, General,
+    Language, RETENTION_KEY, Retention, SMTP_KEY, SmtpSecurity, SmtpSettings, external_origin,
+    valid_timezone,
 };
 use crate::utils::AppState;
 
@@ -43,6 +44,8 @@ pub struct SettingsView {
     pub retention_days: i64,
     /// 외부 접속 주소: an origin such as "https://monitor.devfive.kr"; null while it is empty.
     pub external_url: Option<String>,
+    /// The address is empty and nobody closed the notice about it (SCR-03-D2).
+    pub external_url_notice: bool,
     /// Batch jobs, whose 신호 주소 is made from it (이 주소를 쓰는 곳).
     pub heartbeat_count: u64,
 }
@@ -55,6 +58,8 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
     let general: General = settings::get(&state.db, GENERAL_KEY)
         .await?
         .unwrap_or_default();
+    let external_url = settings::external_url(&state.db).await?;
+    let closed: Option<bool> = settings::get(&state.db, EXTERNAL_URL_NOTICE_KEY).await?;
     Ok(SettingsView {
         language: general.language,
         timezone: general.timezone,
@@ -67,7 +72,8 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
             from: s.from,
         }),
         retention_days: retention.check_days,
-        external_url: settings::external_url(&state.db).await?,
+        external_url_notice: external_url.is_none() && closed.is_none(),
+        external_url,
         heartbeat_count: monitor::Entity::find()
             .filter(monitor::Column::Kind.eq(MonitorKind::Heartbeat))
             .count(&state.db)
@@ -139,8 +145,20 @@ pub async fn put_external_url(
 ) -> ApiResult<SettingsView> {
     match input.url.as_deref().map(str::trim) {
         None | Some("") => settings::remove(&state.db, EXTERNAL_URL_KEY).await?,
-        Some(text) => settings::put(&state.db, EXTERNAL_URL_KEY, &origin_of(text)?).await?,
+        Some(text) => {
+            settings::put(&state.db, EXTERNAL_URL_KEY, &origin_of(text)?).await?;
+            // Emptied again later, the notice is new again.
+            settings::remove(&state.db, EXTERNAL_URL_NOTICE_KEY).await?;
+        }
     }
+    Ok(Json(view(&state).await?))
+}
+
+/// ✕ on the 대시보드's notice about the empty address: it stays closed until an address is saved
+/// and taken away again.
+#[vespera::route(post, path = "/external-url/dismiss", tags = ["settings"])]
+pub async fn dismiss_external_url_notice(State(state): State<AppState>) -> ApiResult<SettingsView> {
+    settings::put(&state.db, EXTERNAL_URL_NOTICE_KEY, &true).await?;
     Ok(Json(view(&state).await?))
 }
 
@@ -358,6 +376,34 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(emptied.external_url, None);
+    }
+
+    #[tokio::test]
+    async fn the_notice_stays_closed_until_an_address_comes_and_goes() {
+        let state = state().await;
+        let shown = async || {
+            get_all(State(state.clone()))
+                .await
+                .unwrap()
+                .0
+                .external_url_notice
+        };
+        let save = async |url| {
+            put_external_url(State(state.clone()), input(url))
+                .await
+                .unwrap()
+        };
+        assert!(shown().await, "nothing was ever saved");
+        let Json(closed) = dismiss_external_url_notice(State(state.clone()))
+            .await
+            .unwrap();
+        assert!(!closed.external_url_notice);
+        save(None).await;
+        assert!(!shown().await, "saving it empty changes nothing");
+        save(Some("https://a.com")).await;
+        assert!(!shown().await, "there is an address");
+        save(None).await;
+        assert!(shown().await, "taken away again");
     }
 
     /// A server answering /api/health with `body`.

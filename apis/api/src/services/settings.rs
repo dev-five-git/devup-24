@@ -13,6 +13,8 @@ pub const GENERAL_KEY: &str = "general";
 /// 외부 접속 주소 (FR-077): where this server is reached from outside, e.g.
 /// "https://monitor.devfive.kr". No row while it is empty.
 pub const EXTERNAL_URL_KEY: &str = "external_url";
+/// Set while the 대시보드's notice about the empty address stays closed (SCR-03-D2).
+pub const EXTERNAL_URL_NOTICE_KEY: &str = "external_url_notice_closed";
 const INSTALL_ID_KEY: &str = "install_id";
 
 /// Screen language of the admin and status pages.

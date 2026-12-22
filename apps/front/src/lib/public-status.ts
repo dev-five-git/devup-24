@@ -1,8 +1,9 @@
-import { uptimeLabel } from '@/components/dashboard/labels'
-import { duration, isoDate, monthDay } from '@/components/monitor/format'
 import { API_ORIGIN } from '@/lib/api-origin'
 import type { PageState } from '@/lib/status-pages'
 import { offsetMinutes } from '@/lib/timezone'
+
+import { duration, isoDate, monthDay } from './format'
+import { uptimeLabel } from './labels'
 
 export type NoticeState =
   'investigating' | 'identified' | 'monitoring' | 'resolved'

@@ -5,7 +5,7 @@ import { Button } from '@/components/common/Button'
 import { FlashToast } from '@/components/common/FlashToast'
 import { LoadFailed } from '@/components/common/LoadFailed'
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { NoticeTable } from '@/components/notices/NoticeTable'
+import { NoticeTable } from '@/components/pages/status-pages/[id]/notices/NoticeTable'
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
 import { loadNotices } from '@/lib/notices'
@@ -39,7 +39,13 @@ export default async function NoticesPage({
         title="상태 페이지 편집"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <EditorHeader path={data.page.path} title={data.page.title} />
         <EditorTabs current="notices" id={id} />
         {data.notices === null ? (

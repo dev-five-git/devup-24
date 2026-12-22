@@ -4,6 +4,14 @@ import { fireEvent, render } from 'bun-test-env-dom'
 import { stableIds } from '../../../../test-preload'
 
 let pathname = '/'
+const alone = {
+  downCount: 0,
+  id: 1,
+  monitorCount: 4,
+  name: '기본',
+  statusPageCount: 1,
+}
+const scope = { current: alone, customers: [alone] }
 // Every test mocks the same next/navigation exports: Bun patches an already mocked module in place and cannot add names later.
 mock.module('next/navigation', () => ({
   notFound: () => {
@@ -16,7 +24,7 @@ mock.module('next/navigation', () => ({
 
 const { isCurrent, SidebarNav } = await import('../SidebarNav')
 const { AdminSidebar } = await import('../AdminSidebar')
-const { AdminHeader, HELP_URL } = await import('../AdminHeader')
+const { AdminHeader, GITHUB_URL, HELP_URL } = await import('../AdminHeader')
 const { AdminDrawer } = await import('../AdminDrawer')
 const { ADMIN_MENU_ID } = await import('../menu')
 
@@ -32,7 +40,7 @@ describe('isCurrent', () => {
 })
 
 describe('SidebarNav', () => {
-  it('lists the phase 1 menu in two groups', () => {
+  it('lists the menu in two groups', () => {
     pathname = '/'
     const { container } = render(<SidebarNav openIncidents={0} />)
     const links = [...container.querySelectorAll('a')]
@@ -41,6 +49,7 @@ describe('SidebarNav', () => {
       '장애 이력',
       '상태 페이지',
       '알림 채널',
+      '고객 관리',
       '설정',
     ])
     expect(container.querySelector('[aria-current="page"]')?.textContent).toBe(
@@ -63,10 +72,12 @@ describe('SidebarNav', () => {
 describe('AdminSidebar', () => {
   it('shows the logo, menu and version', () => {
     pathname = '/'
-    const { container } = render(<AdminSidebar openIncidents={1} />)
+    const { container } = render(
+      <AdminSidebar openIncidents={1} scope={scope} />,
+    )
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('Devup24')
     expect(container.textContent).toContain('v0.1.0')
-    expect(container).toMatchSnapshot()
+    expect(stableIds(container)).toMatchSnapshot()
   })
 })
 
@@ -79,6 +90,11 @@ describe('AdminHeader', () => {
     expect(container.textContent).toContain('실시간')
     const help = container.querySelector('a[aria-label="도움말"]')
     expect(help?.getAttribute('href')).toBe(HELP_URL)
+    // The public repository right after 도움말, in a new tab (대표 13:16).
+    const github = help?.nextElementSibling
+    expect(github?.getAttribute('aria-label')).toBe('GitHub 저장소')
+    expect(github?.getAttribute('href')).toBe(GITHUB_URL)
+    expect(github?.getAttribute('target')).toBe('_blank')
     expect(help?.getAttribute('rel')).toBe('noreferrer')
     expect(container.textContent).toContain('admin')
     // Mobile 360: menu button and the account icon, named for screen readers.
@@ -100,7 +116,7 @@ describe('AdminDrawer', () => {
     const view = render(
       <>
         <AdminHeader title="대시보드" username="admin" />
-        <AdminDrawer openIncidents={1} />
+        <AdminDrawer openIncidents={1} scope={scope} />
       </>,
     )
     // The header's account menu has its own dialog (비밀번호 바꾸기); pick the drawer by id.
@@ -126,9 +142,24 @@ describe('AdminDrawer', () => {
     expect(close?.closest('form')?.getAttribute('method')).toBe('dialog')
     expect(
       [...dialog.querySelectorAll('nav a')].map((a) => a.textContent),
-    ).toEqual(['대시보드', '장애 이력1', '상태 페이지', '알림 채널', '설정'])
+    ).toEqual([
+      '대시보드',
+      '장애 이력1',
+      '상태 페이지',
+      '알림 채널',
+      '고객 관리',
+      '설정',
+    ])
     expect(dialog.textContent).toContain('v0.1.0')
-    expect(dialog).toMatchSnapshot()
+    // 명세 44:44577: the repository right above the version; 도움말 is not in the menu.
+    const github = dialog.querySelector(`a[href="${GITHUB_URL}"]`)
+    expect(github?.textContent).toBe('GitHub')
+    expect(github?.getAttribute('target')).toBe('_blank')
+    expect(github?.parentElement?.nextElementSibling?.textContent).toBe(
+      'v0.1.0',
+    )
+    expect(dialog.querySelector(`a[href="${HELP_URL}"]`)).toBeNull()
+    expect(stableIds(dialog)).toMatchSnapshot()
   })
 
   it('opens from the menu button as a modal and closes outside or on a link', () => {
@@ -150,7 +181,8 @@ describe('AdminDrawer', () => {
 
 describe('UpdateBanner', () => {
   it('names an ordinary release plainly and hides when closed', async () => {
-    const { UpdateBanner } = await import('../UpdateBanner')
+    const { UpdateBanner } =
+      await import('@/components/pages/home/UpdateBanner')
     const latest = {
       notesUrl: 'https://example.com/v0.2.0',
       security: false,

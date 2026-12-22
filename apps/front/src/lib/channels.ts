@@ -1,4 +1,6 @@
 import { serverApi } from '@/lib/api'
+import { ofCustomer } from '@/lib/customer'
+import { loadScope, newFor } from '@/lib/customer-data'
 import { gmtLabel, offsetMinutes, zonedParts } from '@/lib/timezone'
 
 export type ChannelKind = 'slack' | 'jandi' | 'email'
@@ -12,6 +14,7 @@ export const CHANNEL_LABEL: Record<ChannelKind, string> = {
 /** A channel as the list and the form use it. */
 export interface Channel {
   id: number
+  customerId: number
   name: string
   kind: ChannelKind
   /** Masked webhook (its first 4 secret characters) or the recipients. */
@@ -49,23 +52,23 @@ export function lastSent(
 }
 
 /** Everything SCR-07 알림 채널 needs. */
-export async function loadChannels() {
-  const api = await serverApi()
-  const [me, settings, customers, channels] = await Promise.all([
+export async function loadChannels(asked?: string) {
+  const [api, scope] = await Promise.all([serverApi(), loadScope()])
+  const [me, settings, channels] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/settings'),
-    api.get('/api/customers'),
-    api.get('/api/channels', { query: {} }),
+    api.get('/api/channels', { query: ofCustomer(scope.current) }),
   ])
   const smtp = settings.data?.smtp
-  const timezone = settings.data?.timezone ?? 'Asia/Seoul'
+  const timezone =
+    scope.current?.timezone ?? settings.data?.timezone ?? 'Asia/Seoul'
   const now = new Date()
   const p = zonedParts(timezone, now)
   const pad = (n: number) => String(n).padStart(2, '0')
   return {
     /** null: the list could not be loaded. */
     channels: (channels.data ?? null) as Channel[] | null,
-    customerId: customers.data?.[0]?.id ?? 1,
+    ...newFor(scope, asked),
     now,
     /** The 미리보기 message time: now, where the install is (07-3). */
     preview: {

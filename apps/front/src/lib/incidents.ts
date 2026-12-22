@@ -1,4 +1,6 @@
 import { serverApi } from '@/lib/api'
+import { ofCustomer, ownersOf } from '@/lib/customer'
+import { loadScope } from '@/lib/customer-data'
 import { offsetMinutes, zonedParts } from '@/lib/timezone'
 
 /** 기간 (SCR-06 11:13639): 오늘 counts from local midnight, the rest by days. Default 최근 7일. */
@@ -42,13 +44,14 @@ export function localMidnight(timeZone: string, now: Date): Date {
 
 /** Everything SCR-06 장애 이력 needs. */
 export async function loadIncidents(filter: IncidentFilter) {
-  const api = await serverApi()
+  const [api, scope] = await Promise.all([serverApi(), loadScope()])
   const [me, settings, monitors] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/settings'),
-    api.get('/api/monitors', { query: {} }),
+    api.get('/api/monitors', { query: ofCustomer(scope.current) }),
   ])
-  const timezone = settings.data?.timezone ?? 'Asia/Seoul'
+  const timezone =
+    scope.current?.timezone ?? settings.data?.timezone ?? 'Asia/Seoul'
   const now = new Date()
   const period =
     INCIDENT_PERIODS.find((p) => p.value === filter.period) ??
@@ -58,6 +61,7 @@ export async function loadIncidents(filter: IncidentFilter) {
   // Only the conditions that are set: the client would send a missing one as "undefined".
   const incidents = await api.get('/api/incidents', {
     query: {
+      ...ofCustomer(scope.current),
       ...(monitorId ? { monitorId } : {}),
       ...(state ? { state } : {}),
       ...(period.days === 0
@@ -78,6 +82,7 @@ export async function loadIncidents(filter: IncidentFilter) {
     // The dashboard's order, not a locale sort that differs between ICU versions.
     monitors: (monitors.data ?? []).map((m) => ({ id: m.id, name: m.name })),
     now,
+    owners: ownersOf(scope, monitors.data ?? []),
     timezone,
     username: me.data?.username ?? '',
   }

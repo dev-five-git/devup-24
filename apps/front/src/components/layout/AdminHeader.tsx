@@ -1,4 +1,4 @@
-import { Box, Center, Flex, Text } from '@devup-ui/react'
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -6,10 +6,12 @@ import { Icon } from '@/components/common/Icon'
 
 import { AccountMenu } from './AccountMenu'
 import { BackToList } from './BackToList'
+import { CurrentCustomerLine } from './CurrentCustomer'
 import { LiveBadge } from './LiveBadge'
 import { MenuButton } from './MenuButton'
 
 export const HELP_URL = 'https://github.com/dev-five-git/devup-24#readme'
+export const GITHUB_URL = 'https://github.com/dev-five-git/devup-24'
 /** The page title: where 본문으로 건너뛰기 lands on every admin screen (app/(admin)/layout). */
 export const PAGE_TITLE_ID = 'admin-title'
 
@@ -24,7 +26,7 @@ export interface AdminHeaderProps {
   mobileAction?: ReactNode
 }
 
-/** Admin / Header (Figma 4:1119): page title, live badge, language, help, account. */
+/** Admin / Header (Figma 4:1119): page title, live badge, language, help, GitHub, account. */
 export function AdminHeader({
   title,
   username,
@@ -72,23 +74,24 @@ export function AdminHeader({
         gap={['4px', null, null, '12px']}
         minW="0"
       >
-        <Text
-          as="h1"
-          color="$title"
-          flex={['1', null, null, 'initial']}
-          id={PAGE_TITLE_ID}
-          m="0"
-          minW="0"
-          outline="none"
-          overflow="hidden"
-          tabIndex={-1}
-          textOverflow="ellipsis"
-          typography="devup24PageTitle"
-          whiteSpace="pre"
-          wordBreak="keep-all"
-        >
-          {title}
-        </Text>
+        <VStack flex={['1', null, null, 'initial']} minW="0">
+          <Text
+            as="h1"
+            color="$title"
+            id={PAGE_TITLE_ID}
+            m="0"
+            outline="none"
+            overflow="hidden"
+            tabIndex={-1}
+            textOverflow="ellipsis"
+            typography="devup24PageTitle"
+            whiteSpace="pre"
+            wordBreak="keep-all"
+          >
+            {title}
+          </Text>
+          <CurrentCustomerLine />
+        </VStack>
         {live && <LiveBadge />}
       </Flex>
       <Box display={['block', null, null, 'none']}>
@@ -123,6 +126,22 @@ export function AdminHeader({
         target="_blank"
       >
         <Icon bg="$sub" name="question" size="20px" />
+      </Center>
+      {/* The public repository, beside 도움말 (대표 13:16). */}
+      <Center
+        _active={{ bg: '$pressed' }}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+        _hover={{ bg: '$muted' }}
+        aria-label="GitHub 저장소"
+        as="a"
+        borderRadius="8px"
+        boxSize="36px"
+        display={['none', null, null, 'flex']}
+        href={GITHUB_URL}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <Icon bg="$sub" name="github-logo" size="20px" />
       </Center>
       <Box display={['none', null, null, 'block']}>
         <AccountMenu username={username} variant="chip" />

@@ -2,22 +2,23 @@ import { Box, VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
 import { FlashToast } from '@/components/common/FlashToast'
-import { currentLatency } from '@/components/dashboard/rowText'
+import { ChosenCustomer } from '@/components/customers/ChosenCustomer'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { ConnectionBanner } from '@/components/layout/ConnectionBanner'
-import { CheckHistory } from '@/components/monitor/CheckHistory'
-import { HeartbeatStats } from '@/components/monitor/HeartbeatStats'
-import { MobileMonitorStats } from '@/components/monitor/MobileMonitorStats'
-import { MobileRecentChecks } from '@/components/monitor/MobileRecentChecks'
-import { MonitorHeading } from '@/components/monitor/MonitorHeading'
-import { MonitorSheet } from '@/components/monitor/MonitorSheet'
-import { MonitorStats } from '@/components/monitor/MonitorStats'
-import { OutageBanner } from '@/components/monitor/OutageBanner'
-import { RecentIncidents } from '@/components/monitor/RecentIncidents'
-import { ResponseCard } from '@/components/monitor/ResponseCard'
-import { SignalAddress } from '@/components/monitor/SignalAddress'
+import { CheckHistory } from '@/components/pages/monitors/[id]/CheckHistory'
+import { HeartbeatStats } from '@/components/pages/monitors/[id]/HeartbeatStats'
+import { MobileMonitorStats } from '@/components/pages/monitors/[id]/MobileMonitorStats'
+import { MobileRecentChecks } from '@/components/pages/monitors/[id]/MobileRecentChecks'
+import { MonitorHeading } from '@/components/pages/monitors/[id]/MonitorHeading'
+import { MonitorSheet } from '@/components/pages/monitors/[id]/MonitorSheet'
+import { MonitorStats } from '@/components/pages/monitors/[id]/MonitorStats'
+import { OutageBanner } from '@/components/pages/monitors/[id]/OutageBanner'
+import { RecentIncidents } from '@/components/pages/monitors/[id]/RecentIncidents'
+import { ResponseCard } from '@/components/pages/monitors/[id]/ResponseCard'
+import { SignalAddress } from '@/components/pages/monitors/[id]/SignalAddress'
 import { loadMonitor, type MonitorQuery } from '@/lib/monitor'
 import { requestOrigin } from '@/lib/origin'
+import { currentLatency } from '@/lib/rowText'
 
 interface MonitorPageProps {
   params: Promise<{ id: string }>
@@ -45,7 +46,9 @@ export default async function MonitorPage({
   const waiting = !m.lastCheckedAt
   const job = m.kind === 'heartbeat'
   const pushUrl =
-    job && m.heartbeatPath ? (await requestOrigin()) + m.heartbeatPath : null
+    job && m.heartbeatPath
+      ? (data.externalUrl ?? (await requestOrigin())) + m.heartbeatPath
+      : null
   return (
     <>
       <AdminHeader
@@ -68,7 +71,15 @@ export default async function MonitorPage({
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
+        {data.whose?.other && (
+          <ChosenCustomer
+            mobileNote="지금 고른 고객과 다른 고객의 감시 대상입니다."
+            name={data.whose.name}
+            note="사이드바에서 고른 고객과 다른 고객의 감시 대상입니다."
+          />
+        )}
         <MonitorHeading
+          customer={data.whose?.other ? undefined : data.whose?.name}
           impact={data.impact}
           monitor={{ ...m, lastSignalAt: m.lastSignal?.at ?? null }}
           now={data.now}

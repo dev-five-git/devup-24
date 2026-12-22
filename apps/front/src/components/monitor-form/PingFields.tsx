@@ -1,5 +1,6 @@
 import { Box, Flex } from '@devup-ui/react'
 
+import { FormCard } from '@/components/common/FormCard'
 import { SelectField } from '@/components/common/SelectField'
 import { TextField } from '@/components/common/TextField'
 import {
@@ -7,8 +8,6 @@ import {
   type MonitorValues,
   PING_COUNTS,
 } from '@/lib/monitor-form'
-
-import { FormCard } from './FormCard'
 
 /** Ping (SCR-05-5-3 11:13338): the server, and how many pings to send — any reply passes. */
 export function PingFields({

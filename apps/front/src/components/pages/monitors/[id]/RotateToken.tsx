@@ -1,0 +1,127 @@
+'use client'
+
+import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { useRef, useState } from 'react'
+
+import { rotateToken } from '@/actions/monitor'
+import { Button } from '@/components/common/Button'
+import { Icon } from '@/components/common/Icon'
+import { closeDialog, escapeDialog } from '@/components/common/leave'
+import { Toast } from '@/components/common/Toast'
+import { ToastRegion } from '@/components/common/ToastRegion'
+
+/**
+ * [신호 주소 다시 만들기] (04-3, 와이어 1:8876): asks first in the 04-6 window, because jobs
+ * calling the old address stop being heard at once.
+ */
+export function RotateToken({ id }: { id: number }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  // Each new address shows the toast again (명세 11:11613).
+  const [made, setMade] = useState(0)
+
+  async function rotate(formData: FormData) {
+    await rotateToken(formData)
+    setMade((n) => n + 1)
+  }
+
+  function open() {
+    dialog.current?.showModal()
+  }
+  function close() {
+    closeDialog(dialog.current)
+  }
+
+  return (
+    <>
+      <Button icon="arrow-clockwise" onClick={open} variant="ghost">
+        다시 만들기
+      </Button>
+      <Box
+        ref={dialog}
+        aria-labelledby="rotate-token-title"
+        as="dialog"
+        bg="$surface"
+        border="none"
+        borderRadius="16px"
+        boxShadow="0 16px 48px 0 #12121A33"
+        maxW="calc(100% - 32px)"
+        onCancel={escapeDialog}
+        p="24px"
+        selectors={{
+          '&::backdrop': {
+            bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
+          },
+        }}
+        w="520px"
+      >
+        <VStack gap="24px">
+          <Flex alignItems="center" gap="8px">
+            <Text
+              as="h2"
+              color="$title"
+              flex="1"
+              id="rotate-token-title"
+              m="0"
+              typography="devup24Heading20SemiBold"
+              wordBreak="keep-all"
+            >
+              신호 주소를 다시 만들까요?
+            </Text>
+            <Center
+              _active={{ bg: '$pressed' }}
+              _focusVisible={{
+                outline: '2px solid $ring',
+                outlineOffset: '2px',
+              }}
+              _hover={{ bg: '$muted' }}
+              appearance="none"
+              aria-label="닫기"
+              as="button"
+              bg="transparent"
+              border="none"
+              borderRadius="8px"
+              boxSize={['44px', null, null, '36px']}
+              cursor="pointer"
+              flexShrink="0"
+              onClick={close}
+              p="0"
+              type="button"
+            >
+              <Icon bg="$sub" name="x" size="20px" />
+            </Center>
+          </Flex>
+          <Text
+            color="$textDefault"
+            typography="devup24Body14Regular"
+            wordBreak="keep-all"
+          >
+            다시 만들면 지금 주소는 바로 쓸 수 없습니다. 작업에 넣어 둔 주소를
+            새 주소로 바꿔 주세요. 바꾸기 전에는 신호가 들어오지 않아 유예
+            시간이 지나면 장애로 기록됩니다.
+          </Text>
+          <Flex
+            action={rotate}
+            alignItems="center"
+            as="form"
+            gap="12px"
+            justifyContent="flex-end"
+            onSubmit={close}
+          >
+            <input name="id" type="hidden" value={id} />
+            <Button onClick={close} touch variant="secondary">
+              취소
+            </Button>
+            <Button icon="arrow-clockwise" touch type="submit" variant="danger">
+              다시 만들기
+            </Button>
+          </Flex>
+        </VStack>
+      </Box>
+      <ToastRegion>
+        {made > 0 && (
+          <Toast key={made} text="새 신호 주소를 만들었습니다" tone="success" />
+        )}
+      </ToastRegion>
+    </>
+  )
+}

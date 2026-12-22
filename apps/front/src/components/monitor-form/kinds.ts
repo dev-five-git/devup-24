@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/common/Icon'
-import type { MonitorKind } from '@/components/dashboard/labels'
+import type { MonitorKind } from '@/lib/labels'
 
 /** The kinds on 감시 종류 고르기 (SCR-05 11:11614), in its order. */
 export const KINDS: {

@@ -16,7 +16,9 @@ import { DISCARD, useConfirm } from './useConfirm'
 /**
  * 창 (SCR-07-2 11:15111 and the 04-6 frame): a modal dialog with its title and ✕. Esc, ✕ and a
  * press outside close it; when something was typed (`dirty`) it asks once first, because
- * closing loses it (명세 11:17348).
+ * closing loses it (명세 11:17348). With `sheet` it comes up from the bottom under 768, a handle
+ * in place of ✕ (07-2-4-M 39:36733). It opens on ✕, or on the field named `focus`; a sheet, on
+ * its title: a field would bring up the keyboard over the list.
  */
 export function Modal({
   open,
@@ -25,6 +27,8 @@ export function Modal({
   titleId,
   width = '560px',
   dirty = false,
+  sheet = false,
+  focus,
   children,
 }: {
   open: boolean
@@ -33,15 +37,22 @@ export function Modal({
   titleId: string
   width?: string
   dirty?: boolean
+  sheet?: boolean
+  focus?: string
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const d = dialog.current
     if (!d) return
-    if (open && !d.open) d.showModal()
+    if (open && !d.open) {
+      d.showModal()
+      if (focus) d.querySelector<HTMLElement>(`[name="${focus}"]`)?.focus()
+      else if (sheet) heading.current?.focus()
+    }
     if (!open && d.open) d.close()
-  }, [open])
+  }, [open, focus, sheet])
   const { confirm, dialog: asking } = useConfirm()
   async function requestClose() {
     if (dirty && !(await confirm(DISCARD))) return
@@ -62,10 +73,12 @@ export function Modal({
       as="dialog"
       bg="$surface"
       border="none"
-      borderRadius="16px"
+      borderRadius={sheet ? ['16px 16px 0 0', null, '16px'] : '16px'}
       boxShadow="0 16px 48px 0 #12121A33"
+      data-sheet={sheet ? '' : undefined}
+      m={sheet ? ['auto 0 0', null, 'auto'] : undefined}
       maxH="calc(100% - 32px)"
-      maxW="calc(100% - 32px)"
+      maxW={sheet ? ['100%', null, 'calc(100% - 32px)'] : 'calc(100% - 32px)'}
       onCancel={cancel}
       onClick={outside}
       overflow="auto"
@@ -75,17 +88,28 @@ export function Modal({
           bg: 'color-mix(in srgb, var(--inverse) 48%, transparent)',
         },
       }}
-      w={width}
+      w={sheet ? ['100%', null, width] : width}
     >
       {open && (
-        <VStack gap="24px" p="24px">
+        <VStack
+          gap={sheet ? ['16px', null, '24px'] : '24px'}
+          p={sheet ? ['8px 16px 24px', null, '24px'] : '24px'}
+        >
+          {sheet && (
+            <Center aria-hidden display={['flex', null, 'none']} h="12px">
+              <Box bg="$strong" borderRadius="2px" h="4px" w="36px" />
+            </Center>
+          )}
           <Flex alignItems="center" gap="8px">
             <Text
+              ref={heading}
               as="h2"
               color="$title"
               flex="1"
               id={titleId}
               m="0"
+              outline="none"
+              tabIndex={sheet ? -1 : undefined}
               typography="devup24Heading20SemiBold"
               wordBreak="keep-all"
             >
@@ -106,6 +130,7 @@ export function Modal({
               borderRadius="8px"
               boxSize="36px"
               cursor="pointer"
+              display={sheet ? ['none', null, 'flex'] : undefined}
               flexShrink="0"
               onClick={requestClose}
               p="0"

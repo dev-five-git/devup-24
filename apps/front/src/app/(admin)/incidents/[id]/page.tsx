@@ -1,11 +1,11 @@
 import { VStack } from '@devup-ui/react'
 import { notFound } from 'next/navigation'
 
-import { IncidentChecks } from '@/components/incidents/IncidentChecks'
-import { IncidentDeliveries } from '@/components/incidents/IncidentDeliveries'
-import { IncidentHeading } from '@/components/incidents/IncidentHeading'
-import { IncidentNote } from '@/components/incidents/IncidentNote'
 import { AdminHeader } from '@/components/layout/AdminHeader'
+import { IncidentChecks } from '@/components/pages/incidents/[id]/IncidentChecks'
+import { IncidentDeliveries } from '@/components/pages/incidents/[id]/IncidentDeliveries'
+import { IncidentHeading } from '@/components/pages/incidents/[id]/IncidentHeading'
+import { IncidentNote } from '@/components/pages/incidents/[id]/IncidentNote'
 import { loadIncident } from '@/lib/incident'
 import { incidentLength } from '@/lib/incident-text'
 
@@ -25,7 +25,13 @@ export default async function IncidentPage({ params }: IncidentPageProps) {
   return (
     <>
       <AdminHeader live={false} title="장애 상세" username={data.username} />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <IncidentHeading
           incident={incident}
           notice={notice}

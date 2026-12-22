@@ -1,12 +1,6 @@
-import {
-  checkTime,
-  clock,
-  dayTime,
-  duration,
-  ongoingFor,
-  span,
-} from '@/components/monitor/format'
 import { zonedParts } from '@/lib/timezone'
+
+import { checkTime, clock, dayTime, duration, ongoingFor, span } from './format'
 
 /** "11/06 11:16 ~ 11:20", "11/05 23:50 ~ 11/06 00:10", "11/06 14:02 ~" (SCR-06-2 기간). */
 export function incidentSpan(

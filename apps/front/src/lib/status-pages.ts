@@ -1,4 +1,6 @@
 import { serverApi } from '@/lib/api'
+import { ofCustomer, zoneOf } from '@/lib/customer'
+import { loadScope, newFor } from '@/lib/customer-data'
 import { requestOrigin } from '@/lib/origin'
 import { offsetMinutes } from '@/lib/timezone'
 
@@ -33,16 +35,15 @@ export function slugError(slug: string): string | null {
 }
 
 /** Everything SCR-08 상태 페이지 목록 needs. */
-export async function loadStatusPages() {
-  const api = await serverApi()
-  const [me, customers, pages, origin] = await Promise.all([
+export async function loadStatusPages(asked?: string) {
+  const [api, scope] = await Promise.all([serverApi(), loadScope()])
+  const [me, pages, origin] = await Promise.all([
     api.get('/api/auth/me'),
-    api.get('/api/customers'),
-    api.get('/api/status-pages', { query: {} }),
+    api.get('/api/status-pages', { query: ofCustomer(scope.current) }),
     requestOrigin(),
   ])
   return {
-    customerId: customers.data?.[0]?.id ?? 1,
+    ...newFor(scope, asked),
     origin,
     /** null: the list could not be loaded. */
     pages: pages.data ?? null,
@@ -53,15 +54,21 @@ export async function loadStatusPages() {
 /** Everything 08-2 상태 페이지 편집 needs; null when the page is not there. */
 export async function loadEditor(id: number, now = new Date()) {
   const api = await serverApi()
-  const [me, page, monitors, settings, origin] = await Promise.all([
+  const [me, page, monitors, settings, customers, origin] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/status-pages/{id}', { params: { id } }),
     api.get('/api/monitors', { query: {} }),
     api.get('/api/settings'),
+    api.get('/api/customers'),
     requestOrigin(),
   ])
   if (!page.data) return null
-  const installZone = settings.data?.timezone ?? 'Asia/Seoul'
+  // Without its own zone the page shows its customer's, then the install's (FR-044).
+  const installZone = zoneOf(
+    customers.data ?? [],
+    page.data.customerId,
+    settings.data?.timezone ?? 'Asia/Seoul',
+  )
   const zone = page.data.timezone ?? installZone
   const preview = await api.get('/api/status-pages/{id}/preview', {
     params: { id },

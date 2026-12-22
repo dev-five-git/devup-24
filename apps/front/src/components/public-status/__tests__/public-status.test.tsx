@@ -24,7 +24,8 @@ const { default: PublicStatusPage, generateMetadata } =
   await import('../../../app/status/[slug]/page')
 const { default: NotFound, metadata } =
   await import('../../../app/status/[slug]/not-found')
-const { PublicStatus, REFRESH_MS } = await import('../PublicStatus')
+const { PublicStatus, REFRESH_MS } =
+  await import('@/components/pages/status/[slug]/PublicStatus')
 const { NoticeTimeline } = await import('../NoticeTimeline')
 
 // Icon draws an SVG mask; its file name sits in the inline style.

@@ -6,16 +6,70 @@ exports[`AdminSidebar shows the logo, menu and version 1`] = `
     <div class="display-0-flex--0 align-items-0-center--255 padding-bottom-0-16px--255 padding-top-0-20px--255 padding-right-0-20px--255 padding-left-0-20px--255">
       <img alt="Devup24" class="height-0-32px--255 width-0-152_d_8px--255" src="/brand/devup24-logo.svg">
     </div>
+    <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-6px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-16px--255 padding-top-0-8px--255">
+      <span class="color-0-_dl_sub--255 typo-devup24Caption12Medium">
+        고객
+      </span>
+      <button aria-label="고객 바꾸기: 기본" popovertarget="id-1" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 cursor-0-pointer--255 gap-0-8px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-align-0-left--255 width-0-100_pc_--255 background-0-_dl_subtle--255 height-0-40px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_active_rp_-255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/buildings.svg);">
+        </div>
+        <span class="color-0-_dl_title--255 flex-0-1--255 min-width-0-0--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+          기본
+        </span>
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+        </div>
+      </button>
+      <section aria-label="고객 바꾸기" data-motion="popover" id="id-1" popover="auto" class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 bottom-0-auto--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 color-0-_dl_textDefault--255 left-0-12px--255 margin-0-0--255 padding-0-8px--255 position-0-fixed--255 right-0-auto--255 width-0-300px--255 top-0-150px--255">
+        <div class="display-0-flex--0 flex-direction-0-column--0 max-height-0-calc_lp_100dvh_s_-_s_184px_rp_--255">
+          <div class="display-0-flex--0 flex-direction-0-column--0 max-height-0-100_pc_--255 min-height-0-0--255">
+            <ul aria-label="고객" class="display-0-flex--0 flex-direction-0-column--0 flex-0-0_s_1_s_auto--255 list-style-0-none--255 margin-0-0--255 min-height-0-0--255 overflow-y-0-auto--255 padding-0-0--255">
+              <li>
+                <button aria-current="true" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 gap-0-10px--255 padding-right-0-12px--255 padding-left-0-12px--255 padding-bottom-0-10px--255 padding-top-0-10px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__lb_aria-current_eq_true_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_true_rb_-255 text-align-0-left--255 width-0-100_pc_--255">
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/buildings.svg);">
+                  </div>
+                  <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
+                    <span title="기본" class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+                      기본
+                    </span>
+                    <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+                      감시 4개
+                    </span>
+                  </div>
+                  <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-24px--255 padding-left-0-6px--255 padding-right-0-10px--255 padding-bottom-0-2px--255 padding-top-0-2px--255 background-0-_dl_statusUpBg--255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+                    </div>
+                    <span class="typo-devup24Caption12SemiBold white-space-0-pre--255 color-0-_dl_statusUpFg--255">
+                      정상
+                    </span>
+                  </div>
+                  <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check.svg);">
+                  </div>
+                </button>
+              </li>
+            </ul>
+            <div class="background-0-_dl_borderDefault--255 flex-shrink-0-0--255 height-0-1px--255">
+            </div>
+            <a class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 align-items-0-center--255 border-radius-0-8px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-44px--255 height-2-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-decoration-0-none--255" href="/customers">
+              <span class="color-0-_dl_link--255 typo-devup24Body14SemiBold">
+                고객 관리
+              </span>
+              <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--link); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-right.svg);">
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
     <nav aria-label="관리 메뉴" class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
       <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255">
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/" aria-current="page">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/" aria-current="page">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/squares-four.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
             대시보드
           </span>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/incidents">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/incidents">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/siren.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -27,7 +81,7 @@ exports[`AdminSidebar shows the logo, menu and version 1`] = `
             </span>
           </div>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/status-pages">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/status-pages">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/broadcast.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -40,14 +94,21 @@ exports[`AdminSidebar shows the logo, menu and version 1`] = `
           <div class="background-0-_dl_borderDefault--255 height-0-1px--255">
           </div>
         </div>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/channels">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/channels">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/bell.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
             알림 채널
           </span>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/settings">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/customers">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/buildings.svg);">
+          </div>
+          <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
+            고객 관리
+          </span>
+        </a>
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-40px--255 width-0-208px--255" href="/settings">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/gear-six.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -77,9 +138,11 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
       </button>
     </div>
     <div class="display-0-flex--0 align-items-0-center--255 flex-0-1--255 gap-0-4px--255 gap-3-12px--255 min-width-0-0--255">
-      <h1 id="admin-title" tabindex="-1" class="color-0-_dl_title--255 flex-0-1--255 flex-3-initial--255 margin-0-0--255 min-width-0-0--255 outline-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
-        대시보드
-      </h1>
+      <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 flex-3-initial--255 min-width-0-0--255">
+        <h1 id="admin-title" tabindex="-1" class="color-0-_dl_title--255 margin-0-0--255 outline-0-none--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24PageTitle white-space-0-pre--255 word-break-0-keep-all--255">
+          대시보드
+        </h1>
+      </div>
       <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-999px--255 gap-0-6px--255 padding-right-0-10px--255 padding-left-0-10px--255 padding-bottom-0-4px--255 padding-top-0-4px--255 background-0-_dl_statusUpBg--255">
         <div class="border-radius-0-50_pc_--255 height-0-8px--255 width-0-8px--255 background-0-_dl_statusUpBar--255">
         </div>
@@ -203,6 +266,10 @@ exports[`AdminHeader shows the title, live badge, help and account 1`] = `
     </div>
     <a aria-label="도움말" href="https://github.com/dev-five-git/devup-24#readme" rel="noreferrer" target="_blank" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 border-radius-0-8px--255 height-0-36px--255 width-0-36px--255 display-0-none--255 display-3-flex--255">
       <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/question.svg);">
+      </div>
+    </a>
+    <a aria-label="GitHub 저장소" href="https://github.com/dev-five-git/devup-24" rel="noreferrer" target="_blank" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 border-radius-0-8px--255 height-0-36px--255 width-0-36px--255 display-0-none--255 display-3-flex--255">
+      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/github-logo.svg);">
       </div>
     </a>
     <div class="display-0-none--255 display-3-block--255">
@@ -332,16 +399,132 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
         </button>
       </form>
     </div>
+    <div class="display-0-block--255 display-2-none--255">
+      <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-6px--255 padding-bottom-0-12px--255 padding-top-0-4px--255 padding-right-0-16px--255 padding-left-0-16px--255">
+        <span class="color-0-_dl_sub--255 typo-devup24Caption12Medium">
+          고객
+        </span>
+        <button aria-haspopup="dialog" aria-label="고객 바꾸기: 기본" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 cursor-0-pointer--255 gap-0-8px--255 height-0-44px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_active_rp_-255 text-align-0-left--255 width-0-100_pc_--255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/buildings.svg);">
+          </div>
+          <span class="color-0-_dl_title--255 flex-0-1--255 min-width-0-0--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+            기본
+          </span>
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+          </div>
+        </button>
+        <dialog aria-label="고객 바꾸기" data-motion="sheet" tabindex="-1" class="background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 height-0-100_pc_--255 margin-0-0--255 max-height-0-100_pc_--255 max-width-0-100_pc_--255 outline-0-none--255 padding-0-0--255 background-0-color-mix_lp_in_s_srgb_cm_var_lp_--inverse_rp__s_48_pc__cm_transparent_rp_-_a__c__c_backdrop-255 width-0-100_pc_--255">
+          <div class="display-0-flex--0 flex-direction-0-column--0 background-0-_dl_surface--255 border-radius-0-16px_s_16px_s_0_s_0--255 bottom-0-0--255 box-shadow-0-0_s_-8px_s_32px_s_0_s__h_12121A29--255 left-0-0--255 max-height-0-calc_lp_100_pc__s_-_s_56px_rp_--255 padding-bottom-0-24px--255 position-0-absolute--255 padding-top-0-8px--255 padding-right-0-8px--255 padding-left-0-8px--255 right-0-0--255">
+            <div aria-hidden="true" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 flex-shrink-0-0--255 height-0-20px--255">
+              <div class="background-0-_dl_strong--255 border-radius-0-2px--255 height-0-4px--255 width-0-36px--255">
+              </div>
+            </div>
+            <div class="display-0-flex--0 flex-direction-0-column--0 max-height-0-100_pc_--255 min-height-0-0--255">
+              <ul aria-label="고객" class="display-0-flex--0 flex-direction-0-column--0 flex-0-0_s_1_s_auto--255 list-style-0-none--255 margin-0-0--255 min-height-0-0--255 overflow-y-0-auto--255 padding-0-0--255">
+                <li>
+                  <button aria-current="true" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 gap-0-10px--255 padding-right-0-12px--255 padding-left-0-12px--255 padding-bottom-0-10px--255 padding-top-0-10px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__lb_aria-current_eq_true_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_true_rb_-255 text-align-0-left--255 width-0-100_pc_--255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/buildings.svg);">
+                    </div>
+                    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
+                      <span title="기본" class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+                        기본
+                      </span>
+                      <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+                        감시 4개
+                      </span>
+                    </div>
+                    <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-24px--255 padding-left-0-6px--255 padding-right-0-10px--255 padding-bottom-0-2px--255 padding-top-0-2px--255 background-0-_dl_statusUpBg--255">
+                      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+                      </div>
+                      <span class="typo-devup24Caption12SemiBold white-space-0-pre--255 color-0-_dl_statusUpFg--255">
+                        정상
+                      </span>
+                    </div>
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check.svg);">
+                    </div>
+                  </button>
+                </li>
+              </ul>
+              <div class="background-0-_dl_borderDefault--255 flex-shrink-0-0--255 height-0-1px--255">
+              </div>
+              <a class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 align-items-0-center--255 border-radius-0-8px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-44px--255 height-2-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-decoration-0-none--255" href="/customers">
+                <span class="color-0-_dl_link--255 typo-devup24Body14SemiBold">
+                  고객 관리
+                </span>
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--link); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-right.svg);">
+                </div>
+              </a>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+    <div class="display-0-none--255 display-2-block--255">
+      <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-6px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-12px--255 padding-top-0-4px--255">
+        <span class="color-0-_dl_sub--255 typo-devup24Caption12Medium">
+          고객
+        </span>
+        <button aria-label="고객 바꾸기: 기본" popovertarget="id-1" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-8px--255 cursor-0-pointer--255 gap-0-8px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-align-0-left--255 width-0-100_pc_--255 background-0-_dl_surface--255 height-0-44px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_active_rp_-255">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/buildings.svg);">
+          </div>
+          <span class="color-0-_dl_title--255 flex-0-1--255 min-width-0-0--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+            기본
+          </span>
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-down.svg);">
+          </div>
+        </button>
+        <section aria-label="고객 바꾸기" data-motion="popover" id="id-1" popover="auto" class="background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_borderDefault--255 border-radius-0-12px--255 bottom-0-auto--255 box-shadow-0-0_s_8px_s_24px_s_0_s__h_12121A29--255 color-0-_dl_textDefault--255 left-0-12px--255 margin-0-0--255 padding-0-8px--255 position-0-fixed--255 right-0-auto--255 width-0-300px--255 top-0-138px--255">
+          <div class="display-0-flex--0 flex-direction-0-column--0 max-height-0-calc_lp_100dvh_s_-_s_184px_rp_--255">
+            <div class="display-0-flex--0 flex-direction-0-column--0 max-height-0-100_pc_--255 min-height-0-0--255">
+              <ul aria-label="고객" class="display-0-flex--0 flex-direction-0-column--0 flex-0-0_s_1_s_auto--255 list-style-0-none--255 margin-0-0--255 min-height-0-0--255 overflow-y-0-auto--255 padding-0-0--255">
+                <li>
+                  <button aria-current="true" type="button" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 align-items-0-center--255 appearance-0-none--255 background-0-transparent--255 border-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 flex-shrink-0-0--255 gap-0-10px--255 padding-right-0-12px--255 padding-left-0-12px--255 padding-bottom-0-10px--255 padding-top-0-10px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__lb_aria-current_eq_true_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_true_rb_-255 text-align-0-left--255 width-0-100_pc_--255">
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/buildings.svg);">
+                    </div>
+                    <div class="display-0-flex--0 flex-direction-0-column--0 flex-0-1--255 gap-0-2px--255 min-width-0-0--255">
+                      <span title="기본" class="color-0-_dl_title--255 overflow-0-hidden--255 text-overflow-0-ellipsis--255 typo-devup24Body14SemiBold white-space-0-nowrap--255">
+                        기본
+                      </span>
+                      <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
+                        감시 4개
+                      </span>
+                    </div>
+                    <div class="display-0-flex--0 align-items-0-center--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-24px--255 padding-left-0-6px--255 padding-right-0-10px--255 padding-bottom-0-2px--255 padding-top-0-2px--255 background-0-_dl_statusUpBg--255">
+                      <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--statusUpFg); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check-circle-fill.svg);">
+                      </div>
+                      <span class="typo-devup24Caption12SemiBold white-space-0-pre--255 color-0-_dl_statusUpFg--255">
+                        정상
+                      </span>
+                    </div>
+                    <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/check.svg);">
+                    </div>
+                  </button>
+                </li>
+              </ul>
+              <div class="background-0-_dl_borderDefault--255 flex-shrink-0-0--255 height-0-1px--255">
+              </div>
+              <a class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0--2px-_a__c_focus-visible-255 background-0-_dl_subtle-_a__c_hover-255 align-items-0-center--255 border-radius-0-8px--255 flex-shrink-0-0--255 gap-0-4px--255 height-0-44px--255 height-2-40px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-decoration-0-none--255" href="/customers">
+                <span class="color-0-_dl_link--255 typo-devup24Body14SemiBold">
+                  고객 관리
+                </span>
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--link); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/caret-right.svg);">
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
     <nav aria-label="관리 메뉴" class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255 padding-right-0-16px--255 padding-left-0-16px--255 padding-bottom-0-8px--255 padding-top-0-8px--255">
       <div class="display-0-flex--0 flex-direction-0-column--0 gap-0-2px--255">
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/" aria-current="page">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/" aria-current="page">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--primary); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/squares-four.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14SemiBold">
             대시보드
           </span>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/incidents">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/incidents">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/siren.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -353,7 +536,7 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
             </span>
           </div>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/status-pages">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/status-pages">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/broadcast.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -366,14 +549,21 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
           <div class="background-0-_dl_borderDefault--255 height-0-1px--255">
           </div>
         </div>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/channels">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/channels">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/bell.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
             알림 채널
           </span>
         </a>
-        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/settings">
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/customers">
+          <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/buildings.svg);">
+          </div>
+          <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
+            고객 관리
+          </span>
+        </a>
+        <a class="display-0-flex--0 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 padding-right-0-12px--255 padding-left-0-12px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__lb_aria-current_eq_page_rb__rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__lb_aria-current_eq_page_rb__rp_-255 background-0-_dl_primarySubtle-_a__lb_aria-current_eq_page_rb_-255 color-0-_dl_primary-_a__lb_aria-current_eq_page_rb_-255 text-decoration-0-none--255 height-0-44px--255 width-0-100_pc_--255" href="/settings">
           <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/gear-six.svg);">
           </div>
           <span class="flex-0-1--255 overflow-wrap-0-break-word--255 text-wrap-0-pretty--255 word-break-0-keep-all--255 typo-devup24Body14Medium">
@@ -383,6 +573,17 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
       </div>
     </nav>
     <div class="flex-0-1--255">
+    </div>
+    <div class="padding-right-0-16px--255 padding-left-0-16px--255">
+      <a aria-label="GitHub 저장소" href="https://github.com/dev-five-git/devup-24" rel="noreferrer" target="_blank" class="display-0-flex--0 background-0-_dl_pressed-_a__c_active-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 background-0-_dl_muted-_a__c_hover-255 align-items-0-center--255 border-radius-0-8px--255 color-0-_dl_textDefault--255 gap-0-12px--255 height-0-44px--255 padding-right-0-12px--255 padding-left-0-12px--255 text-decoration-0-none--255">
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 20px; --width-0-: 20px; --mask-image-0-: url(/icons/github-logo.svg);">
+        </div>
+        <span class="flex-0-1--255 typo-devup24Body14Medium white-space-0-pre--255">
+          GitHub
+        </span>
+        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/arrow-up-right.svg);">
+        </div>
+      </a>
     </div>
     <div class="display-0-flex--0 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
       <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">

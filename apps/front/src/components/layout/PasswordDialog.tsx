@@ -11,12 +11,12 @@ import {
   useState,
 } from 'react'
 
-import { changePassword } from '@/app/(admin)/account'
+import { changePassword } from '@/actions/account'
 import {
   CONFIRM_MISMATCH,
   initialPasswordState,
   type PasswordField,
-} from '@/app/(admin)/account-state'
+} from '@/actions/account-state'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { closeDialog, escapeDialog } from '@/components/common/leave'

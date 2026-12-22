@@ -1,28 +1,21 @@
 import { VStack } from '@devup-ui/react'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { RetentionCard } from '@/components/settings/RetentionCard'
-import { SmtpCard } from '@/components/settings/SmtpCard'
-import { serverApi } from '@/lib/api'
-import { RETENTION_DEFAULT } from '@/lib/retention'
+import { AddressCard } from '@/components/pages/settings/AddressCard'
+import { RetentionCard } from '@/components/pages/settings/RetentionCard'
+import { SmtpCard } from '@/components/pages/settings/SmtpCard'
+import { UpdateCard } from '@/components/pages/settings/UpdateCard'
+import { loadSettings } from '@/lib/settings'
 
 /**
- * /settings 설정 (명세 11:23952): 1차는 메일 서버와 확인 기록 보관 기간 두 카드만 두고, 카드마다
- * 따로 저장합니다 (API가 나뉘어 있음).
+ * /settings 설정 (명세 11:23952, 일반 31:38945): 외부 접속 주소, 메일 서버, 확인 기록 보관 기간과
+ * 새 버전 확인을 카드마다 따로 저장합니다 (API가 나뉘어 있음).
  */
 export default async function SettingsPage() {
-  const api = await serverApi()
-  const [me, settings] = await Promise.all([
-    api.get('/api/auth/me'),
-    api.get('/api/settings'),
-  ])
+  const data = await loadSettings()
   return (
     <>
-      <AdminHeader
-        live={false}
-        title="설정"
-        username={me.data?.username ?? ''}
-      />
+      <AdminHeader live={false} title="설정" username={data.username} />
       <VStack
         as="main"
         gap="16px"
@@ -31,10 +24,20 @@ export default async function SettingsPage() {
         pt="24px"
         px={['16px', null, '32px']}
       >
-        <SmtpCard saved={settings.data?.smtp ?? null} />
-        <RetentionCard
-          days={settings.data?.retentionDays ?? RETENTION_DEFAULT}
+        <AddressCard
+          jobs={data.jobs}
+          saved={data.externalUrl}
+          timezone={data.timezone}
         />
+        <SmtpCard saved={data.smtp} />
+        <RetentionCard days={data.retentionDays} />
+        {data.update && (
+          <UpdateCard
+            now={data.now}
+            timezone={data.timezone}
+            update={data.update}
+          />
+        )}
       </VStack>
     </>
   )

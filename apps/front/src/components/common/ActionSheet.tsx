@@ -57,12 +57,20 @@ export function ActionSheet({
   const body = (action: RowAction) => (
     <>
       <Icon
-        bg={action.danger ? '$danger' : '$textDefault'}
+        bg={
+          action.disabled
+            ? '$disabled'
+            : action.danger
+              ? '$danger'
+              : '$textDefault'
+        }
         name={action.icon}
         size="20px"
       />
       <Text
-        color={action.danger ? '$danger' : '$title'}
+        color={
+          action.disabled ? '$disabled' : action.danger ? '$danger' : '$title'
+        }
         typography="devup24Body16Medium"
         whiteSpace="pre"
       >
@@ -146,7 +154,7 @@ export function ActionSheet({
               <Flex
                 key={action.label}
                 {...ROW}
-                _disabled={{ cursor: 'not-allowed', opacity: 0.5 }}
+                _disabled={{ bg: 'transparent', cursor: 'not-allowed' }}
                 as="button"
                 disabled={action.disabled}
                 onClick={() => pick(action)}

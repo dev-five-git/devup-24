@@ -1,5 +1,11 @@
-import { type Period, periodOf, PERIODS } from '@/components/monitor/periods'
+import {
+  type Period,
+  periodOf,
+  PERIODS,
+} from '@/components/pages/monitors/[id]/periods'
 import { serverApi } from '@/lib/api'
+import { whoseDetail, zoneOf } from '@/lib/customer'
+import { loadScope } from '@/lib/customer-data'
 import { offsetMinutes } from '@/lib/timezone'
 
 /** Rows Mobile 360 shows before 더 보기, and how many each press adds (04-M 11:11364). */
@@ -25,13 +31,18 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
   const page = Math.max(1, Number(query.page) || 1)
   const failedOnly = query.failed === '1'
   const more = Math.max(0, Math.floor(Number(query.more) || 0))
-  const [me, detail, settings] = await Promise.all([
+  const [me, detail, settings, scope] = await Promise.all([
     api.get('/api/auth/me'),
     api.get('/api/monitors/{id}', { params: { id } }),
     api.get('/api/settings'),
+    loadScope(),
   ])
   if (!detail.data) return null
-  const timezone = settings.data?.timezone ?? 'Asia/Seoul'
+  const timezone = zoneOf(
+    scope.customers,
+    detail.data.customerId,
+    settings.data?.timezone ?? 'Asia/Seoul',
+  )
   const now = new Date()
   const [history, mobile, incidents, impact, response] = await Promise.all([
     api.get('/api/monitors/{id}/history', {
@@ -62,6 +73,10 @@ export async function loadMonitor(id: number, query: MonitorQuery) {
       total: 0,
     },
     detail: detail.data,
+    /** The customer's name where the sidebar does not already say it. */
+    whose: whoseDetail(scope, detail.data.customerId),
+    /** 외부 접속 주소: the 신호 주소 is made from it, else from the address opened (FR-077). */
+    externalUrl: settings.data?.externalUrl ?? null,
     failedOnly,
     history: history.data ?? { items: [], page, pageSize: 10, total: 0 },
     impact: impact.data ?? {

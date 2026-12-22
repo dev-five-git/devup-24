@@ -140,12 +140,20 @@ export function RowMenu({
   const body = (action: RowAction) => (
     <>
       <Icon
-        bg={action.danger ? '$danger' : '$textDefault'}
+        bg={
+          action.disabled
+            ? '$disabled'
+            : action.danger
+              ? '$danger'
+              : '$textDefault'
+        }
         name={action.icon}
         size="16px"
       />
       <Text
-        color={action.danger ? '$danger' : '$title'}
+        color={
+          action.disabled ? '$disabled' : action.danger ? '$danger' : '$title'
+        }
         typography="devup24Body14Medium"
         whiteSpace="pre"
       >
@@ -231,7 +239,7 @@ export function RowMenu({
                 <Flex
                   key={action.label}
                   _active={{ bg: '$pressed' }}
-                  _disabled={{ cursor: 'not-allowed', opacity: 0.5 }}
+                  _disabled={{ bg: 'transparent', cursor: 'not-allowed' }}
                   _focusVisible={{
                     outline: '2px solid $ring',
                     outlineOffset: '-2px',

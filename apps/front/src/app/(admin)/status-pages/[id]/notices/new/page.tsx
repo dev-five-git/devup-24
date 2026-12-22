@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
-import { NewNoticeForm } from '@/components/notices/NewNoticeForm'
+import { NewNoticeForm } from '@/components/pages/status-pages/[id]/notices/new/NewNoticeForm'
 import { incidentStart, loadNotices } from '@/lib/notices'
 
 interface NewNoticePageProps {
@@ -29,7 +29,13 @@ export default async function NewNoticePage({
         title="상태 페이지 편집"
         username={data.username}
       />
-      <VStack as="main" gap="24px" pb="40px" pt="24px" px="32px">
+      <VStack
+        as="main"
+        gap="24px"
+        pb="40px"
+        pt="24px"
+        px={['16px', null, '32px']}
+      >
         <VStack gap="8px">
           <Flex alignItems="center" h="32px">
             <TextLink
