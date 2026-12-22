@@ -27,7 +27,7 @@
 컨테이너 하나에 화면과 API가 함께 뜹니다. 정식 버전을 받아 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
-git clone --branch v0.1.1 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.2.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # 처음 설정 코드가 찍힙니다
@@ -42,7 +42,7 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 컨테이너를 쓰지 않는 서버에는 [릴리스](https://github.com/dev-five-git/devup-24/releases/latest)에서 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다. 파일에 코드 서명이 없어서 처음 실행할 때 Windows나 macOS가 경고를 띄울 수 있습니다.
 
 ```bash
-tar -xzf devup24-0.1.1-linux-x64.tar.gz && cd devup24-0.1.1-linux-x64
+tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
 ./devup24             # 화면 http://localhost:3000, 첫 설정 코드가 찍힙니다
 ./devup24 setup-code  # 다른 창에서도 같은 data/를 씁니다
 ```
@@ -50,7 +50,7 @@ tar -xzf devup24-0.1.1-linux-x64.tar.gz && cd devup24-0.1.1-linux-x64
 - `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
 - 데이터는 폴더 안 `data/devup24.db`, 비밀값을 여는 열쇠는 `data/secret.key`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
-- Windows: `devup24-0.1.1-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
+- Windows: `devup24-0.2.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
 ## 환경 변수
 
@@ -104,10 +104,10 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
 3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
-Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.1.1` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
+Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.2.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
 
 ```bash
-git fetch --tags && git checkout v0.1.1
+git fetch --tags && git checkout v0.2.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # v0.1.1까지는 없는 파일입니다
