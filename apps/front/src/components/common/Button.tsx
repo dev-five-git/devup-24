@@ -23,6 +23,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    * the line that explains the list.
    */
   wide?: boolean
+  /** 44 high on every width, for a lone link on a public page (09-6-4). */
+  tall?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
@@ -39,6 +41,7 @@ export function Button({
   iconColor,
   touch = false,
   wide = false,
+  tall = false,
   href,
   external = false,
   tone,
@@ -95,13 +98,15 @@ export function Button({
         touchSm ? ['8px', null, null, '6px'] : { md: '8px', sm: '6px' }[size]
       }
       h={
-        wide
-          ? ['48px', '40px']
-          : touch
-            ? size === 'md'
-              ? ['48px', null, null, '40px']
-              : ['44px', null, null, '32px']
-            : { md: '40px', sm: '32px' }[size]
+        tall
+          ? '44px'
+          : wide
+            ? ['48px', '40px']
+            : touch
+              ? size === 'md'
+                ? ['48px', null, null, '40px']
+                : ['44px', null, null, '32px']
+              : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={

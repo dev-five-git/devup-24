@@ -2,10 +2,20 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
 import { BASE_PATH } from './base-path'
 import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
-import { identifyVisitor, proxyHops, VISITOR_HEADER } from './visitor'
+import {
+  identifyVisitor,
+  proxyHops,
+  VISITOR_HEADER,
+  WAIT_FOR_HEADER,
+  WAIT_SECONDS_HEADER,
+} from './visitor'
 
 const pages = createLimiter()
 const sharedPages = createLimiter(SHARED_LIMIT)
+/** app/status-wait: the screen shown instead of a page past the limit. */
+const WAIT_PATH = '/status-wait'
+/** Up to 5 seconds more by chance, so one office does not open its pages again all at once. */
+const SPREAD_SECONDS = 5
 
 /**
  * 공개 화면 and the data it refreshes with (FR-031). Its logo (/api/public/files), fonts and
@@ -26,12 +36,48 @@ export function publicPagePath(url: string, basePath = BASE_PATH) {
   return /^\/status\/[^/]/.test(path) ? 'page' : null
 }
 
-/** A page opened past the limit: there is no last answer to show yet. */
-function tooManyPage(seconds: number): string {
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>잠시 후 다시 열어 주세요</title></head><body><h1>잠시 후 다시 열어 주세요</h1><p>짧은 시간에 요청이 많았습니다. ${seconds}초 뒤에 다시 열 수 있습니다.</p></body></html>`
+/**
+ * Puts a header on the request, or takes it off, in both lists Node keeps: the server of an
+ * install reads `headers`, the development server `rawHeaders`.
+ */
+function setHeader(req: IncomingMessage, name: string, value?: string) {
+  const kept: string[] = []
+  for (let i = 0; i < req.rawHeaders.length; i += 2)
+    if (req.rawHeaders[i].toLowerCase() !== name)
+      kept.push(req.rawHeaders[i], req.rawHeaders[i + 1])
+  delete req.headers[name]
+  if (value !== undefined) {
+    req.headers[name] = value
+    kept.push(name, value)
+  }
+  req.rawHeaders.splice(0, Infinity, ...kept)
 }
 
-/** Notes who is asking for the routes behind, and answers 429 itself. true: answered. */
+/**
+ * Opened past the limit there is no last answer to keep, so the router renders the wait screen
+ * (09-6-3) at the address asked for, with status 429.
+ */
+function showWaitScreen(
+  req: IncomingMessage,
+  res: ServerResponse,
+  wait: number,
+) {
+  const extra = Math.floor(Math.random() * (SPREAD_SECONDS + 1))
+  setHeader(req, WAIT_SECONDS_HEADER, String(wait + extra))
+  // One slash: "//host" would be another site as a link.
+  setHeader(req, WAIT_FOR_HEADER, `/${String(req.url).replace(/^[/\\]+/, '')}`)
+  req.url = BASE_PATH + WAIT_PATH
+  const writeHead = res.writeHead.bind(res) as (
+    ...args: unknown[]
+  ) => ServerResponse
+  res.writeHead = ((_status: number, ...rest: unknown[]) =>
+    writeHead(
+      429,
+      ...rest.filter((value) => typeof value !== 'string'),
+    )) as ServerResponse['writeHead']
+}
+
+/** Notes who is asking for the routes behind, and stops them past the limit. true: answered. */
 export function guardRequest(
   req: IncomingMessage,
   res: ServerResponse,
@@ -41,23 +87,24 @@ export function guardRequest(
     req.headers['x-forwarded-for'],
     proxyHops(),
   )
-  delete req.headers[VISITOR_HEADER]
+  for (const name of [VISITOR_HEADER, WAIT_SECONDS_HEADER, WAIT_FOR_HEADER])
+    setHeader(req, name)
   if (!visitor) return false
-  req.headers[VISITOR_HEADER] = visitor.address
+  setHeader(req, VISITOR_HEADER, visitor.address)
 
   const kind = publicPagePath(req.url ?? '/')
   const limiter = visitor.shared ? sharedPages : pages
   const wait = kind ? limiter.hit(visitor.address) : 0
   if (!wait) return false
-  res.writeHead(429, {
-    'cache-control': 'no-store',
-    'content-type':
-      kind === 'data' ? 'application/json' : 'text/html; charset=utf-8',
-    'retry-after': String(wait),
-  })
-  res.end(
-    kind === 'data' ? JSON.stringify(tooManyRequests(wait)) : tooManyPage(wait),
-  )
+  res.setHeader('cache-control', 'no-store')
+  res.setHeader('retry-after', wait)
+  // A move inside the app asks for the page's data, not a document: a plain 429 there.
+  if (kind === 'page' && req.headers.rsc === undefined) {
+    showWaitScreen(req, res, wait)
+    return false
+  }
+  res.writeHead(429, { 'content-type': 'application/json' })
+  res.end(JSON.stringify(tooManyRequests(wait)))
   return true
 }
 

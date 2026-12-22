@@ -98,8 +98,9 @@ export function IncidentTable({
                 </Box>
               </Box>
               <Box as="tbody">
-                {incidents.map((i) => {
+                {incidents.map((i, index) => {
                   const open = !i.resolvedAt
+                  const last = index === incidents.length - 1
                   return (
                     <Box
                       key={i.id}
@@ -140,8 +141,10 @@ export function IncidentTable({
                               w: '100cqw',
                             },
                             // Here and not on the row, whose kept cells would cover it; for the
-                            // keyboard alone, not a mouse press.
+                            // keyboard alone, not a mouse press. The last row's follows the card's
+                            // corners, 12 less its border.
                             '&:focus-visible::after': {
+                              borderRadius: last ? '0 0 11px 11px' : '0',
                               outline: '2px solid $ring',
                               outlineOffset: '-2px',
                             },
