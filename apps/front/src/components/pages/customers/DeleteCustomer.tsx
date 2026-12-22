@@ -15,6 +15,7 @@ export function impactLines(impact: CustomerImpact): string[] {
   return [
     { line: `감시 대상 ${impact.monitors}개와 확인 기록`, n: impact.monitors },
     { line: `상태 페이지 ${impact.statusPages}개`, n: impact.statusPages },
+    { line: `점검 일정 ${impact.maintenances}개`, n: impact.maintenances },
     { line: `알림 채널 ${impact.channels}개`, n: impact.channels },
     { line: `API 키 ${impact.apiKeys}개`, n: impact.apiKeys },
   ]
@@ -69,7 +70,7 @@ export function DeleteCustomer({
           {impact === undefined
             ? '함께 지워지는 것을 세고 있습니다.'
             : impact === null
-              ? '함께 지워지는 것을 세지 못했습니다. 이 고객의 감시 대상, 상태 페이지, 알림 채널, API 키가 모두 지워지고 되돌릴 수 없습니다.'
+              ? '함께 지워지는 것을 세지 못했습니다. 이 고객의 감시 대상, 상태 페이지, 점검 일정, 알림 채널, API 키가 모두 지워지고 되돌릴 수 없습니다.'
               : lines.length
                 ? '지우면 되돌릴 수 없습니다. 함께 지워지는 것:'
                 : '지우면 되돌릴 수 없습니다.'}

@@ -17,6 +17,7 @@ export const CUSTOMER_FORM: CustomerFormState = {
 export interface CustomerImpact {
   monitors: number
   statusPages: number
+  maintenances: number
   channels: number
   apiKeys: number
 }

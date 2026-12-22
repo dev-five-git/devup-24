@@ -55,7 +55,7 @@ export function KeyTable({
   timezone: string
   now: Date
 }) {
-  const { remove, turn } = useKeyActions()
+  const { issue, remove, turn } = useKeyActions()
   const ownerOf = (k: ApiKey) =>
     customers ? nameOf(customers, k.customerId) : undefined
   const badge = (k: ApiKey) => {
@@ -100,6 +100,9 @@ export function KeyTable({
               배포 자동화나 다른 시스템에서 Devup24를 다룰 때 발급합니다.
             </Text>
           </VStack>
+          <Button icon="key" onClick={issue}>
+            API 키 발급
+          </Button>
         </VStack>
       </Box>
     )

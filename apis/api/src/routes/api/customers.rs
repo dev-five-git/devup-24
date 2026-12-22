@@ -17,7 +17,7 @@ use vespera::axum::extract::{Path, Query, State};
 
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::MonitorStatus;
-use crate::models::{api_key, customer, monitor, notification_channel, status_page};
+use crate::models::{api_key, customer, maintenance, monitor, notification_channel, status_page};
 use crate::routes::api::monitors::Deleted;
 use crate::services::headers;
 use crate::services::settings::valid_timezone;
@@ -200,6 +200,8 @@ pub async fn update(
 pub struct CustomerImpact {
     pub monitors: u64,
     pub status_pages: u64,
+    /// 점검 일정, with those over but still in the list (30 days).
+    pub maintenances: u64,
     pub channels: u64,
     pub api_keys: u64,
 }
@@ -218,6 +220,10 @@ pub async fn impact(
             .await?,
         status_pages: status_page::Entity::find()
             .filter(status_page::Column::CustomerId.eq(id))
+            .count(&state.db)
+            .await?,
+        maintenances: maintenance::Entity::find()
+            .filter(maintenance::Column::CustomerId.eq(id))
             .count(&state.db)
             .await?,
         channels: notification_channel::Entity::find()
@@ -371,12 +377,31 @@ mod tests {
             ..Default::default()
         };
         key.insert(&state.db).await.unwrap();
+        for customer_id in [m.customer_id, m.customer_id, other.id] {
+            maintenance::ActiveModel {
+                customer_id: Set(customer_id),
+                title: Set("서버 점검".to_string()),
+                timezone: Set("Asia/Seoul".to_string()),
+                by_tag: Set(false),
+                notice_days: Set(7),
+                created_at: Set(Utc::now().fixed_offset()),
+                ..Default::default()
+            }
+            .insert(&state.db)
+            .await
+            .unwrap();
+        }
         let Json(before) = impact(State(state.clone()), Path(m.customer_id))
             .await
             .unwrap();
         assert_eq!(
-            (before.monitors, before.status_pages, before.channels),
-            (1, 0, 0)
+            (
+                before.monitors,
+                before.status_pages,
+                before.maintenances,
+                before.channels
+            ),
+            (1, 0, 2, 0)
         );
         assert_eq!(before.api_keys, 1);
 
@@ -396,6 +421,11 @@ mod tests {
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].id, all[0].monitor_count), (other.id, 0));
         assert_eq!(api_key::Entity::find().count(&state.db).await.unwrap(), 0);
+        let left = maintenance::Entity::find().all(&state.db).await.unwrap();
+        assert_eq!(
+            left.iter().map(|x| x.customer_id).collect::<Vec<_>>(),
+            [other.id]
+        );
         let gone = impact(State(state), Path(m.customer_id)).await;
         assert_eq!(gone.unwrap_err().status, StatusCode::NOT_FOUND);
     }
