@@ -24,6 +24,8 @@ export interface RowAction {
   /** 삭제: red (04-M2). */
   danger?: boolean
   disabled?: boolean
+  /** The id of the text that says why it cannot be done (OffButton). */
+  why?: string
 }
 
 /** Room the menu needs under its button before it opens upward instead. */
@@ -133,6 +135,7 @@ export function RowMenu({
   }
 
   function pick(action: RowAction) {
+    if (action.why) return
     hide(true)
     action.onSelect?.()
   }
@@ -141,7 +144,7 @@ export function RowMenu({
     <>
       <Icon
         bg={
-          action.disabled
+          action.disabled || action.why
             ? '$disabled'
             : action.danger
               ? '$danger'
@@ -152,7 +155,11 @@ export function RowMenu({
       />
       <Text
         color={
-          action.disabled ? '$disabled' : action.danger ? '$danger' : '$title'
+          action.disabled || action.why
+            ? '$disabled'
+            : action.danger
+              ? '$danger'
+              : '$title'
         }
         typography="devup24Body14Medium"
         whiteSpace="pre"
@@ -238,20 +245,22 @@ export function RowMenu({
               ) : (
                 <Flex
                   key={action.label}
-                  _active={{ bg: '$pressed' }}
+                  _active={{ bg: action.why ? 'transparent' : '$pressed' }}
                   _disabled={{ bg: 'transparent', cursor: 'not-allowed' }}
                   _focusVisible={{
                     outline: '2px solid $ring',
                     outlineOffset: '-2px',
                   }}
-                  _hover={{ bg: '$subtle' }}
+                  _hover={{ bg: action.why ? 'transparent' : '$subtle' }}
                   alignItems="center"
                   appearance="none"
+                  aria-describedby={action.why}
+                  aria-disabled={action.why ? true : undefined}
                   as="button"
                   bg="transparent"
                   border="none"
                   borderRadius="6px"
-                  cursor="pointer"
+                  cursor={action.why ? 'not-allowed' : 'pointer'}
                   disabled={action.disabled}
                   gap="10px"
                   h={['44px', null, null, '40px']}

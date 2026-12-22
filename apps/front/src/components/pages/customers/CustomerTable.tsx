@@ -1,9 +1,11 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { useId } from 'react'
 
 import { ActionSheet } from '@/components/common/ActionSheet'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { ListCard } from '@/components/common/ListCard'
+import { OffButton } from '@/components/common/OffButton'
 import { type RowAction, RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
@@ -33,15 +35,16 @@ export function CustomerTable({
   onDelete: (c: Customer) => void
 }) {
   const last = customers.length === 1
+  const reason = useId()
   const actions = (c: Customer): RowAction[] => [
     { icon: 'caret-right', label: '열기', onSelect: () => onOpen(c) },
     { icon: 'pencil-simple', label: '수정', onSelect: () => onEdit(c) },
     {
       danger: true,
-      disabled: last,
       icon: 'trash',
       label: '삭제',
       onSelect: () => onDelete(c),
+      why: last ? reason : undefined,
     },
   ]
   const down = (c: Customer) => (
@@ -184,19 +187,29 @@ export function CustomerTable({
                       display={['none', null, null, null, 'flex']}
                       gap="4px"
                     >
-                      {actions(c).map((a) => (
-                        <Button
-                          key={a.label}
-                          aria-label={`${c.name} ${a.label}`}
-                          disabled={a.disabled}
-                          icon={a.icon}
-                          onClick={a.onSelect}
-                          size="sm"
-                          variant="ghost"
-                        >
-                          {a.label}
-                        </Button>
-                      ))}
+                      {actions(c).map((a) =>
+                        a.why ? (
+                          <OffButton
+                            key={a.label}
+                            icon={a.icon}
+                            label={`${c.name} ${a.label}`}
+                            why={a.why}
+                          >
+                            {a.label}
+                          </OffButton>
+                        ) : (
+                          <Button
+                            key={a.label}
+                            aria-label={`${c.name} ${a.label}`}
+                            icon={a.icon}
+                            onClick={a.onSelect}
+                            size="sm"
+                            variant="ghost"
+                          >
+                            {a.label}
+                          </Button>
+                        ),
+                      )}
                     </Flex>
                   </Box>
                 </Box>
@@ -239,7 +252,7 @@ export function CustomerTable({
         ))}
       </VStack>
       {last && (
-        <Text color="$sub" typography="devup24Caption12Regular">
+        <Text color="$sub" id={reason} typography="devup24Caption12Regular">
           {LAST_CUSTOMER}
         </Text>
       )}

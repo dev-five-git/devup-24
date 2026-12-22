@@ -135,12 +135,26 @@ describe('/customers (SCR-11)', () => {
   ])('%s', async (_, customers, kept) => {
     serve(customers)
     const container = await page()
-    const remove = button(container, '데브파이브(사내) 삭제')
-    expect(remove.disabled).toBe(kept)
+    const reason = '고객이 하나뿐이라 지울 수 없습니다.'
     // In view at every width, not in a tooltip the keyboard cannot reach.
-    expect(
-      container.textContent?.includes('고객이 하나뿐이라 지울 수 없습니다.'),
-    ).toBe(kept)
+    expect(container.textContent?.includes(reason)).toBe(kept)
+    // Of the table, the ⋯ under 1280 and the phone's card: reached with the keyboard, read with
+    // the reason, and nothing happens.
+    fireEvent.click(button(container, '‘데브파이브(사내)’ 더 보기'))
+    const removes = [...document.querySelectorAll('button')].filter((b) =>
+      ['삭제', '데브파이브(사내) 삭제'].includes(
+        b.getAttribute('aria-label') ?? b.textContent ?? '',
+      ),
+    )
+    expect(removes.length).toBeGreaterThanOrEqual(3)
+    for (const remove of kept ? removes : []) {
+      expect(remove.disabled).toBe(false)
+      expect(remove.getAttribute('aria-disabled')).toBe('true')
+      const why = remove.getAttribute('aria-describedby') ?? ''
+      expect(document.getElementById(why)?.textContent).toBe(reason)
+      await press(remove)
+    }
+    expect(document.querySelector('#delete-customer-title')).toBeNull()
   })
 
   it('[열기] chooses the customer and goes to its 대시보드', async () => {
