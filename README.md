@@ -93,9 +93,10 @@ bunx @changepacks/cli --yes --update-type patch --message "변경 이유"
 
 ## 설치 (Docker)
 
-컨테이너 하나에 화면과 API가 함께 뜹니다. 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
+컨테이너 하나에 화면과 API가 함께 뜹니다. 정식 버전을 받아 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
+git clone --branch v0.1.1 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # 처음 설정 코드가 찍힙니다
@@ -174,10 +175,21 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 업데이트하기 전에 백업하세요. 데이터는 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 `devup24.db` 하나에 있습니다. Postgres를 쓰면 `pg_dump`로 백업합니다.
 
 1. 서버를 멈추고 `devup24.db`를 다른 곳에 복사합니다.
-2. 새 버전을 받습니다. Docker는 `docker compose pull`, 설치 파일은 새 설치 파일을 실행합니다.
-3. 다시 시작합니다(`docker compose up -d`). 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
+2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
+3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
-관리 화면은 하루에 한 번 새 정식 버전이 있는지 확인하고, 있으면 모든 화면 위쪽에 안내 띠를 띄웁니다. 보안 수정이 들어간 버전(릴리스 이름이나 내용에 `[security]` 또는 '보안 수정')은 띠를 닫아도 다음 로그인 때 다시 나옵니다. 인터넷이 막힌 서버는 설정에서 확인을 끌 수 있습니다.
+Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.1.1` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
+
+```bash
+git fetch --tags && git checkout v0.1.1
+docker stop devup24
+docker cp devup24:/data/devup24.db ./devup24-backup.db
+docker build -t devup24 .
+docker rm -f devup24
+docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
+```
+
+관리 화면은 하루에 한 번 새 정식 버전이 있는지 확인하고, 있으면 모든 화면 위쪽에 안내 띠를 띄웁니다. 보안 수정이 들어간 버전(릴리스 이름이나 내용에 `[security]` 또는 '보안 수정')은 띠를 닫아도 다음 로그인 때 다시 나옵니다.
 
 ## 관리 명령
 
