@@ -25,6 +25,32 @@
   // Filled in by demo/crawl.mjs: the path the 체험판 is served under ('/devup-24' on GitHub Pages).
   var BASE = '' // BASE
 
+  // '?period=90d' and the form's '?monitor=&period=90d&state=' ask for the same screen: empty
+  // conditions are left out on both sides.
+  function keyOf(path, search) {
+    var params = new URLSearchParams(search)
+    params.delete('_rsc')
+    Array.from(params.entries()).forEach(function (pair) {
+      if (pair[1] === '') params.delete(pair[0], '')
+    })
+    params.sort()
+    var query = params.toString()
+    return path + (query ? '?' + query : '')
+  }
+  function byKey(saved) {
+    var keys = {}
+    for (var address in saved) {
+      var at = address.indexOf('?')
+      var key =
+        at < 0 ? address : keyOf(address.slice(0, at), address.slice(at))
+      // The path's own screen stays the path's when every condition of another is empty.
+      if (at < 0 || !(key in saved)) keys[key] = saved[address]
+    }
+    return keys
+  }
+  QUERIES = byKey(QUERIES)
+  SCREENS = byKey(SCREENS)
+
   // GitHub Pages answers /devup-24/monitors/2 with a redirect to /devup-24/monitors/2/ (the
   // folder's index.html); the app's address has no slash at the end.
   if (location.pathname.length > 1 && location.pathname.endsWith('/'))
@@ -38,11 +64,7 @@
   if (self) {
     history.replaceState(history.state, '', self + location.hash)
   } else if (location.search) {
-    var params = new URLSearchParams(location.search)
-    params.delete('_rsc')
-    params.sort()
-    var query = params.toString()
-    var key = location.pathname + (query ? '?' + query : '')
+    var key = keyOf(location.pathname, location.search)
     if (QUERIES[key]) {
       window.stop()
       location.replace(QUERIES[key] + location.hash)
@@ -337,8 +359,8 @@
     var path = url.pathname.replace(/\/+$/, '') || '/'
     var search = query ? '?' + query : ''
     return {
-      exact: !!SCREENS[path + search],
-      id: SCREENS[path + search] || SCREENS[path],
+      exact: !!SCREENS[keyOf(path, search)],
+      id: SCREENS[keyOf(path, search)] || SCREENS[path],
       address: (path.slice(BASE.length) || '/') + search,
     }
   }
