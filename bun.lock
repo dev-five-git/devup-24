@@ -15,7 +15,7 @@
     },
     "apps/admin": {
       "name": "admin",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@devup-api/fetch": "^0.1",
         "@devup-api/react-query": "^0.1",
@@ -44,7 +44,7 @@
     },
     "apps/front": {
       "name": "front",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@devup-api/fetch": "^0.1",
         "@devup-api/react-query": "^0.1",

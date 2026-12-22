@@ -1,6 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test'
 import { fireEvent, render } from 'bun-test-env-dom'
 
+import { version } from '../../../../package.json'
 import { stableIds } from '../../../../test-preload'
 
 let pathname = '/'
@@ -76,7 +77,7 @@ describe('AdminSidebar', () => {
       <AdminSidebar openIncidents={1} scope={scope} />,
     )
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('Devup24')
-    expect(container.textContent).toContain('v0.1.0')
+    expect(container.textContent).toContain('v' + version)
     expect(stableIds(container)).toMatchSnapshot()
   })
 })
@@ -150,13 +151,13 @@ describe('AdminDrawer', () => {
       '고객 관리',
       '설정',
     ])
-    expect(dialog.textContent).toContain('v0.1.0')
+    expect(dialog.textContent).toContain('v' + version)
     // 명세 44:44577: the repository right above the version; 도움말 is not in the menu.
     const github = dialog.querySelector(`a[href="${GITHUB_URL}"]`)
     expect(github?.textContent).toBe('GitHub')
     expect(github?.getAttribute('target')).toBe('_blank')
     expect(github?.parentElement?.nextElementSibling?.textContent).toBe(
-      'v0.1.0',
+      'v' + version,
     )
     expect(dialog.querySelector(`a[href="${HELP_URL}"]`)).toBeNull()
     expect(stableIds(dialog)).toMatchSnapshot()

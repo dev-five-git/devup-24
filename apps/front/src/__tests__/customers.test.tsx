@@ -129,32 +129,40 @@ describe('/customers (SCR-11)', () => {
     expect((await page()).textContent).toContain('고객을 불러오지 못했습니다')
   })
 
-  it.each([
-    ['the last customer stays', [own], true],
-    ['one of two can go', [own, other], false],
-  ])('%s', async (_, customers, kept) => {
-    serve(customers)
-    const container = await page()
+  // The table from 1280, its ⋯ under it, and the phone's card with the sheet.
+  describe.each([
+    ['the table', 'td button[aria-label="데브파이브(사내) 삭제"]'],
+    ['⋯', '[role=menu] button'],
+    ['the sheet', 'li dialog button'],
+  ])('삭제 of %s', (_, where) => {
     const reason = '고객이 하나뿐이라 지울 수 없습니다.'
-    // In view at every width, not in a tooltip the keyboard cannot reach.
-    expect(container.textContent?.includes(reason)).toBe(kept)
-    // Of the table, the ⋯ under 1280 and the phone's card: reached with the keyboard, read with
-    // the reason, and nothing happens.
-    fireEvent.click(button(container, '‘데브파이브(사내)’ 더 보기'))
-    const removes = [...document.querySelectorAll('button')].filter((b) =>
-      ['삭제', '데브파이브(사내) 삭제'].includes(
-        b.getAttribute('aria-label') ?? b.textContent ?? '',
-      ),
-    )
-    expect(removes.length).toBeGreaterThanOrEqual(3)
-    for (const remove of kept ? removes : []) {
-      expect(remove.disabled).toBe(false)
-      expect(remove.getAttribute('aria-disabled')).toBe('true')
-      const why = remove.getAttribute('aria-describedby') ?? ''
-      expect(document.getElementById(why)?.textContent).toBe(reason)
-      await press(remove)
+    async function remove(customers: unknown[]) {
+      serve(customers)
+      const container = await page()
+      // In view at every width, not in a tooltip the keyboard cannot reach.
+      expect(container.textContent?.includes(reason)).toBe(!customers[1])
+      fireEvent.click(button(container, '‘데브파이브(사내)’ 더 보기'))
+      return [...document.querySelectorAll<HTMLButtonElement>(where)].find(
+        (b) => b.textContent === '삭제',
+      ) as HTMLButtonElement
     }
-    expect(document.querySelector('#delete-customer-title')).toBeNull()
+
+    it('the last customer stays: reached, read with the reason, does nothing', async () => {
+      const last = await remove([own])
+      expect(last.disabled).toBe(false)
+      expect(last.getAttribute('aria-disabled')).toBe('true')
+      const why = last.getAttribute('aria-describedby') ?? ''
+      expect(document.getElementById(why)?.textContent).toBe(reason)
+      await press(last)
+      expect(document.querySelector('#delete-customer-title')).toBeNull()
+    })
+
+    it('one of two can go', async () => {
+      const one = await remove([own, other])
+      expect(one.getAttribute('aria-disabled')).toBeNull()
+      await press(one)
+      expect(document.querySelector('#delete-customer-title')).not.toBeNull()
+    })
   })
 
   it('[열기] chooses the customer and goes to its 대시보드', async () => {
