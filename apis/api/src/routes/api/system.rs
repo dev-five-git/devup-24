@@ -15,7 +15,8 @@ use vespera::axum::{Extension, Json};
 
 use crate::auth::CurrentAdmin;
 use crate::models::{admin_session, admin_user};
-use crate::routes::api::channels::webhook_lost;
+use crate::notify::kind::ChannelKind;
+use crate::routes::api::channels::secret_lost;
 use crate::routes::api::keys::{self, ApiKeysQuery};
 use crate::services::api_keys::{self, KeyState};
 use crate::services::headers::{self, LostHeaders};
@@ -26,7 +27,7 @@ use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KE
 use crate::engine::check::FAILED;
 use crate::engine::probe;
 use crate::error::{ApiError, ApiResult};
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::{customer, monitor, notification_log};
 use crate::notify::FINAL_ATTEMPT;
 use crate::utils::AppState;
@@ -82,6 +83,8 @@ pub struct LostSecret {
     pub name: String,
     /// Monitors: which of its headers.
     pub lost: Option<LostHeaders>,
+    /// Channels: what of it depends on its kind.
+    pub channel_kind: Option<ChannelKind>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -110,7 +113,7 @@ pub struct DeliveryWarning {
     /// Alerts whose three attempts all failed, on channels that have not sent since.
     pub count: u32,
     /// The most recent of them.
-    pub channel_kind: NotificationKind,
+    pub channel_kind: ChannelKind,
     pub channel_name: String,
     /// Other channels with such failures ("Slack #장애알림 외 1곳").
     pub other_channels: u32,
@@ -217,7 +220,7 @@ async fn delivery_warning(state: &AppState) -> Result<Option<DeliveryWarning>, A
     let channels: HashSet<i32> = standing.iter().map(|f| f.channel_id).collect();
     Ok(Some(DeliveryWarning {
         count: u32::try_from(standing.len()).unwrap_or(u32::MAX),
-        channel_kind: channel.kind,
+        channel_kind: ChannelKind::of(&channel),
         channel_name: channel.name,
         other_channels: u32::try_from(channels.len() - 1).unwrap_or(u32::MAX),
         alert_at: latest.alert_at,
@@ -306,6 +309,7 @@ async fn secrets_warning(
         .filter_map(|m| {
             Some(LostSecret {
                 lost: Some(headers::lost(m.request_headers.as_ref())?),
+                channel_kind: None,
                 id: m.id,
                 customer_name: whose(m.customer_id),
                 name: m.name,
@@ -317,8 +321,9 @@ async fn secrets_warning(
         .all(&state.db)
         .await?
         .into_iter()
-        .filter(webhook_lost)
+        .filter(secret_lost)
         .map(|c| LostSecret {
+            channel_kind: Some(ChannelKind::of(&c)),
             id: c.id,
             customer_name: whose(c.customer_id),
             name: c.name,

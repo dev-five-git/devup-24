@@ -1,6 +1,8 @@
 //! What a failed send reads like on screens (SCR-06-2 보낸 알림, SCR-07 최근 발송, 07-5 시험 실패).
 //! The notifier's error keeps the library's text for the record; screens get short Korean.
 
+use super::naver_works::{LOST, Step, out_of_reach, stopped_at};
+
 /// A failed send, worded for people.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
@@ -34,8 +36,79 @@ fn answer(error: &str) -> Option<(u16, Option<&str>)> {
     Some((code, word))
 }
 
+/// 네이버웍스 (07-4-2, 07-4-6, 07-4-7): the step it stopped at says what to look at.
+fn works_failure(error: &str, step: Step) -> Failure {
+    if out_of_reach(error) {
+        return failure(
+            "네이버웍스에 연결하지 못함",
+            "네이버웍스에 연결하지 못했습니다",
+            "서버의 인터넷 연결을 확인하고 잠시 뒤 다시 시험해 주세요.",
+        );
+    }
+    // Without a code it stopped here: a key that does not sign, or an answer without a token.
+    let (code, word) = answer(error).unwrap_or((400, None));
+    let (reason, check) = match step {
+        Step::Token => (
+            "토큰을 받지 못함",
+            "Client Secret과 Private Key가 같은 앱의 것인지 확인해 주세요.",
+        ),
+        Step::Channel => (
+            "채널을 찾을 수 없음",
+            "받을 채널 ID가 맞는지, 그 채널에 봇을 초대했는지 확인해 주세요.",
+        ),
+        Step::Message => (
+            "메시지를 보내지 못함",
+            "앱에 bot 권한이 켜져 있는지, 봇이 아직 그 채널에 있는지 확인해 주세요.",
+        ),
+    };
+    let stopped = format!("{}에서 멈췄습니다.", step.label());
+    // Neither is about what was typed.
+    if code == 429 {
+        return failure(
+            "요청이 너무 많음",
+            TEST_FAILED,
+            &format!(
+                "{stopped} 네이버웍스의 1분 호출 횟수를 넘었습니다. 잠시 뒤 다시 시험해 주세요."
+            ),
+        );
+    }
+    if code >= 500 {
+        return failure(
+            &format!("응답 코드 {code}"),
+            TEST_FAILED,
+            &format!(
+                "{stopped} 네이버웍스가 응답 코드 {code}로 답했습니다. 잠시 뒤 다시 시험해 주세요."
+            ),
+        );
+    }
+    // An alert goes straight to the 메시지방, so that it is gone shows here.
+    let gone =
+        step == Step::Message && (code == 404 || word.is_some_and(|w| w.contains("CHANNEL")));
+    failure(
+        if gone {
+            "채널을 찾을 수 없음"
+        } else {
+            reason
+        },
+        TEST_FAILED,
+        &format!("{stopped} {check}"),
+    )
+}
+
+const TEST_FAILED: &str = "시험 메시지를 보내지 못했습니다";
+
 pub fn describe(error: &str) -> Failure {
     const CHECK_URL: &str = "웹훅 주소가 맞는지 확인해 주세요.";
+    if let Some(step) = stopped_at(error) {
+        return works_failure(error, step);
+    }
+    if error.contains(LOST) {
+        return failure(
+            "인증 값을 읽지 못함",
+            LOST,
+            "열쇠 파일(secret.key)이 바뀌었습니다. Client Secret과 Private Key를 다시 넣어 주세요.",
+        );
+    }
     if let Some((code, word)) = answer(error) {
         let shown = match word {
             Some(w) => format!("{code} {w}"),
@@ -168,6 +241,58 @@ fn mail_failure(lower: &str) -> Option<Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 07-4-2, 07-4-6, 07-4-7: where it stopped says what to look at.
+    #[rstest::rstest]
+    #[case::secret(
+        "네이버웍스 토큰 받기: 응답 코드 401 (invalid_client)",
+        "토큰을 받지 못함",
+        "토큰 받기에서 멈췄습니다. Client Secret과 Private Key가 같은 앱의 것인지 확인해 주세요."
+    )]
+    #[case::signing(
+        "네이버웍스 토큰 받기: Private Key로 서명하지 못했습니다",
+        "토큰을 받지 못함",
+        "토큰 받기에서 멈췄습니다. Client Secret"
+    )]
+    #[case::channel(
+        "네이버웍스 채널 찾기: 응답 코드 404 (CHANNEL_NOT_EXIST)",
+        "채널을 찾을 수 없음",
+        "채널 찾기에서 멈췄습니다. 받을 채널 ID가 맞는지, 그 채널에 봇을 초대했는지 확인해 주세요."
+    )]
+    #[case::scope(
+        "네이버웍스 메시지 보내기: 응답 코드 403 (FORBIDDEN)",
+        "메시지를 보내지 못함",
+        "메시지 보내기에서 멈췄습니다. 앱에 bot 권한이 켜져 있는지"
+    )]
+    #[case::gone(
+        "네이버웍스 메시지 보내기: 응답 코드 404 (CHANNEL_NOT_EXIST)",
+        "채널을 찾을 수 없음",
+        "메시지 보내기에서 멈췄습니다."
+    )]
+    #[case::too_many(
+        "네이버웍스 메시지 보내기: 응답 코드 429 (TOO_MANY_REQUESTS)",
+        "요청이 너무 많음",
+        "메시지 보내기에서 멈췄습니다. 네이버웍스의 1분 호출 횟수"
+    )]
+    #[case::theirs(
+        "네이버웍스 채널 찾기: 응답 코드 503",
+        "응답 코드 503",
+        "채널 찾기에서 멈췄습니다. 네이버웍스가 응답 코드 503"
+    )]
+    fn naver_works_stops(#[case] error: &str, #[case] reason: &str, #[case] hint: &str) {
+        let f = describe(error);
+        assert_eq!((f.reason.as_str(), f.title.as_str()), (reason, TEST_FAILED));
+        assert!(f.hint.starts_with(hint), "{}", f.hint);
+    }
+
+    #[test]
+    fn naver_works_out_of_reach_and_lost() {
+        let away = describe(
+            "네이버웍스 토큰 받기: 발송 실패: error sending request: tcp connect error: Connection refused",
+        );
+        assert_eq!(away.title, "네이버웍스에 연결하지 못했습니다");
+        assert_eq!(describe(LOST).reason, "인증 값을 읽지 못함");
+    }
 
     #[test]
     fn slack_and_status_answers() {

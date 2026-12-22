@@ -11,6 +11,7 @@ import { CustomerPicker } from '@/components/customers/CustomerPicker'
 import { showAddress } from '@/lib/address'
 import type { Channel, ChannelKind, SmtpSummary } from '@/lib/channels'
 import { type Customer, pickCustomer, withCustomer } from '@/lib/customer'
+import { STEPS } from '@/lib/naver-works'
 
 import { type ChannelActions, ChannelActionsContext } from './actions'
 import { ChannelForm } from './ChannelForm'
@@ -101,9 +102,12 @@ export function ChannelWindows({
     start(async () => {
       const r = await testChannel(c.id)
       setTesting(null)
+      // 네이버웍스: where it stopped; its message only says that it was not sent.
+      const step = STEPS.find((s) => s.key === r.stoppedAt)
+      const why = step ? `${step.label}에서 멈췄습니다` : r.message
       say(
         r.ok ? 'success' : 'danger',
-        r.ok || r.waited ? r.message : `시험 실패: ${r.message}`,
+        r.ok || r.waited ? r.message : `시험 실패: ${why}`,
       )
     })
   }

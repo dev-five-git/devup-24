@@ -1,4 +1,5 @@
 import type { MonitorStatus } from '@/components/common/StatusBadge'
+import type { ChannelKind } from '@/lib/channels'
 
 /** What of a monitor's 요청 머리글 the server cannot read any more (another secret.key). */
 export interface LostHeaders {
@@ -10,7 +11,10 @@ export interface LostSecret {
   id: number
   customerName: string
   name: string
+  /** Monitors. */
   lost?: LostHeaders | null
+  /** Channels. */
+  channelKind?: ChannelKind | null
 }
 
 /** 저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다 (SCR-03-D3): of every customer. */

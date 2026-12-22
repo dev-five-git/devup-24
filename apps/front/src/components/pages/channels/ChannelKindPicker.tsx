@@ -12,7 +12,14 @@ const GROUPS: {
   kinds: { kind: ChannelKind; name: string; note: string }[]
 }[] = [
   {
-    kinds: [{ kind: 'jandi', name: '잔디', note: '웹훅 주소만 넣으면 됩니다' }],
+    kinds: [
+      { kind: 'jandi', name: '잔디', note: '웹훅 주소만 넣으면 됩니다' },
+      {
+        kind: 'naverWorks',
+        name: '네이버웍스',
+        note: 'Developer Console에서 만든 앱·봇 정보가 필요합니다',
+      },
+    ],
     title: '국내 협업 도구',
   },
   {

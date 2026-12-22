@@ -62,7 +62,7 @@ export function ChannelTable({
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          장애가 나면 알림을 받을 Slack·잔디·이메일을 더해 주세요.
+          장애가 나면 알림을 받을 Slack·잔디·네이버웍스·이메일을 더해 주세요.
         </Text>
       </VStack>
       <Button icon="plus" onClick={add}>

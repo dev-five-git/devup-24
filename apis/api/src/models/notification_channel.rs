@@ -30,6 +30,8 @@ pub struct Model {
     pub customer_id: i32,
     pub name: String,
     pub kind: NotificationKind,
+    /// What the channel is when kind has no word for it: 'naverWorks' (FR-026). An enum value would rebuild the table on SQLite; kind says nothing then.
+    pub service: Option<String>,
     pub config: Json,
     #[sea_orm(default_value = false)]
     pub is_default: bool,

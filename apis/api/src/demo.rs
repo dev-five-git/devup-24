@@ -30,14 +30,16 @@ use crate::error::ApiError;
 use crate::models::api_key::{self, ApiKeyRole};
 use crate::models::monitor::{self, DnsRecordType, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::status_notice::{self, NoticeState};
 use crate::models::{
     admin_user, check_result, customer, incident, maintenance, maintenance_turn,
     maintenance_turn_monitor, status_notice_update,
 };
-use crate::routes::api::channels::{self, ChannelInput};
+use crate::notify::kind::ChannelKind;
+use crate::notify::naver_works;
+use crate::routes::api::channels::{self, ChannelInput, NaverWorksInput};
 use crate::routes::api::maintenances::{self, MaintenanceInput, Repeat};
 use crate::routes::api::monitors::{self, MonitorInput};
 use crate::routes::api::notices::{self, NoticeUpdateInput};
@@ -162,6 +164,7 @@ impl Watched {
 struct Channels {
     slack: i32,
     jandi: i32,
+    works: i32,
     mail: i32,
 }
 
@@ -237,7 +240,7 @@ fn examples(customer_id: i32, c: &Channels) -> Vec<Example> {
                 json_operator: Some(JsonOperator::Eq),
                 json_expected: Some("ok".to_string()),
                 failure_threshold: 1,
-                channel_ids: vec![c.slack, c.jandi, c.mail],
+                channel_ids: vec![c.slack, c.jandi, c.works, c.mail],
                 ..monitor(
                     JsonApi,
                     "결제 API",
@@ -866,7 +869,15 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
         let input = ChannelInput {
             customer_id,
             name: name.to_string(),
-            is_default: kind == NotificationKind::Slack,
+            is_default: kind == ChannelKind::Slack,
+            naver_works: (kind == ChannelKind::NaverWorks).then(|| NaverWorksInput {
+                client_id: "demoClientId".to_string(),
+                client_secret: Some("demo-only".to_string()),
+                service_account: "demo1.serviceaccount@example.com".to_string(),
+                bot_id: "2000123".to_string(),
+                channel_id: "a1b2c3d4-0000-1111-2222-333344445555".to_string(),
+                private_key: Some(naver_works::testing::key_file()),
+            }),
             kind,
             webhook_url: webhook.map(str::to_string),
             email_to: email_to.iter().map(|e| (*e).to_string()).collect(),
@@ -877,21 +888,22 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     let ids = Channels {
         slack: channel(
             "Slack #장애알림",
-            NotificationKind::Slack,
+            ChannelKind::Slack,
             Some("https://hooks.slack.com/services/T0DEMO/B0DEMO/devup24demo"),
             &[],
         )
         .await?,
         jandi: channel(
             "잔디 운영팀",
-            NotificationKind::Jandi,
+            ChannelKind::Jandi,
             Some("https://wh.jandi.com/connect-api/webhook/0/devup24demo"),
             &[],
         )
         .await?,
+        works: channel("네이버웍스 운영방", ChannelKind::NaverWorks, None, &[]).await?,
         mail: channel(
             "운영팀 메일",
-            NotificationKind::Email,
+            ChannelKind::Email,
             None,
             &["ops@example.com", "cto@example.com"],
         )
@@ -965,7 +977,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     .await?;
     // Each channel was tried once when it was added.
     let added = clock.at(98, 14, 20);
-    for id in [ids.slack, ids.jandi, ids.mail] {
+    for id in [ids.slack, ids.jandi, ids.works, ids.mail] {
         let tried = added + Duration::seconds(i64::from(id) * 90);
         sent(id, NotificationEvent::Test, tried, tried)
             .insert(&txn)
@@ -1270,7 +1282,8 @@ mod tests {
         let input = ChannelInput {
             customer_id,
             name: "Slack".to_string(),
-            kind: NotificationKind::Slack,
+            kind: ChannelKind::Slack,
+            naver_works: None,
             webhook_url: Some("https://slack.invalid/services/T0/B0/x".to_string()),
             email_to: vec![],
             is_default: true,
@@ -1286,6 +1299,7 @@ mod tests {
         let ids = Channels {
             slack: c.id,
             jandi: c.id,
+            works: c.id,
             mail: c.id,
         };
         for example in examples(customer_id, &ids) {

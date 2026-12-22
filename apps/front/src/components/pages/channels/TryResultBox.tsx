@@ -3,8 +3,17 @@ import { Flex, Text, VStack } from '@devup-ui/react'
 import type { TryResult } from '@/actions/channels-state'
 import { Icon } from '@/components/common/Icon'
 
-/** 시험 보내기 결과 (07-5 11:16265, 07-5-2 11:16638): green when sent, red with why and what to do. */
-export function TryResultBox({ result }: { result: TryResult }) {
+/**
+ * 시험 보내기 결과 (07-5 11:16265, 07-5-2 11:16638): green when sent, red with why and what to do.
+ * `plain`: its message says by itself that it was not sent (네이버웍스, 07-4-2 31:46331).
+ */
+export function TryResultBox({
+  result,
+  plain,
+}: {
+  result: TryResult
+  plain: boolean
+}) {
   return (
     <Flex
       aria-live="polite"
@@ -18,7 +27,13 @@ export function TryResultBox({ result }: { result: TryResult }) {
     >
       <Icon
         bg={result.ok ? '$statusUpFg' : '$statusDownFg'}
-        name={result.ok ? 'check-circle-fill' : 'x-circle-fill'}
+        name={
+          result.ok
+            ? 'check-circle-fill'
+            : plain
+              ? 'warning-circle-fill'
+              : 'x-circle-fill'
+        }
         size="20px"
       />
       <VStack flex="1" gap="2px">
@@ -27,7 +42,7 @@ export function TryResultBox({ result }: { result: TryResult }) {
           typography="devup24Body14SemiBold"
           wordBreak="keep-all"
         >
-          {result.ok ? result.message : `시험 실패: ${result.message}`}
+          {result.ok || plain ? result.message : `시험 실패: ${result.message}`}
         </Text>
         {result.hint && (
           <Text
