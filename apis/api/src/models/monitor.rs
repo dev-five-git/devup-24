@@ -167,6 +167,8 @@ pub struct Model {
     #[sea_orm(belongs_to, from = "customer_id", to = "id")]
     pub customer: HasOne<super::customer::Entity>,
     #[sea_orm(has_many)]
+    pub check_summaries: HasMany<super::check_summary::Entity>,
+    #[sea_orm(has_many)]
     pub status_page_monitors: HasMany<super::status_page_monitor::Entity>,
     #[sea_orm(has_many, via = "status_page_monitor")]
     pub status_pages_via_status_page_monitor: HasMany<super::status_page::Entity>,

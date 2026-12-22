@@ -3,11 +3,12 @@
 
 use sea_orm::{ConnectionTrait, Database, DatabaseConnection, Statement};
 
-const TABLES: [&str; 18] = [
+const TABLES: [&str; 19] = [
     "admin_session",
     "admin_user",
     "app_setting",
     "check_result",
+    "check_summary",
     "customer",
     "incident",
     "monitor",
@@ -70,6 +71,7 @@ async fn migrations_apply_on_postgres_when_configured() {
         .await
         .expect("re-run migrate postgres");
     assert_tables_exist(&db).await;
+    crate::services::summaries::testing::days_outlive_their_checks(&db).await;
 }
 
 /// vespertide 0.3.0 adds most columns on SQLite by rebuilding the table

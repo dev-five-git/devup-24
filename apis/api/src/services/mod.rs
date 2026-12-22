@@ -3,6 +3,7 @@
 pub mod day_counts;
 pub mod settings;
 pub mod stats;
+pub mod summaries;
 pub mod update;
 
 use std::collections::HashMap;
