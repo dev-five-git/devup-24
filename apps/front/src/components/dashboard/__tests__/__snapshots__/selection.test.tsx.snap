@@ -3,32 +3,6 @@
 exports[`SelectionScope shows 선택 막대 with the count once a row is checked (SCR-03-9) 1`] = `
 "<div>
   <form action="javascript:throw new Error('A React form was unexpectedly submitted. If you called form.submit() manually, consider using form.requestSubmit() instead. If you\\'re trying to use event.stopPropagation() in a submit event handler, consider also calling event.preventDefault().')" class="display-0-flex--0 flex-direction-0-column--0 gap-0-24px--255 width-0-100_pc_--255">
-    <div class="display-0-flex--0 align-items-0-center--255 background-0-_dl_primarySubtle--255 border-0-solid_s_1px_s__dl_primary--255 border-radius-0-8px--255 gap-0-8px--255 padding-left-0-16px--255 padding-right-0-8px--255 padding-bottom-0-8px--255 padding-top-0-8px--255 width-0-100_pc_--255">
-      <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
-        2개 선택됨
-      </span>
-      <div class="flex-0-1--255">
-      </div>
-      <button name="action" value="pause" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-6px--255 height-0-32px--255 padding-right-0-16px--255 padding-left-0-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
-        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause.svg);">
-        </div>
-        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Caption12SemiBold">
-          일시 정지
-        </span>
-      </button>
-      <button disabled="" name="action" value="resume" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-6px--255 height-0-32px--255 padding-right-0-16px--255 padding-left-0-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
-        <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--disabled); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/play.svg);">
-        </div>
-        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Caption12SemiBold">
-          다시 켜기
-        </span>
-      </button>
-      <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-6px--255 height-0-32px--255 padding-right-0-16px--255 padding-left-0-16px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
-        <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24Caption12SemiBold">
-          선택 해제
-        </span>
-      </button>
-    </div>
     <table>
       <thead>
         <tr>
@@ -51,6 +25,35 @@ exports[`SelectionScope shows 선택 막대 with the count once a row is checked
               <div aria-hidden="true" class="inset-0-0--255 position-0-absolute--255">
               </div>
             </label>
+          </th>
+          <th>
+            이름
+            <div data-selection-bar="" class="display-0-flex--0 align-items-0-center--255 background-0-_dl_primarySubtle--255 bottom-0-0--255 gap-0-8px--255 left-0-0--255 position-0-absolute--255 padding-right-0-8px--255 top-0-0--255 width-0-calc_lp_100cqw_s_-_s_56px_rp_--255">
+              <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
+                2개 선택됨
+              </span>
+              <div class="flex-0-1--255">
+              </div>
+              <button name="action" value="pause" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--sub); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/pause.svg);">
+                </div>
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+                  일시 정지
+                </span>
+              </button>
+              <button disabled="" name="action" value="resume" class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-_dl_muted-_a__c_disabled-255  background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 color-0-_dl_title--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_subtle-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_muted-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="submit">
+                <div aria-hidden="true" class=" background-0---255 height-0---255 width-0---255 flex-shrink-0-0--255 mask-image-0---255 mask-position-0-center--255 mask-repeat-0-no-repeat--255 mask-size-0-contain--255" style="--background-0-: var(--disabled); --height-0-: 16px; --width-0-: 16px; --mask-image-0-: url(/icons/play.svg);">
+                </div>
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+                  다시 켜기
+                </span>
+              </button>
+              <button class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 border-0-none-_a__c_disabled-255 color-0-_dl_disabled-_a__c_disabled-255 cursor-0-not-allowed-_a__c_disabled-255 outline-0-2px_s_solid_s__dl_ring-_a__c_focus-visible-255 outline-offset-0-2px-_a__c_focus-visible-255 appearance-0-none--255 border-radius-0-8px--255 cursor-0-pointer--255 padding-bottom-0-0--255 padding-top-0-0--255 background-0-transparent-_a__c_disabled-255 background-0-_dl_surface-_a__c_focus-visible-255 background-0-transparent--255 border-0-none--255 color-0-_dl_textDefault--255 gap-0-8px--255 gap-3-6px--255 height-0-44px--255 height-3-32px--255 padding-right-0-20px--255 padding-right-3-16px--255 padding-left-0-20px--255 padding-left-3-16px--255 background-0-_dl_muted-_a__c_hover_c_not_lp__c_disabled_rp__c_not_lp__c_active_rp_-255 background-0-_dl_pressed-_a__c_active_c_not_lp__c_disabled_rp_-255  " type="button">
+                <span class="overflow-wrap-0-break-word--255 white-space-0-pre--255 word-break-0-keep-all--255 typo-devup24ButtonTouchSm">
+                  선택 해제
+                </span>
+              </button>
+            </div>
           </th>
         </tr>
       </thead>

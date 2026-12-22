@@ -18,6 +18,7 @@ import {
   type RowSource,
   subtitle,
 } from './rowText'
+import { SelectionBar } from './SelectionBar'
 
 export interface MonitorRow extends RowSource {
   id: number
@@ -49,7 +50,7 @@ export interface MonitorTableProps {
  * 감시 목록 (Figma 4:2151, 11:3826): a native table. The first column holds the row
  * checkboxes (name="ids") and the select-all box read by SelectionScope (SCR-03-9). A row turns
  * bg/subtle under the pointer; its first 56 is the checkbox and the rest opens 감시 상세
- * (명세 42:42657, 42:42658).
+ * (명세 42:42657, 42:42658). With rows picked, SelectionBar lies over the column names.
  */
 export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
   return (
@@ -70,7 +71,15 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
         >
           <VisuallyHidden as="caption">감시 목록</VisuallyHidden>
           <Box as="thead" bg="$subtle">
-            <Box as="tr" borderBottom="solid 1px $borderDefault" h="40px">
+            {/* 52 at 768~1023, picked or not: the bar's buttons are 44 there (명세 42:43631). */}
+            <Box
+              as="tr"
+              borderBottom="solid 1px $borderDefault"
+              h={['52px', null, null, '40px']}
+              selectors={{
+                '&:has([data-selection-bar])': { bg: '$primarySubtle' },
+              }}
+            >
               <Box
                 as="th"
                 p="0"
@@ -84,6 +93,8 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
               {COLUMNS.map((c, i) => (
                 <Box
                   key={c.label}
+                  // The column's name alone, not the bar's words, is read with each cell.
+                  aria-label={i === 0 ? c.label : undefined}
                   as="th"
                   p="0"
                   pr={i === COLUMNS.length - 1 ? '16px' : '0'}
@@ -98,6 +109,7 @@ export function MonitorTable({ rows, timezone, now }: MonitorTableProps) {
                   >
                     {c.label}
                   </Text>
+                  {i === 0 && <SelectionBar />}
                 </Box>
               ))}
             </Box>

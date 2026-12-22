@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { VStack } from '@devup-ui/react'
 import {
   type ReactNode,
   useActionState,
@@ -11,16 +11,12 @@ import {
 
 import type { BulkState } from '@/app/(admin)/bulk-state'
 import { bulkToast, initialBulkState } from '@/app/(admin)/bulk-state'
-import { Button } from '@/components/common/Button'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 
-type BulkAction = (state: BulkState, form: FormData) => Promise<BulkState>
+import { type Selection, SelectionContext } from './selection'
 
-interface Selection {
-  count: number
-  paused: number
-}
+type BulkAction = (state: BulkState, form: FormData) => Promise<BulkState>
 
 const NONE: Selection = { count: 0, paused: 0 }
 
@@ -30,11 +26,15 @@ function rowBoxes(form: HTMLFormElement | null): HTMLInputElement[] {
   ]
 }
 
+function selectAllBox(form: HTMLFormElement | null) {
+  return form?.querySelector<HTMLInputElement>('input[data-select-all]')
+}
+
 /** Reads the checked rows and keeps the select-all box (checked / indeterminate) in step. */
 function readSelection(form: HTMLFormElement | null): Selection {
   const boxes = rowBoxes(form)
   const checked = boxes.filter((b) => b.checked)
-  const all = form?.querySelector<HTMLInputElement>('input[data-select-all]')
+  const all = selectAllBox(form)
   if (all) {
     all.checked = boxes.length > 0 && checked.length === boxes.length
     all.indeterminate = checked.length > 0 && checked.length < boxes.length
@@ -59,8 +59,10 @@ function checkOnly(form: HTMLFormElement | null, ids: number[]): Selection {
 
 /**
  * SCR-03-9: the monitor table inside one form. Row checkboxes (name="ids") and the
- * select-all box (data-select-all) are server-rendered; this only counts them, shows
- * 선택 막대 (11:4597) and the result toast (11:5443).
+ * select-all box (data-select-all) are server-rendered; this only counts them for 선택 막대
+ * (SelectionBar, in the table's header row) and shows the result toast (11:5443). When the bar
+ * goes away with the focus in it, the focus goes to the select-all box; while rows that could not
+ * be changed keep the bar, it stays on the pressed button (명세 42:43631).
  */
 export function SelectionScope({
   action,
@@ -76,17 +78,26 @@ export function SelectionScope({
   const form = useRef<HTMLFormElement>(null)
 
   // React resets the form after every action, so a finished request starts from nothing
-  // checked; the effect then re-checks the rows it could not change.
+  // checked; the effect then re-checks the rows it could not change. With such rows the bar stays,
+  // and the pressed button in it.
   if (finished !== state.id) {
     setFinished(state.id)
-    setSelection(NONE)
+    if (!state.failedIds?.length) setSelection(NONE)
   }
 
   useEffect(() => {
     if (state.id === 0) return
-    const failed = state.failedIds ?? []
-    const left = checkOnly(form.current, failed)
-    if (failed.length > 0) setSelection(left)
+    const left = checkOnly(form.current, state.failedIds ?? [])
+    setSelection(left)
+    // The pressed button lost the focus when it was disabled for the request.
+    if (document.activeElement !== document.body) return
+    const next =
+      left.count > 0
+        ? form.current?.querySelector<HTMLButtonElement>(
+            `button[name="action"][value="${state.kind}"]`,
+          )
+        : selectAllBox(form.current)
+    next?.focus({ preventScroll: true })
   }, [state])
 
   function change(event: React.ChangeEvent<HTMLElement>) {
@@ -102,6 +113,7 @@ export function SelectionScope({
   function clear() {
     uncheckAll(form.current)
     setSelection(NONE)
+    selectAllBox(form.current)?.focus({ preventScroll: true })
   }
 
   function dismiss() {
@@ -120,54 +132,9 @@ export function SelectionScope({
         onChange={change}
         w="100%"
       >
-        {selection.count > 0 && (
-          <Flex
-            alignItems="center"
-            bg="$primarySubtle"
-            border="solid 1px $primary"
-            borderRadius="8px"
-            gap="8px"
-            pl="16px"
-            pr="8px"
-            py="8px"
-            w="100%"
-          >
-            <Text
-              color="$title"
-              typography="devup24Body14SemiBold"
-              whiteSpace="pre"
-            >
-              {`${selection.count}개 선택됨`}
-            </Text>
-            <Box flex="1" />
-            <Button
-              disabled={pending || selection.paused === selection.count}
-              icon="pause"
-              name="action"
-              size="sm"
-              type="submit"
-              value="pause"
-              variant="secondary"
-            >
-              일시 정지
-            </Button>
-            <Button
-              disabled={pending || selection.paused === 0}
-              icon="play"
-              name="action"
-              size="sm"
-              type="submit"
-              value="resume"
-              variant="secondary"
-            >
-              다시 켜기
-            </Button>
-            <Button onClick={clear} size="sm" variant="ghost">
-              선택 해제
-            </Button>
-          </Flex>
-        )}
-        {children}
+        <SelectionContext value={{ ...selection, clear, pending }}>
+          {children}
+        </SelectionContext>
       </VStack>
       {/* Outside the form: React resets a form after its action, and a form reset empties <output>. Stays mounted so screen readers announce each result. */}
       <ToastRegion>

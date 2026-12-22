@@ -146,7 +146,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
           감시 목록
         </caption>
         <thead class="background-0-_dl_subtle--255">
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-52px--255 height-3-40px--255 background-0-_dl_primarySubtle-_a__c_has_lp__lb_data-selection-bar_rb__rp_-255">
             <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -167,7 +167,7 @@ exports[`MonitorTable renders the SCR-03 rows as a table 1`] = `
                 </div>
               </label>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 이름 · 주소
               </span>
@@ -757,7 +757,7 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
           감시 목록
         </caption>
         <thead class="background-0-_dl_subtle--255">
-          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-40px--255">
+          <tr class="border-bottom-0-solid_s_1px_s__dl_borderDefault--255 height-0-52px--255 height-3-40px--255 background-0-_dl_primarySubtle-_a__c_has_lp__lb_data-selection-bar_rb__rp_-255">
             <th scope="col" class="padding-0-0--255 padding-left-0-16px--255 text-align-0-left--255 width-0-56px--255">
               <label class="display-0-flex--0 align-items-0-center--255 color-0-_dl_title--255 cursor-0-pointer--255 gap-0-8px--255 height-0-40px--255 color-0-_dl_disabled-_a__c_has_lp_input_c_disabled_rp_-255 cursor-0-not-allowed-_a__c_has_lp_input_c_disabled_rp_-255 border-0-solid_s_1_d_5px_s__dl_primary-_a__c_hover_s_input_c_not_lp__c_disabled_rp__c_not_lp__c_checked_rp_-255 background-0-_dl_primaryHover-_a__c_hover_s_input_c_checked_c_not_lp__c_disabled_rp_-255">
                 <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 height-0-20px--255 width-0-20px--255 flex-shrink-0-0--255 position-0-relative--255">
@@ -778,7 +778,7 @@ exports[`MonitorTable says nothing matched inside the table (SCR-03-4) 1`] = `
                 </div>
               </label>
             </th>
-            <th scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
+            <th aria-label="이름 · 주소" scope="col" class="padding-0-0--255 text-align-0-left--255 width-0---255 padding-right-0-0--255">
               <span class="color-0-_dl_sub--255 typo-devup24Caption12SemiBold white-space-0-pre--255">
                 이름 · 주소
               </span>

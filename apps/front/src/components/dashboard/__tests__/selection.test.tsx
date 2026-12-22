@@ -4,6 +4,7 @@ import { act, fireEvent, render, waitFor } from 'bun-test-env-dom'
 import type { BulkState } from '@/app/(admin)/bulk-state'
 import { Checkbox } from '@/components/common/Checkbox'
 
+import { SelectionBar } from '../SelectionBar'
 import { SelectionScope } from '../SelectionScope'
 
 type Action = (state: BulkState, form: FormData) => Promise<BulkState>
@@ -16,6 +17,10 @@ function Rows() {
         <tr>
           <th>
             <Checkbox data-select-all="" hideLabel label="모두 선택" />
+          </th>
+          <th>
+            이름
+            <SelectionBar />
           </th>
         </tr>
       </thead>
@@ -64,6 +69,16 @@ describe('SelectionScope', () => {
     expect(all.checked).toBe(false)
     expect(button('일시 정지').disabled).toBe(false)
     expect(button('다시 켜기').disabled).toBe(true)
+    // Over the column names, which stay for screen readers; Tab reaches it after 모두 선택 and
+    // before the first row (명세 42:43631).
+    expect(c.querySelector('thead th:nth-child(2)')?.textContent).toBe(
+      '이름2개 선택됨일시 정지다시 켜기선택 해제',
+    )
+    const order = [
+      ...c.querySelectorAll<HTMLElement>('input, button:not(:disabled)'),
+    ]
+    expect(order.indexOf(button('일시 정지'))).toBe(order.indexOf(all) + 1)
+    expect(order.indexOf(boxes[0])).toBe(order.indexOf(button('선택 해제')) + 1)
     expect(c).toMatchSnapshot()
   })
 
@@ -91,6 +106,7 @@ describe('SelectionScope', () => {
     const { all, boxes, button, c } = setup()
     fireEvent.click(boxes[0])
     fireEvent.click(button('선택 해제'))
+    expect(document.activeElement).toBe(all)
     expect(boxes.some((b) => b.checked)).toBe(false)
     expect(all.indeterminate).toBe(false)
     expect(c.textContent).not.toContain('선택됨')
@@ -104,7 +120,7 @@ describe('SelectionScope', () => {
       kind: 'pause',
       total: form.getAll('ids').length,
     }))
-    const { boxes, button, c } = setup(action)
+    const { all, boxes, button, c } = setup(action)
     fireEvent.click(boxes[0])
     fireEvent.click(boxes[1])
     await act(async () => {
@@ -115,6 +131,8 @@ describe('SelectionScope', () => {
         '2개를 일시 정지했습니다',
       ),
     )
+    // The bar went with its button: the focus is not lost.
+    expect(document.activeElement).toBe(all)
     const form = action.mock.calls[0]?.[1]
     expect(form?.getAll('ids')).toEqual(['1', '2'])
     expect(form?.get('action')).toBe('pause')
@@ -172,5 +190,7 @@ describe('SelectionScope', () => {
     )
     expect(boxes.map((b) => b.checked)).toEqual([false, true, false])
     expect(c.textContent).toContain('1개 선택됨')
+    // The bar stays, and the focus on the button that was pressed, ready for another try.
+    expect(document.activeElement).toBe(button('일시 정지'))
   })
 })
