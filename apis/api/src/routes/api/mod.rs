@@ -4,6 +4,7 @@ pub mod auth;
 pub mod channels;
 pub mod customers;
 pub mod events;
+pub mod health;
 pub mod incidents;
 pub mod monitors;
 pub mod notices;

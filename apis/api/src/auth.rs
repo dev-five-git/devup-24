@@ -51,7 +51,8 @@ pub const LOCK_MINUTES: i64 = 15;
 pub const SETUP_KEY: &str = "setup";
 
 /// Paths under /api that work without a session.
-const PUBLIC_PATHS: [&str; 4] = [
+const PUBLIC_PATHS: [&str; 5] = [
+    "/api/health",
     "/api/setup",
     "/api/auth/login",
     "/api/public/",
@@ -266,6 +267,7 @@ mod tests {
     #[test]
     fn public_paths_skip_auth() {
         assert!(!needs_auth("/health"));
+        assert!(!needs_auth("/api/health"));
         assert!(!needs_auth("/api/setup"));
         assert!(!needs_auth("/api/auth/login"));
         assert!(!needs_auth("/api/public/status/devfive"));

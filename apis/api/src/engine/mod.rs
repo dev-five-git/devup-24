@@ -5,6 +5,8 @@ pub mod probe;
 mod runner;
 pub mod state;
 
-pub use runner::{EngineHandle, Signal, start};
+#[cfg(any(test, feature = "demo"))]
+pub use runner::idle;
 #[cfg(feature = "demo")]
-pub use runner::{idle, lasted};
+pub use runner::lasted;
+pub use runner::{EngineHandle, Signal, start};

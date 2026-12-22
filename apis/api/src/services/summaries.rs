@@ -333,7 +333,7 @@ pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(),
 #[cfg(test)]
 pub mod testing {
     use super::*;
-    use crate::config::{IN_MEMORY, create_db_connection};
+    use crate::config::{Config, IN_MEMORY, create_db_connection};
     use crate::models::monitor::{MonitorKind, MonitorStatus};
     use crate::models::{check_result, customer, monitor};
     use sea_orm::{ActiveModelTrait, EntityTrait, Set};
@@ -344,6 +344,22 @@ pub mod testing {
             .await
             .expect("migrate");
         db
+    }
+
+    /// What a route is given, over a database of its own. Its engine never checks.
+    pub async fn state() -> crate::utils::AppState {
+        let db = db().await;
+        crate::utils::AppState {
+            engine: crate::engine::idle(db.clone()),
+            db,
+            config: Config {
+                database_url: IN_MEMORY.to_string(),
+                port: 0,
+                listen: [127, 0, 0, 1],
+                secure_cookies: false,
+            },
+            day_counts: Default::default(),
+        }
     }
 
     pub async fn monitor(db: &DatabaseConnection) -> monitor::Model {

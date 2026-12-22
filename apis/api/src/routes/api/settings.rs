@@ -1,18 +1,23 @@
 //! Install settings (SCR-13): language, time zone, e-mail server and data retention.
 
+use chrono::{DateTime, Utc};
 use garde::Validate;
+use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
 use vespera::Validated;
 use vespera::axum::Json;
 use vespera::axum::extract::State;
+use vespera::axum::http::StatusCode;
 
 use crate::error::{ApiError, ApiResult};
+use crate::models::monitor::{self, MonitorKind};
 use crate::notify::send_mail;
 use crate::routes::api::channels::SendResult;
+use crate::routes::api::health::Health;
 use crate::services::settings::{
-    self, GENERAL_KEY, General, Language, RETENTION_KEY, Retention, SMTP_KEY, SmtpSecurity,
-    SmtpSettings, valid_timezone,
+    self, BadExternalUrl, EXTERNAL_URL_KEY, GENERAL_KEY, General, Language, RETENTION_KEY,
+    Retention, SMTP_KEY, SmtpSecurity, SmtpSettings, external_origin, valid_timezone,
 };
 use crate::utils::AppState;
 
@@ -36,6 +41,10 @@ pub struct SettingsView {
     pub smtp: Option<SmtpView>,
     /// Check results older than this are deleted hourly.
     pub retention_days: i64,
+    /// 외부 접속 주소: an origin such as "https://monitor.devfive.kr"; null while it is empty.
+    pub external_url: Option<String>,
+    /// Batch jobs, whose 신호 주소 is made from it (이 주소를 쓰는 곳).
+    pub heartbeat_count: u64,
 }
 
 async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
@@ -58,6 +67,11 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
             from: s.from,
         }),
         retention_days: retention.check_days,
+        external_url: settings::external_url(&state.db).await?,
+        heartbeat_count: monitor::Entity::find()
+            .filter(monitor::Column::Kind.eq(MonitorKind::Heartbeat))
+            .count(&state.db)
+            .await?,
     })
 }
 
@@ -95,6 +109,99 @@ pub async fn put_general(
     )
     .await?;
     Ok(Json(view(&state).await?))
+}
+
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalUrlInput {
+    /// https://host(:port). Empty or null takes the address away.
+    #[garde(length(chars, max = 255))]
+    pub url: Option<String>,
+}
+
+fn origin_of(text: &str) -> Result<String, ApiError> {
+    external_origin(text).map_err(|e| match e {
+        BadExternalUrl::Shape => {
+            ApiError::invalid("https:// 또는 http://로 시작하는 주소를 넣어 주세요")
+        }
+        BadExternalUrl::Path => ApiError::new(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "external_url_path",
+            "https://도메인(:포트)까지만 넣어 주세요. 뒤에 경로는 쓸 수 없습니다",
+        ),
+    })
+}
+
+#[vespera::route(put, path = "/external-url", tags = ["settings"], error_status = [422])]
+pub async fn put_external_url(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<ExternalUrlInput>>,
+) -> ApiResult<SettingsView> {
+    match input.url.as_deref().map(str::trim) {
+        None | Some("") => settings::remove(&state.db, EXTERNAL_URL_KEY).await?,
+        Some(text) => settings::put(&state.db, EXTERNAL_URL_KEY, &origin_of(text)?).await?,
+    }
+    Ok(Json(view(&state).await?))
+}
+
+/// What answered at the 외부 접속 주소 (SCR-13-7, 13-7-3, 13-7-4).
+#[derive(Debug, Clone, Copy, Serialize, Schema, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Reach {
+    /// This server.
+    Reachable,
+    /// Nothing this server could reach; from outside it may still open.
+    Unreachable,
+    /// Another Devup24: its 설치 번호 differs.
+    OtherServer,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalUrlCheck {
+    pub result: Reach,
+    pub checked_at: DateTime<Utc>,
+}
+
+async fn reach(origin: &str, own_id: &str) -> Reach {
+    if cfg!(feature = "demo") {
+        return Reach::Reachable;
+    }
+    let ask = async {
+        reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(10))
+            .build()
+            .ok()?
+            .get(format!("{origin}/api/health"))
+            .send()
+            .await
+            .ok()?
+            .error_for_status()
+            .ok()?
+            .json::<Health>()
+            .await
+            .ok()
+    };
+    match ask.await {
+        Some(health) if health.install_id == own_id => Reach::Reachable,
+        Some(_) => Reach::OtherServer,
+        None => Reach::Unreachable,
+    }
+}
+
+/// [연결 확인]: asks the address for /api/health. Nothing is saved, and an address that does not
+/// answer can be saved too.
+#[vespera::route(post, path = "/external-url/check", tags = ["settings"], error_status = [422])]
+pub async fn check_external_url(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<ExternalUrlInput>>,
+) -> ApiResult<ExternalUrlCheck> {
+    let origin = origin_of(input.url.as_deref().unwrap_or_default())?;
+    let own_id = settings::install_id(&state.db).await?;
+    Ok(Json(ExternalUrlCheck {
+        result: reach(&origin, &own_id).await,
+        checked_at: Utc::now(),
+    }))
 }
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -210,4 +317,74 @@ pub async fn test_smtp(
             }
         }
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::services::summaries::testing::{self, state};
+    use vespera::axum::Router;
+    use vespera::axum::routing::get;
+
+    fn input(url: Option<&str>) -> Validated<Json<ExternalUrlInput>> {
+        Validated(Json(ExternalUrlInput {
+            url: url.map(str::to_string),
+        }))
+    }
+
+    #[tokio::test]
+    async fn the_external_address_is_kept_as_an_origin_until_it_is_emptied() {
+        let state = state().await;
+        testing::monitor(&state.db).await;
+        let Json(saved) = put_external_url(
+            State(state.clone()),
+            input(Some(" https://monitor.devfive.kr/ ")),
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            saved.external_url.as_deref(),
+            Some("https://monitor.devfive.kr")
+        );
+        assert_eq!(saved.heartbeat_count, 1);
+        let path = put_external_url(State(state.clone()), input(Some("https://a.com/x"))).await;
+        assert_eq!(path.unwrap_err().code, "external_url_path");
+        let shape = put_external_url(State(state.clone()), input(Some("a.com"))).await;
+        assert_eq!(shape.unwrap_err().code, "invalid_input");
+        // A refused address leaves the saved one.
+        let Json(kept) = get_all(State(state.clone())).await.unwrap();
+        assert_eq!(kept.external_url, saved.external_url);
+        let Json(emptied) = put_external_url(State(state), input(Some(" ")))
+            .await
+            .unwrap();
+        assert_eq!(emptied.external_url, None);
+    }
+
+    /// A server answering /api/health with `body`.
+    async fn serve(body: String) -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let app = Router::new().route(
+            "/api/health",
+            get(move || {
+                let body = body.clone();
+                async move { body }
+            }),
+        );
+        tokio::spawn(async move { vespera::axum::serve(listener, app).await });
+        format!("http://{address}")
+    }
+
+    #[tokio::test]
+    async fn the_check_tells_this_server_from_another_and_from_none() {
+        let health = |id: &str| format!("{{\"status\":\"ok\",\"installId\":\"{id}\"}}");
+        let own = serve(health("a1")).await;
+        assert_eq!(reach(&own, "a1").await, Reach::Reachable);
+        assert_eq!(reach(&own, "b2").await, Reach::OtherServer);
+        let not_devup24 = serve("<html>".to_string()).await;
+        assert_eq!(reach(&not_devup24, "a1").await, Reach::Unreachable);
+        assert_eq!(reach("http://127.0.0.1:1", "a1").await, Reach::Unreachable);
+        let empty = check_external_url(State(state().await), input(None)).await;
+        assert_eq!(empty.unwrap_err().code, "invalid_input");
+    }
 }

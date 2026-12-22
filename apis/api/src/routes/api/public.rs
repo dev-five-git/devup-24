@@ -17,7 +17,7 @@ use base64::engine::general_purpose::STANDARD;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, MonitorStatus};
 use crate::models::status_notice::NoticeState;
-use crate::models::{incident, status_page, status_page_monitor, uploaded_file};
+use crate::models::{customer, incident, status_page, status_page_monitor, uploaded_file};
 use crate::routes::api::status_pages::{NoticeItem, NoticeUpdateItem, notices_for};
 use crate::services::day_counts::DayCounts;
 use crate::services::settings;
@@ -361,6 +361,15 @@ pub async fn status_page(
     let general: settings::General = settings::get(&state.db, settings::GENERAL_KEY)
         .await?
         .unwrap_or_default();
+    // The page's own, then its customer's, then the install's (FR-044).
+    let timezone = match page.timezone {
+        Some(own) => own,
+        None => customer::Entity::find_by_id(page.customer_id)
+            .one(&state.db)
+            .await?
+            .and_then(|c| c.timezone)
+            .unwrap_or(general.timezone),
+    };
     Ok(Json(PublicStatusPage {
         title: page.title,
         description: page.description,
@@ -368,7 +377,7 @@ pub async fn status_page(
         logo_alt: page.logo_alt,
         footer: page.footer,
         language: page.language.unwrap_or_else(|| "ko".to_string()),
-        timezone: page.timezone.unwrap_or(general.timezone),
+        timezone,
         offset_minutes,
         overall: overall(&states),
         updated_at: now,

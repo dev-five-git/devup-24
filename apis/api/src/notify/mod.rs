@@ -128,6 +128,19 @@ pub struct Text {
     pub title: String,
     pub lines: Vec<String>,
     pub color: &'static str,
+    /// [상세 보기]: only with an 외부 접속 주소 (FR-077).
+    pub link: Option<String>,
+}
+
+/// The screen an alert is about, at the 외부 접속 주소.
+fn detail_link(origin: &str, alert: &Alert) -> Option<String> {
+    match (&alert.kind, alert.incident_id, alert.monitor_id) {
+        (AlertKind::Test, ..) => None,
+        (_, Some(id), _) => Some(format!("{origin}/incidents/{id}")),
+        (_, None, Some(id)) => Some(format!("{origin}/monitors/{id}")),
+        // About Devup24 itself: the dashboard shows the same warning.
+        (_, None, None) => Some(format!("{origin}/")),
+    }
 }
 
 fn kst_time(at: DateTime<Utc>) -> String {
@@ -231,18 +244,31 @@ pub fn render(alert: &Alert) -> Text {
         title,
         lines,
         color,
+        link: None,
     }
 }
 
 pub fn slack_payload(t: &Text) -> Value {
-    json!({ "text": format!("*{}*\n{}", t.title, t.lines.join("\n")) })
+    let link = t
+        .link
+        .as_ref()
+        .map(|url| format!("\n<{url}|상세 보기>"))
+        .unwrap_or_default();
+    json!({ "text": format!("*{}*\n{}{link}", t.title, t.lines.join("\n")) })
+}
+
+/// The lines, and the address itself where a channel has no link text.
+fn lines_with_address(t: &Text) -> Vec<String> {
+    let mut lines = t.lines.clone();
+    lines.extend(t.link.as_ref().map(|url| format!("상세 보기: {url}")));
+    lines
 }
 
 pub fn jandi_payload(t: &Text) -> Value {
     json!({
         "body": t.title,
         "connectColor": t.color,
-        "connectInfo": [{ "title": t.title, "description": t.lines.join("\n") }]
+        "connectInfo": [{ "title": t.title, "description": lines_with_address(t).join("\n") }]
     })
 }
 
@@ -262,7 +288,7 @@ pub struct Notifier {
 }
 
 pub fn email_body(t: &Text) -> String {
-    let mut body = t.lines.join(
+    let mut body = lines_with_address(t).join(
         "
 ",
     );
@@ -359,7 +385,13 @@ impl Notifier {
         channel: &notification_channel::Model,
         alert: &Alert,
     ) -> Result<(), String> {
-        let text = render(alert);
+        let mut text = render(alert);
+        // An alert without its link is better than none.
+        text.link = settings::external_url(&self.db)
+            .await
+            .ok()
+            .flatten()
+            .and_then(|origin| detail_link(&origin, alert));
         match channel.kind {
             NotificationKind::Slack => {
                 self.post(webhook_url(&channel.config)?, &slack_payload(&text), None)
@@ -572,6 +604,42 @@ mod tests {
     fn cert_text_handles_expired() {
         let t = render(&alert(AlertKind::CertExpiring { days_left: -2 }));
         assert!(t.lines.iter().any(|l| l.contains("2일 전에 만료")));
+    }
+
+    #[test]
+    fn an_alert_links_to_its_screen_once_there_is_an_address() {
+        let origin = "https://monitor.devfive.kr";
+        let mut a = alert(AlertKind::Down);
+        let incident = detail_link(origin, &a);
+        assert_eq!(
+            incident.as_deref(),
+            Some("https://monitor.devfive.kr/incidents/7")
+        );
+        let mut t = render(&a);
+        assert!(!slack_payload(&t).to_string().contains("상세 보기"));
+        assert!(!email_body(&t).contains("상세 보기"));
+        t.link = incident;
+        assert!(
+            slack_payload(&t)["text"]
+                .as_str()
+                .unwrap()
+                .ends_with("\n<https://monitor.devfive.kr/incidents/7|상세 보기>")
+        );
+        let plain = "상세 보기: https://monitor.devfive.kr/incidents/7";
+        assert!(jandi_payload(&t).to_string().contains(plain));
+        assert!(email_body(&t).contains(plain));
+
+        a.incident_id = None;
+        assert_eq!(
+            detail_link(origin, &a).as_deref(),
+            Some("https://monitor.devfive.kr/monitors/1")
+        );
+        let server = Alert::probe_outage(Utc::now(), 8, 9);
+        assert_eq!(
+            detail_link(origin, &server).as_deref(),
+            Some("https://monitor.devfive.kr/")
+        );
+        assert_eq!(detail_link(origin, &alert(AlertKind::Test)), None);
     }
 
     #[test]

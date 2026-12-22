@@ -26,6 +26,12 @@
       "nullable": true
     },
     {
+      "name": "timezone",
+      "type": "text",
+      "nullable": true,
+      "comment": "IANA time zone its screens show (FR-044). null uses the install's."
+    },
+    {
       "name": "is_default",
       "type": "boolean",
       "nullable": false,
