@@ -8,17 +8,25 @@ export const FRESH_MS = 10_000
 /** Names kept at once, so made-up ones cannot fill the memory. */
 export const MAX_NAMES = 1_000
 
-type Slug = string | null
+/** The page a name opens, and whether it says Powered by Devup24. */
+export interface DomainPage {
+  slug: string
+  poweredBy: boolean
+}
 
-/** Which page a name opens. null: none. */
-async function askApi(name: string): Promise<Slug> {
+type Found = DomainPage | null
+
+/** null: no page has that name. */
+async function askApi(name: string): Promise<Found> {
   const res = await fetch(
     new URL(`/api/public/domains/${encodeURIComponent(name)}`, API_ORIGIN),
     { cache: 'no-store' },
   )
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`page domain: ${res.status}`)
-  return ((await res.json()) as { slug: string }).slug
+  const { poweredBy, slug } = (await res.json()) as DomainPage
+  // Not said: better without it than against what the page's owner chose.
+  return { poweredBy: poweredBy === true, slug }
 }
 
 /** "status.devfive.kr:443" → "status.devfive.kr"; null for what cannot be a 자체 도메인. */
@@ -32,40 +40,40 @@ function domainIn(name: string): string | null {
  * fresh, so most requests do not wait.
  */
 export function createPageDomains(ask = askApi, clock = Date.now) {
-  const known = new Map<string, { slug: Slug; until: number }>()
-  const asking = new Map<string, Promise<Slug>>()
+  const known = new Map<string, { page: Found; until: number }>()
+  const asking = new Map<string, Promise<Found>>()
 
-  function keep(name: string, slug: Slug) {
+  function keep(name: string, page: Found) {
     known.delete(name)
     for (const oldest of known.keys()) {
       if (known.size < MAX_NAMES) break
       known.delete(oldest)
     }
-    known.set(name, { slug, until: clock() + FRESH_MS })
-    return slug
+    known.set(name, { page, until: clock() + FRESH_MS })
+    return page
   }
 
-  function look(name: string): Slug | Promise<Slug> {
+  function look(name: string): Found | Promise<Found> {
     const last = known.get(name)
-    if (last && last.until > clock()) return last.slug
+    if (last && last.until > clock()) return last.page
     const already = asking.get(name)
     if (already) return already
     const answer = ask(name)
       // While the API does not answer, what it said last stands.
-      .catch(() => last?.slug ?? null)
-      .then((slug) => keep(name, slug))
+      .catch(() => last?.page ?? null)
+      .then((page) => keep(name, page))
       .finally(() => asking.delete(name))
     asking.set(name, answer)
     return answer
   }
 
-  return function find(names: string[]): Slug | Promise<Slug> {
+  return function find(names: string[]): Found | Promise<Found> {
     const domains = names.map(domainIn).filter((name) => name !== null)
     const answers = domains.map(look)
     if (answers.every((answer) => !(answer instanceof Promise)))
-      return (answers as Slug[]).find((slug) => slug !== null) ?? null
+      return (answers as Found[]).find((page) => page !== null) ?? null
     return Promise.all(answers).then(
-      (all) => all.find((slug) => slug !== null) ?? null,
+      (all) => all.find((page) => page !== null) ?? null,
     )
   }
 }

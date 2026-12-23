@@ -656,6 +656,8 @@ pub async fn domain_check(headers: HeaderMap) -> ApiResult<DomainAnswer> {
 #[serde(rename_all = "camelCase")]
 pub struct DomainPage {
     pub slug: String,
+    /// 아래쪽 표시 of it, for the notices its domain shows in its place.
+    pub powered_by: bool,
 }
 
 /// The page a 자체 도메인 opens, for the screens' server. One that is not published has an answer
@@ -673,7 +675,10 @@ pub async fn domain_page(
         .one(&state.db)
         .await?
         .ok_or_else(nobody)?;
-    Ok(Json(DomainPage { slug: page.slug }))
+    Ok(Json(DomainPage {
+        powered_by: page.powered_by_hidden != Some(true),
+        slug: page.slug,
+    }))
 }
 
 /// The public page's logo. An SVG never runs as a page here: no scripts, no sniffing.
