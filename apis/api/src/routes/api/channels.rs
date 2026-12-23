@@ -24,7 +24,7 @@ use crate::models::{customer, monitor, monitor_channel};
 use crate::notify::failure::describe;
 use crate::notify::kind::ChannelKind;
 use crate::notify::naver_works::{self, Account, Saved, Step, stopped_at};
-use crate::notify::{Alert, AlertKind};
+use crate::notify::{Alert, AlertKind, recipients};
 use crate::routes::api::monitors::Deleted;
 use crate::services::secrets::{self, Secret};
 use crate::services::settings;
@@ -82,6 +82,8 @@ pub struct ChannelItem {
     pub kind: ChannelKind,
     /// Masked webhook (its first 4 secret characters), recipient list, or the 메시지방's ID.
     pub destination: String,
+    /// 이메일: the recipients, as they are sent. Empty for the other kinds.
+    pub email_to: Vec<String>,
     /// 네이버웍스: what its edit window shows; the secrets are never told.
     pub naver_works: Option<Saved>,
     /// 보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot
@@ -122,17 +124,7 @@ pub fn mask_webhook(url: &str) -> String {
 fn destination(c: &notification_channel::Model) -> String {
     match ChannelKind::of(c) {
         ChannelKind::NaverWorks => naver_works::saved(&c.config).channel_id,
-        ChannelKind::Email => c
-            .config
-            .get("to")
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(Value::as_str)
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            })
-            .unwrap_or_default(),
+        ChannelKind::Email => recipients(&c.config).join(", "),
         _ => c
             .config
             .get("webhookUrl")
@@ -335,6 +327,7 @@ async fn to_item(
         secret_lost,
         secret_empty: secret_empty(&c),
         destination: destination(&c),
+        email_to: recipients(&c.config),
         naver_works: (kind == ChannelKind::NaverWorks).then(|| naver_works::saved(&c.config)),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
         last_reason: last

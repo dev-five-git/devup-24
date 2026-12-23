@@ -59,6 +59,8 @@ enum Shape {
     List,
     /// One array of an object of them, by ?state=.
     ListOf(&'static [&'static str]),
+    /// As List, but the route gives no more than what is asked for: there can be many (장애).
+    Long,
     /// It pages by itself (확인 기록).
     Paged,
     /// The customers: only the key's own.
@@ -112,7 +114,7 @@ static OPS: [Op; 36] = [
     op(Method::POST, "/monitors/{id}/resume", "/api/monitors/{id}/resume", "감시 다시 시작", Of::Monitor, Shape::Quiet),
     op(Method::GET, "/monitors/{id}/checks", "/api/monitors/{id}/history", "확인 기록 보기", Of::Monitor, Shape::Paged),
 
-    op(Method::GET, "/incidents", "/api/incidents", "장애 보기", Of::Key, Shape::List),
+    op(Method::GET, "/incidents", "/api/incidents", "장애 보기", Of::Key, Shape::Long),
     op(Method::GET, "/incidents/{id}", "/api/incidents/{id}", "장애 보기", Of::Incident, Shape::As),
     op(Method::PUT, "/incidents/{id}/note", "/api/incidents/{id}/note", "장애 메모 쓰기", Of::Incident, Shape::As),
 
@@ -338,6 +340,13 @@ fn asked(uri: &Uri, op: &Op, customer_id: i32) -> Result<Asked, ApiError> {
         if op.of == Of::Key {
             pairs.append_pair("customerId", &customer_id.to_string());
         }
+        if op.shape == Shape::Long {
+            // One more than the page holds, which tells that there is a next one.
+            pairs.append_pair("limit", &(asked.limit + 1).to_string());
+            if let Some(before) = asked.cursor {
+                pairs.append_pair("before", &before.to_string());
+            }
+        }
         if op.shape == Shape::Paged {
             pairs.append_pair("pageSize", &asked.limit.to_string());
             if let Some(before) = asked.cursor {
@@ -408,7 +417,7 @@ fn shaped(op: &Op, asked: &Asked, customer_id: i32, answer: Value) -> Result<Val
     };
     Ok(match (op.shape, answer) {
         (Shape::As, v) => v,
-        (Shape::List, v) => page(list(v), asked.limit, asked.cursor),
+        (Shape::List | Shape::Long, v) => page(list(v), asked.limit, asked.cursor),
         (Shape::Own, v) => {
             let own = list(v)
                 .into_iter()
@@ -1294,9 +1303,20 @@ mod tests {
         async fn stays(&self, at: &str, to: &str) {
             let key = &self.key(ApiKeyRole::Edit, |_| {}).await;
             let now = async || {
-                let (status, told) = self.get(key, at).await;
+                // Of a channel there is only the list.
+                let (path, id) = match at.strip_prefix("/api/v1/channels/") {
+                    Some(id) => ("/api/v1/channels", id.parse::<i32>().ok()),
+                    None => (at, None),
+                };
+                let (status, told) = self.get(key, path).await;
                 assert_eq!(status, 200, "{at} {told}");
-                taken(to, &told)
+                match id {
+                    Some(id) => {
+                        let all = told["items"].as_array().unwrap();
+                        taken(to, all.iter().find(|c| c["id"] == json!(id)).unwrap())
+                    }
+                    None => taken(to, &told),
+                }
             };
             let was = now().await;
             let (status, told) = self.put(key, at, &was).await;
@@ -1317,8 +1337,18 @@ mod tests {
         let server = Server::start().await;
         let key = server.key(ApiKeyRole::Edit, |_| {}).await;
         let hook = "https://wh.jandi.com/connect-api/webhook/123456/abcdef";
+        let mail = json!({ "name": "당직 메일", "kind": "email", "isDefault": true,
+            "emailTo": ["ops@devfive.kr", "night@devfive.kr"] });
+        let (at, mail) = server.made(&key, "/api/v1/channels", mail).await;
+        assert_eq!(
+            mail["emailTo"],
+            json!(["ops@devfive.kr", "night@devfive.kr"])
+        );
+        server.stays(&at, "/api/channels/{id}").await;
         let channel = json!({ "name": "운영방", "kind": "jandi", "webhookUrl": hook });
-        let (_, channel) = server.made(&key, "/api/v1/channels", channel).await;
+        let (at, channel) = server.made(&key, "/api/v1/channels", channel).await;
+        assert_eq!(channel["emailTo"], json!([]));
+        server.stays(&at, "/api/channels/{id}").await;
         let of = |kind: &str, more: Value| {
             let mut body = web(kind);
             body["kind"] = json!(kind);
@@ -1391,6 +1421,132 @@ mod tests {
         for body in [once, weekly] {
             let (at, _) = server.made(&key, "/api/v1/maintenances", body).await;
             server.stays(&at, "/api/maintenances/{id}").await;
+        }
+    }
+
+    /// By falling id, an old one still 진행 중 in its place, and to the very last.
+    #[tokio::test]
+    async fn every_incident_can_be_paged_to() {
+        let server = Server::start().await;
+        let key = server.key(ApiKeyRole::Edit, |_| {}).await;
+        let mut monitor = web("홈페이지");
+        monitor["target"] = json!("http://127.0.0.1:9/");
+        let (_, monitor) = server.made(&key, "/api/v1/monitors", monitor).await;
+        let id = i32::try_from(monitor["id"].as_i64().unwrap()).unwrap();
+        let now = Utc::now().fixed_offset();
+        let row = |monitor: i32, days: i64, ended: bool| {
+            let started = now - chrono::Duration::days(days);
+            incident::ActiveModel {
+                monitor_id: Set(monitor),
+                started_at: Set(started),
+                resolved_at: Set(ended.then(|| started + chrono::Duration::minutes(5))),
+                cause: Set(Some("응답 코드 503".to_string())),
+                ..Default::default()
+            }
+        };
+        let open = row(id, 90, false).insert(&server.state.db).await.unwrap();
+        row(id, 60, true).insert(&server.state.db).await.unwrap();
+        for _ in 0..12 {
+            let some = (0..50).map(|_| row(id, 3, true));
+            incident::Entity::insert_many(some)
+                .exec(&server.state.db)
+                .await
+                .unwrap();
+        }
+        row(server.theirs, 1, true)
+            .insert(&server.state.db)
+            .await
+            .unwrap();
+
+        let all = async |more: &str| {
+            let (mut ids, mut cursor) = (Vec::new(), String::new());
+            loop {
+                let path = format!("/api/v1/incidents?limit=100{more}{cursor}");
+                let (status, page) = server.get(&key, &path).await;
+                assert_eq!(status, 200, "{page}");
+                let items = page["items"].as_array().unwrap();
+                assert!(items.len() <= 100);
+                ids.extend(items.iter().map(|i| i["id"].as_i64().unwrap()));
+                match page["next"].as_str() {
+                    Some(next) => cursor = format!("&cursor={next}"),
+                    None => return ids,
+                }
+            }
+        };
+        let ids = all("").await;
+        assert_eq!(ids.len(), 601);
+        assert!(ids.windows(2).all(|w| w[0] > w[1]));
+        assert_eq!(ids.last(), Some(&i64::from(open.id)));
+        assert_eq!(all("&state=open").await, [i64::from(open.id)]);
+        assert_eq!(all("&state=resolved").await.len(), 600);
+        assert_eq!(all("&days=100").await.len(), 602);
+        assert_eq!(all(&format!("&monitorId={}", server.theirs)).await.len(), 0);
+    }
+
+    /// The id of a turn led to another 점검 일정 when it was cancelled by it (유진 12/23).
+    #[tokio::test]
+    async fn the_lists_of_maintenances_say_whose_id_is_which() {
+        let server = Server::start().await;
+        let key = server.key(ApiKeyRole::Edit, |_| {}).await;
+        let mut monitor = web("홈페이지");
+        monitor["target"] = json!("http://127.0.0.1:9/");
+        let (_, monitor) = server.made(&key, "/api/v1/monitors", monitor).await;
+        let plan = |starts: &str| {
+            json!({
+                "title": "서버 점검", "timezone": "Asia/Seoul", "starts": starts,
+                "ends": "2090-01-02T04:00", "byTag": false, "monitorIds": [monitor["id"]],
+                "tagNames": [], "pageIds": [], "noticeDays": 3,
+            })
+        };
+        let path = "/api/v1/maintenances";
+        let (_, later) = server.made(&key, path, plan("2090-01-02T03:00")).await;
+        let (_, going) = server.made(&key, path, plan("2026-01-02T03:00")).await;
+        let first = async |state: &str| {
+            let (_, page) = server.get(&key, &format!("{path}?state={state}")).await;
+            page["items"][0].clone()
+        };
+        let upcoming = first("upcoming").await;
+        assert_eq!(upcoming["maintenanceId"], later["id"]);
+        assert_eq!(upcoming.get("turnId"), None);
+        let running = first("running").await;
+        assert_eq!(
+            (&running["maintenanceId"], &running["turnId"]),
+            (&going["id"], &running["id"])
+        );
+        assert_ne!(running["maintenanceId"], running["turnId"]);
+        let turn = format!("{path}/turns/{}", running["turnId"]);
+        assert_eq!(
+            server
+                .post(&key, &format!("{turn}/extend"), json!({}))
+                .await
+                .0,
+            200
+        );
+        assert_eq!(
+            server.post(&key, &format!("{turn}/end"), json!({})).await.0,
+            200
+        );
+        assert_eq!(first("ended").await["turnId"], running["turnId"]);
+    }
+
+    /// 한글 is three bytes a letter: 660 of them were refused where 2,000 letters are allowed.
+    #[tokio::test]
+    async fn lengths_are_counted_in_letters() {
+        let server = Server::start().await;
+        let key = server.key(ApiKeyRole::Edit, |_| {}).await;
+        for (name, most) in [
+            ("description", 2000),
+            ("jsonPath", 500),
+            ("jsonExpected", 1000),
+            ("dnsExpected", 1000),
+        ] {
+            for (letters, status) in [(most, 200), (most + 1, 422)] {
+                let mut body = web("홈페이지");
+                body["target"] = json!("http://127.0.0.1:9/");
+                body[name] = json!("가".repeat(letters));
+                let (got, told) = server.post(&key, "/api/v1/monitors", body).await;
+                assert_eq!(got, status, "{name} {letters}: {told}");
+            }
         }
     }
 

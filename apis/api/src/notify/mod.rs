@@ -373,7 +373,7 @@ Devup24 서비스 감시 알림",
     body
 }
 
-fn recipients(config: &Value) -> Vec<String> {
+pub fn recipients(config: &Value) -> Vec<String> {
     config
         .get("to")
         .and_then(Value::as_array)

@@ -1679,6 +1679,33 @@
                 }
               ]
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Pages of /api/v1: so many at once, by falling id, 진행 중 among the others. The screens ask\nwithout, and get the 진행 중 first and up to 500 of each.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "With limit: only those of a smaller id.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -6700,6 +6727,13 @@
             "type": "string",
             "description": "Masked webhook (its first 4 secret characters), recipient list, or the 메시지방's ID."
           },
+          "emailTo": {
+            "type": "array",
+            "description": "이메일: the recipients, as they are sent. Empty for the other kinds.",
+            "items": {
+              "type": "string"
+            }
+          },
           "id": {
             "type": "integer",
             "format": "int32"
@@ -6763,6 +6797,7 @@
           "name",
           "kind",
           "destination",
+          "emailTo",
           "naverWorks",
           "secretLost",
           "secretEmpty",
@@ -8363,6 +8398,14 @@
       "IncidentQuery": {
         "type": "object",
         "properties": {
+          "before": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "With limit: only those of a smaller id."
+          },
           "customerId": {
             "type": [
               "integer",
@@ -8377,6 +8420,15 @@
             ],
             "format": "int64",
             "description": "Look back this many days (1 to 365, default 30)."
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "uint64",
+            "description": "Pages of /api/v1: so many at once, by falling id, 진행 중 among the others. The screens ask\nwithout, and get the 진행 중 first and up to 500 of each.",
+            "minimum": 0
           },
           "monitorId": {
             "type": [
@@ -8409,7 +8461,9 @@
           "monitorId",
           "days",
           "since",
-          "state"
+          "state",
+          "limit",
+          "before"
         ]
       },
       "IncidentState": {
@@ -9028,6 +9082,11 @@
             "type": "integer",
             "format": "int32"
           },
+          "maintenanceId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The same, by the name it has in the other lists: there id is the turn's."
+          },
           "pages": {
             "type": "array",
             "description": "Titles of 알릴 상태 페이지.",
@@ -9081,6 +9140,7 @@
         },
         "required": [
           "id",
+          "maintenanceId",
           "customerId",
           "title",
           "timezone",
@@ -9513,13 +9573,15 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "maxLength": 2000
           },
           "dnsExpected": {
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "maxLength": 1000
           },
           "dnsRecordType": {
             "anyOf": [
@@ -9568,7 +9630,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "maxLength": 1000
           },
           "jsonOperator": {
             "description": "SCR-05-3 비교 방법. Default eq (같음); gt/lt compare numbers.",
@@ -9585,7 +9648,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "maxLength": 500
           },
           "keyword": {
             "type": [
@@ -12461,10 +12525,16 @@
           },
           "title": {
             "type": "string"
+          },
+          "turnId": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The same, by its name: what [30분 늘리기] and [지금 끝내기] take."
           }
         },
         "required": [
           "id",
+          "turnId",
           "maintenanceId",
           "customerId",
           "title",
