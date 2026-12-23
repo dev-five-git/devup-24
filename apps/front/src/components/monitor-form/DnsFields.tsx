@@ -63,6 +63,7 @@ export function DnsFields({
       <TextField
         defaultValue={values.dnsExpected}
         error={errors.dnsExpected}
+        exact
         helper={dnsExpectedHelp(type)}
         label="기대값 (선택)"
         name="dnsExpected"

@@ -172,11 +172,32 @@ pub async fn put_smtp<C: ConnectionTrait>(db: &C, value: &SmtpSettings) -> Resul
 #[serde(rename_all = "camelCase")]
 pub struct Retention {
     pub check_days: i64,
+    /// 요약 보관 기간, which 장애 이력 and 발송 기록 follow. Not in what was saved before v0.4.
+    #[serde(default = "two_years")]
+    pub summary_days: i64,
+}
+
+const fn two_years() -> i64 {
+    730
+}
+
+impl Retention {
+    /// 1년 · 2년 · 3년 · 5년, a year being 365 days.
+    pub const SUMMARY_DAYS: [i64; 4] = [365, 730, 1095, 1825];
+
+    /// 확인 기록 and summaries, whatever was stored: the summaries are never kept shorter.
+    pub fn days(self) -> (i64, i64) {
+        let checks = self.check_days.clamp(7, 730);
+        (checks, self.summary_days.clamp(365, 1825).max(checks))
+    }
 }
 
 impl Default for Retention {
     fn default() -> Self {
-        Self { check_days: 90 }
+        Self {
+            check_days: 90,
+            summary_days: two_years(),
+        }
     }
 }
 

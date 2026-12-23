@@ -1,5 +1,7 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
+import { CheckText } from '@/components/checks/CheckText'
+import { ReceivedRow } from '@/components/checks/ReceivedRow'
 import { AutoSubmit } from '@/components/common/AutoSubmit'
 import { Form } from '@/components/common/Form'
 import { Icon } from '@/components/common/Icon'
@@ -8,6 +10,7 @@ import { TableScroll } from '@/components/common/TableScroll'
 import { Toggle } from '@/components/common/Toggle'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { checkTime, dayTime, duration } from '@/lib/format'
+import { checkedText } from '@/lib/incident-text'
 import { latencyLabel } from '@/lib/rowText'
 
 import { monitorHref } from './address'
@@ -21,6 +24,10 @@ export interface HistoryData {
     text: string
     /** Batch jobs: 소요 시간 from the push. */
     durationSeconds?: number | null
+    /** The start of what came, when its text or JSON value was not as expected. */
+    received?: string | null
+    /** DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before. */
+    valueChange?: string | null
   }[]
   page: number
   pageSize: number
@@ -186,67 +193,79 @@ export function CheckHistory({
                 </Box>
               </Box>
             )}
-            {history.items.map((item) => (
-              <Box
-                key={item.checkedAt}
-                as="tr"
-                borderBottom="solid 1px $borderDefault"
-                h="44px"
-              >
-                <Box as="td" p="0" pl="20px">
-                  <Text
-                    color="$title"
-                    typography="devup24Body14Medium"
-                    whiteSpace="pre"
-                  >
-                    {job
-                      ? dayTime(item.checkedAt, timezone)
-                      : checkTime(item.checkedAt, timezone, now)}
-                  </Text>
-                </Box>
-                <Box as="td" p="0">
-                  <Flex alignItems="center" gap="6px">
-                    <Icon
-                      bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
-                      name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
-                      size="16px"
-                    />
+            {history.items.map((item) => {
+              const cells = (
+                <>
+                  <Box as="td" p="0" pl="20px">
                     <Text
-                      color={item.ok ? '$statusUpFg' : '$statusDownFg'}
-                      typography="devup24Body14SemiBold"
+                      color="$title"
+                      typography="devup24Body14Medium"
                       whiteSpace="pre"
                     >
-                      {item.ok ? '성공' : '실패'}
+                      {job
+                        ? dayTime(item.checkedAt, timezone)
+                        : checkTime(item.checkedAt, timezone, now)}
                     </Text>
-                  </Flex>
+                  </Box>
+                  <Box as="td" p="0">
+                    <Flex alignItems="center" gap="6px">
+                      <Icon
+                        bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
+                        name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
+                        size="16px"
+                      />
+                      <Text
+                        color={item.ok ? '$statusUpFg' : '$statusDownFg'}
+                        typography="devup24Body14SemiBold"
+                        whiteSpace="pre"
+                      >
+                        {item.ok ? '성공' : '실패'}
+                      </Text>
+                    </Flex>
+                  </Box>
+                  <Box as="td" p="0">
+                    <Text
+                      color="$textDefault"
+                      typography="devup24Body14Regular"
+                      whiteSpace="pre"
+                    >
+                      {job
+                        ? item.durationSeconds == null
+                          ? '-'
+                          : duration(item.durationSeconds)
+                        : latencyLabel(item.latencyMs)}
+                    </Text>
+                  </Box>
+                </>
+              )
+              return typeof item.received === 'string' ? (
+                <ReceivedRow
+                  key={item.checkedAt}
+                  columns={columns.length}
+                  line="bottom"
+                  received={item.received}
+                  side="20px"
+                  text={item.text}
+                >
+                  {cells}
+                </ReceivedRow>
+              ) : (
+                <Box
+                  key={item.checkedAt}
+                  as="tr"
+                  borderBottom="solid 1px $borderDefault"
+                  h="44px"
+                >
+                  {cells}
+                  <Box as="td" p="0" pr="20px">
+                    <CheckText
+                      text={checkedText(item)}
+                      valueChanged={Boolean(item.valueChange)}
+                    />
+                  </Box>
                 </Box>
-                <Box as="td" p="0">
-                  <Text
-                    color="$textDefault"
-                    typography="devup24Body14Regular"
-                    whiteSpace="pre"
-                  >
-                    {job
-                      ? item.durationSeconds == null
-                        ? '-'
-                        : duration(item.durationSeconds)
-                      : latencyLabel(item.latencyMs)}
-                  </Text>
-                </Box>
-                <Box as="td" p="0" pr="20px">
-                  <Text
-                    color="$textDefault"
-                    display="block"
-                    overflow="hidden"
-                    textOverflow="ellipsis"
-                    typography="devup24Body14Regular"
-                    whiteSpace="nowrap"
-                  >
-                    {item.text}
-                  </Text>
-                </Box>
-              </Box>
-            ))}
+              )
+            })}
           </Box>
         </Box>
       </TableScroll>

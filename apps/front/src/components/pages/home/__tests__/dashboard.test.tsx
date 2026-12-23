@@ -525,6 +525,21 @@ describe('RecentEvents', () => {
     expect(container.querySelector('h2')?.textContent).toBe('최근 이벤트')
     expect(container).toMatchSnapshot()
   })
+
+  it('says what will be here when nothing happened yet', () => {
+    const { container } = render(
+      <RecentEvents
+        events={[]}
+        now={NOW}
+        owners={null}
+        timezone="Asia/Seoul"
+      />,
+    )
+    expect(container.querySelector('table, a')).toBeNull()
+    expect(container.textContent).toBe(
+      '최근 이벤트아직 이벤트가 없습니다장애, 회복, 일시 정지 같은 일이 생기면 여기에 나옵니다.',
+    )
+  })
 })
 
 describe('확인 멈춤 among the counts (03-D3)', () => {

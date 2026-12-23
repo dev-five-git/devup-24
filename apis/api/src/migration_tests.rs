@@ -3,10 +3,13 @@
 
 use sea_orm::{ConnectionTrait, Database, DatabaseConnection, Statement};
 
-const TABLES: [&str; 22] = [
+const TABLES: [&str; 25] = [
     "admin_recovery_code",
     "admin_session",
     "admin_user",
+    "api_key",
+    "api_key_event",
+    "api_request",
     "app_setting",
     "check_result",
     "check_summary",

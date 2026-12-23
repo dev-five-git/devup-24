@@ -10,13 +10,17 @@ use sea_orm::{
 };
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
-use vespera::axum::extract::State;
+use vespera::axum::extract::{Query, State};
 use vespera::axum::{Extension, Json};
 
 use crate::auth::CurrentAdmin;
 use crate::models::{admin_session, admin_user};
-use crate::routes::api::channels::webhook_lost;
+use crate::notify::kind::ChannelKind;
+use crate::routes::api::channels::{secret_empty, secret_lost};
+use crate::routes::api::keys::{self, ApiKeysQuery};
+use crate::services::api_keys::{self, KeyState};
 use crate::services::headers::{self, LostHeaders};
+use crate::services::page_door;
 use crate::services::settings;
 use crate::services::two_factor;
 use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KEY, UpdateCheck};
@@ -24,9 +28,11 @@ use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KE
 use crate::engine::check::FAILED;
 use crate::engine::probe;
 use crate::error::{ApiError, ApiResult};
-use crate::models::notification_channel::{self, NotificationKind};
-use crate::models::{customer, monitor, notification_log};
+use crate::models::monitor::MonitorStatus;
+use crate::models::notification_channel;
+use crate::models::{customer, monitor, notification_log, status_page};
 use crate::notify::FINAL_ATTEMPT;
+use crate::services::cleanup::{CleanupReason, Outcome};
 use crate::utils::AppState;
 
 #[derive(Debug, Serialize, Schema)]
@@ -38,10 +44,38 @@ pub struct SystemWarnings {
     pub delivery: Option<DeliveryWarning>,
     /// Stored secrets that cannot be read any more (orange, of every customer): null when all can.
     pub secrets: Option<SecretsWarning>,
+    /// API 키 that expire within 7 days (orange, of every customer): null when none does.
+    pub keys: Option<KeysWarning>,
+    /// 오래된 기록 정리 was not done for 24 hours (orange, SCR-03-D1): null when it was.
+    pub cleanup: Option<CleanupWarning>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanupWarning {
+    /// The last time it was done; null: never.
+    pub cleaned_at: Option<DateTime<Utc>>,
+    pub reason: CleanupReason,
+}
+
+/// 곧 만료될 API 키 (SCR-03-K1): only those that are on. It goes when they are turned off, deleted
+/// or expired.
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct KeysWarning {
+    pub count: usize,
+    /// The one that expires first, and whose it is.
+    pub name: String,
+    pub customer_name: String,
+    /// 0 on its last day.
+    pub days_left: i64,
+    /// Whose they all are: the list opens in 전체 보기 when one is not the chosen customer's.
+    pub customer_ids: Vec<i32>,
 }
 
 /// The key file is not the one they were stored with: until they are typed again, or the file is
-/// put back and the server restarted, these are not checked and do not alert.
+/// put back and the server restarted, these are not checked and do not alert. The same goes for what
+/// a 설정 파일 came without (`empty`, SCR-03-D4).
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct SecretsWarning {
@@ -49,6 +83,8 @@ pub struct SecretsWarning {
     pub monitors: Vec<LostSecret>,
     /// Slack and 잔디, whose webhook it is.
     pub channels: Vec<LostSecret>,
+    /// 비공개 상태 페이지 that came without their password: 없는 주소 to visitors.
+    pub pages: Vec<LostSecret>,
     /// The mail server's password.
     pub mail: bool,
     /// The asking admin's 2단계 인증: only a recovery code signs in until it is turned off.
@@ -63,6 +99,12 @@ pub struct LostSecret {
     pub name: String,
     /// Monitors: which of its headers.
     pub lost: Option<LostHeaders>,
+    /// Channels: what of it depends on its kind.
+    pub channel_kind: Option<ChannelKind>,
+    /// Never here: a 설정 파일 came without it.
+    pub empty: bool,
+    /// Monitors, 일시 정지: they wait for [재개] as well.
+    pub paused: bool,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -91,7 +133,7 @@ pub struct DeliveryWarning {
     /// Alerts whose three attempts all failed, on channels that have not sent since.
     pub count: u32,
     /// The most recent of them.
-    pub channel_kind: NotificationKind,
+    pub channel_kind: ChannelKind,
     pub channel_name: String,
     /// Other channels with such failures ("Slack #장애알림 외 1곳").
     pub other_channels: u32,
@@ -198,7 +240,7 @@ async fn delivery_warning(state: &AppState) -> Result<Option<DeliveryWarning>, A
     let channels: HashSet<i32> = standing.iter().map(|f| f.channel_id).collect();
     Ok(Some(DeliveryWarning {
         count: u32::try_from(standing.len()).unwrap_or(u32::MAX),
-        channel_kind: channel.kind,
+        channel_kind: ChannelKind::of(&channel),
         channel_name: channel.name,
         other_channels: u32::try_from(channels.len() - 1).unwrap_or(u32::MAX),
         alert_at: latest.alert_at,
@@ -230,6 +272,50 @@ pub async fn warnings(
         probe: probe_warning(&state).await?,
         delivery: delivery_warning(&state).await?,
         secrets: secrets_warning(&state, &admin).await?,
+        keys: keys_warning(&state).await?,
+        cleanup: cleanup_warning(&state.engine.cleanup().await?, Utc::now()),
+    }))
+}
+
+fn cleanup_warning(outcome: &Outcome, now: DateTime<Utc>) -> Option<CleanupWarning> {
+    let failure = outcome.failure.as_ref().filter(|_| outcome.overdue(now))?;
+    Some(CleanupWarning {
+        cleaned_at: outcome.succeeded_at,
+        reason: failure.reason,
+    })
+}
+
+pub(super) async fn keys_warning(state: &AppState) -> Result<Option<KeysWarning>, ApiError> {
+    let Json(all) = keys::list(
+        State(state.clone()),
+        Query(ApiKeysQuery { customer_id: None }),
+    )
+    .await?;
+    let mut soon: Vec<_> = all
+        .into_iter()
+        .filter(|k| k.state == KeyState::On)
+        .filter_map(|k| Some((k.days_left?, k)))
+        .filter(|(left, _)| *left <= api_keys::WARNED_DAYS)
+        .collect();
+    soon.sort_by_key(|(left, k)| (*left, k.id));
+    let mut customer_ids: Vec<i32> = soon.iter().map(|(_, k)| k.customer_id).collect();
+    customer_ids.sort_unstable();
+    customer_ids.dedup();
+    let count = soon.len();
+    let Some((days_left, first)) = soon.into_iter().next() else {
+        return Ok(None);
+    };
+    let customer_name = customer::Entity::find_by_id(first.customer_id)
+        .one(&state.db)
+        .await?
+        .map(|c| c.name)
+        .unwrap_or_default();
+    Ok(Some(KeysWarning {
+        count,
+        name: first.name,
+        customer_name,
+        days_left,
+        customer_ids,
     }))
 }
 
@@ -250,8 +336,12 @@ async fn secrets_warning(
         .await?
         .into_iter()
         .filter_map(|m| {
+            let lost = headers::lost(m.request_headers.as_ref())?;
             Some(LostSecret {
-                lost: Some(headers::lost(m.request_headers.as_ref())?),
+                empty: lost.empty,
+                paused: m.status == MonitorStatus::Paused,
+                lost: Some(lost),
+                channel_kind: None,
                 id: m.id,
                 customer_name: whose(m.customer_id),
                 name: m.name,
@@ -263,8 +353,11 @@ async fn secrets_warning(
         .all(&state.db)
         .await?
         .into_iter()
-        .filter(webhook_lost)
+        .filter(secret_lost)
         .map(|c| LostSecret {
+            empty: secret_empty(&c),
+            paused: false,
+            channel_kind: Some(ChannelKind::of(&c)),
             id: c.id,
             customer_name: whose(c.customer_id),
             name: c.name,
@@ -278,10 +371,29 @@ async fn secrets_warning(
         .one(&state.db)
         .await?
         .is_some_and(|user| two_factor::secret_lost(&user));
-    let all_read = monitors.is_empty() && channels.is_empty() && !mail && !two_factor;
+    let pages: Vec<LostSecret> = status_page::Entity::find()
+        .filter(status_page::Column::IsPrivate.eq(true))
+        .order_by_asc(status_page::Column::Title)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .filter(page_door::no_password)
+        .map(|p| LostSecret {
+            empty: true,
+            paused: false,
+            channel_kind: None,
+            lost: None,
+            id: p.id,
+            customer_name: whose(p.customer_id),
+            name: p.title,
+        })
+        .collect();
+    let nothing = monitors.is_empty() && channels.is_empty() && pages.is_empty();
+    let all_read = nothing && !mail && !two_factor;
     Ok((!all_read).then_some(SecretsWarning {
         monitors,
         channels,
+        pages,
         mail,
         two_factor,
     }))

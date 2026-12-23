@@ -116,6 +116,7 @@ export function JsonFields({
           <TextField
             defaultValue={values.jsonExpected}
             error={errors.jsonExpected}
+            exact
             label="기대값"
             name="jsonExpected"
             w="100%"

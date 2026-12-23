@@ -13,6 +13,7 @@ export interface SelectFieldProps extends Omit<
   helper?: string
   error?: string
   w?: string
+  empty?: boolean
 }
 
 /** A labelled Select with its helper or error line (05 확인 주기, 시간 제한…). */

@@ -20,6 +20,8 @@ export async function loadDashboard() {
   return {
     /** 외부 접속 주소 is empty and its notice was not closed (SCR-03-D2). */
     addressNotice: settings.data?.externalUrlNotice ?? false,
+    /** The id of the chosen customer. null: 전체 보기. */
+    chosen: scope.current?.id ?? null,
     counts: counts.data
       ? { ...counts.data, unchecked: counts.data.stopped }
       : {
@@ -44,6 +46,12 @@ export async function loadDashboard() {
       scope.current?.timezone ?? settings.data?.timezone ?? 'Asia/Seoul',
     username: me.data?.username ?? '',
     update: update.data ?? { current: '', latest: null, show: false },
-    warnings: warnings.data ?? { delivery: null, probe: null, secrets: null },
+    warnings: warnings.data ?? {
+      cleanup: null,
+      delivery: null,
+      keys: null,
+      probe: null,
+      secrets: null,
+    },
   }
 }

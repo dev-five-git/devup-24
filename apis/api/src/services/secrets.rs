@@ -31,6 +31,9 @@ const SEALED: &str = "enc:v1:";
 pub enum Secret {
     MailPassword,
     Webhook,
+    /// 네이버웍스 (FR-026): of the app, and its service account's .key file.
+    WorksClient,
+    WorksKey,
     Header,
     /// What the authenticator app was given (FR-005).
     TwoFactor,
@@ -38,6 +41,8 @@ pub enum Secret {
     PagePass,
     /// What this server answers when asked by a 자체 도메인 (FR-035).
     DomainProof,
+    /// What a key was told of a request with an Idempotency-Key (FR-039).
+    ApiAnswer,
 }
 
 impl Secret {
@@ -45,10 +50,13 @@ impl Secret {
         match self {
             Self::MailPassword => b"mail-password",
             Self::Webhook => b"webhook",
+            Self::WorksClient => b"naver-works-client-secret",
+            Self::WorksKey => b"naver-works-private-key",
             Self::Header => b"header",
             Self::TwoFactor => b"two-factor",
             Self::PagePass => b"page-pass",
             Self::DomainProof => b"domain-proof",
+            Self::ApiAnswer => b"api-answer",
         }
     }
 }
@@ -157,6 +165,14 @@ pub fn is_sealed(stored: &str) -> bool {
     stored.starts_with(SEALED)
 }
 
+/// In place of a secret that a 설정 파일 came without (FR-042). It stands as a sealed one that does not
+/// open, so whatever stops at a lost one stops at it too, an earlier version included.
+pub const EMPTY: &str = SEALED;
+
+pub fn is_empty(stored: &str) -> bool {
+    stored == EMPTY
+}
+
 pub fn seal(what: Secret, text: &str) -> String {
     seal_with(key(), what, text)
 }
@@ -184,10 +200,14 @@ impl Stored {
         };
         // A header keeps its 인증 방식 readable, so it has its own way in and out.
         let header = what == Secret::Header;
+        // One left empty is no sign of another key: the dashboard asks for it.
         let (sealed, opens) = if header {
-            (headers::is_sealed(text), headers::open_value(text).is_ok())
+            (
+                headers::is_sealed(text),
+                headers::is_empty(text) || headers::open_value(text).is_ok(),
+            )
         } else {
-            (is_sealed(text), open(what, text).is_ok())
+            (is_sealed(text), is_empty(text) || open(what, text).is_ok())
         };
         if !sealed {
             *value = Value::String(if header {
@@ -212,9 +232,18 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
     let txn = db.begin().await?;
     for c in notification_channel::Entity::find().all(&txn).await? {
         let mut config = c.config.clone();
-        if let Some(url) = config.get_mut("webhookUrl")
-            && found.check(Secret::Webhook, url, &format!("알림 채널 ‘{}’", c.name))
-        {
+        let whose = format!("알림 채널 ‘{}’", c.name);
+        let mut changed = false;
+        for (name, what) in [
+            ("webhookUrl", Secret::Webhook),
+            ("clientSecret", Secret::WorksClient),
+            ("privateKey", Secret::WorksKey),
+        ] {
+            if let Some(value) = config.get_mut(name) {
+                changed |= found.check(what, value, &whose);
+            }
+        }
+        if changed {
             let mut am = c.into_active_model();
             am.config = Set(config);
             am.update(&txn).await?;
@@ -406,6 +435,10 @@ mod tests {
         channel("메일", mail.clone()).await;
         let other = seal_with(&key_of(&[7; 32]).unwrap(), Secret::Webhook, URL);
         channel("옛 열쇠", json!({ "webhookUrl": other })).await;
+        // 네이버웍스 has two, and one that does not open is told of once.
+        let sealed = |what| seal_with(&key_of(&[7; 32]).unwrap(), what, "s3cret");
+        let works = json!({ "clientSecret": sealed(Secret::WorksClient), "privateKey": sealed(Secret::WorksKey) });
+        channel("네이버웍스", works).await;
         settings::put(
             &db,
             SMTP_KEY,
@@ -434,7 +467,9 @@ mod tests {
             .unwrap();
         }
 
-        let unreadable = vec!["알림 채널 ‘옛 열쇠’".to_string()];
+        let unreadable = ["옛 열쇠", "네이버웍스"]
+            .map(|name| format!("알림 채널 ‘{name}’"))
+            .to_vec();
         let found = seal_stored(&db).await.unwrap();
         assert_eq!(
             (found.sealed, found.cleared, &found.unreadable),

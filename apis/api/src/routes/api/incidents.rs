@@ -14,11 +14,13 @@ use vespera::Validated;
 use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
 
+use crate::engine::check::beside_change;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor_event::{self, MonitorEventKind};
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{check_result, incident, monitor, status_notice, status_page_monitor};
+use crate::notify::kind::ChannelKind;
 use crate::notify::{FINAL_ATTEMPT, retry_offsets};
 use crate::utils::AppState;
 
@@ -171,7 +173,7 @@ pub async fn list(
 #[serde(rename_all = "camelCase")]
 pub struct DeliveryItem {
     pub channel_name: Option<String>,
-    pub channel_kind: Option<NotificationKind>,
+    pub channel_kind: Option<ChannelKind>,
     pub event: NotificationEvent,
     pub success: bool,
     /// Raw detail, kept for 상세 확인 기록 only.
@@ -230,6 +232,11 @@ pub struct IncidentCheck {
     pub of: Option<i32>,
     /// Set on a row standing for checks left out of a long outage: how many.
     pub skipped: Option<i64>,
+    /// The first 200 characters of what was received, when its text or JSON value was not as
+    /// expected. To be shown as text, never as HTML.
+    pub received: Option<String>,
+    /// DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before.
+    pub value_change: Option<String>,
 }
 
 /// Checks kept on each side of a long outage; the rest becomes one 생략 row.
@@ -295,11 +302,13 @@ pub fn incident_checks(
             checked_at: at,
             ok: r.ok,
             latency_ms: r.latency_ms,
-            text: text(r),
+            text: beside_change(text(r), r.ok, r.value_change.as_deref()),
             phase,
             step,
             of,
             skipped: None,
+            received: r.received.clone(),
+            value_change: r.value_change.clone(),
         });
     }
     if out.len() <= KEEP_EACH_SIDE * 2 + 1 {
@@ -317,6 +326,8 @@ pub fn incident_checks(
         step: None,
         of: None,
         skipped: i64::try_from(middle.len()).ok(),
+        received: None,
+        value_change: None,
     });
     out.extend(tail);
     out
@@ -461,7 +472,7 @@ async fn deliveries_of(state: &AppState, id: i32) -> Result<Vec<DeliveryItem>, A
             let attempt = l.attempt.unwrap_or(1);
             DeliveryItem {
                 channel_name: ch.map(|c| c.name.clone()),
-                channel_kind: ch.map(|c| c.kind.clone()),
+                channel_kind: ch.map(ChannelKind::of),
                 event: l.event,
                 success: l.success,
                 reason: (!l.success)
@@ -541,7 +552,30 @@ mod tests {
             summary: Some(summary.to_string()),
             note: None,
             duration_seconds: None,
+            received: None,
+            value_change: None,
         }
+    }
+
+    /// What came and what changed go with the check into the record of the outage.
+    #[test]
+    fn a_check_keeps_what_came_and_what_changed() {
+        let rows = [
+            check_result::Model {
+                received: Some("<h1>점검 중</h1>".to_string()),
+                ..row(0, false, "down", "글자 없음")
+            },
+            check_result::Model {
+                value_change: Some("a → b".to_string()),
+                ..row(1, false, "down", "값이 다름 · 실제 b")
+            },
+        ];
+        let started = rows[0].checked_at.with_timezone(&Utc);
+        let told = incident_checks(&rows, started, 1, 1);
+        assert_eq!(told[0].received.as_deref(), Some("<h1>점검 중</h1>"));
+        assert_eq!(told[0].value_change, None);
+        assert_eq!(told[1].text, "값이 다름");
+        assert_eq!(told[1].value_change.as_deref(), Some("a → b"));
     }
 
     /// Minutes before the outage: the checks (ok or not) and the last pause.

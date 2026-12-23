@@ -1,10 +1,13 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
+import { ReceivedBelow } from '@/components/checks/ReceivedBelow'
 import { Icon } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { ListCard } from '@/components/common/ListCard'
 import { ResultMark } from '@/components/common/ResultMark'
+import { ToneBadge } from '@/components/common/ToneBadge'
 import { duration } from '@/lib/format'
+import { checkedText } from '@/lib/incident-text'
 import { MOBILE_MAX, MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { latencyLabel } from '@/lib/rowText'
 import { eventTime } from '@/lib/timezone'
@@ -29,17 +32,17 @@ export interface MobileRecentChecksProps {
 }
 
 /**
- * The words after 성공·실패: 응답 시간 of a check; a batch job's msg, or with none how long it
- * ran ('소요 1분', 04-M 검수 17:28); 실패 이유 of a failure.
+ * The words after 성공·실패: 응답 시간 of a check, or the values of a DNS answer that changed; a
+ * batch job's msg, or with none how long it ran ('소요 1분', 04-M 검수 17:28); 실패 이유 of a failure.
  */
 export function mobileDetail(
   item: HistoryData['items'][number],
   job: boolean,
 ): string {
   if (!job)
-    return item.ok && item.latencyMs !== null
+    return item.ok && item.latencyMs !== null && !item.valueChange
       ? latencyLabel(item.latencyMs)
-      : item.text
+      : checkedText(item)
   if (item.ok && item.text === '-')
     return item.durationSeconds == null
       ? '-'
@@ -74,47 +77,58 @@ export function MobileRecentChecks({
   ).filter((batch) => batch.length > 0)
   function row(item: HistoryData['items'][number]) {
     return (
-      <Flex
+      <VStack
         key={item.checkedAt}
-        alignItems="flex-start"
         borderTop="solid 1px $borderDefault"
         gap="8px"
         pb="14px"
         pt="13px"
         px="16px"
       >
-        <Text color="$title" typography="devup24Body14Medium" whiteSpace="pre">
-          {eventTime(item.checkedAt, timezone, now)}
-        </Text>
-        <Center h="20px">
-          <Icon
-            bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
-            name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
-            size="16px"
-          />
-        </Center>
-        <Text
-          color={item.ok ? '$statusUpFg' : '$statusDownFg'}
-          typography="devup24Body14SemiBold"
-          whiteSpace="pre"
-        >
-          {item.ok ? '성공' : '실패'}
-        </Text>
-        <Text
-          color="$sub"
-          display="-webkit-box"
-          flex="1"
-          minW="0"
-          overflow="hidden"
-          overflowWrap="anywhere"
-          typography="devup24Body14Regular"
-          WebkitBoxOrient="vertical"
-          WebkitLineClamp="2"
-          wordBreak="keep-all"
-        >
-          {mobileDetail(item, job)}
-        </Text>
-      </Flex>
+        <Flex alignItems="flex-start" gap="8px">
+          <Text
+            color="$title"
+            typography="devup24Body14Medium"
+            whiteSpace="pre"
+          >
+            {eventTime(item.checkedAt, timezone, now)}
+          </Text>
+          <Center h="20px">
+            <Icon
+              bg={item.ok ? '$statusUpFg' : '$statusDownFg'}
+              name={item.ok ? 'check-circle-fill' : 'x-circle-fill'}
+              size="16px"
+            />
+          </Center>
+          <Text
+            color={item.ok ? '$statusUpFg' : '$statusDownFg'}
+            typography="devup24Body14SemiBold"
+            whiteSpace="pre"
+          >
+            {item.ok ? '성공' : '실패'}
+          </Text>
+          <Text
+            color="$sub"
+            display="-webkit-box"
+            flex="1"
+            fontVariantLigatures="none"
+            minW="0"
+            overflow="hidden"
+            overflowWrap="anywhere"
+            typography="devup24Body14Regular"
+            WebkitBoxOrient="vertical"
+            // All of a changed value: the new one is at the end.
+            WebkitLineClamp={item.valueChange ? 'none' : '2'}
+            wordBreak="keep-all"
+          >
+            {mobileDetail(item, job)}
+          </Text>
+        </Flex>
+        {item.valueChange && <ToneBadge tone="warning">값 바뀜</ToneBadge>}
+        {typeof item.received === 'string' && (
+          <ReceivedBelow received={item.received} />
+        )}
+      </VStack>
     )
   }
   // 확인 기록 더 보기 / 신호 기록 더 보기: ten more each press, the page keeping its place. At the

@@ -52,6 +52,7 @@ describe('SidebarNav', () => {
       '점검 일정',
       '알림 채널',
       '고객 관리',
+      'API 키',
       '설정',
     ])
     expect(container.querySelector('[aria-current="page"]')?.textContent).toBe(
@@ -151,6 +152,7 @@ describe('AdminDrawer', () => {
       '점검 일정',
       '알림 채널',
       '고객 관리',
+      'API 키',
       '설정',
     ])
     expect(dialog.textContent).toContain('v' + version)

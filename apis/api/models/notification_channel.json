@@ -46,6 +46,12 @@
       "nullable": false
     },
     {
+      "name": "service",
+      "type": "text",
+      "nullable": true,
+      "comment": "What the channel is when kind has no word for it: 'naverWorks' (FR-026). An enum value would rebuild the table on SQLite; kind says nothing then."
+    },
+    {
       "name": "config",
       "type": "json",
       "nullable": false

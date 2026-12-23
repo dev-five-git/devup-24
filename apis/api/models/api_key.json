@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "api_key",
+  "description": "API 키 (FR-040, SCR-12): one customer and one role each. The key itself is shown once and never stored, only its SHA-256.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "customer_id",
+      "type": "integer",
+      "nullable": false,
+      "foreign_key": {
+        "ref_table": "customer",
+        "ref_columns": [
+          "id"
+        ],
+        "on_delete": "cascade"
+      },
+      "index": true
+    },
+    {
+      "name": "name",
+      "type": {
+        "kind": "varchar",
+        "length": 50
+      },
+      "nullable": false
+    },
+    {
+      "name": "key_hash",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": false,
+      "unique": true
+    },
+    {
+      "name": "starts_with",
+      "type": {
+        "kind": "varchar",
+        "length": 8
+      },
+      "nullable": false,
+      "comment": "앞 8자리: all that the list can show of it."
+    },
+    {
+      "name": "role",
+      "type": {
+        "kind": "enum",
+        "name": "api_key_role",
+        "values": [
+          "edit",
+          "read"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "expires_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "The last second of the day picked, in the customer's timezone. null: 만료 없음."
+    },
+    {
+      "name": "turned_off_at",
+      "type": "timestamptz",
+      "nullable": true,
+      "comment": "null: it is on."
+    },
+    {
+      "name": "last_used_at",
+      "type": "timestamptz",
+      "nullable": true
+    },
+    {
+      "name": "created_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "default": "NOW()"
+    }
+  ]
+}

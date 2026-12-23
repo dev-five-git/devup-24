@@ -66,7 +66,12 @@ export default async function MonitorPage({
   const { now, timezone } = data
   const waiting = !m.lastCheckedAt
   const down = m.status === 'down'
-  const lost = m.checksStopped && m.lost ? lostWords(m.lost) : null
+  const paused = m.status === 'paused'
+  // Paused, only one that a 설정 파일 came without is told of: it has to be there before [다시 켜기].
+  const lost =
+    m.lost && (m.checksStopped || (paused && m.lost.empty))
+      ? lostWords(m.lost)
+      : null
   const certDays = m.certExpiresAt ? daysLeft(m.certExpiresAt, now) : null
   const job = m.kind === 'heartbeat'
   const pushUrl =
@@ -134,18 +139,43 @@ export default async function MonitorPage({
               </Button>
             }
             icon="warning-fill"
-            title={`저장한 ${lost.it} 읽지 못해 확인을 멈췄습니다`}
+            title={
+              m.lost?.empty
+                ? paused
+                  ? `${lost.is} 비어 있습니다`
+                  : `${lost.is} 비어 있어 확인을 멈췄습니다`
+                : `저장한 ${lost.it} 읽지 못해 확인을 멈췄습니다`
+            }
             tone="warning"
           >
-            {`열쇠 파일(secret.key)이 바뀌었습니다. ${lost.it} 다시 넣으면 바로 확인합니다.${m.lastCheckedAt ? ` 마지막 확인 ${eventTime(m.lastCheckedAt, timezone, now)}` : ''}`}
+            {m.lost?.empty
+              ? paused
+                ? `${lost.it} 넣고 [다시 켜기]를 누르면 확인을 시작합니다.`
+                : `가져온 설정에 값이 없습니다. ${lost.it} 넣으면 바로 확인합니다.`
+              : `열쇠 파일(secret.key)이 바뀌었습니다. ${lost.it} 다시 넣으면 바로 확인합니다.${m.lastCheckedAt ? ` 마지막 확인 ${eventTime(m.lastCheckedAt, timezone, now)}` : ''}`}
           </Banner>
         )}
         {/* 장애 띠 (SCR-04-2 11:9205): how long it has lasted, since when and the first reason. */}
         {m.openIncident && (
           <Banner
             action={
-              <>
-                {/* Mobile 360 keeps only the notice, across the banner (04-M 11:11364). */}
+              <Flex
+                alignItems={['stretch', null, 'center']}
+                flexDirection={['column', null, 'row']}
+                gap={['8px', null, '12px']}
+              >
+                {/* Under 768 both go across the banner, this one first: the whole reason is
+                    there (명세 31:57640). */}
+                <Box display={['block', null, 'none']}>
+                  <Button
+                    href={`/incidents/${m.openIncident.id}`}
+                    size="sm"
+                    touch
+                    variant="secondary"
+                  >
+                    이 장애 보기
+                  </Button>
+                </Box>
                 <Box display={['none', null, 'block']}>
                   <Button
                     href={`/incidents/${m.openIncident.id}`}
@@ -168,7 +198,7 @@ export default async function MonitorPage({
                     상태 페이지에 공지 올리기
                   </Button>
                 )}
-              </>
+              </Flex>
             }
             icon="warning-circle-fill"
             title={`장애 ${ongoingFor(m.openIncident.startedAt, now)} · ${eventTime(m.openIncident.startedAt, timezone, now)}부터`}

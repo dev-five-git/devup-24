@@ -22,7 +22,7 @@ export function forwardHeaders(sent: [string, string][]): Middleware {
 
 /**
  * API client for Server Components and Server Actions. Forwards the visitor's cookies, and their
- * address for 로그인 기록 and the limit of wrong logins (FR-006).
+ * address for 보안 기록 and the limit of wrong logins (FR-006).
  */
 export async function serverApi() {
   const asked = await headers()

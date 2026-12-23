@@ -12,7 +12,11 @@ import {
 } from 'react'
 
 import { saveChannel, tryChannel } from '@/actions/channels'
-import type { ChannelSaveState, TryResult } from '@/actions/channels-state'
+import type {
+  ChannelErrors,
+  ChannelSaveState,
+  TryResult,
+} from '@/actions/channels-state'
 import { Button } from '@/components/common/Button'
 import { Checkbox } from '@/components/common/Checkbox'
 import { Modal } from '@/components/common/Modal'
@@ -25,14 +29,24 @@ import {
   type ChannelKind,
   type SmtpSummary,
 } from '@/lib/channels'
+import { LEFT_EMPTY } from '@/lib/monitor-form'
+import {
+  NAVER_WORKS_EMPTY,
+  NAVER_WORKS_FIELDS,
+  NAVER_WORKS_LOST,
+} from '@/lib/naver-works'
 import { submitKeeping } from '@/lib/submit-keeping'
+import { useClearableErrors } from '@/lib/useClearableErrors'
 
 import { MessagePreview } from './MessagePreview'
+import { NaverWorksFields } from './NaverWorksFields'
+import { NaverWorksGuide } from './NaverWorksGuide'
 import { SmtpNote } from './SmtpNote'
+import { TestSteps } from './TestSteps'
 import { TryResultBox } from './TryResultBox'
 
 const GUIDE: Record<
-  Exclude<ChannelKind, 'email'>,
+  Exclude<ChannelKind, 'email' | 'naverWorks'>,
   { href: string; label: string }
 > = {
   jandi: {
@@ -47,10 +61,14 @@ const GUIDE: Record<
 
 const START: ChannelSaveState = { errors: {}, message: null, saved: 0 }
 
+/** What the last test was sent with: another value, another answer. */
+const TESTED = new Set<string>(['webhookUrl', ...NAVER_WORKS_FIELDS])
+
 /**
- * 채널 입력 창 (07-3 잔디 11:15461, Slack in the same frame, 07-3-2/3 이메일): 이름, the webhook
- * or the recipients, 기본 채널, a preview, [시험 보내기] with what is typed (10초에 한 번), 저장.
- * Editing shows the saved webhook only as its first 4 secret characters; left empty it stays.
+ * 채널 입력 창 (07-3 잔디 11:15461, Slack in the same frame, 07-3-2/3 이메일, 07-4 네이버웍스
+ * 31:45949): 이름, the webhook, the recipients or 네이버웍스's six, 기본 채널, a preview, [시험
+ * 보내기] with what is typed (10초에 한 번), 저장. Editing shows the saved webhook only as its first 4
+ * secret characters; left empty it stays.
  */
 export function ChannelForm({
   kind,
@@ -77,13 +95,33 @@ export function ChannelForm({
   onSaved: () => void
   onSetUpSmtp: () => void
 }) {
-  const [state, action, saving] = useActionState(saveChannel, START)
+  const email = kind === 'email'
+  const works = kind === 'naverWorks'
+  // 07-9-2 (56:54963), 07-9-4 (83:34353): the box is empty and has to be filled.
+  const lost = !email && Boolean(channel?.secretLost)
+  const [state, action, saving] = useActionState(
+    saveChannel,
+    works && lost
+      ? {
+          ...START,
+          errors: channel?.secretEmpty ? NAVER_WORKS_EMPTY : NAVER_WORKS_LOST,
+        }
+      : START,
+  )
+  // What a test found empty, until the next 저장 answers.
+  const [tried, setTried] = useState<{
+    after: ChannelSaveState
+    errors: ChannelErrors
+  } | null>(null)
+  const answer = tried?.after === state ? tried : state
+  const [errors, clearOnInput] = useClearableErrors(answer.errors, answer)
   const [result, setResult] = useState<TryResult | null>(null)
   const [wait, setWait] = useState(0)
   const [trying, startTry] = useTransition()
   const [dirty, setDirty] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   const seen = useRef(state.saved)
+  const shown = useRef(answer)
 
   useEffect(() => {
     if (state.saved !== seen.current) {
@@ -91,6 +129,15 @@ export function ChannelForm({
       onSaved()
     }
   }, [state.saved, onSaved])
+
+  // To the first field to put right (07-4-4). Not as the window opens.
+  useEffect(() => {
+    if (shown.current === answer) return
+    shown.current = answer
+    form.current
+      ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-error]')
+      ?.focus()
+  }, [answer])
 
   useEffect(() => {
     if (wait <= 0) return
@@ -101,17 +148,19 @@ export function ChannelForm({
   function tryNow() {
     const data = new FormData(form.current as HTMLFormElement)
     startTry(async () => {
-      const answer = await tryChannel(data)
+      const said = await tryChannel(data)
+      if (works) setTried({ after: state, errors: said.errors ?? {} })
       // Too soon: nothing was sent, so the last result stays and only the wait shows.
-      if (!answer.waited) setResult(answer)
-      setWait(answer.wait)
+      if (!said.waited) setResult(said.errors ? null : said)
+      setWait(said.wait)
     })
   }
   function touched(event: FormEvent<HTMLFormElement>) {
     setDirty(true)
+    clearOnInput(event)
     if (
       event.target instanceof HTMLInputElement &&
-      event.target.name === 'webhookUrl'
+      TESTED.has(event.target.name)
     )
       setResult(null)
   }
@@ -121,32 +170,30 @@ export function ChannelForm({
   async function cancel() {
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
-  const email = kind === 'email'
-  // 07-9-2 (56:54963): the box is empty and has to be filled.
-  const lost = !email && Boolean(channel?.secretLost)
   const noServer = email && !smtp
   const failedHere = result && !result.ok && !email
   const title = channel ? channel.name : `${CHANNEL_LABEL[kind]} 알림 채널`
   return (
     <Modal
       dirty={dirty}
-      focus={lost ? 'webhookUrl' : undefined}
+      focus={lost ? (works ? 'clientSecret' : 'webhookUrl') : undefined}
       onClose={onClose}
       open
       title={title}
       titleId="channel-form-title"
-      width={email ? '640px' : '800px'}
+      width={email ? '640px' : works ? '720px' : '800px'}
     >
       <VStack
         ref={form}
         as="form"
-        gap="20px"
+        gap={works ? '24px' : '20px'}
         onInput={touched}
         onSubmit={submitKeeping(action)}
       >
         <input name="kind" type="hidden" value={kind} />
         <input name="customerId" type="hidden" value={customerId} />
         {channel && <input name="id" type="hidden" value={channel.id} />}
+        {works && lost && <input name="lost" type="hidden" value="1" />}
         {whose}
         {/* 잔디·Slack: two columns, the input left and 미리보기 right (11:15461, 폭 800). */}
         <Flex
@@ -155,6 +202,7 @@ export function ChannelForm({
           gap="24px"
         >
           <VStack flex="1" gap="16px" minW="0">
+            {works && <NaverWorksGuide />}
             {state.message && (
               <Text
                 color="$statusDownFg"
@@ -166,16 +214,22 @@ export function ChannelForm({
             )}
             <TextField
               defaultValue={channel?.name}
-              error={state.errors.name}
+              error={errors.name}
               label="채널 이름"
               maxLength={100}
               name="name"
               w="100%"
             />
-            {email ? (
+            {works ? (
+              <NaverWorksFields
+                errors={errors}
+                keeps={Boolean(channel) && !lost}
+                saved={channel?.naverWorks}
+              />
+            ) : email ? (
               <TextField
                 defaultValue={channel?.destination}
-                error={state.errors.emailTo}
+                error={errors.emailTo}
                 helper="여러 개면 쉼표로 구분합니다"
                 inputMode="email"
                 label="받는 주소"
@@ -188,11 +242,13 @@ export function ChannelForm({
                 <TextField
                   autoComplete="off"
                   error={
-                    state.errors.webhookUrl ??
+                    errors.webhookUrl ??
                     (failedHere
                       ? '이 주소로 보내지 못했습니다'
                       : lost && !dirty
-                        ? '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.'
+                        ? channel?.secretEmpty
+                          ? LEFT_EMPTY
+                          : '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.'
                         : undefined)
                   }
                   helper={
@@ -224,9 +280,17 @@ export function ChannelForm({
               label="기본 채널로 두기 (새 감시 대상에 미리 골라 둠)"
               name="isDefault"
             />
-            {result && <TryResultBox result={result} />}
+            {/* 네이버웍스: gone while the next one is sent (07-4-5). */}
+            {result && !(works && trying) && (
+              <TryResultBox plain={works} result={result} />
+            )}
+            {result?.stoppedAt && !trying && (
+              <TestSteps stoppedAt={result.stoppedAt} />
+            )}
           </VStack>
-          {!email && <MessagePreview when={preview.when} zone={preview.zone} />}
+          {!email && !works && (
+            <MessagePreview when={preview.when} zone={preview.zone} />
+          )}
         </Flex>
         {/* Under 600 the test on a line of its own, then 취소 and 저장 by halves (07-3-M 57:57328). */}
         <Flex

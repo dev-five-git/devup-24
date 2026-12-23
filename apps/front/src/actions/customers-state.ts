@@ -19,4 +19,5 @@ export interface CustomerImpact {
   statusPages: number
   maintenances: number
   channels: number
+  apiKeys: number
 }
