@@ -6,7 +6,7 @@
 
 직접 설치해서 쓰는 서비스 감시 도구입니다. Self-hosted service health-check and uptime monitoring by DevFive.
 
-[체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · 라이선스: [Apache-2.0](LICENSE)
+[English](README.en.md) · [체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · [변경 이력](CHANGELOG.md) · [보안 정책](SECURITY.md) · [기여 안내](CONTRIBUTING.md) · 라이선스: [Apache-2.0](LICENSE)
 
 ## 할 수 있는 일
 
