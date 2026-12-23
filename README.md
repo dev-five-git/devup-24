@@ -98,9 +98,24 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 
 ## 백업과 복구
 
-데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 **`devup24.db`와 `secret.key` 두 파일을 함께** 백업합니다. 켜 둔 채로 복사하면 백업이 깨질 수 있으니 서버를 먼저 멈추세요. Postgres를 쓰면 `pg_dump`와 `secret.key`입니다.
+데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 **`devup24.db`와 `secret.key` 두 파일을 함께** 백업합니다. 켜 둔 채로 복사하면 백업이 깨질 수 있으니 서버를 먼저 멈추세요. Postgres를 쓰면 `pg_dump`와 `secret.key`입니다. 열쇠를 `DEVUP24_SECRET_KEY`로 넣었다면 `secret.key` 대신 그 값을 보관합니다.
 
-되살릴 때는 서버를 멈추고 두 파일을 새 서버의 데이터 폴더에 넣은 뒤 시작합니다. Postgres는 빈 데이터베이스에 덤프를 되살리고 `secret.key`를 데이터 폴더에 넣습니다. 백업할 때와 같거나 더 새로운 버전으로 시작하세요.
+되살릴 때는 서버를 멈추고 두 파일을 새 서버의 데이터 폴더에 `devup24.db`와 `secret.key`라는 이름으로 넣은 뒤 시작합니다. Postgres는 빈 데이터베이스에 덤프를 되살리고 `secret.key`를 데이터 폴더에 넣습니다. 백업할 때와 같거나 더 새로운 버전으로 시작하세요. 다른 서버로 옮겼다면 예전 서버는 꺼 두세요. 둘 다 켜 두면 알림이 두 번 갑니다.
+
+Linux 서비스로 설치했다면 시작하기 전에 파일의 주인을 바꿉니다.
+
+```bash
+sudo chown devup24:devup24 /var/lib/devup24/devup24.db /var/lib/devup24/secret.key
+```
+
+Docker는 백업 파일이 있는 폴더에서 아래처럼 합니다. `docker cp`로 넣으면 파일의 주인이 달라 서버가 읽지 못할 수 있습니다.
+
+```bash
+docker stop devup24    # 새 서버라 컨테이너가 없으면 건너뜁니다
+docker run --rm -u root -v devup24-data:/data -v "$PWD":/backup:ro devup24 sh -c \
+  'cp /backup/devup24-backup.db /data/devup24.db && cp /backup/devup24-secret.key /data/secret.key && chown node:node /data/devup24.db /data/secret.key'
+docker start devup24   # 새 서버면 설치할 때의 docker run을 씁니다
+```
 
 메일 비밀번호, 알림 웹훅 주소, 네이버웍스의 Client Secret과 Private Key, 감시에 넣은 토큰과 요청 머리글은 암호화해서 저장하고, `secret.key`로만 열 수 있습니다. 이 파일을 잃어버리면 그 값들을 되살릴 수 없어 하나씩 다시 넣어야 합니다. 2단계 인증을 켰다면 인증 앱의 번호도 확인할 수 없어, 복구 코드로 로그인한 뒤 껐다가 다시 켜야 합니다. 두 파일을 같이 가진 사람은 값을 볼 수 있으니 백업은 서버 관리자만 볼 수 있는 곳에 두세요. v0.1.1까지는 `secret.key`가 없고, 새 버전을 처음 켤 때 만들어지면서 이미 저장된 값도 암호화됩니다.
 
