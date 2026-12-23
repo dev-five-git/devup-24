@@ -73,7 +73,7 @@ export function Banner({
           name={icon}
           size="20px"
         />
-        <VStack flex="1" gap="2px">
+        <VStack flex="1" gap="2px" minW="0">
           <Text
             color={
               {
@@ -88,8 +88,10 @@ export function Banner({
           >
             {title}
           </Text>
+          {/* A TXT value in a 실패 이유 is one long word. */}
           <Text
             color="$textDefault"
+            overflowWrap="anywhere"
             typography="devup24Body14Regular"
             wordBreak="keep-all"
           >

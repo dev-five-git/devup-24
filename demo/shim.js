@@ -11,6 +11,8 @@
 //   pause, send or sign in shows '체험판에서는 저장하거나 보내지 않습니다.' (the app's toast with
 //   Icon/info-fill) and leaves the inputs and the screen alone. A confirm window still opens; its
 //   run button is the one stopped.
+// - Long lists (확인 기록) are saved for their first pages: a page number or 더 보기 past them shows
+//   '체험판에서는 최근 기록만 볼 수 있습니다.' and stays where it is.
 // - Reads made through a server action (연결된 감시 대상) answer from what demo/crawl.mjs saved.
 // - No live stream: EventSource opens and stays quiet.
 ;(function () {
@@ -43,8 +45,9 @@
       var at = address.indexOf('?')
       var key =
         at < 0 ? address : keyOf(address.slice(0, at), address.slice(at))
-      // The path's own screen stays the path's when every condition of another is empty.
-      if (at < 0 || !(key in saved)) keys[key] = saved[address]
+      // An address saved as it is keeps its own screen; one with empty conditions fills in only
+      // where there is none.
+      if (key === address || !(key in saved)) keys[key] = saved[address]
     }
     return keys
   }
@@ -88,6 +91,7 @@
   }
 
   var NOTE = '체험판에서는 저장하거나 보내지 않습니다.'
+  var END = '체험판에서는 최근 기록만 볼 수 있습니다.'
   var INSTALL = 'https://github.com/dev-five-git/devup-24#설치-docker'
   var STYLE =
     'devup24-demo{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;' +
@@ -241,10 +245,10 @@
       el.remove()
     }, 4000)
   }
-  function stop(event) {
+  function stop(event, text) {
     event.preventDefault()
     event.stopImmediatePropagation()
-    toast(NOTE)
+    toast(text || NOTE)
   }
 
   // Forms that send something; GET forms (조건, 검색, 종류 고르기) and <form method="dialog"> go on.
@@ -319,6 +323,9 @@
   window.addEventListener(
     'click',
     function (event) {
+      var link = event.target.closest && event.target.closest('a[href]')
+      if (link && pastSaved(new URL(link.href, location.href)))
+        return stop(event, END)
       var button =
         event.target.closest &&
         event.target.closest(
@@ -363,6 +370,14 @@
       id: SCREENS[keyOf(path, search)] || SCREENS[path],
       address: (path.slice(BASE.length) || '/') + search,
     }
+  }
+  // A page of a list the 체험판 did not save; its path's own screen would be the first page again.
+  function pastSaved(url) {
+    if (url.origin !== location.origin) return false
+    if (!url.searchParams.has('page') && !url.searchParams.has('more'))
+      return false
+    var screen = screenOf(url)
+    return !!screen.id && !screen.exact
   }
   function answer(url, screen, headers, signal) {
     return load(screen.id).then(function (text) {

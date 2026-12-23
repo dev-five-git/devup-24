@@ -1,4 +1,4 @@
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
@@ -116,12 +116,17 @@ export function IncidentHeading({
       </Flex>
       <Flex alignItems="center" columnGap="16px" flexWrap="wrap" rowGap="6px">
         {facts.map((f) => (
-          <Flex key={f.icon} alignItems="center" gap="6px">
-            <Icon bg="$sub" name={f.icon} size="16px" />
+          // A long 첫 실패 이유 goes on in the next line.
+          <Flex key={f.icon} alignItems="flex-start" gap="6px" maxW="100%">
+            <Center flexShrink="0" h="20px">
+              <Icon bg="$sub" name={f.icon} size="16px" />
+            </Center>
             <Text
               color="$textDefault"
+              minW="0"
+              overflowWrap="anywhere"
               typography="devup24Body14Regular"
-              whiteSpace="pre"
+              wordBreak="keep-all"
             >
               {f.text}
             </Text>

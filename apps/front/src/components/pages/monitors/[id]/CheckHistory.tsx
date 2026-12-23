@@ -10,6 +10,9 @@ import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { checkTime, dayTime, duration } from '@/lib/format'
 import { latencyLabel } from '@/lib/rowText'
 
+import { monitorHref } from './address'
+import type { Period } from './periods'
+
 export interface HistoryData {
   items: {
     checkedAt: string
@@ -29,7 +32,7 @@ export interface CheckHistoryProps {
   history: HistoryData
   failedOnly: boolean
   /** Kept in the page links (기간 tab). */
-  period?: string
+  period?: Period
   timezone: string
   now: Date
   /** A batch job: 신호 기록 (04-3 11:10435, 명세 11:11611) instead of 최근 확인 기록. */
@@ -49,20 +52,6 @@ const JOB_COLUMNS: { label: string; w?: string }[] = [
   { label: '소요 시간', w: '180px' },
   { label: '내용' },
 ]
-
-function pageHref(
-  id: number,
-  page: number,
-  failedOnly: boolean,
-  period?: string,
-) {
-  const params = new URLSearchParams()
-  if (period) params.set('period', period)
-  if (failedOnly) params.set('failed', '1')
-  if (page > 1) params.set('page', String(page))
-  const query = params.toString()
-  return query ? `/monitors/${id}?${query}` : `/monitors/${id}`
-}
 
 /** Page buttons of the pager (hover $muted, pressed $pressed, focus ring). */
 const PAGE = {
@@ -276,12 +265,11 @@ export function CheckHistory({
             aria-label="이전 쪽"
             as={Link}
             props={{
-              href: pageHref(
-                monitorId,
-                Math.max(1, page - 1),
+              href: monitorHref(monitorId, {
                 failedOnly,
+                page: Math.max(1, page - 1),
                 period,
-              ),
+              }),
               scroll: false,
             }}
           >
@@ -295,7 +283,7 @@ export function CheckHistory({
               color={n === page ? '$primary' : '$textDefault'}
               props={{
                 'aria-current': n === page ? 'page' : undefined,
-                href: pageHref(monitorId, n, failedOnly, period),
+                href: monitorHref(monitorId, { failedOnly, page: n, period }),
                 scroll: false,
               }}
               selectors={{ '&[aria-current=page]': { bg: '$primarySubtle' } }}
@@ -310,12 +298,11 @@ export function CheckHistory({
             aria-label="다음 쪽"
             as={Link}
             props={{
-              href: pageHref(
-                monitorId,
-                Math.min(pages, page + 1),
+              href: monitorHref(monitorId, {
                 failedOnly,
+                page: Math.min(pages, page + 1),
                 period,
-              ),
+              }),
               scroll: false,
             }}
           >
