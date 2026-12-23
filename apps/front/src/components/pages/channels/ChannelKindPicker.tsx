@@ -12,14 +12,7 @@ const GROUPS: {
   kinds: { kind: ChannelKind; name: string; note: string }[]
 }[] = [
   {
-    kinds: [
-      { kind: 'jandi', name: '잔디', note: '웹훅 주소만 넣으면 됩니다' },
-      {
-        kind: 'naverWorks',
-        name: '네이버웍스',
-        note: 'Developer Console에서 만든 앱·봇 정보가 필요합니다',
-      },
-    ],
+    kinds: [{ kind: 'jandi', name: '잔디', note: '웹훅 주소만 넣으면 됩니다' }],
     title: '국내 협업 도구',
   },
   {
@@ -35,7 +28,10 @@ const GROUPS: {
   },
 ]
 
-/** 채널 종류 고르기 (SCR-07-2 11:15111): one row per kind, grouped; a row opens its form. */
+/**
+ * 채널 종류 고르기 (SCR-07-2 11:15111): one row per kind, grouped; a row opens its form. 네이버웍스 is
+ * left out until the API offers it (notify/naver_works.rs).
+ */
 export function ChannelKindPicker({
   open,
   onClose,

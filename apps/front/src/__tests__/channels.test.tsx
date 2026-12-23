@@ -161,6 +161,8 @@ describe('/channels (SCR-07)', () => {
         u.getAttribute('aria-label'),
       ),
     ).toEqual(['국내 협업 도구', '그 밖의 채널'])
+    // 네이버웍스 is not offered yet (유진 12/23).
+    expect(dialog().textContent).not.toContain('네이버웍스')
     fireEvent.click(
       [...dialog().querySelectorAll('button')].find((b) =>
         b.textContent?.includes('잔디'),

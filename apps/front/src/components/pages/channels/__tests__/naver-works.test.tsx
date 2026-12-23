@@ -31,6 +31,7 @@ mock.module('next/navigation', () => ({
 }))
 
 const { default: ChannelsPage } = await import('@/app/(admin)/channels/page')
+const { ChannelForm } = await import('../ChannelForm')
 const { NOT_A_KEY, readKey } = await import('@/lib/naver-works')
 
 const KEY = '-----BEGIN PRIVATE KEY-----\nMIIEabc\n-----END PRIVATE KEY-----\n'
@@ -98,14 +99,20 @@ const upload = (file: File) =>
     )
   })
 
+/** Its window for a new one, which 채널 종류 고르기 does not lead to until it is offered. */
 async function add() {
-  serve()
-  const { container } = render(await ChannelsPage())
-  fireEvent.click(button(container, '알림 채널 추가'))
-  fireEvent.click(
-    [...dialog().querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('네이버웍스'),
-    ) as HTMLElement,
+  const nothing = () => undefined
+  render(
+    <ChannelForm
+      customerId={2}
+      kind="naverWorks"
+      onClose={nothing}
+      onSaved={nothing}
+      onSetUpSmtp={nothing}
+      preview={{ when: '2026-11-06 14:14', zone: 'GMT+9' }}
+      smtp={null}
+      whose={null}
+    />,
   )
 }
 async function edit(channel: object = works) {

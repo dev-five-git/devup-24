@@ -53,6 +53,19 @@ impl Step {
 }
 
 const NAME: &str = "네이버웍스";
+pub const NOT_OFFERED: &str = "지원하지 않는 알림 채널입니다";
+
+/// Not until it has sent to a real 메시지방 (유진 12/23): the screens do not show it, and neither the
+/// API nor a 설정 파일 makes one. All of it stays, with its tests.
+#[cfg(not(test))]
+pub const fn offered() -> bool {
+    false
+}
+#[cfg(test)]
+pub fn offered() -> bool {
+    testing::OFFERED.get()
+}
+
 pub const LOST: &str = "저장한 네이버웍스 인증 값을 읽지 못했습니다";
 /// They came in a 설정 파일 without them.
 pub const EMPTY: &str = "네이버웍스 인증 값이 비어 있습니다";
@@ -412,15 +425,20 @@ pub fn config(a: &Account) -> Value {
     })
 }
 
-/// A key of no one, for tests and the 체험판: none is kept in the repository.
-#[cfg(any(test, feature = "demo"))]
+#[cfg(test)]
 pub mod testing {
+    use std::cell::Cell;
+
     use aws_lc_rs::encoding::{AsDer, Pkcs8V1Der};
     use aws_lc_rs::rsa::KeySize;
 
     use super::*;
 
-    /// A .key file as the Developer Console gives it.
+    thread_local! {
+        pub static OFFERED: Cell<bool> = const { Cell::new(true) };
+    }
+
+    /// A .key file as the Developer Console gives it, of no one: none is kept in the repository.
     pub fn key_file() -> String {
         let pair = RsaKeyPair::generate(KeySize::Rsa2048).unwrap();
         let der: Pkcs8V1Der = pair.as_der().unwrap();

@@ -38,8 +38,7 @@ use crate::models::{
     maintenance_turn_monitor, status_notice_update,
 };
 use crate::notify::kind::ChannelKind;
-use crate::notify::naver_works;
-use crate::routes::api::channels::{self, ChannelInput, NaverWorksInput};
+use crate::routes::api::channels::{self, ChannelInput};
 use crate::routes::api::maintenances::{self, MaintenanceInput, Repeat};
 use crate::routes::api::monitors::{self, MonitorInput};
 use crate::routes::api::notices::{self, NoticeUpdateInput};
@@ -164,7 +163,6 @@ impl Watched {
 struct Channels {
     slack: i32,
     jandi: i32,
-    works: i32,
     mail: i32,
 }
 
@@ -240,7 +238,7 @@ fn examples(customer_id: i32, c: &Channels) -> Vec<Example> {
                 json_operator: Some(JsonOperator::Eq),
                 json_expected: Some("ok".to_string()),
                 failure_threshold: 1,
-                channel_ids: vec![c.slack, c.jandi, c.works, c.mail],
+                channel_ids: vec![c.slack, c.jandi, c.mail],
                 ..monitor(
                     JsonApi,
                     "결제 API",
@@ -870,14 +868,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
             customer_id,
             name: name.to_string(),
             is_default: kind == ChannelKind::Slack,
-            naver_works: (kind == ChannelKind::NaverWorks).then(|| NaverWorksInput {
-                client_id: "demoClientId".to_string(),
-                client_secret: Some("demo-only".to_string()),
-                service_account: "demo1.serviceaccount@example.com".to_string(),
-                bot_id: "2000123".to_string(),
-                channel_id: "a1b2c3d4-0000-1111-2222-333344445555".to_string(),
-                private_key: Some(naver_works::testing::key_file()),
-            }),
+            naver_works: None,
             kind,
             webhook_url: webhook.map(str::to_string),
             email_to: email_to.iter().map(|e| (*e).to_string()).collect(),
@@ -900,7 +891,6 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
             &[],
         )
         .await?,
-        works: channel("네이버웍스 운영방", ChannelKind::NaverWorks, None, &[]).await?,
         mail: channel(
             "운영팀 메일",
             ChannelKind::Email,
@@ -977,7 +967,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     .await?;
     // Each channel was tried once when it was added.
     let added = clock.at(98, 14, 20);
-    for id in [ids.slack, ids.jandi, ids.works, ids.mail] {
+    for id in [ids.slack, ids.jandi, ids.mail] {
         let tried = added + Duration::seconds(i64::from(id) * 90);
         sent(id, NotificationEvent::Test, tried, tried)
             .insert(&txn)
@@ -1299,7 +1289,6 @@ mod tests {
         let ids = Channels {
             slack: c.id,
             jandi: c.id,
-            works: c.id,
             mail: c.id,
         };
         for example in examples(customer_id, &ids) {
