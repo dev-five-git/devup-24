@@ -18,7 +18,7 @@ The screens are in Korean for now.
 One container runs both the screens and the API. Your data lives in the `/data` volume.
 
 ```bash
-git clone --branch v0.2.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.3.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # prints the first setup code
@@ -50,10 +50,10 @@ Stop the server and copy **both `devup24.db` and `secret.key`** from the data fo
 
 The mail password, alert webhook URLs, and the tokens and request headers of your monitors are encrypted, and only `secret.key` can open them. If you lose this file, you have to enter those values again. If two-factor authentication is on, you also have to sign in with a recovery code, then turn it off and on again. Anyone who has both files can read the values, so keep backups where only the server's administrators can see them. Versions up to v0.1.1 have no `secret.key`; it is created the first time a newer version starts.
 
-With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.2.0`. Your data stays in the `devup24-data` volume.
+With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.3.0`. Your data stays in the `devup24-data` volume.
 
 ```bash
-git fetch --tags && git checkout v0.2.0
+git fetch --tags && git checkout v0.3.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # not present up to v0.1.1
