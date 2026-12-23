@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/model.schema.json",
+  "name": "config_event",
+  "description": "A 설정 파일 (FR-042) that went out with its secrets, or came in: shown in 보안 기록 and kept for 90 days as well. As with an API 키, the name of the customer stays when that is deleted.",
+  "columns": [
+    {
+      "name": "id",
+      "type": "integer",
+      "nullable": false,
+      "primary_key": {
+        "auto_increment": true
+      }
+    },
+    {
+      "name": "kind",
+      "type": {
+        "kind": "enum",
+        "name": "config_event_kind",
+        "values": [
+          "secrets_exported",
+          "imported"
+        ]
+      },
+      "nullable": false
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "nullable": false,
+      "comment": "데브파이브(사내), and how much came in."
+    },
+    {
+      "name": "address",
+      "type": {
+        "kind": "varchar",
+        "length": 64
+      },
+      "nullable": true,
+      "comment": "Where it came from. Shown with its last two parts hidden."
+    },
+    {
+      "name": "occurred_at",
+      "type": "timestamptz",
+      "nullable": false,
+      "index": true
+    }
+  ]
+}

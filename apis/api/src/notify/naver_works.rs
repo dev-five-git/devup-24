@@ -54,6 +54,8 @@ impl Step {
 
 const NAME: &str = "네이버웍스";
 pub const LOST: &str = "저장한 네이버웍스 인증 값을 읽지 못했습니다";
+/// They came in a 설정 파일 without them.
+pub const EMPTY: &str = "네이버웍스 인증 값이 비어 있습니다";
 
 /// The step a recorded error names: '네이버웍스 채널 찾기: 응답 코드 404 (CHANNEL_NOT_EXIST)'.
 pub fn stopped_at(error: &str) -> Option<Step> {
@@ -370,8 +372,23 @@ pub fn open_secrets(config: &Value) -> Result<(String, String), Unreadable> {
     ))
 }
 
+/// Those of the two that do not open were left empty by a 설정 파일.
+pub fn left_empty(config: &Value) -> bool {
+    let mut closed = [
+        (Secret::WorksClient, "clientSecret"),
+        (Secret::WorksKey, "privateKey"),
+    ]
+    .map(|(what, name)| (what, field(config, name)))
+    .into_iter()
+    .filter(|(what, stored)| secrets::open(*what, stored).is_err())
+    .map(|(_, stored)| secrets::is_empty(&stored))
+    .peekable();
+    closed.peek().is_some() && closed.all(|empty| empty)
+}
+
 pub fn account(config: &Value) -> Result<Account, String> {
-    let (client_secret, private_key) = open_secrets(config).map_err(|_| LOST.to_string())?;
+    let (client_secret, private_key) = open_secrets(config)
+        .map_err(|_| if left_empty(config) { EMPTY } else { LOST }.to_string())?;
     let s = saved(config);
     Ok(Account {
         client_id: s.client_id,

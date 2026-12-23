@@ -7,6 +7,7 @@ pub mod api_request;
 pub mod app_setting;
 pub mod check_result;
 pub mod check_summary;
+pub mod config_event;
 pub mod customer;
 pub mod incident;
 pub mod login_challenge;

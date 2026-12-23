@@ -441,13 +441,22 @@ pub async fn page_maintenances<C: ConnectionTrait>(
     Ok((going, past))
 }
 
-async fn published(db: &DatabaseConnection, slug: &str) -> Result<status_page::Model, ApiError> {
-    status_page::Entity::find()
+async fn published(
+    db: &DatabaseConnection,
+    slug: &str,
+    headers: &HeaderMap,
+) -> Result<status_page::Model, ApiError> {
+    let none = || ApiError::not_found("상태 페이지");
+    let page = status_page::Entity::find()
         .filter(status_page::Column::Slug.eq(slug))
         .filter(status_page::Column::IsPublished.eq(true))
         .one(db)
         .await?
-        .ok_or_else(|| ApiError::not_found("상태 페이지"))
+        .ok_or_else(none)?;
+    if page_door::no_password(&page) && auth::signed_in(db, headers).await?.is_none() {
+        return Err(none());
+    }
+    Ok(page)
 }
 
 /// What a 비공개 page shows before the password (SCR-09-5): whose it is, and nothing of its state.
@@ -470,7 +479,7 @@ pub async fn door(
     Path(slug): Path<String>,
     headers: HeaderMap,
 ) -> ApiResult<PageDoor> {
-    let page = published(&state.db, &slug).await?;
+    let page = published(&state.db, &slug, &headers).await?;
     Ok(Json(PageDoor {
         block: page_door::blocked(&state.page_lock, page.id, &headers),
         title: page.title,
@@ -518,7 +527,7 @@ pub async fn open_door(
     headers: HeaderMap,
     Validated(Json(input)): Validated<Json<DoorInput>>,
 ) -> Result<(HeaderMap, Json<DoorOpened>), ApiError> {
-    let page = published(&state.db, &slug).await?;
+    let page = published(&state.db, &slug, &headers).await?;
     let mut out = HeaderMap::new();
     // Made public while the password was typed: there is nothing to open.
     if page.is_private == Some(true) {
@@ -553,7 +562,7 @@ pub async fn status_page(
     Query(q): Query<PublicQuery>,
     headers: HeaderMap,
 ) -> ApiResult<PublicStatusPage> {
-    let page = published(&state.db, &slug).await?;
+    let page = published(&state.db, &slug, &headers).await?;
     let now = Utc::now();
     if !page_door::may_see(&state.db, &page, &headers, now).await? {
         return Err(ApiError::new(

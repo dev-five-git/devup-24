@@ -165,6 +165,14 @@ pub fn is_sealed(stored: &str) -> bool {
     stored.starts_with(SEALED)
 }
 
+/// In place of a secret that a 설정 파일 came without (FR-042). It stands as a sealed one that does not
+/// open, so whatever stops at a lost one stops at it too, an earlier version included.
+pub const EMPTY: &str = SEALED;
+
+pub fn is_empty(stored: &str) -> bool {
+    stored == EMPTY
+}
+
 pub fn seal(what: Secret, text: &str) -> String {
     seal_with(key(), what, text)
 }
@@ -192,10 +200,14 @@ impl Stored {
         };
         // A header keeps its 인증 방식 readable, so it has its own way in and out.
         let header = what == Secret::Header;
+        // One left empty is no sign of another key: the dashboard asks for it.
         let (sealed, opens) = if header {
-            (headers::is_sealed(text), headers::open_value(text).is_ok())
+            (
+                headers::is_sealed(text),
+                headers::is_empty(text) || headers::open_value(text).is_ok(),
+            )
         } else {
-            (is_sealed(text), open(what, text).is_ok())
+            (is_sealed(text), is_empty(text) || open(what, text).is_ok())
         };
         if !sealed {
             *value = Value::String(if header {

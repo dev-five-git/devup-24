@@ -9,6 +9,7 @@ Self-hosted service health checks and uptime monitoring by [DevFive](https://dev
 - Gives your users a public status page with incident notices. You can protect it with a password or open it on [your customer's own domain](docs/custom-domain.md) (guide in Korean).
 - Has an [API](#api) for managing monitors, alert channels, status pages and maintenance from other programs.
 - Holds alerts during planned maintenance and announces it on the status page. Maintenance can repeat every week.
+- Exports one customer's monitors, alert channels, status pages and maintenance to a YAML or JSON file, and imports it into another server or customer. Tokens, passwords and webhook URLs are included only if you choose to. Tokens written directly in a monitor's URL or request body are always included.
 
 [Live demo](https://dev-five-git.github.io/devup-24/) · [Download](https://github.com/dev-five-git/devup-24/releases/latest) · License: [Apache-2.0](LICENSE)
 

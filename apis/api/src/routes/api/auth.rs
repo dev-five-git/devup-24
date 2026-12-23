@@ -21,6 +21,7 @@ use crate::auth::{
 };
 use crate::error::{ApiError, ApiResult};
 use crate::models::api_key_event::{self, ApiKeyEventKind};
+use crate::models::config_event::{self, ConfigEventKind};
 use crate::models::login_event::{self, LoginEventKind};
 use crate::models::{admin_session, admin_user, login_challenge};
 use crate::services::address_lock::{BLOCK_MINUTES, MAX_WRONG, SIGN_IN};
@@ -574,6 +575,17 @@ pub enum SecurityEventKind {
     ApiKeyOff,
     ApiKeyDeleted,
     ApiKeyRefused,
+    SecretsExported,
+    SettingsImported,
+}
+
+impl From<ConfigEventKind> for SecurityEventKind {
+    fn from(kind: ConfigEventKind) -> Self {
+        match kind {
+            ConfigEventKind::SecretsExported => Self::SecretsExported,
+            ConfigEventKind::Imported => Self::SettingsImported,
+        }
+    }
 }
 
 impl From<LoginEventKind> for SecurityEventKind {
@@ -606,7 +618,7 @@ impl From<ApiKeyEventKind> for SecurityEventKind {
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginEventItem {
-    /// "login-7" or "key-7": they come from two tables.
+    /// "login-7", "key-7" or "config-7": they come from three tables.
     pub id: String,
     pub kind: SecurityEventKind,
     /// 내용, e.g. "비밀번호 틀림 (1/5)", or the names of a key and its customer.
@@ -617,7 +629,7 @@ pub struct LoginEventItem {
 }
 
 /// 보안 기록 (최근 90일), newest first (SCR-13-2): those of the account, and everything done with
-/// the API 키, which are of no account.
+/// the API 키 or a 설정 파일, which are of no account.
 #[vespera::route(get, path = "/events", tags = ["auth"])]
 pub async fn events(
     State(state): State<AppState>,
@@ -654,6 +666,23 @@ pub async fn events(
             .into_iter()
             .map(|r| LoginEventItem {
                 id: format!("key-{}", r.id),
+                kind: r.kind.into(),
+                note: Some(r.note),
+                address: r.address.as_deref().map(login_log::masked),
+                occurred_at: r.occurred_at.with_timezone(&Utc),
+            }),
+    );
+    items.extend(
+        config_event::Entity::find()
+            .filter(config_event::Column::OccurredAt.gte(since))
+            .order_by_desc(config_event::Column::OccurredAt)
+            .order_by_desc(config_event::Column::Id)
+            .limit(limit)
+            .all(&state.db)
+            .await?
+            .into_iter()
+            .map(|r| LoginEventItem {
+                id: format!("config-{}", r.id),
                 kind: r.kind.into(),
                 note: Some(r.note),
                 address: r.address.as_deref().map(login_log::masked),

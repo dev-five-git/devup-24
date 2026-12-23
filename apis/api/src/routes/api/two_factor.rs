@@ -70,7 +70,10 @@ pub struct TurnOffInput {
     pub code: String,
 }
 
-async fn account(state: &AppState, admin: &CurrentAdmin) -> Result<admin_user::Model, ApiError> {
+pub async fn account(
+    state: &AppState,
+    admin: &CurrentAdmin,
+) -> Result<admin_user::Model, ApiError> {
     admin_user::Entity::find_by_id(admin.id)
         .one(&state.db)
         .await?

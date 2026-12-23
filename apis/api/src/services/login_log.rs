@@ -7,6 +7,7 @@ use sea_orm::{
 use vespera::axum::http::HeaderMap;
 
 use crate::models::api_key_event::{self, ApiKeyEventKind};
+use crate::models::config_event::{self, ConfigEventKind};
 use crate::models::login_event::{self, LoginEventKind};
 
 pub const KEPT_DAYS: i64 = 90;
@@ -89,6 +90,25 @@ pub async fn record_key<C: ConnectionTrait>(
     Ok(())
 }
 
+/// A 설정 파일 that went out with its secrets, or came in (FR-042). It is of no admin either.
+pub async fn record_config<C: ConnectionTrait>(
+    db: &C,
+    kind: ConfigEventKind,
+    address: Option<String>,
+    note: String,
+) -> Result<(), DbErr> {
+    config_event::ActiveModel {
+        kind: Set(kind),
+        note: Set(note),
+        address: Set(address),
+        occurred_at: Set(Utc::now().fixed_offset()),
+        ..Default::default()
+    }
+    .insert(db)
+    .await?;
+    Ok(())
+}
+
 pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(), DbErr> {
     let old = (now - Duration::days(KEPT_DAYS)).fixed_offset();
     login_event::Entity::delete_many()
@@ -97,6 +117,10 @@ pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(),
         .await?;
     api_key_event::Entity::delete_many()
         .filter(api_key_event::Column::OccurredAt.lt(old))
+        .exec(db)
+        .await?;
+    config_event::Entity::delete_many()
+        .filter(config_event::Column::OccurredAt.lt(old))
         .exec(db)
         .await?;
     Ok(())

@@ -32,6 +32,7 @@
     "told[].naverWorks.channelId: string",
     "told[].naverWorks.clientId: string",
     "told[].naverWorks.serviceAccount: string",
+    "told[].secretEmpty: boolean",
     "told[].secretLost: boolean"
   ],
   "GET /customers": [
@@ -260,6 +261,7 @@
     "told.lost.auth = basic",
     "told.lost.auth = bearer",
     "told.lost.auth = unknown",
+    "told.lost.empty: boolean",
     "told.lost.headers[]: string",
     "told.maxRedirects: integer|null",
     "told.name: string",
@@ -309,6 +311,7 @@
     "told[].isPrivate: boolean",
     "told[].isPublished: boolean",
     "told[].monitorCount: integer",
+    "told[].needsPassword: boolean",
     "told[].overall = degraded",
     "told[].overall = maintenance",
     "told[].overall = operational",
@@ -396,6 +399,7 @@
     "told.naverWorks.channelId: string",
     "told.naverWorks.clientId: string",
     "told.naverWorks.serviceAccount: string",
+    "told.secretEmpty: boolean",
     "told.secretLost: boolean"
   ],
   "POST /channels/{id}/test": [
@@ -557,6 +561,7 @@
     "told.lost.auth = basic",
     "told.lost.auth = bearer",
     "told.lost.auth = unknown",
+    "told.lost.empty: boolean",
     "told.lost.headers[]: string",
     "told.maxRedirects: integer|null",
     "told.name: string",
@@ -640,6 +645,7 @@
     "told.lost.auth = basic",
     "told.lost.auth = bearer",
     "told.lost.auth = unknown",
+    "told.lost.empty: boolean",
     "told.lost.headers[]: string",
     "told.maxRedirects: integer|null",
     "told.name: string",
@@ -784,6 +790,7 @@
     "told.naverWorks.channelId: string",
     "told.naverWorks.clientId: string",
     "told.naverWorks.serviceAccount: string",
+    "told.secretEmpty: boolean",
     "told.secretLost: boolean"
   ],
   "PUT /incidents/{id}/note": [
@@ -958,6 +965,7 @@
     "told.lost.auth = basic",
     "told.lost.auth = bearer",
     "told.lost.auth = unknown",
+    "told.lost.empty: boolean",
     "told.lost.headers[]: string",
     "told.maxRedirects: integer|null",
     "told.name: string",

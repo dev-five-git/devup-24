@@ -319,6 +319,8 @@ fn lines_with_address(t: &Text) -> Vec<String> {
 
 /// The key file is not the one it was stored with (services/secrets.rs).
 const WEBHOOK_LOST: &str = "저장한 웹훅 주소를 읽지 못했습니다";
+/// It came in a 설정 파일 without it (FR-042).
+const WEBHOOK_EMPTY: &str = "웹훅 주소가 비어 있습니다";
 const PASSWORD_LOST: &str = "저장한 메일 비밀번호를 읽지 못했습니다";
 
 pub fn jandi_payload(t: &Text) -> Value {
@@ -335,6 +337,9 @@ fn webhook_url(config: &Value) -> Result<String, String> {
         .get("webhookUrl")
         .and_then(Value::as_str)
         .unwrap_or_default();
+    if secrets::is_empty(stored) {
+        return Err(WEBHOOK_EMPTY.to_string());
+    }
     secrets::open(Secret::Webhook, stored)
         .map_err(|_| WEBHOOK_LOST.to_string())
         .and_then(|url| {

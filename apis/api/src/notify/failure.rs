@@ -1,7 +1,7 @@
 //! What a failed send reads like on screens (SCR-06-2 보낸 알림, SCR-07 최근 발송, 07-5 시험 실패).
 //! The notifier's error keeps the library's text for the record; screens get short Korean.
 
-use super::naver_works::{LOST, Step, out_of_reach, stopped_at};
+use super::naver_works::{EMPTY, LOST, Step, out_of_reach, stopped_at};
 
 /// A failed send, worded for people.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -107,6 +107,21 @@ pub fn describe(error: &str) -> Failure {
             "인증 값을 읽지 못함",
             LOST,
             "열쇠 파일(secret.key)이 바뀌었습니다. Client Secret과 Private Key를 다시 넣어 주세요.",
+        );
+    }
+    // 13-5-9: the 설정 파일 had none.
+    if error.contains(EMPTY) {
+        return failure(
+            "인증 값이 비어 있음",
+            EMPTY,
+            "가져온 설정에 값이 없습니다. Client Secret과 Private Key를 다시 넣어 주세요.",
+        );
+    }
+    if error.contains(super::WEBHOOK_EMPTY) {
+        return failure(
+            "웹훅 주소가 비어 있음",
+            super::WEBHOOK_EMPTY,
+            "가져온 설정에 값이 없습니다. 웹훅 주소를 다시 넣어 주세요.",
         );
     }
     if let Some((code, word)) = answer(error) {
@@ -292,6 +307,10 @@ mod tests {
         );
         assert_eq!(away.title, "네이버웍스에 연결하지 못했습니다");
         assert_eq!(describe(LOST).reason, "인증 값을 읽지 못함");
+        assert_eq!(describe(EMPTY).reason, "인증 값이 비어 있음");
+        let webhook = describe(crate::notify::WEBHOOK_EMPTY);
+        assert_eq!(webhook.reason, "웹훅 주소가 비어 있음");
+        assert!(webhook.hint.starts_with("가져온 설정에 값이 없습니다"));
     }
 
     #[test]

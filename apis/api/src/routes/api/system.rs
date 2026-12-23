@@ -16,10 +16,11 @@ use vespera::axum::{Extension, Json};
 use crate::auth::CurrentAdmin;
 use crate::models::{admin_session, admin_user};
 use crate::notify::kind::ChannelKind;
-use crate::routes::api::channels::secret_lost;
+use crate::routes::api::channels::{secret_empty, secret_lost};
 use crate::routes::api::keys::{self, ApiKeysQuery};
 use crate::services::api_keys::{self, KeyState};
 use crate::services::headers::{self, LostHeaders};
+use crate::services::page_door;
 use crate::services::settings;
 use crate::services::two_factor;
 use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KEY, UpdateCheck};
@@ -27,8 +28,9 @@ use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KE
 use crate::engine::check::FAILED;
 use crate::engine::probe;
 use crate::error::{ApiError, ApiResult};
+use crate::models::monitor::MonitorStatus;
 use crate::models::notification_channel;
-use crate::models::{customer, monitor, notification_log};
+use crate::models::{customer, monitor, notification_log, status_page};
 use crate::notify::FINAL_ATTEMPT;
 use crate::utils::AppState;
 
@@ -61,7 +63,8 @@ pub struct KeysWarning {
 }
 
 /// The key file is not the one they were stored with: until they are typed again, or the file is
-/// put back and the server restarted, these are not checked and do not alert.
+/// put back and the server restarted, these are not checked and do not alert. The same goes for what
+/// a 설정 파일 came without (`empty`, SCR-03-D4).
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct SecretsWarning {
@@ -69,6 +72,8 @@ pub struct SecretsWarning {
     pub monitors: Vec<LostSecret>,
     /// Slack and 잔디, whose webhook it is.
     pub channels: Vec<LostSecret>,
+    /// 비공개 상태 페이지 that came without their password: 없는 주소 to visitors.
+    pub pages: Vec<LostSecret>,
     /// The mail server's password.
     pub mail: bool,
     /// The asking admin's 2단계 인증: only a recovery code signs in until it is turned off.
@@ -85,6 +90,10 @@ pub struct LostSecret {
     pub lost: Option<LostHeaders>,
     /// Channels: what of it depends on its kind.
     pub channel_kind: Option<ChannelKind>,
+    /// Never here: a 설정 파일 came without it.
+    pub empty: bool,
+    /// Monitors, 일시 정지: they wait for [재개] as well.
+    pub paused: bool,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -307,8 +316,11 @@ async fn secrets_warning(
         .await?
         .into_iter()
         .filter_map(|m| {
+            let lost = headers::lost(m.request_headers.as_ref())?;
             Some(LostSecret {
-                lost: Some(headers::lost(m.request_headers.as_ref())?),
+                empty: lost.empty,
+                paused: m.status == MonitorStatus::Paused,
+                lost: Some(lost),
                 channel_kind: None,
                 id: m.id,
                 customer_name: whose(m.customer_id),
@@ -323,6 +335,8 @@ async fn secrets_warning(
         .into_iter()
         .filter(secret_lost)
         .map(|c| LostSecret {
+            empty: secret_empty(&c),
+            paused: false,
             channel_kind: Some(ChannelKind::of(&c)),
             id: c.id,
             customer_name: whose(c.customer_id),
@@ -337,10 +351,29 @@ async fn secrets_warning(
         .one(&state.db)
         .await?
         .is_some_and(|user| two_factor::secret_lost(&user));
-    let all_read = monitors.is_empty() && channels.is_empty() && !mail && !two_factor;
+    let pages: Vec<LostSecret> = status_page::Entity::find()
+        .filter(status_page::Column::IsPrivate.eq(true))
+        .order_by_asc(status_page::Column::Title)
+        .all(&state.db)
+        .await?
+        .into_iter()
+        .filter(page_door::no_password)
+        .map(|p| LostSecret {
+            empty: true,
+            paused: false,
+            channel_kind: None,
+            lost: None,
+            id: p.id,
+            customer_name: whose(p.customer_id),
+            name: p.title,
+        })
+        .collect();
+    let nothing = monitors.is_empty() && channels.is_empty() && pages.is_empty();
+    let all_read = nothing && !mail && !two_factor;
     Ok((!all_read).then_some(SecretsWarning {
         monitors,
         channels,
+        pages,
         mail,
         two_factor,
     }))

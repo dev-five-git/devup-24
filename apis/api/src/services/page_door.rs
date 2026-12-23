@@ -87,6 +87,12 @@ fn let_in(page: &status_page::Model, headers: &HeaderMap, now: DateTime<Utc>) ->
     read().unwrap_or(false)
 }
 
+/// 비공개, and nothing to open it with: a 설정 파일 came without its password (FR-042). It is not opened
+/// to everybody; until there is one it is no address to visitors.
+pub fn no_password(page: &status_page::Model) -> bool {
+    page.is_private == Some(true) && page.password_hash.is_none()
+}
+
 /// Everybody sees a public page; a 비공개 one, those let in and the admins.
 pub async fn may_see(
     db: &DatabaseConnection,
