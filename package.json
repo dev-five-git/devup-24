@@ -5,11 +5,11 @@
   "type": "module",
   "devDependencies": {
     "eslint-plugin-devup": "^2.1.0",
-    "oxlint": "1.86",
+    "oxlint": "1.99",
     "husky": "^9.1",
     "bun-test-env-dom": "^1.1",
-    "@devup-ui/bun-plugin": "^1.0",
-    "@types/bun": "^1.4",
+    "@devup-ui/bun-plugin": "^1.1",
+    "@types/bun": "^1.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "workspaces": [
