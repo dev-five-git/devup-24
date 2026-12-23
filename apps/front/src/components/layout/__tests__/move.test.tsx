@@ -192,6 +192,13 @@ describe('opening a page from the signed-in screens', () => {
       ['기간, then the filter', '#period', '#filter', '/m?failed=1&period=7d'],
       ['the filter, then another page', '#filter', '#other', '/n?period=7d'],
       ['the filter off, then 기간', '#off', '#period', '/m?period=7d'],
+      [
+        'the filter, then a page of the old list',
+        '#filter',
+        '#two',
+        '/m?failed=1',
+      ],
+      ['기간, then a page', '#period', '#two', '/m?page=2&period=7d'],
     ])('carries what the next one leaves: %s', async (_, one, two, to) => {
       const root = live(
         <>
@@ -203,6 +210,14 @@ describe('opening a page from the signed-in screens', () => {
           </Form>
           <Link href="/m?period=7d" id="period" keep={['failed']}>
             7일
+          </Link>
+          <Link
+            href="/m?page=2"
+            id="two"
+            keep={['period', 'failed']}
+            pageOf="failed"
+          >
+            2
           </Link>
           <Link href="/n?period=7d" id="other" keep={['failed']}>
             다른 화면

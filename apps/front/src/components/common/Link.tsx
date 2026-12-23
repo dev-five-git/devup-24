@@ -3,12 +3,12 @@
 import NextLink from 'next/link'
 import { type ComponentProps, useContext } from 'react'
 
-import { MoveContext, type MoveOptions } from '@/lib/useMove'
+import { type Carried, MoveContext } from '@/lib/useMove'
 
 export type LinkProps = Omit<
   ComponentProps<typeof NextLink>,
   'href' | 'onNavigate' | 'prefetch'
-> & { href: string } & Pick<MoveOptions, 'keep'>
+> & { href: string } & Carried
 
 /**
  * next/link for this app. On the signed-in screens the page is opened by useSureMove, and nothing
@@ -16,7 +16,7 @@ export type LinkProps = Omit<
  * next/link would fetch the page behind every link in view again (an open dashboard made the
  * server draw 147 pages in 20 seconds).
  */
-export function Link({ keep, ...props }: LinkProps) {
+export function Link({ keep, pageOf, ...props }: LinkProps) {
   const move = useContext(MoveContext)
   const { href, replace, scroll } = props
   return (
@@ -26,7 +26,7 @@ export function Link({ keep, ...props }: LinkProps) {
         move && href.startsWith('/')
           ? (event) => {
               event.preventDefault()
-              move(href, { keep, replace, scroll })
+              move(href, { keep, pageOf, replace, scroll })
             }
           : undefined
       }

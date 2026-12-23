@@ -9,13 +9,19 @@ const AGAIN = 2
 export const LATEST_MS = 8000
 
 /** `to` with what it leaves to the page still opening at `target`, when that is the same page. */
-function carry(to: string, target: string | undefined, { keep }: MoveOptions) {
+function carry(
+  to: string,
+  target: string | undefined,
+  { keep, pageOf }: MoveOptions,
+) {
   if (!keep || !target) return to
   const opening = new URL(target)
   const next = new URL(withBase(to), target)
   if (next.pathname !== opening.pathname) return to
   for (const name of keep) {
     const value = opening.searchParams.get(name)
+    if (name === pageOf && value !== next.searchParams.get(name))
+      next.searchParams.delete('page')
     if (value === null) next.searchParams.delete(name)
     else next.searchParams.set(name, value)
   }
