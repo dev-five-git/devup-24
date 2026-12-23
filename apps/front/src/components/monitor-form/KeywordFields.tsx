@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { type ChangeEvent, useState } from 'react'
 
 import { Checkbox } from '@/components/common/Checkbox'
@@ -78,13 +78,16 @@ export function KeywordFields({
                   borderRadius="8px"
                   cursor="pointer"
                   gap="8px"
-                  h="40px"
+                  // Two lines on a phone make it higher (11:13604).
+                  minH="40px"
                   px="12px"
+                  py="8px"
                   selectors={{
                     '&:has(input:checked)': {
                       bg: '$primarySubtle',
                       border: 'solid 2px $primary',
                       px: '11px',
+                      py: '7px',
                     },
                     '&:has(input:focus-visible)': {
                       outline: '2px solid $ring',
@@ -92,13 +95,28 @@ export function KeywordFields({
                     },
                   }}
                 >
-                  <input
+                  <Box
+                    _checked={{ border: 'solid 5px $primary' }}
+                    appearance="none"
+                    as="input"
+                    bg="$surface"
+                    border="solid 1.5px $strong"
+                    borderRadius="50%"
+                    boxSize="16px"
+                    cursor="pointer"
                     defaultChecked={values.keywordRule === rule.value}
+                    flexShrink="0"
+                    m="0"
                     name="keywordRule"
+                    outline="none"
                     type="radio"
                     value={rule.value}
                   />
-                  <Text color="$title" typography="devup24Body14Medium">
+                  <Text
+                    color="$title"
+                    typography="devup24Body14Medium"
+                    wordBreak="keep-all"
+                  >
                     {rule.label}
                   </Text>
                 </Flex>

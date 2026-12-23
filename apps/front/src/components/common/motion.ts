@@ -7,7 +7,8 @@
  * - 고르는 창 with data-sheet (Modal `sheet`): 창 from 768, 아래 시트 under it.
  * - 계정 메뉴, 고객 바꾸기: opacity and 4px from above, 150ms. Native selects are left to the browser.
  * - 토스트: 8px up in 200ms, gone in 150ms (Toast.tsx keyframes; ✕ through leave.ts).
- * - 펼침 영역 (날짜별 표, 고급 설정, 확인 기록 더 보기): height over 200ms.
+ * - 펼침 영역 (날짜별 표, 고급 설정, 확인 기록 더 보기, the public page's 지난 장애, 지난 점검 and
+ *   기록 모두 보기): height over 200ms.
  * - 동작 줄이기: nothing moves or grows; only opacity, over 100ms.
  *
  * Plain CSS in the root layout: devup-ui has no way to write @starting-style, ::backdrop
@@ -88,7 +89,9 @@ dialog[data-motion][open]::backdrop { opacity: 1; transition-timing-function: ea
 
 [data-motion='toast'][data-state='closing'] { opacity: 0; transition: opacity 150ms ease-in; }
 
+/* min-height: in a column of a flexbox it would be kept as high as what is in it, and jump. */
 [data-motion='expand'] {
+  min-height: 0;
   overflow: clip;
   transition: height 200ms ease-out, display 200ms ease-out allow-discrete;
 }
@@ -100,11 +103,13 @@ details[data-motion='details']::details-content {
   transition: height 200ms ease-out, content-visibility 200ms ease-out allow-discrete;
 }
 details[data-motion='details'][open]::details-content { height: auto; }
-[data-motion='grow'] { overflow: clip; transition: height 200ms ease-out; }
-@starting-style { [data-motion='grow'] { height: 0; } }
+[data-motion='grow'] { min-height: 0; overflow: clip; transition: height 200ms ease-out; }
+/* --grow-from: the room of a button that went away as it came, so that the page does not get
+   shorter first and move (32:26390). */
+@starting-style { [data-motion='grow'] { height: var(--grow-from, 0px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog:not([data-motion])[open], dialog[open]::backdrop { animation: d24-fade-in 100ms ease-out; }
+  dialog:not([data-motion])[open], dialog:not([data-motion])[open]::backdrop { animation: d24-fade-in 100ms ease-out; }
   dialog:not([data-motion])[data-state='closing'] { opacity: 0; transform: none; transition: opacity 100ms ease-in; }
   dialog:not([data-motion])[data-state='closing']::backdrop { transition: opacity 100ms ease-in; }
   dialog[data-motion] {
@@ -112,7 +117,7 @@ details[data-motion='details'][open]::details-content { height: auto; }
     opacity: 0;
     transition: opacity 100ms, overlay 100ms allow-discrete, display 100ms allow-discrete;
   }
-  dialog[data-motion][open] { transform: none; opacity: 1; }
+  dialog[data-motion][open] { transform: none; opacity: 1; transition-duration: 100ms; }
   dialog[data-motion='sheet'] > :first-child { transform: none; transition: none; }
   dialog[data-motion]::backdrop {
     transition: opacity 100ms, overlay 100ms allow-discrete, display 100ms allow-discrete;

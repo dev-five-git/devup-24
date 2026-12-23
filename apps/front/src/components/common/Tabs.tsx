@@ -8,7 +8,8 @@ import { Link } from './Link'
 /**
  * The tabs just taken off the screen. Pages that are tabs of each other draw their own, so a
  * pressed tab goes away with its page and the keyboard would start over at the top of the next.
- * Its address tells whether the new ones are its own: another page's tabs lead elsewhere.
+ * Its address tells whether the new ones are its own: another page's tabs lead elsewhere. It is
+ * the link's own, which has the base path before the href given (체험판: /devup-24).
  */
 let left: string | null = null
 
@@ -29,13 +30,15 @@ export function Tabs({
   const drawn = useCallback(
     (nav: HTMLElement) => {
       const links = [...nav.querySelectorAll('a')]
+      const open = links.find((a) => a.getAttribute('href')?.endsWith(current))
+      const address = open?.getAttribute('href') ?? null
       if (
-        left !== current &&
+        left !== address &&
         links.some((a) => a.getAttribute('href') === left)
       )
-        links.find((a) => a.getAttribute('href') === current)?.focus()
+        open?.focus()
       return () => {
-        left = current
+        left = address
         setTimeout(() => {
           left = null
         })

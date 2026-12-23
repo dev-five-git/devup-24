@@ -366,7 +366,7 @@ export function ServicesEditor({
         </VStack>
       ))}
       {drop?.kind === 'group' && drop.index === groups.length && <DropLine />}
-      <Flex gap="8px" pt="4px">
+      <Flex flexWrap="wrap" gap="8px" pt="4px">
         <Button icon="plus" onClick={addGroup} size="sm" variant="secondary">
           묶음 추가
         </Button>

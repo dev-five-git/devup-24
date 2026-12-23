@@ -106,12 +106,30 @@ export function LoginEvents({
               </Box>
             </Box>
             <Box as="tbody">
-              {events.map((e) => (
+              {events.map((e, i) => (
                 <Box
                   key={e.id}
+                  _focusVisible={{ outline: 'none' }}
                   as="tr"
                   borderTop="solid 1px $borderDefault"
+                  data-line
                   h="48px"
+                  selectors={{
+                    // From the first cell, which is kept in view and would cover the row's own; as
+                    // in 장애 이력, the last follows the card's corners.
+                    '&:focus-visible > td:first-child::after': {
+                      borderRadius:
+                        i === events.length - 1 ? '0 0 11px 11px' : '0',
+                      bottom: '0',
+                      content: '""',
+                      left: '0',
+                      outline: '2px solid $ring',
+                      outlineOffset: '-2px',
+                      pos: 'absolute',
+                      top: '0',
+                      w: '100cqw',
+                    },
+                  }}
                 >
                   <Box as="td" p="0" pl="24px" pr="12px">
                     <Text
@@ -159,7 +177,16 @@ export function LoginEvents({
         p="0"
       >
         {events.map((e) => (
-          <Box key={e.id} as="li">
+          <Box
+            key={e.id}
+            _focusVisible={{
+              outline: '2px solid $ring',
+              outlineOffset: '-2px',
+            }}
+            as="li"
+            borderRadius="12px"
+            data-line
+          >
             <ListCard
               badge={badge(e)}
               note={e.note}

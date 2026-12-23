@@ -7,7 +7,7 @@ import {
   mock,
   spyOn,
 } from 'bun:test'
-import { act, fireEvent, render } from 'bun-test-env-dom'
+import { act, cleanup, fireEvent, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
 import { leftFor } from '../../../../../../test-preload'
@@ -969,9 +969,67 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     expect(job.querySelector('a')?.textContent).toBe('신호 기록 더 보기')
     // The ten a press adds come as one block that opens downward.
     const jobMore = list(1, 16, true)
-    const added = jobMore.querySelector('[data-motion="grow"]')
+    const added = jobMore.querySelector('ul[aria-label="신호 기록"] > li > ul')
     expect(added?.querySelectorAll('li')).toHaveLength(10)
   })
+
+  it.each([
+    ['최근 확인', false],
+    ['신호 기록', true],
+  ])(
+    '%s: the last press puts the focus on the first line it brought',
+    (_, job) => {
+      const at = (more: number, total: number) => (
+        <MobileRecentChecks
+          items={Array.from(
+            { length: Math.min(total, MOBILE_ROWS + MOBILE_MORE * more) },
+            (_, i) => ({
+              checkedAt: new Date(NOW.getTime() - i * 60_000).toISOString(),
+              latencyMs: 182,
+              ok: true,
+              text: '응답 코드 200',
+            }),
+          )}
+          job={job}
+          monitorId={1}
+          more={more}
+          now={NOW}
+          timezone={TZ}
+          total={total}
+        />
+      )
+      const { container, rerender } = render(at(0, 20))
+      const button = () => container.querySelector('a') as HTMLElement
+      // Each press opens its lines; the last from the height of the button it takes away.
+      const grown = (root: HTMLElement) =>
+        [...root.querySelectorAll<HTMLElement>('[data-motion="grow"]')].map(
+          (b) => b.style.getPropertyValue('--grow-from'),
+        )
+      button().focus()
+      rerender(at(1, 20))
+      expect(document.activeElement).toBe(button())
+      expect(grown(container)).toEqual(['0px'])
+      rerender(at(2, 20))
+      expect(button()).toBeNull()
+      expect(grown(container)).toEqual(['0px', job ? '52px' : '48px'])
+      // 4 and 10 were there: the fifteenth.
+      expect(document.activeElement).toBe(
+        container.querySelectorAll('[data-line]')[14],
+      )
+      // The hundredth is the last there is room for, with more behind it.
+      cleanup()
+      const long = render(at(9, 5000))
+      // Opened at its address nothing opens: the page has its whole height at once.
+      expect(grown(long.container)).toEqual([])
+      long.rerender(at(10, 5000))
+      // A line of the same height takes the button's place.
+      expect(grown(long.container)).toEqual(['0px'])
+      expect(document.activeElement?.textContent).toContain('성공')
+      expect(document.activeElement).toBe(
+        long.container.querySelectorAll('[data-line]')[94],
+      )
+    },
+  )
 
   it.each([
     ['최근 확인', false],

@@ -13,7 +13,9 @@
 //   run button is the one stopped.
 // - Long lists (확인 기록) are saved for their first pages: a page number or 더 보기 past them shows
 //   '체험판에서는 최근 기록만 볼 수 있습니다.' and stays where it is.
-// - Reads made through a server action (연결된 감시 대상) answer from what demo/crawl.mjs saved.
+// - Reads made through a server action (연결된 감시 대상) answer from what demo/crawl.mjs saved. What
+//   a form asks as it is filled in (점검 일정's 앞으로 5번) has no saved answer: the form goes on
+//   without it, as when the server cannot be asked.
 // - No live stream: EventSource opens and stays quiet.
 ;(function () {
   // Filled in by demo/crawl.mjs: "/path?query" -> its page under /__demo/q/.
@@ -411,6 +413,8 @@
       return res
     })
   }
+  // Server actions that only read, asked with what is typed at the time.
+  var ASKED = ['planTurns']
   window.fetch = function (input, init) {
     var method = (
       (init && init.method) ||
@@ -436,6 +440,8 @@
       return Promise.resolve(
         new Response(saved.body, { status: 200, headers: saved.headers }),
       )
+    if (ASKED.indexOf(name) >= 0)
+      return Promise.reject(new TypeError('체험판: no answer to ' + name))
     // A write that got past the buttons above: say so, and leave it unanswered.
     console.warn('[devup24 체험판] 막지 못한 요청: ' + (name || method))
     toast(NOTE)

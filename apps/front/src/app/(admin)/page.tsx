@@ -358,7 +358,6 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           <>
             <VStack display={['none', null, 'flex']} gap="24px">
               <DashboardList
-                key={JSON.stringify(active)}
                 customers={customers}
                 filter={active}
                 monitors={data.monitors}

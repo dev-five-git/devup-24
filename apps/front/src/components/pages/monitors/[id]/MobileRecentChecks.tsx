@@ -1,6 +1,7 @@
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 
 import { ReceivedBelow } from '@/components/checks/ReceivedBelow'
+import { Added, AddedFocus } from '@/components/common/AddedFocus'
 import { Icon } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { ListCard } from '@/components/common/ListCard'
@@ -75,11 +76,18 @@ export function MobileRecentChecks({
       MOBILE_ROWS + MOBILE_MORE * (page + 1),
     ),
   ).filter((batch) => batch.length > 0)
+  const button = total > rows.length && rows.length < MOBILE_MAX
+  // The button's 48, gone with the press that brought the last of them.
+  const gone = (page: number, room: string) =>
+    page === more - 1 && total <= rows.length ? room : undefined
+  const first = MOBILE_ROWS + MOBILE_MORE * (more - 1)
   function row(item: HistoryData['items'][number]) {
     return (
       <VStack
         key={item.checkedAt}
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
         borderTop="solid 1px $borderDefault"
+        data-line
         gap="8px"
         pb="14px"
         pt="13px"
@@ -135,7 +143,7 @@ export function MobileRecentChecks({
   // most the list shows, a line in its place says so (명세 82:33677).
   const moreLink = (alone: boolean) => {
     if (total <= rows.length) return null
-    if (rows.length >= MOBILE_MAX)
+    if (!button)
       return (
         <Center
           borderTop={alone ? undefined : 'solid 1px $borderDefault'}
@@ -177,7 +185,14 @@ export function MobileRecentChecks({
   // 1줄 시각 and 결과, 2줄 소요 시간, 3줄 내용; no line without a value (검수 03:19).
   function card(item: HistoryData['items'][number]) {
     return (
-      <Box key={item.checkedAt} as="li">
+      <Box
+        key={item.checkedAt}
+        // Inside: the block that grows cuts what is past it.
+        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '-2px' }}
+        as="li"
+        borderRadius="12px"
+        data-line
+      >
         <ListCard
           badge={<ResultMark ok={item.ok} />}
           note={item.text === '-' ? undefined : item.text}
@@ -193,86 +208,91 @@ export function MobileRecentChecks({
   }
   if (job)
     return (
-      <VStack gap="12px">
+      <AddedFocus button={button} first={first} presses={more}>
+        <VStack gap="12px">
+          <Text
+            as="h3"
+            color="$title"
+            m="0"
+            typography="devup24Heading16SemiBold"
+          >
+            신호 기록
+          </Text>
+          {rows.length === 0 ? (
+            <Text
+              bg="$surface"
+              border="solid 1px $borderDefault"
+              borderRadius="12px"
+              color="$sub"
+              px="16px"
+              py="16px"
+              textAlign="center"
+              typography="devup24Body14Regular"
+            >
+              아직 신호 기록이 없습니다.
+            </Text>
+          ) : (
+            <VStack
+              aria-label="신호 기록"
+              as="ul"
+              gap="8px"
+              listStyle="none"
+              m="0"
+              p="0"
+            >
+              {rows.slice(0, MOBILE_ROWS).map(card)}
+              {added.map((batch, page) => (
+                // With the 12 above the button, less the 8 above the block.
+                <Added key={page} as="li" from={gone(page, '52px')}>
+                  <VStack as="ul" gap="8px" listStyle="none" m="0" p="0">
+                    {batch.map(card)}
+                  </VStack>
+                </Added>
+              ))}
+            </VStack>
+          )}
+          {moreLink(true)}
+        </VStack>
+      </AddedFocus>
+    )
+  return (
+    <AddedFocus button={button} first={first} presses={more}>
+      <VStack
+        bg="$surface"
+        border="solid 1px $borderDefault"
+        borderRadius="12px"
+        overflow="hidden"
+      >
         <Text
           as="h3"
           color="$title"
           m="0"
+          px="16px"
+          py="14px"
           typography="devup24Heading16SemiBold"
         >
-          신호 기록
+          최근 확인
         </Text>
-        {rows.length === 0 ? (
+        {rows.length === 0 && (
           <Text
-            bg="$surface"
-            border="solid 1px $borderDefault"
-            borderRadius="12px"
+            borderTop="solid 1px $borderDefault"
             color="$sub"
             px="16px"
             py="16px"
             textAlign="center"
             typography="devup24Body14Regular"
           >
-            아직 신호 기록이 없습니다.
+            아직 확인 기록이 없습니다.
           </Text>
-        ) : (
-          <VStack
-            aria-label="신호 기록"
-            as="ul"
-            gap="8px"
-            listStyle="none"
-            m="0"
-            p="0"
-          >
-            {rows.slice(0, MOBILE_ROWS).map(card)}
-            {added.map((batch, page) => (
-              <Box key={page} as="li" data-motion="grow">
-                <VStack as="ul" gap="8px" listStyle="none" m="0" p="0">
-                  {batch.map(card)}
-                </VStack>
-              </Box>
-            ))}
-          </VStack>
         )}
-        {moreLink(true)}
+        {rows.slice(0, MOBILE_ROWS).map(row)}
+        {added.map((batch, page) => (
+          <Added key={page} from={gone(page, '48px')}>
+            {batch.map(row)}
+          </Added>
+        ))}
+        {moreLink(false)}
       </VStack>
-    )
-  return (
-    <VStack
-      bg="$surface"
-      border="solid 1px $borderDefault"
-      borderRadius="12px"
-      overflow="hidden"
-    >
-      <Text
-        as="h3"
-        color="$title"
-        m="0"
-        px="16px"
-        py="14px"
-        typography="devup24Heading16SemiBold"
-      >
-        최근 확인
-      </Text>
-      {rows.length === 0 && (
-        <Text
-          borderTop="solid 1px $borderDefault"
-          color="$sub"
-          px="16px"
-          py="16px"
-          textAlign="center"
-          typography="devup24Body14Regular"
-        >
-          아직 확인 기록이 없습니다.
-        </Text>
-      )}
-      {rows.slice(0, MOBILE_ROWS).map(row)}
-      {added.map((batch, page) => (
-        <VStack key={page} data-motion="grow">
-          {batch.map(row)}
-        </VStack>
-      ))}
-      {moreLink(false)}
-    </VStack>
+    </AddedFocus>
   )
 }

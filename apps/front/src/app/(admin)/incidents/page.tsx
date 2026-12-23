@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import type { Metadata } from 'next'
 
+import { AddedFocus } from '@/components/common/AddedFocus'
 import { AutoSubmit } from '@/components/common/AutoSubmit'
 import { Button } from '@/components/common/Button'
 import { Form } from '@/components/common/Form'
@@ -34,6 +35,7 @@ export default async function IncidentsPage({
   const data = await loadIncidents((await searchParams) ?? {})
   const { filter } = data
   const shown = INCIDENT_PAGE * data.pages
+  const button = (data.incidents?.length ?? 0) > shown
   return (
     <>
       <AdminHeader live={false} title="장애 이력" username={data.username} />
@@ -55,7 +57,11 @@ export default async function IncidentsPage({
           gridTemplateColumns="minmax(0, 1fr) minmax(0, 1fr)"
         >
           <AutoSubmit
-            key={[filter.period, filter.monitor, filter.state].join('\n')}
+            values={{
+              monitor: String(filter.monitor ?? ''),
+              period: filter.period ?? '',
+              state: filter.state ?? '',
+            }}
           >
             <Box
               alignItems="center"
@@ -127,39 +133,46 @@ export default async function IncidentsPage({
             {`모두 ${data.incidents?.length ?? 0}건`}
           </Text>
         </Box>
-        {data.incidents ? (
-          <IncidentTable
-            incidents={data.incidents.slice(0, shown)}
-            now={data.now}
-            owners={data.owners}
-            timezone={data.timezone}
-          />
-        ) : (
-          <Box
-            bg="$surface"
-            border="solid 1px $borderDefault"
-            borderRadius="12px"
-          >
-            <LoadFailed
-              description="잠시 뒤 다시 시도해 주세요. 고른 조건은 그대로 둡니다."
-              title="장애 이력을 불러오지 못했습니다"
+        <AddedFocus
+          button={button}
+          first={shown - INCIDENT_PAGE}
+          presses={data.pages}
+        >
+          {data.incidents ? (
+            <IncidentTable
+              incidents={data.incidents.slice(0, shown)}
+              now={data.now}
+              owners={data.owners}
+              timezone={data.timezone}
             />
-          </Box>
-        )}
-        {data.incidents && data.incidents.length > shown && (
-          <Flex justifyContent="center">
-            <Button
-              href={incidentsHref({
-                ...filter,
-                more: String(data.pages + 1),
-              })}
-              icon="caret-down"
-              variant="secondary"
+          ) : (
+            <Box
+              bg="$surface"
+              border="solid 1px $borderDefault"
+              borderRadius="12px"
             >
-              더 보기
-            </Button>
-          </Flex>
-        )}
+              <LoadFailed
+                description="잠시 뒤 다시 시도해 주세요. 고른 조건은 그대로 둡니다."
+                title="장애 이력을 불러오지 못했습니다"
+              />
+            </Box>
+          )}
+          {button && (
+            <Flex justifyContent="center">
+              <Button
+                href={incidentsHref({
+                  ...filter,
+                  more: String(data.pages + 1),
+                })}
+                icon="caret-down"
+                scroll={false}
+                variant="secondary"
+              >
+                더 보기
+              </Button>
+            </Flex>
+          )}
+        </AddedFocus>
       </VStack>
     </>
   )

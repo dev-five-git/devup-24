@@ -35,6 +35,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   tall?: boolean
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
+  /** With href: false keeps the page where it is ([더 보기]). */
+  scroll?: boolean
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
   external?: boolean
   /** Secondary in red text and icon, for destructive actions (SCR-04 [삭제]). */
@@ -53,6 +55,7 @@ export function Button({
   stacked = false,
   tall = false,
   href,
+  scroll,
   external = false,
   tone,
   children,
@@ -63,7 +66,7 @@ export function Button({
   const stackedSm = stacked && size === 'sm'
   const link = external
     ? { href, rel: 'noreferrer', target: '_blank' }
-    : { href }
+    : { href, scroll }
   return (
     <Center
       _disabled={{

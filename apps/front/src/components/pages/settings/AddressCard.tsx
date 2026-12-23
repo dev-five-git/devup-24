@@ -210,8 +210,8 @@ export function AddressCard({
           ))}
         </VStack>
         <Box bg="$borderDefault" h="1px" />
-        <Flex justifyContent="flex-end">
-          <Button disabled={saving} touch type="submit">
+        <Flex flexDirection={['column', null, 'row']} justifyContent="flex-end">
+          <Button disabled={saving} stacked type="submit">
             {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>
