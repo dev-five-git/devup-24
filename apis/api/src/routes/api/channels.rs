@@ -87,6 +87,8 @@ pub struct ChannelItem {
     /// 보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot
     /// be read any more.
     pub secret_lost: bool,
+    /// With secretLost: there never was one here, it came in a 설정 파일 without it.
+    pub secret_empty: bool,
     pub is_default: bool,
     pub monitor_count: i64,
     pub last_sent_at: Option<DateTime<Utc>>,
@@ -153,6 +155,17 @@ pub fn secret_lost(c: &notification_channel::Model) -> bool {
         .is_some_and(|url| secrets::open(Secret::Webhook, url).is_err())
 }
 
+/// One of those, whose secret a 설정 파일 came without.
+pub fn secret_empty(c: &notification_channel::Model) -> bool {
+    if ChannelKind::of(c) == ChannelKind::NaverWorks {
+        return naver_works::left_empty(&c.config);
+    }
+    c.config
+        .get("webhookUrl")
+        .and_then(Value::as_str)
+        .is_some_and(secrets::is_empty)
+}
+
 fn valid_email(s: &str) -> bool {
     let s = s.trim();
     match s.split_once('@') {
@@ -175,10 +188,21 @@ fn typed_webhook(input: &ChannelInput) -> Option<&str> {
         .filter(|u| !u.is_empty())
 }
 
+/// What becomes of a channel whose secret is neither typed nor saved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Absent {
+    /// The form asks for it.
+    Refused,
+    /// A 설정 파일 came without it (FR-042): it is asked for afterwards, and one that cannot be read
+    /// stays as it is.
+    LeftEmpty,
+}
+
 /// 네이버웍스: each value typed, or for the two secrets the saved one.
 fn build_works(
     typed: Option<&NaverWorksInput>,
     previous: Option<&Value>,
+    absent: Absent,
 ) -> Result<Value, ApiError> {
     let missing = |what: &str| ApiError::invalid(format!("{what} 넣어 주세요"));
     let typed = typed.ok_or_else(|| missing("네이버웍스 정보를"))?;
@@ -195,16 +219,24 @@ fn build_works(
             .filter(|v| !v.is_empty())
             .map(str::to_string)
     };
+    let client_secret =
+        secret(&typed.client_secret).or_else(|| saved.as_ref().map(|s| s.0.clone()));
+    let private_key = secret(&typed.private_key).or_else(|| saved.map(|s| s.1));
+    let left_out = [
+        ("clientSecret", client_secret.is_none()),
+        ("privateKey", private_key.is_none()),
+    ];
+    let empty = absent == Absent::LeftEmpty;
     let account = Account {
         client_id: text(&typed.client_id, "Client ID를")?,
-        client_secret: secret(&typed.client_secret)
-            .or_else(|| saved.as_ref().map(|s| s.0.clone()))
+        client_secret: client_secret
+            .or_else(|| empty.then(String::new))
             .ok_or_else(|| missing("Client Secret을"))?,
         service_account: text(&typed.service_account, "서비스 계정을")?,
         bot_id: text(&typed.bot_id, "봇 ID를")?,
         channel_id: text(&typed.channel_id, "받을 채널 ID를")?,
-        private_key: secret(&typed.private_key)
-            .or_else(|| saved.map(|s| s.1))
+        private_key: private_key
+            .or_else(|| empty.then(String::new))
             .ok_or_else(|| ApiError::invalid("Private Key 파일을 올려 주세요"))?,
     };
     if !account.bot_id.chars().all(|c| c.is_ascii_digit()) {
@@ -218,19 +250,28 @@ fn build_works(
     {
         return Err(ApiError::invalid("받을 채널 ID를 확인해 주세요"));
     }
-    if !naver_works::is_private_key(&account.private_key) {
+    if !account.private_key.is_empty() && !naver_works::is_private_key(&account.private_key) {
         return Err(ApiError::invalid(
             "Private Key 파일이 아닙니다. Developer Console에서 받은 .key 파일을 올려 주세요",
         ));
     }
-    Ok(naver_works::config(&account))
+    let mut config = naver_works::config(&account);
+    for (name, _) in left_out.iter().filter(|(_, out)| *out) {
+        let stored = previous.and_then(|p| p[*name].as_str());
+        config[*name] = json!(stored.unwrap_or(secrets::EMPTY));
+    }
+    Ok(config)
 }
 
 /// Builds the stored config, its webhook sealed; the previous one stays when none is sent on
 /// update.
-fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value, ApiError> {
+fn build_config(
+    input: &ChannelInput,
+    previous: Option<&Value>,
+    absent: Absent,
+) -> Result<Value, ApiError> {
     match input.kind {
-        ChannelKind::NaverWorks => build_works(input.naver_works.as_ref(), previous),
+        ChannelKind::NaverWorks => build_works(input.naver_works.as_ref(), previous, absent),
         ChannelKind::Email => {
             let to: Vec<String> = input
                 .email_to
@@ -249,6 +290,10 @@ fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value,
                 Some(_) => {
                     return Err(ApiError::invalid("웹훅 주소는 https://로 시작합니다"));
                 }
+                None if absent == Absent::LeftEmpty => previous
+                    .and_then(|p| p["webhookUrl"].as_str())
+                    .unwrap_or(secrets::EMPTY)
+                    .to_string(),
                 None => previous
                     .and_then(|p| p.get("webhookUrl"))
                     .and_then(Value::as_str)
@@ -285,6 +330,7 @@ async fn to_item(
     };
     Ok(ChannelItem {
         secret_lost,
+        secret_empty: secret_empty(&c),
         destination: destination(&c),
         naver_works: (kind == ChannelKind::NaverWorks).then(|| naver_works::saved(&c.config)),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
@@ -333,12 +379,13 @@ pub async fn list(
 pub async fn add<C: ConnectionTrait>(
     db: &C,
     input: &ChannelInput,
+    absent: Absent,
 ) -> Result<notification_channel::Model, ApiError> {
     customer::Entity::find_by_id(input.customer_id)
         .one(db)
         .await?
         .ok_or_else(|| ApiError::not_found("고객"))?;
-    let config = build_config(input, None)?;
+    let config = build_config(input, None, absent)?;
     let (kind, service) = input.kind.stored();
     Ok(notification_channel::ActiveModel {
         customer_id: Set(input.customer_id),
@@ -359,13 +406,14 @@ pub async fn change<C: ConnectionTrait>(
     db: &C,
     c: notification_channel::Model,
     input: &ChannelInput,
+    absent: Absent,
 ) -> Result<notification_channel::Model, ApiError> {
     if c.customer_id != input.customer_id {
         return Err(ApiError::invalid("알림 채널의 고객은 바꿀 수 없습니다"));
     }
     let previous = (ChannelKind::of(&c) == input.kind).then(|| c.config.clone());
     let (kind, service) = input.kind.stored();
-    let config = build_config(input, previous.as_ref())?;
+    let config = build_config(input, previous.as_ref(), absent)?;
     let mut am = c.into_active_model();
     am.name = Set(input.name.trim().to_string());
     am.kind = Set(kind);
@@ -381,7 +429,7 @@ pub async fn create(
     State(state): State<AppState>,
     Validated(Json(input)): Validated<Json<ChannelInput>>,
 ) -> ApiResult<ChannelItem> {
-    let c = add(&state.db, &input).await?;
+    let c = add(&state.db, &input, Absent::Refused).await?;
     Ok(Json(to_item(&state, c).await?))
 }
 
@@ -395,7 +443,7 @@ pub async fn update(
         .one(&state.db)
         .await?
         .ok_or_else(|| ApiError::not_found("알림 채널"))?;
-    let c = change(&state.db, c, &input).await?;
+    let c = change(&state.db, c, &input, Absent::Refused).await?;
     Ok(Json(to_item(&state, c).await?))
 }
 
@@ -549,6 +597,7 @@ pub async fn try_send(
             .as_ref()
             .filter(|p| ChannelKind::of(p) == input.channel.kind)
             .map(|p| &p.config),
+        Absent::Refused,
     )?;
     let key = match input.id {
         Some(id) => format!("id:{id}"),
@@ -751,7 +800,7 @@ mod tests {
     #[case::bot(Some(NaverWorksInput { bot_id: "bot".into(), ..works(Some("s"), Some("x".into())) }), "봇 ID는 숫자")]
     #[case::channel(Some(NaverWorksInput { channel_id: "a/../b".into(), ..works(Some("s"), Some("x".into())) }), "받을 채널 ID를 확인")]
     fn what_is_missing_is_said(#[case] typed: Option<NaverWorksInput>, #[case] says: &str) {
-        let error = build_config(&of_works(1, typed), None).unwrap_err();
+        let error = build_config(&of_works(1, typed), None, Absent::Refused).unwrap_err();
         assert!(error.message.starts_with(says), "{}", error.message);
     }
 
@@ -767,8 +816,11 @@ mod tests {
             is_default: false,
         };
         let prev = json!({"webhookUrl": "https://hooks.slack.com/a"});
-        assert_eq!(build_config(&input, Some(&prev)).unwrap(), prev);
-        assert!(build_config(&input, None).is_err());
+        assert_eq!(
+            build_config(&input, Some(&prev), Absent::Refused).unwrap(),
+            prev
+        );
+        assert!(build_config(&input, None, Absent::Refused).is_err());
     }
 
     #[test]
@@ -782,7 +834,7 @@ mod tests {
             email_to: vec![],
             is_default: false,
         };
-        let config = build_config(&input, None).unwrap();
+        let config = build_config(&input, None, Absent::Refused).unwrap();
         assert!(!config.to_string().contains("hooks.slack.com"));
         let shown = |config: Value| {
             destination(&notification_channel::Model {

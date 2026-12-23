@@ -761,10 +761,12 @@ pub async fn rotate_heartbeat_token(
     Ok(Json(detail(&state, id).await?))
 }
 
-/// Puts a new monitor in. Its checks begin with `engine.reload`, once it is committed.
+/// Puts a new monitor in, `headers` as they are stored. Its checks begin with `engine.reload`, once
+/// it is committed.
 pub async fn add<C: ConnectionTrait>(
     db: &C,
     input: &MonitorInput,
+    headers: Option<Value>,
 ) -> Result<monitor::Model, ApiError> {
     validate_input(input)?;
     ensure_customer(db, input.customer_id).await?;
@@ -776,7 +778,7 @@ pub async fn add<C: ConnectionTrait>(
         heartbeat_token: Set((input.kind == MonitorKind::Heartbeat).then(auth::random_token)),
         ..Default::default()
     };
-    fill(&mut am, input, sealed_headers(input, None)?);
+    fill(&mut am, input, headers);
     let m = am.insert(db).await?;
     link(db, m.id, input).await?;
     Ok(m)
@@ -788,6 +790,7 @@ pub async fn change<C: ConnectionTrait>(
     db: &C,
     m: monitor::Model,
     input: &MonitorInput,
+    headers: Option<Value>,
 ) -> Result<(), ApiError> {
     validate_input(input)?;
     ensure_customer(db, input.customer_id).await?;
@@ -795,7 +798,6 @@ pub async fn change<C: ConnectionTrait>(
     let kind_changed = m.kind != input.kind;
     let had_token = m.heartbeat_token.is_some();
     let before = m.clone();
-    let headers = sealed_headers(input, m.request_headers.as_ref())?;
     let mut am = m.into_active_model();
     fill(&mut am, input, headers);
     if input.kind == MonitorKind::Heartbeat && !had_token {
@@ -826,7 +828,7 @@ pub async fn create(
     Validated(Json(input)): Validated<Json<MonitorInput>>,
 ) -> ApiResult<MonitorDetail> {
     let txn = state.db.begin().await?;
-    let m = add(&txn, &input).await?;
+    let m = add(&txn, &input, sealed_headers(&input, None)?).await?;
     txn.commit().await?;
     state.engine.reload(m.id);
     Ok(Json(detail(&state, m.id).await?))
@@ -843,7 +845,8 @@ pub async fn update(
         .one(&txn)
         .await?
         .ok_or_else(|| ApiError::not_found("감시 대상"))?;
-    change(&txn, m, &input).await?;
+    let headers = sealed_headers(&input, m.request_headers.as_ref())?;
+    change(&txn, m, &input, headers).await?;
     txn.commit().await?;
     state.engine.reload(id);
     Ok(Json(detail(&state, id).await?))

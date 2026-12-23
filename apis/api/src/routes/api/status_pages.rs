@@ -31,7 +31,7 @@ use crate::routes::api::public::{
 use crate::routes::api::uploads;
 use crate::services::domain_state::{Answer, DomainState, Reason};
 use crate::services::page_domain::{self, Wanted};
-use crate::services::page_door::MIN_PASSWORD_CHARS;
+use crate::services::page_door::{self, MIN_PASSWORD_CHARS};
 use crate::services::settings;
 use crate::utils::AppState;
 
@@ -115,6 +115,8 @@ pub struct StatusPageItem {
     pub is_published: bool,
     /// 비공개: only with the password (FR-036).
     pub is_private: bool,
+    /// 비공개 without one, as a 설정 파일 left it: no visitor sees it until there is one.
+    pub needs_password: bool,
     /// 자체 도메인: connected, its address is the one shown and opened (08-7).
     pub domain: Option<String>,
     pub domain_state: Option<DomainState>,
@@ -194,6 +196,7 @@ pub async fn list(
             .await? as i64;
         let domain = page_domain::of_page(&state.db, p.id).await?;
         out.push(StatusPageItem {
+            needs_password: page_door::no_password(&p),
             domain_state: domain
                 .as_ref()
                 .map(|d| page_domain::connection_of(d).state(Utc::now())),

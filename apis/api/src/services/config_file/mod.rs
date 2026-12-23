@@ -2,6 +2,12 @@
 //! does so by the `id` it has there, since two monitors may have the same name. The names are those
 //! of /api/v1.
 
+pub mod apply;
+pub mod plan;
+mod read;
+
+pub use read::{MAX_BODY, read, refused};
+
 use std::collections::{BTreeMap, HashMap};
 
 use chrono::{DateTime, Utc};
@@ -43,6 +49,25 @@ pub struct ConfigFile {
     pub status_pages: Vec<Page>,
     #[serde(default)]
     pub maintenances: Vec<Maintenance>,
+}
+
+impl ConfigFile {
+    /// Of a customer that is not there yet.
+    fn none() -> Self {
+        Self {
+            format: FORMAT,
+            made_by: None,
+            customer: Owner {
+                name: String::new(),
+                timezone: None,
+            },
+            tags: Vec::new(),
+            channels: Vec::new(),
+            monitors: Vec::new(),
+            status_pages: Vec::new(),
+            maintenances: Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

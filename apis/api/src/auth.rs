@@ -10,13 +10,14 @@ use sea_orm::{
 };
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use vespera::axum::extract::{Request, State};
+use vespera::axum::extract::{DefaultBodyLimit, Request, State};
 use vespera::axum::http::{HeaderMap, HeaderValue, header};
 use vespera::axum::middleware::Next;
 use vespera::axum::response::{IntoResponse, Response};
 
 use crate::error::ApiError;
 use crate::models::{admin_session, admin_user, app_setting};
+use crate::services::config_file;
 use crate::utils::AppState;
 use crate::v1::ByKey;
 
@@ -129,6 +130,16 @@ pub fn verify_password(password: &str, phc: &str) -> bool {
                 .is_ok()
         })
         .unwrap_or(false)
+}
+
+/// A hash from a 설정 파일: one that this server would have made itself, or not much dearer. Whoever tries
+/// a password makes the server work as hard as the hash says.
+pub fn usable_hash(phc: &str) -> bool {
+    PasswordHash::new(phc).is_ok_and(|hash| {
+        hash.algorithm.as_str() == "argon2id"
+            && argon2::Params::try_from(&hash)
+                .is_ok_and(|p| p.m_cost() <= 65_536 && p.t_cost() <= 10 && p.p_cost() <= 4)
+    })
 }
 
 pub const MIN_PASSWORD_CHARS: usize = 10;
@@ -306,6 +317,10 @@ pub async fn guard(State(state): State<AppState>, mut req: Request, next: Next) 
     match signed_in(&state.db, req.headers()).await {
         Ok(Some(admin)) => {
             req.extensions_mut().insert(admin);
+            // Only an admin may send this much.
+            if req.uri().path().starts_with("/api/config-file/") {
+                DefaultBodyLimit::max(config_file::MAX_BODY).apply(&mut req);
+            }
             next.run(req).await
         }
         Ok(None) => ApiError::unauthorized().into_response(),

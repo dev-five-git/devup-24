@@ -15,7 +15,7 @@ use crate::services::secrets::{self, Secret, Unreadable};
 
 pub const DOTS: &str = "••••••••";
 
-fn is_secret(name: &str) -> bool {
+pub fn is_secret(name: &str) -> bool {
     let name = name.to_lowercase();
     ["auth", "token", "key", "secret", "cookie", "password"]
         .iter()
@@ -40,6 +40,11 @@ fn scheme_of(value: &str) -> Option<(&str, &str)> {
 
 pub fn is_sealed(stored: &str) -> bool {
     secrets::is_sealed(scheme_of(stored).map_or(stored, |(_, rest)| rest))
+}
+
+/// Left empty by a 설정 파일 (`secrets::EMPTY`).
+pub fn is_empty(stored: &str) -> bool {
+    secrets::is_empty(scheme_of(stored).map_or(stored, |(_, rest)| rest))
 }
 
 pub fn seal_value(value: &str) -> String {
@@ -75,6 +80,8 @@ pub struct LostHeaders {
     pub auth: Option<LostAuth>,
     /// The names of the others.
     pub headers: Vec<String>,
+    /// None of them was ever here: the 설정 파일 they came in had no secrets.
+    pub empty: bool,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Schema, PartialEq, Eq)]
@@ -87,8 +94,12 @@ pub enum LostAuth {
 }
 
 pub fn lost(stored: Option<&Value>) -> Option<LostHeaders> {
-    let mut out = LostHeaders::default();
+    let mut out = LostHeaders {
+        empty: true,
+        ..Default::default()
+    };
     for (name, sealed) in entries(stored).filter(|(_, sealed)| open_value(sealed).is_err()) {
+        out.empty &= is_empty(sealed);
         if name.eq_ignore_ascii_case("authorization") {
             out.auth = Some(match scheme_of(sealed) {
                 Some(("Bearer", _)) => LostAuth::Bearer,
@@ -99,7 +110,7 @@ pub fn lost(stored: Option<&Value>) -> Option<LostHeaders> {
             out.headers.push(name.clone());
         }
     }
-    (out != LostHeaders::default()).then_some(out)
+    (out.auth.is_some() || !out.headers.is_empty()).then_some(out)
 }
 
 /// 확인 멈춤 (유진 2026-12-22): without its token a check would only say that the token is missing,
@@ -167,6 +178,30 @@ pub fn for_file(
         }
     }
     (told, missing)
+}
+
+/// The headers of a 설정 파일, sealed. Those it came without stay as they are saved, and are left empty
+/// where nothing is.
+pub fn from_file(
+    told: &BTreeMap<String, String>,
+    missing: &[MissingHeader],
+    saved: Option<&Value>,
+) -> Option<Value> {
+    let mut out = Map::new();
+    for (name, value) in told {
+        out.insert(name.clone(), seal_value(value).into());
+    }
+    for m in missing {
+        let stored = entries(saved)
+            .find(|(name, _)| name.eq_ignore_ascii_case(&m.header))
+            .map(|(_, sealed)| sealed.to_string())
+            .unwrap_or_else(|| match m.scheme.as_deref() {
+                Some(scheme @ ("Bearer" | "Basic")) => format!("{scheme} {}", secrets::EMPTY),
+                _ => secrets::EMPTY.to_string(),
+            });
+        out.insert(m.header.clone(), stored.into());
+    }
+    (!out.is_empty()).then_some(Value::Object(out))
 }
 
 fn basic_user(value: &str) -> Option<String> {
