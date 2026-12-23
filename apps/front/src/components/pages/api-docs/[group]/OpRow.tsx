@@ -4,6 +4,7 @@ import { Fragment } from 'react'
 import { CodeBlock } from '@/components/api-docs/CodeBlock'
 import { DocTable } from '@/components/api-docs/DocTable'
 import { DocText } from '@/components/api-docs/DocText'
+import { Fold } from '@/components/common/Fold'
 import { Icon } from '@/components/common/Icon'
 import { Notice } from '@/components/common/Notice'
 import { TextLink } from '@/components/common/TextLink'
@@ -16,7 +17,6 @@ import {
   type ValuePart,
 } from '@/lib/api-docs'
 
-import { Fold } from './Fold'
 import { MethodBadge } from './MethodBadge'
 import { OpDetails } from './OpDetails'
 

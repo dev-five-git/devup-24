@@ -164,6 +164,7 @@ struct Channels {
     slack: i32,
     jandi: i32,
     mail: i32,
+    webhook: i32,
 }
 
 fn examples(customer_id: i32, c: &Channels) -> Vec<Example> {
@@ -238,7 +239,7 @@ fn examples(customer_id: i32, c: &Channels) -> Vec<Example> {
                 json_operator: Some(JsonOperator::Eq),
                 json_expected: Some("ok".to_string()),
                 failure_threshold: 1,
-                channel_ids: vec![c.slack, c.jandi, c.mail],
+                channel_ids: vec![c.slack, c.jandi, c.mail, c.webhook],
                 ..monitor(
                     JsonApi,
                     "결제 API",
@@ -339,6 +340,8 @@ struct Outage {
     minutes: i64,
     cause: &'static str,
     code: Option<i32>,
+    /// What came instead of the expected text ([받은 내용 보기], FR-010).
+    received: Option<&'static str>,
 }
 
 fn outages(clock: Clock) -> Vec<Outage> {
@@ -349,6 +352,7 @@ fn outages(clock: Clock) -> Vec<Outage> {
         minutes,
         cause,
         code,
+        received: None,
     };
     vec![
         Outage {
@@ -358,9 +362,22 @@ fn outages(clock: Clock) -> Vec<Outage> {
             minutes: 134,
             cause: "시간 초과 10초",
             code: None,
+            received: None,
         },
         past("pay", clock.at(17, 10, 0), 95, "응답 코드 503", Some(503)),
-        past("shop", clock.at(19, 14, 10), 10, "시간 초과 10초", None),
+        // Its page answered, but with something else on it.
+        Outage {
+            received: Some(
+                "<!doctype html>\n<html lang=\"ko\">\n<title>쇼핑몰</title>\n<h1>잠시 뒤 다시 찾아 주세요</h1>\n<p>상품 정보를 불러오지 못했습니다.</p>",
+            ),
+            ..past(
+                "shop",
+                clock.at(19, 14, 10),
+                10,
+                "‘장바구니’ 글자를 찾지 못했습니다",
+                Some(200),
+            )
+        },
         past("booking", clock.at(23, 9, 0), 40, "연결 거부", None),
         past("login", clock.at(41, 2, 15), 25, "응답 코드 502", Some(502)),
         past("orders", clock.at(63, 18, 30), 6, "연결 거부", None),
@@ -498,6 +515,7 @@ async fn write_checks<C: ConnectionTrait>(
             let cause = outage.map_or("시간 초과 10초", |o| o.cause);
             check_result::ActiveModel {
                 status_code: Set(outage.and_then(|o| o.code)),
+                received: Set(outage.and_then(|o| o.received).map(str::to_string)),
                 ..check(m, at, &last.status, cause)
             }
         } else {
@@ -864,10 +882,17 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     settings::put_smtp(db, &smtp).await?;
 
     let channel = async |name: &str, kind, webhook: Option<&str>, email_to: &[&str]| {
+        let token = || {
+            [(
+                "Authorization".to_string(),
+                "Bearer devup24demo".to_string(),
+            )]
+        };
         let input = ChannelInput {
             customer_id,
             name: name.to_string(),
             is_default: kind == ChannelKind::Slack,
+            request_headers: (kind == ChannelKind::Webhook).then(|| token().into()),
             naver_works: None,
             kind,
             webhook_url: webhook.map(str::to_string),
@@ -896,6 +921,13 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
             ChannelKind::Email,
             None,
             &["ops@example.com", "cto@example.com"],
+        )
+        .await?,
+        webhook: channel(
+            "사내 알림 서버",
+            ChannelKind::Webhook,
+            Some("https://alerts.example.com/devup24"),
+            &[],
         )
         .await?,
     };
@@ -967,7 +999,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
     .await?;
     // Each channel was tried once when it was added.
     let added = clock.at(98, 14, 20);
-    for id in [ids.slack, ids.jandi, ids.mail] {
+    for id in [ids.slack, ids.jandi, ids.mail, ids.webhook] {
         let tried = added + Duration::seconds(i64::from(id) * 90);
         sent(id, NotificationEvent::Test, tried, tried)
             .insert(&txn)
@@ -1159,6 +1191,20 @@ mod tests {
         assert_eq!(open.len(), 1);
         assert_eq!(open[0].monitor_id, pay.id);
 
+        // [받은 내용 보기] has something to show, and only where a text was missing.
+        let received = check_result::Entity::find()
+            .filter(check_result::Column::Received.is_not_null())
+            .all(&state.db)
+            .await
+            .expect("checks");
+        assert_eq!(received.len(), 10);
+        for c in &received {
+            assert!(!c.ok);
+            assert!(!c.received.as_deref().unwrap().contains("장바구니"));
+            let said = c.summary.as_deref().unwrap();
+            assert_eq!(said, "‘장바구니’ 글자를 찾지 못했습니다");
+        }
+
         // The summaries say the same as the checks they are made of.
         services::summaries::fill(&state.db)
             .await
@@ -1268,27 +1314,33 @@ mod tests {
         .await
         .expect("customer")
         .id;
-        let input = ChannelInput {
-            customer_id,
-            name: "Slack".to_string(),
-            kind: ChannelKind::Slack,
-            naver_works: None,
-            webhook_url: Some("https://slack.invalid/services/T0/B0/x".to_string()),
-            email_to: vec![],
-            is_default: true,
-        };
-        let Json(c) = channels::create(State(state.clone()), Validated(Json(input)))
-            .await
-            .expect("channel");
-        let Json(tried) = channels::test(State(state.clone()), Path(c.id))
-            .await
-            .expect("test message");
-        assert!(tried.ok, "{}", tried.message);
+        let mut made = Vec::new();
+        for kind in [ChannelKind::Slack, ChannelKind::Webhook] {
+            let input = ChannelInput {
+                customer_id,
+                name: "운영방".to_string(),
+                kind,
+                request_headers: None,
+                naver_works: None,
+                webhook_url: Some("https://slack.invalid/services/T0/B0/x".to_string()),
+                email_to: vec![],
+                is_default: true,
+            };
+            let Json(c) = channels::create(State(state.clone()), Validated(Json(input)))
+                .await
+                .expect("channel");
+            let Json(tried) = channels::test(State(state.clone()), Path(c.id))
+                .await
+                .expect("test message");
+            assert!(tried.ok, "{}", tried.message);
+            made.push(c.id);
+        }
 
         let ids = Channels {
-            slack: c.id,
-            jandi: c.id,
-            mail: c.id,
+            slack: made[0],
+            jandi: made[0],
+            mail: made[0],
+            webhook: made[1],
         };
         for example in examples(customer_id, &ids) {
             let mut input = example.input;

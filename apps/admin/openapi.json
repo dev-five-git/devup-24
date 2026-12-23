@@ -6702,12 +6702,22 @@
               }
             ]
           },
+          "requestHeaders": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "웹훅: sent with every alert. Dots stand for the saved value of the same name.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "webhookUrl": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Slack/JANDI incoming webhook. On update, omit to keep the saved one."
+            "description": "Slack/JANDI incoming webhook, or where a 웹훅 sends to. On update, omit to keep the saved one."
           }
         },
         "required": [
@@ -6782,6 +6792,13 @@
               }
             ]
           },
+          "requestHeaders": {
+            "type": "object",
+            "description": "웹훅: the names of its headers, every value as dots. Empty for the other kinds.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "secretEmpty": {
             "type": "boolean",
             "description": "With secretLost: there never was one here, it came in a 설정 파일 without it."
@@ -6798,6 +6815,7 @@
           "kind",
           "destination",
           "emailTo",
+          "requestHeaders",
           "naverWorks",
           "secretLost",
           "secretEmpty",
@@ -6814,7 +6832,8 @@
           "slack",
           "jandi",
           "email",
-          "naverWorks"
+          "naverWorks",
+          "webhook"
         ]
       },
       "ChannelQuery": {
@@ -8203,6 +8222,14 @@
           "totals",
           "heartbeats",
           "logos"
+        ]
+      },
+      "InQuestion": {
+        "type": "string",
+        "description": "The value of a 웹훅 that a failed test puts in question (명세 99:22474).",
+        "enum": [
+          "webhookUrl",
+          "requestHeaders"
         ]
       },
       "IncidentCheck": {
@@ -11514,6 +11541,17 @@
       "SendResult": {
         "type": "object",
         "properties": {
+          "field": {
+            "description": "Failed 웹훅: which value to look at (명세 99:22474); null when it is neither.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "hint": {
             "type": [
               "string",
@@ -11557,6 +11595,7 @@
           "message",
           "hint",
           "reason",
+          "field",
           "stoppedAt",
           "retryAfterSeconds"
         ]

@@ -2,6 +2,10 @@
 //! The notifier's error keeps the library's text for the record; screens get short Korean.
 
 use super::naver_works::{EMPTY, LOST, Step, out_of_reach, stopped_at};
+use super::webhook;
+
+use serde::Serialize;
+use vespera::Schema;
 
 /// A failed send, worded for people.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,8 +101,119 @@ fn works_failure(error: &str, step: Step) -> Failure {
 
 const TEST_FAILED: &str = "시험 메시지를 보내지 못했습니다";
 
+/// 웹훅 (07-10-6, 명세 99:22474): the address and what listens there are the customer's own, so a 403
+/// is about the token and not a webhook turned off.
+fn webhook_failure(error: &str) -> Failure {
+    const CHECK_ADDRESS: &str = "주소가 맞는지 확인해 주세요.";
+    if error.contains(webhook::LOST) {
+        return failure(
+            "받을 주소를 읽지 못함",
+            webhook::LOST,
+            "열쇠 파일(secret.key)이 바뀌었습니다. 받을 주소와 요청 머리글을 다시 넣어 주세요.",
+        );
+    }
+    // 13-5-9: the 설정 파일 had none.
+    if error.contains(webhook::EMPTY) {
+        return failure(
+            "받을 주소가 비어 있음",
+            webhook::EMPTY,
+            "가져온 설정에 값이 없습니다. 받을 주소와 요청 머리글을 다시 넣어 주세요.",
+        );
+    }
+    if let Some((code, _)) = answer(error) {
+        return match code {
+            300..=399 => failure(
+                "주소가 옮겨짐",
+                format!("주소가 다른 곳으로 옮겨졌습니다 ({code})"),
+                "새 주소로 바꿔 주세요.",
+            ),
+            401 | 403 => failure(
+                "받는 쪽이 거절함",
+                format!("받는 쪽이 거절했습니다 ({code})"),
+                "요청 머리글의 토큰을 확인해 주세요.",
+            ),
+            404 | 410 => failure(
+                "받을 주소를 찾을 수 없음",
+                format!("받을 주소를 찾을 수 없습니다 ({code})"),
+                CHECK_ADDRESS,
+            ),
+            429 | 500.. => failure(
+                &format!("응답 코드 {code}"),
+                format!("받는 쪽에서 문제가 났습니다 ({code})"),
+                "받는 쪽의 기록을 확인하고 다시 시험해 주세요.",
+            ),
+            _ => failure(
+                &format!("응답 코드 {code}"),
+                format!("받는 쪽이 이 내용을 받지 않았습니다 ({code})"),
+                "받는 쪽이 이 JSON을 받도록 되어 있는지 확인해 주세요.",
+            ),
+        };
+    }
+    let lower = error.to_lowercase();
+    if lower.contains("timed out") || lower.contains("timeout") {
+        return failure(
+            "응답 없음 (시간 초과)",
+            "받는 쪽이 응답하지 않았습니다 (시간 초과)",
+            "받는 쪽은 15초 안에 답해야 합니다.",
+        );
+    }
+    if lower.contains("certificate") {
+        return failure(
+            "인증서를 믿을 수 없음",
+            "받는 쪽의 인증서를 믿을 수 없습니다",
+            "인증서가 만료됐거나 사내에서 만든 것인지 확인해 주세요.",
+        );
+    }
+    if lower.contains("connection refused") {
+        return failure("연결 거부", "받는 쪽이 연결을 거부했습니다", CHECK_ADDRESS);
+    }
+    if lower.contains("dns error") || lower.contains("failed to lookup address") {
+        return failure(
+            "주소를 찾을 수 없음",
+            "주소를 찾을 수 없습니다",
+            CHECK_ADDRESS,
+        );
+    }
+    failure(
+        "보내지 못함",
+        "보내지 못했습니다",
+        "주소를 확인한 뒤 다시 시험해 주세요.",
+    )
+}
+
+/// The value of a 웹훅 that a failed test puts in question (명세 99:22474).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub enum InQuestion {
+    WebhookUrl,
+    RequestHeaders,
+}
+
+pub fn in_question(error: &str) -> Option<InQuestion> {
+    let error = error.strip_prefix(webhook::MARK)?;
+    match answer(error) {
+        Some((401 | 403, _)) => Some(InQuestion::RequestHeaders),
+        Some((300..=399 | 404 | 410, _)) => Some(InQuestion::WebhookUrl),
+        Some(_) => None,
+        None => {
+            let lower = error.to_lowercase();
+            [
+                "connection refused",
+                "dns error",
+                "failed to lookup address",
+            ]
+            .iter()
+            .any(|w| lower.contains(w))
+            .then_some(InQuestion::WebhookUrl)
+        }
+    }
+}
+
 pub fn describe(error: &str) -> Failure {
     const CHECK_URL: &str = "웹훅 주소가 맞는지 확인해 주세요.";
+    if let Some(error) = error.strip_prefix(webhook::MARK) {
+        return webhook_failure(error);
+    }
     if let Some(step) = stopped_at(error) {
         return works_failure(error, step);
     }
@@ -130,6 +245,12 @@ pub fn describe(error: &str) -> Failure {
             None => code.to_string(),
         };
         return match (code, word) {
+            // Neither service moves its webhooks: a part of the address is wrong or missing (유진 12/23).
+            (300..=399, _) => failure(
+                "웹훅 주소가 맞지 않음",
+                format!("웹훅 주소가 맞지 않습니다 ({code})"),
+                "웹훅 주소를 다시 복사해서 처음부터 끝까지 넣어 주세요.",
+            ),
             (404, Some("channel_not_found")) => failure(
                 "채널을 찾을 수 없음",
                 format!("채널을 찾을 수 없습니다 ({shown})"),
@@ -314,6 +435,107 @@ mod tests {
     }
 
     #[test]
+    fn webhook_answers() {
+        let of = |error: &str| {
+            let error = format!("{}{error}", webhook::MARK);
+            let f = describe(&error);
+            (f.reason, f.title, f.hint, in_question(&error))
+        };
+        let words = |reason: &str, title: &str, hint: &str, at| {
+            (reason.to_string(), title.to_string(), hint.to_string(), at)
+        };
+        const URL: Option<InQuestion> = Some(InQuestion::WebhookUrl);
+        const HEADERS: Option<InQuestion> = Some(InQuestion::RequestHeaders);
+        // 07-10-6, 명세 99:22474.
+        for (error, wanted) in [
+            (
+                "발송 실패: 응답 코드 301",
+                words(
+                    "주소가 옮겨짐",
+                    "주소가 다른 곳으로 옮겨졌습니다 (301)",
+                    "새 주소로 바꿔 주세요.",
+                    URL,
+                ),
+            ),
+            (
+                "발송 실패: 응답 코드 403",
+                words(
+                    "받는 쪽이 거절함",
+                    "받는 쪽이 거절했습니다 (403)",
+                    "요청 머리글의 토큰을 확인해 주세요.",
+                    HEADERS,
+                ),
+            ),
+            (
+                "발송 실패: 응답 코드 410",
+                words(
+                    "받을 주소를 찾을 수 없음",
+                    "받을 주소를 찾을 수 없습니다 (410)",
+                    "주소가 맞는지 확인해 주세요.",
+                    URL,
+                ),
+            ),
+            (
+                "발송 실패: 응답 코드 400",
+                words(
+                    "응답 코드 400",
+                    "받는 쪽이 이 내용을 받지 않았습니다 (400)",
+                    "받는 쪽이 이 JSON을 받도록 되어 있는지 확인해 주세요.",
+                    None,
+                ),
+            ),
+            (
+                "발송 실패: 응답 코드 500",
+                words(
+                    "응답 코드 500",
+                    "받는 쪽에서 문제가 났습니다 (500)",
+                    "받는 쪽의 기록을 확인하고 다시 시험해 주세요.",
+                    None,
+                ),
+            ),
+            (
+                "발송 실패: error sending request: operation timed out",
+                words(
+                    "응답 없음 (시간 초과)",
+                    "받는 쪽이 응답하지 않았습니다 (시간 초과)",
+                    "받는 쪽은 15초 안에 답해야 합니다.",
+                    None,
+                ),
+            ),
+            (
+                "발송 실패: client error (Connect): invalid peer certificate: UnknownIssuer",
+                words(
+                    "인증서를 믿을 수 없음",
+                    "받는 쪽의 인증서를 믿을 수 없습니다",
+                    "인증서가 만료됐거나 사내에서 만든 것인지 확인해 주세요.",
+                    None,
+                ),
+            ),
+        ] {
+            assert_eq!(of(error), wanted);
+        }
+        for (error, reason, at) in [
+            (
+                "tcp connect error: Connection refused (os error 61)",
+                "연결 거부",
+                URL,
+            ),
+            (
+                "dns error: failed to lookup address",
+                "주소를 찾을 수 없음",
+                URL,
+            ),
+            (webhook::LOST, "받을 주소를 읽지 못함", None),
+            (webhook::EMPTY, "받을 주소가 비어 있음", None),
+        ] {
+            let (told, _, _, asked) = of(error);
+            assert_eq!((told.as_str(), asked), (reason, at));
+        }
+        // Only of a 웹훅.
+        assert_eq!(in_question("발송 실패: 응답 코드 404"), None);
+    }
+
+    #[test]
     fn slack_and_status_answers() {
         let gone = describe("발송 실패: 응답 코드 404 (channel_not_found)");
         assert_eq!(gone.reason, "채널을 찾을 수 없음");
@@ -334,6 +556,19 @@ mod tests {
             describe("발송 실패: 응답 코드 410").reason,
             "웹훅이 꺼져 있음"
         );
+        for error in [
+            "발송 실패: 응답 코드 302",
+            "발송 실패: 응답 코드 302 (Found)",
+        ] {
+            assert_eq!(
+                describe(error),
+                failure(
+                    "웹훅 주소가 맞지 않음",
+                    "웹훅 주소가 맞지 않습니다 (302)",
+                    "웹훅 주소를 다시 복사해서 처음부터 끝까지 넣어 주세요."
+                )
+            );
+        }
         let busy = describe("발송 실패: 응답 코드 500 ()");
         assert_eq!(busy.reason, "응답 코드 500");
         assert_eq!(busy.title, "받는 쪽이 거절했습니다 (500)");

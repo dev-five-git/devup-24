@@ -79,6 +79,11 @@ fn random<const N: usize>() -> [u8; N] {
     bytes
 }
 
+/// 128 random bits, for a name that nothing else has.
+pub fn random_hex() -> String {
+    random::<16>().iter().map(|b| format!("{b:02x}")).collect()
+}
+
 fn key() -> &'static LessSafeKey {
     KEY.get_or_init(|| {
         // Tests and the 체험판 keep nothing, so a key of their own will do.
@@ -242,6 +247,13 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
             if let Some(value) = config.get_mut(name) {
                 changed |= found.check(what, value, &whose);
             }
+        }
+        for value in config["requestHeaders"]
+            .as_object_mut()
+            .into_iter()
+            .flat_map(|h| h.values_mut())
+        {
+            changed |= found.check(Secret::Header, value, &whose);
         }
         if changed {
             let mut am = c.into_active_model();

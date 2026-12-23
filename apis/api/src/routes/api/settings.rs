@@ -429,6 +429,7 @@ pub async fn test_smtp(
             message: "시험 메일을 보냈습니다".to_string(),
             hint: Some("받은 편지함에서 [시험] 메일을 확인해 주세요.".to_string()),
             reason: None,
+            field: None,
             stopped_at: None,
             retry_after_seconds: 0,
         },
@@ -441,6 +442,7 @@ pub async fn test_smtp(
                 message: f.title,
                 hint: Some(f.hint),
                 reason: Some(f.reason),
+                field: None,
                 stopped_at: None,
                 retry_after_seconds: 0,
             }

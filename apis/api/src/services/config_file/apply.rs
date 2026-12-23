@@ -89,6 +89,17 @@ fn channel_input(c: &Channel, customer_id: i32) -> ChannelInput {
         name: c.name.clone(),
         kind: c.kind,
         webhook_url: c.webhook_url.clone(),
+        request_headers: Some(
+            c.request_headers
+                .clone()
+                .into_iter()
+                .chain(
+                    c.missing_headers
+                        .iter()
+                        .map(|h| (h.header.clone(), headers::as_dots(h))),
+                )
+                .collect(),
+        ),
         email_to: c.email_to.clone(),
         naver_works: c.naver_works.as_ref().map(|w| NaverWorksInput {
             client_id: w.client_id.clone(),

@@ -148,6 +148,66 @@ pub fn shown(stored: Option<&Value>) -> (BTreeMap<String, String>, Option<String
     (headers, user)
 }
 
+/// Every value as dots, whatever its name: a 웹훅 says nothing of what it sends with (FR-025). One
+/// that is lost is empty, for the form to ask for.
+pub fn all_dotted(stored: Option<&Value>) -> BTreeMap<String, String> {
+    entries(stored)
+        .map(|(name, sealed)| {
+            let text = open_value(sealed).map_or_else(|_| String::new(), |v| dotted(&v));
+            (name.clone(), text)
+        })
+        .collect()
+}
+
+/// A header a 설정 파일 came without, as the form would send it: dots for what is saved.
+pub fn as_dots(missing: &MissingHeader) -> String {
+    match missing.scheme.as_deref() {
+        Some(scheme @ ("Bearer" | "Basic")) => format!("{scheme} {DOTS}"),
+        _ => DOTS.to_string(),
+    }
+}
+
+/// As `seal`, but dots with nothing saved are left empty, to be asked for afterwards (FR-042).
+pub fn seal_or_empty(
+    typed: Option<&BTreeMap<String, String>>,
+    saved: Option<&Value>,
+) -> Option<Value> {
+    let (dots, told): (BTreeMap<_, _>, BTreeMap<_, _>) = typed
+        .into_iter()
+        .flatten()
+        .map(|(n, v)| (n.clone(), v.clone()))
+        .partition(|(_, v)| v.ends_with(DOTS));
+    let missing: Vec<_> = dots
+        .into_iter()
+        .map(|(header, value)| MissingHeader {
+            header,
+            scheme: scheme_of(&value).map(|(scheme, _)| scheme.to_string()),
+        })
+        .collect();
+    from_file(&told, &missing, saved)
+}
+
+/// The headers for a 설정 파일 with every value a secret (웹훅).
+pub fn all_for_file(
+    stored: Option<&Value>,
+    with_secrets: bool,
+) -> (BTreeMap<String, String>, Vec<MissingHeader>) {
+    let mut told = BTreeMap::new();
+    let mut missing = Vec::new();
+    for (name, sealed) in entries(stored) {
+        match open_value(sealed) {
+            Ok(value) if with_secrets => {
+                told.insert(name.clone(), value);
+            }
+            _ => missing.push(MissingHeader {
+                header: name.clone(),
+                scheme: scheme_of(sealed).map(|(scheme, _)| scheme.to_string()),
+            }),
+        }
+    }
+    (told, missing)
+}
+
 /// A header whose value is not in a 설정 파일. The 인증 방식 is no secret: with it the form knows which
 /// box to ask for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

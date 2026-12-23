@@ -1,10 +1,11 @@
-//! Alert delivery to Slack, JANDI, NAVER WORKS and e-mail, with a notification_log row per attempt.
+//! Alert delivery to Slack, JANDI, NAVER WORKS, e-mail and webhooks, with a notification_log row per attempt.
 //! A failed alert is sent again one and five minutes later (FR-025); the third failure is
 //! what the dashboard reports as 알림 발송 실패 (SCR-03-8).
 
 pub mod failure;
 pub mod kind;
 pub mod naver_works;
+pub mod webhook;
 
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
@@ -16,7 +17,9 @@ use serde_json::{Value, json};
 
 use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{monitor, monitor_channel, status_page, status_page_monitor};
+use crate::models::{
+    customer, incident, monitor, monitor_channel, status_page, status_page_monitor,
+};
 use crate::services::secrets::{self, Secret};
 use crate::services::settings::{self, SmtpSecurity, SmtpSettings};
 
@@ -69,6 +72,8 @@ fn parse_offsets(v: &str) -> Option<[u64; 2]> {
 
 #[derive(Debug, Clone)]
 pub struct Alert {
+    /// The same however often it is sent, and to however many channels (FR-025).
+    pub id: String,
     pub kind: AlertKind,
     pub monitor_id: Option<i32>,
     pub monitor_name: String,
@@ -79,6 +84,10 @@ pub struct Alert {
 }
 
 impl Alert {
+    pub fn new_id() -> String {
+        secrets::random_hex()
+    }
+
     pub fn for_monitor(
         kind: AlertKind,
         m: &monitor::Model,
@@ -86,6 +95,7 @@ impl Alert {
         incident_id: Option<i32>,
     ) -> Self {
         Self {
+            id: Self::new_id(),
             kind,
             monitor_id: Some(m.id),
             monitor_name: m.name.clone(),
@@ -117,6 +127,7 @@ impl Alert {
     /// 감시 서버 인터넷 이상: one warning, not tied to a monitor.
     pub fn probe_outage(since: DateTime<Utc>, failed: usize, total: usize) -> Self {
         Self {
+            id: Self::new_id(),
             kind: AlertKind::ProbeOutage {
                 since,
                 failed,
@@ -147,6 +158,9 @@ pub struct Link {
     pub label: &'static str,
     pub url: String,
 }
+
+const DETAIL: &str = "상세 보기";
+const PAGE: &str = "상태 페이지";
 
 /// The screen an alert is about, at the 외부 접속 주소.
 fn detail_link(origin: &str, alert: &Alert) -> Option<String> {
@@ -450,8 +464,10 @@ impl Notifier {
         let http = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(15))
             .user_agent(concat!("Devup24/", env!("CARGO_PKG_VERSION")))
+            // A POST led elsewhere arrives as an empty GET, and its 200 read as sent (FR-025).
+            .redirect(reqwest::redirect::Policy::none())
             .build()
-            .unwrap_or_else(|_| reqwest::Client::new());
+            .expect("the HTTP client of alerts");
         Self {
             works: NaverWorks::new(http.clone()),
             http,
@@ -459,10 +475,12 @@ impl Notifier {
         }
     }
 
+    /// `attempt` counts from 1.
     pub async fn send(
         &self,
         channel: &notification_channel::Model,
         alert: &Alert,
+        attempt: i16,
     ) -> Result<(), String> {
         // An alert in Korean time or without its links is better than none.
         let about = match alert.monitor_id {
@@ -473,10 +491,18 @@ impl Notifier {
                 .flatten(),
             None => None,
         };
-        let timezone = settings::timezone_of(&self.db, about.map(|m| m.customer_id))
+        let timezone = settings::timezone_of(&self.db, about.as_ref().map(|m| m.customer_id))
             .await
             .unwrap_or_default();
-        let mut text = render(alert, zone(&timezone));
+        let customer = customer::Entity::find_by_id(channel.customer_id)
+            .one(&self.db)
+            .await;
+        // Whose it is, also with a lone customer: with a second one no title changes (FR-027).
+        let mut named = alert.clone();
+        if let (Some(_), Ok(Some(c))) = (alert.monitor_id, &customer) {
+            named.monitor_name = format!("{} · {}", c.name, alert.monitor_name);
+        }
+        let mut text = render(&named, zone(&timezone));
         text.links = self.links(alert).await.unwrap_or_else(|e| {
             say_err!("[notify] links left out: {e}");
             vec![]
@@ -494,6 +520,10 @@ impl Notifier {
                 )
                 .await
             }
+            ChannelKind::Webhook => self
+                .post_json(channel, alert, attempt, (customer, about), &text)
+                .await
+                .map_err(|e| format!("{}{e}", webhook::MARK)),
             ChannelKind::NaverWorks => {
                 let account = naver_works::account(&channel.config)?;
                 if cfg!(feature = "demo") {
@@ -526,10 +556,7 @@ impl Notifier {
         };
         let mut links: Vec<Link> = detail_link(&origin, alert)
             .into_iter()
-            .map(|url| Link {
-                label: "상세 보기",
-                url,
-            })
+            .map(|url| Link { label: DETAIL, url })
             .collect();
         if let Some(monitor_id) = alert.monitor_id {
             let shown_on: Vec<i32> = status_page_monitor::Entity::find()
@@ -546,11 +573,60 @@ impl Notifier {
                 .one(&self.db)
                 .await?;
             links.extend(first.map(|page| Link {
-                label: "상태 페이지",
+                label: PAGE,
                 url: format!("{origin}/status/{}", page.slug),
             }));
         }
         Ok(links)
+    }
+
+    /// 웹훅: what happened as it is now, read again for each attempt.
+    async fn post_json(
+        &self,
+        channel: &notification_channel::Model,
+        alert: &Alert,
+        attempt: i16,
+        (customer, monitor): (
+            Result<Option<customer::Model>, DbErr>,
+            Option<monitor::Model>,
+        ),
+        text: &Text,
+    ) -> Result<(), String> {
+        let (url, headers) = webhook::open(&channel.config)?;
+        let not_made = |e: DbErr| format!("보낼 내용을 만들지 못했습니다: {e}");
+        let customer = customer
+            .map_err(not_made)?
+            .ok_or("알림 채널의 고객이 없습니다")?;
+        let incident = match alert.incident_id {
+            Some(id) => incident::Entity::find_by_id(id)
+                .one(&self.db)
+                .await
+                .map_err(not_made)?,
+            None => None,
+        };
+        let link = |label: &str| {
+            let found = text.links.iter().find(|l| l.label == label);
+            found.map(|l| l.url.clone())
+        };
+        let about = webhook::About {
+            customer,
+            monitor,
+            incident,
+            incident_link: alert.incident_id.and_then(|_| link(DETAIL)),
+            page_link: link(PAGE),
+        };
+        let body = webhook::payload(alert, attempt, &text.title, &about, Utc::now());
+        if cfg!(feature = "demo") {
+            return Ok(());
+        }
+        let request = self.http.post(url).headers(headers).body(body.to_string());
+        let status = request.send().await.map_err(not_sent)?.status();
+        // What it says besides is nobody's here (유진 12/23).
+        if status.is_success() {
+            Ok(())
+        } else {
+            Err(format!("발송 실패: 응답 코드 {}", status.as_u16()))
+        }
     }
 
     async fn post(&self, url: &str, body: &Value, accept: Option<&str>) -> Result<(), String> {
@@ -589,7 +665,7 @@ impl Notifier {
         alert: &Alert,
         attempt: i16,
     ) -> bool {
-        let result = self.send(channel, alert).await;
+        let result = self.send(channel, alert, attempt).await;
         let ok = result.is_ok();
         let log = notification_log::ActiveModel {
             channel_id: Set(Some(channel.id)),
@@ -690,9 +766,17 @@ mod tests {
     use super::*;
     use chrono::TimeZone;
     use rstest::rstest;
+    use std::sync::{Arc, Mutex};
+    use vespera::axum::Router;
+    use vespera::axum::http::{HeaderMap, Method, StatusCode};
+    use vespera::axum::response::IntoResponse;
+    use vespera::axum::routing::{any, post};
+
+    use crate::services::summaries::testing;
 
     fn alert(kind: AlertKind) -> Alert {
         Alert {
+            id: "a1".to_string(),
             kind,
             monitor_id: Some(1),
             monitor_name: "Golden5 API".to_string(),
@@ -877,6 +961,281 @@ mod tests {
                 .unwrap()
                 .contains("원인")
         );
+    }
+
+    /// A service that has moved: /old names /new, which takes whatever comes. What /new was sent.
+    async fn moved(code: u16) -> (String, Arc<Mutex<Vec<String>>>) {
+        let came = Arc::new(Mutex::new(Vec::new()));
+        let seen = came.clone();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = format!("http://{}", listener.local_addr().unwrap());
+        let app = Router::new()
+            .route(
+                "/old",
+                any(move || async move {
+                    let status = StatusCode::from_u16(code).unwrap();
+                    (status, [("location", "/new")]).into_response()
+                }),
+            )
+            .route(
+                "/new",
+                any(move |method: Method, body: String| async move {
+                    seen.lock().unwrap().push(format!("{method} {body}"));
+                }),
+            );
+        tokio::spawn(async move { vespera::axum::serve(listener, app).await.unwrap() });
+        (at, came)
+    }
+
+    /// 301 turned the POST into a GET without the alert, and the 200 to that read as sent (유진 12/22).
+    #[rstest]
+    #[tokio::test]
+    async fn a_moved_webhook_is_no_success(#[values(301, 302, 303, 307, 308)] code: u16) {
+        let (at, came) = moved(code).await;
+        let db = testing::db().await;
+        let sent = Notifier::new(db)
+            .post(&format!("{at}/old"), &json!({ "text": "장애" }), None)
+            .await;
+        assert_eq!(
+            (sent, came.lock().unwrap().clone()),
+            (Err(format!("발송 실패: 응답 코드 {code}")), vec![])
+        );
+    }
+
+    /// The customer's own server: refuses the first `refuses` requests, and keeps every one.
+    async fn receiver(refuses: usize) -> (String, Arc<Mutex<Vec<(HeaderMap, Value)>>>) {
+        let came = Arc::new(Mutex::new(Vec::new()));
+        let seen = came.clone();
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = format!(
+            "http://{}/alerts?token=s3cret",
+            listener.local_addr().unwrap()
+        );
+        let app = Router::new().route(
+            "/alerts",
+            post(move |headers: HeaderMap, body: String| async move {
+                let mut seen = seen.lock().unwrap();
+                seen.push((headers, serde_json::from_str(&body).unwrap()));
+                if seen.len() <= refuses {
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        "s3cret of the other side",
+                    )
+                } else {
+                    (StatusCode::NO_CONTENT, "")
+                }
+            }),
+        );
+        tokio::spawn(async move { vespera::axum::serve(listener, app).await.unwrap() });
+        (at, came)
+    }
+
+    /// A 웹훅 of the monitor's customer.
+    async fn hook(
+        db: &DatabaseConnection,
+        customer_id: i32,
+        url: &str,
+    ) -> notification_channel::Model {
+        let headers = [("Authorization", "Bearer k3y"), ("X-Site-Id", "1024")]
+            .map(|(n, v)| (n.to_string(), v.to_string()))
+            .into();
+        let headers = crate::services::headers::seal(Some(&headers), None).unwrap();
+        let (kind, service) = ChannelKind::Webhook.stored();
+        notification_channel::ActiveModel {
+            customer_id: Set(customer_id),
+            name: Set("사내 알림 서버".to_string()),
+            kind: Set(kind),
+            service: Set(service),
+            config: Set(json!({
+                "webhookUrl": secrets::seal(Secret::Webhook, url), "requestHeaders": headers,
+            })),
+            is_default: Set(false),
+            created_at: Set(Utc::now().fixed_offset()),
+            ..Default::default()
+        }
+        .insert(db)
+        .await
+        .unwrap()
+    }
+
+    /// 장애와 회복 때 정한 JSON이 오고, 다시 보낸 알림의 id가 같다 (FR-025).
+    #[tokio::test]
+    async fn a_webhook_is_sent_what_happened() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let (url, came) = receiver(1).await;
+        let channel = hook(&db, m.customer_id, &url).await;
+        let notifier = Notifier::new(db.clone());
+        let started = Utc.with_ymd_and_hms(2026, 12, 23, 5, 2, 0).unwrap();
+        let open = incident::ActiveModel {
+            monitor_id: Set(m.id),
+            started_at: Set(started.fixed_offset()),
+            cause: Set(Some("가".repeat(600))),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        let down = Alert::for_monitor(AlertKind::Down, &m, None, Some(open.id));
+        assert!(!notifier.attempt(&channel, &down, 1).await);
+        let address = "https://monitor.example.com";
+        settings::put(&db, settings::EXTERNAL_URL_KEY, &address)
+            .await
+            .unwrap();
+        assert!(notifier.attempt(&channel, &down, 2).await);
+        let mut closed: incident::ActiveModel = open.clone().into();
+        let ended = started + chrono::Duration::seconds(183);
+        closed.resolved_at = Set(Some(ended.fixed_offset()));
+        closed.update(&db).await.unwrap();
+        let down_for = chrono::Duration::seconds(183);
+        let up = Alert::for_monitor(AlertKind::Up { down_for }, &m, None, Some(open.id));
+        assert!(notifier.attempt(&channel, &up, 1).await);
+
+        let came = came.lock().unwrap().clone();
+        let (headers, first) = &came[0];
+        for (name, value) in [
+            ("content-type", "application/json; charset=utf-8"),
+            ("authorization", "Bearer k3y"),
+            ("x-site-id", "1024"),
+            ("user-agent", concat!("Devup24/", env!("CARGO_PKG_VERSION"))),
+        ] {
+            assert_eq!(headers.get_all(name).iter().collect::<Vec<_>>(), [value]);
+        }
+        let mut wanted = json!({
+            "version": 1,
+            "id": down.id,
+            "attempt": 1,
+            "event": "down",
+            "sentAt": first["sentAt"],
+            "title": "[장애] 요약 시험 · 야간 백업",
+            "customer": { "id": m.customer_id, "name": "요약 시험" },
+            "monitor": { "id": m.id, "name": "야간 백업", "kind": "heartbeat", "target": null },
+            "incident": {
+                "id": open.id, "startedAt": "2026-12-23T05:02:00Z", "resolvedAt": null,
+                "durationSeconds": first["incident"]["durationSeconds"], "cause": "가".repeat(500),
+            },
+            "links": { "incident": null, "statusPage": null },
+        });
+        assert_eq!(first, &wanted);
+        let seconds = first["sentAt"].as_str().unwrap();
+        assert!(seconds.len() == 20 && seconds.ends_with('Z'), "{seconds}");
+        // Again: the same id, and what there is by now.
+        let (_, again) = &came[1];
+        wanted["attempt"] = json!(2);
+        wanted["sentAt"] = again["sentAt"].clone();
+        wanted["incident"]["durationSeconds"] = again["incident"]["durationSeconds"].clone();
+        wanted["links"]["incident"] =
+            json!(format!("https://monitor.example.com/incidents/{}", open.id));
+        assert_eq!(again, &wanted);
+        let (_, over) = &came[2];
+        assert_ne!(over["id"], first["id"]);
+        assert_eq!(
+            (&over["event"], &over["title"]),
+            (&json!("up"), &json!("[회복] 요약 시험 · 야간 백업"))
+        );
+        assert_eq!(
+            (
+                &over["incident"]["resolvedAt"],
+                &over["incident"]["durationSeconds"]
+            ),
+            (&json!("2026-12-23T05:05:03Z"), &json!(183))
+        );
+
+        // Nothing of its address, of its headers or of the answer is in the record.
+        let logs = notification_log::Entity::find().all(&db).await.unwrap();
+        assert_eq!(
+            logs[0].error.as_deref(),
+            Some("웹훅 받는 곳: 발송 실패: 응답 코드 500")
+        );
+        let kept = format!("{logs:?}{channel:?}");
+        for secret in ["s3cret", "k3y", "1024", "127.0.0.1"] {
+            assert!(!kept.contains(secret), "{secret} in {kept}");
+        }
+    }
+
+    /// 없는 값은 빼지 않고 null로, 고객은 늘 채널의 고객 (FR-025).
+    #[tokio::test]
+    async fn a_webhook_has_every_value_whatever_happened() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let (url, came) = receiver(0).await;
+        let channel = hook(&db, m.customer_id, &url).await;
+        let notifier = Notifier::new(db.clone());
+        let down_for = chrono::Duration::hours(1);
+        let test = Alert {
+            incident_id: None,
+            monitor_id: None,
+            ..alert(AlertKind::Test)
+        };
+        for about in [
+            Alert::for_monitor(AlertKind::Renotify { down_for }, &m, None, None),
+            Alert::for_monitor(AlertKind::CertExpiring { days_left: 7 }, &m, None, None),
+            Alert::probe_outage(Utc::now(), 8, 9),
+            test,
+        ] {
+            assert_eq!(notifier.send(&channel, &about, 1).await, Ok(()));
+        }
+        let told: Vec<_> = came
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|(_, b)| {
+                let mut names: Vec<_> = b.as_object().unwrap().keys().cloned().collect();
+                names.sort();
+                assert_eq!(
+                    names.join(" "),
+                    "attempt customer event id incident links monitor sentAt title version"
+                );
+                assert_eq!(b["customer"]["name"], "요약 시험");
+                assert_eq!(b["incident"], Value::Null);
+                (
+                    b["event"].as_str().unwrap().to_string(),
+                    b["title"].as_str().unwrap().to_string(),
+                    !b["monitor"].is_null(),
+                )
+            })
+            .collect();
+        let wanted = [
+            (
+                "renotify",
+                "[장애 계속] 요약 시험 · 야간 백업 · 1시간째",
+                true,
+            ),
+            (
+                "certExpiring",
+                "[인증서 만료 예정] 요약 시험 · 야간 백업",
+                true,
+            ),
+            (
+                "probeOutage",
+                "[경고] 감시 서버의 인터넷 연결을 확인해 주세요",
+                false,
+            ),
+            ("test", "[시험] Devup24 알림", false),
+        ]
+        .map(|(e, t, m)| (e.to_string(), t.to_string(), m));
+        assert_eq!(told, wanted);
+    }
+
+    /// Neither is anything sent half: a token that cannot be read is no reason to go without it.
+    #[tokio::test]
+    async fn a_webhook_that_cannot_be_read_sends_nothing() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let (url, came) = receiver(0).await;
+        let channel = hook(&db, m.customer_id, &url).await;
+        for (name, value, says) in [
+            ("Authorization", "enc:v1:AAAA", webhook::LOST),
+            ("Authorization", secrets::EMPTY, webhook::EMPTY),
+        ] {
+            let mut c = channel.clone();
+            c.config["requestHeaders"][name] = json!(value);
+            let sent = Notifier::new(db.clone())
+                .send(&c, &alert(AlertKind::Test), 1)
+                .await;
+            assert_eq!(sent, Err(format!("{}{says}", webhook::MARK)));
+        }
+        assert!(came.lock().unwrap().is_empty());
     }
 
     #[derive(Debug)]

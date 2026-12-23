@@ -52,6 +52,7 @@ export const iconNames = [
   'lock-simple',
   'magnifying-glass',
   'moon',
+  'paper-plane-tilt',
   'pause-circle-fill',
   'pause-circle',
   'pause',

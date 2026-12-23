@@ -10,6 +10,8 @@ export interface TextFieldProps extends Omit<
   label: string
   helper?: string
   error?: string
+  /** What to know of what is typed; it stops nothing. Over the helper, gone with an error. */
+  warning?: string
   w?: string
   /** A code: every letter as typed. The font draws the x of 2x3 as a multiplication sign. */
   exact?: boolean
@@ -24,6 +26,7 @@ export function TextField({
   label,
   helper,
   error,
+  warning,
   id,
   w = '320px',
   exact = false,
@@ -33,6 +36,7 @@ export function TextField({
   const inputId = id ?? autoId
   const message = error ?? helper
   const messageId = message ? `${inputId}-message` : undefined
+  const warningId = warning && !error ? `${inputId}-warning` : undefined
   const box = (
     <Flex
       alignItems="center"
@@ -57,7 +61,9 @@ export function TextField({
         _disabled={{ color: '$disabled', cursor: 'not-allowed' }}
         _placeholder={{ color: '$sub' }}
         appearance="none"
-        aria-describedby={messageId}
+        aria-describedby={
+          [warningId, messageId].filter(Boolean).join(' ') || undefined
+        }
         aria-invalid={error ? true : undefined}
         as="input"
         bg="transparent"
@@ -92,6 +98,11 @@ export function TextField({
         {label}
       </Text>
       {box}
+      {warningId && (
+        <FieldMessage id={warningId} warning>
+          {warning as string}
+        </FieldMessage>
+      )}
       {message && (
         <FieldMessage error={Boolean(error)} id={messageId}>
           {message}

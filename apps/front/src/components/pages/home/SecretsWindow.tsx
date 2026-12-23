@@ -7,6 +7,7 @@ import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { Modal } from '@/components/common/Modal'
+import { CHANNEL_ICON, type ChannelKind } from '@/lib/channels'
 import { lostNames, onlyEmpty, type SecretsWarning } from '@/lib/lost'
 
 interface Place {
@@ -24,6 +25,12 @@ interface Place {
   href: string
 }
 
+/** What of a channel is typed again; of the others 웹훅 주소. */
+const CHANNEL_SECRET: Partial<Record<ChannelKind, string>> = {
+  naverWorks: 'Client Secret, Private Key',
+  webhook: '받을 주소, 요청 머리글',
+}
+
 function placesOf(w: SecretsWarning): Place[] {
   return [
     ...w.monitors.map((m) => ({
@@ -38,10 +45,10 @@ function placesOf(w: SecretsWarning): Place[] {
     })),
     ...w.channels.map((c) => ({
       href: `/channels?edit=${c.id}`,
-      icon: 'chat-circle-text' as const,
+      icon: CHANNEL_ICON[c.channelKind ?? 'slack'],
       key: `c${c.id}`,
       name: c.name,
-      what: `알림 채널 · ${c.customerName} · ${c.channelKind === 'naverWorks' ? 'Client Secret, Private Key' : '웹훅 주소'}`,
+      what: `알림 채널 · ${c.customerName} · ${CHANNEL_SECRET[c.channelKind ?? 'slack'] ?? '웹훅 주소'}`,
     })),
     ...w.pages.map((p) => ({
       href: `/status-pages/${p.id}/visibility?focus=password`,

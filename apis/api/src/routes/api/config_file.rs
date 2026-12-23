@@ -885,6 +885,90 @@ mod tests {
         assert_eq!(own.id, wanted.monitors[2].id);
     }
 
+    /// 웹훅 (FR-025): its address and every header of it are secrets, whatever they are called.
+    #[tokio::test]
+    async fn a_webhook_goes_into_a_file_and_out_again() {
+        use crate::notify::kind::ChannelKind::Webhook;
+        let install = install().await;
+        let id = install.customer_id;
+        let hook = json!({
+            "customerId": id, "name": "사내 알림 서버", "kind": "webhook",
+            "webhookUrl": "http://10.0.0.31:8080/alerts?t=h00k",
+            "requestHeaders": { "Authorization": "Bearer k3y-of-it", "X-Site-Id": "site-1024" },
+        });
+        let _ = channels::create(State(install.state.clone()), typed(hook))
+            .await
+            .unwrap();
+        let hook_of = async |customer: i32| {
+            let file = install.file_of(customer).await;
+            file.channels
+                .into_iter()
+                .find(|c| c.kind == Webhook)
+                .unwrap()
+        };
+        let before = hook_of(id).await;
+        let bare = install.yaml(false).await;
+        for secret in ["h00k", "10.0.0.31", "k3y-of-it", "site-1024"] {
+            assert!(!bare.contains(secret), "{secret}");
+        }
+        let file: ConfigFile = yaml_serde::from_str(&bare).unwrap();
+        let told = file.channels.iter().find(|c| c.kind == Webhook).unwrap();
+        let names: Vec<_> = told
+            .missing_headers
+            .iter()
+            .map(|h| (h.header.as_str(), h.scheme.as_deref()))
+            .collect();
+        assert_eq!(told.missing, [MissingOfChannel::WebhookUrl]);
+        assert_eq!(
+            names,
+            [("Authorization", Some("Bearer")), ("X-Site-Id", None)]
+        );
+
+        // Where it came from nothing is another, and what else changes leaves the secrets be.
+        let Json(same) = install.import(Ok(id), &bare, "overwrite").await.unwrap();
+        assert_eq!(numbers(&same.totals.channels), [0, 0, 4, 0]);
+        let changed = bare.replace(
+            "kind: webhook\n  isDefault: false",
+            "kind: webhook\n  isDefault: true",
+        );
+        assert_ne!(changed, bare);
+        let Json(done) = install.import(Ok(id), &changed, "overwrite").await.unwrap();
+        assert_eq!(numbers(&done.totals.channels), [0, 1, 3, 0]);
+        let mut wanted = before.clone();
+        wanted.is_default = true;
+        assert_eq!(hook_of(id).await, wanted);
+
+        // At another customer they are asked for afterwards, and until then nothing is sent.
+        let Json(new) = install.import(Err("새 고객"), &bare, "skip").await.unwrap();
+        assert_eq!(numbers(&new.totals.channels), [4, 0, 0, 3]);
+        let Json(all) = channels::list(
+            State(install.state.clone()),
+            Query(channels::ChannelQuery {
+                customer_id: Some(new.customer_id),
+            }),
+        )
+        .await
+        .unwrap();
+        let shown = all.iter().find(|c| c.kind == Webhook).unwrap();
+        assert!(shown.secret_lost && shown.secret_empty && shown.destination.is_empty());
+        let asked: Vec<_> = shown
+            .request_headers
+            .iter()
+            .map(|(n, v)| (n.as_str(), v.as_str()))
+            .collect();
+        assert_eq!(asked, [("Authorization", ""), ("X-Site-Id", "")]);
+
+        // With its secrets it is the same one there.
+        let full = install.yaml(true).await;
+        let Json(new) = install
+            .import(Err("또 다른 고객"), &full, "skip")
+            .await
+            .unwrap();
+        assert_eq!(numbers(&new.totals.channels), [4, 0, 0, 0]);
+        wanted.id = hook_of(new.customer_id).await.id;
+        assert_eq!(hook_of(new.customer_id).await, wanted);
+    }
+
     #[tokio::test]
     async fn a_secret_of_the_file_takes_the_place_of_the_saved_one() {
         let install = install().await;

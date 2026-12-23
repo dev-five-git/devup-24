@@ -554,6 +554,81 @@ fn the_docs_and_the_code_say_the_same() {
     );
 }
 
+/// 웹훅으로 받는 내용 (SCR-14-4): the values and the events are those a webhook is sent, and each has words.
+#[tokio::test]
+async fn the_docs_say_what_a_webhook_is_sent() {
+    use crate::notify::webhook::{About, EVENTS, payload};
+    use crate::notify::{Alert, AlertKind};
+    use crate::services::summaries::testing;
+    let words = read("src/lib/api-docs/webhook.json");
+    let names =
+        |v: &Value| -> Vec<String> { list(v).map(|r| text(&r["name"]).to_string()).collect() };
+    assert_eq!(names(&words["events"]), EVENTS);
+    // "id, name" of customer, and incident.cause in a row of its own.
+    let mut told: BTreeSet<String> = BTreeSet::new();
+    for row in list(&words["values"]) {
+        let (name, form) = (text(&row["name"]), text(&row["form"]));
+        told.insert(name.to_string());
+        for inner in form.split(", ").filter(|_| form.is_ascii()) {
+            told.insert(format!("{name}.{inner}"));
+        }
+    }
+    told.extend(["event", "links.incident", "links.statusPage"].map(str::to_string));
+    let mut sent = BTreeSet::new();
+    let db = testing::db().await;
+    let monitor = testing::monitor(&db).await;
+    let now = Utc::now();
+    let row = incident::ActiveModel {
+        monitor_id: Set(monitor.id),
+        started_at: Set(now.fixed_offset()),
+        cause: Set(Some("응답 코드 503".to_string())),
+        ..Default::default()
+    };
+    let incident = row.insert(&db).await.unwrap();
+    let about = About {
+        customer: customer::Entity::find().one(&db).await.unwrap().unwrap(),
+        monitor: Some(monitor.clone()),
+        incident_link: Some("https://a.kr/incidents/1".to_string()),
+        page_link: None,
+        incident: Some(incident),
+    };
+    let alert = Alert::for_monitor(AlertKind::Down, &monitor, None, None);
+    let real = payload(&alert, 1, "[장애] 요약 시험 · 야간 백업", &about, now);
+    for (name, value) in real.as_object().unwrap() {
+        sent.insert(name.clone());
+        sent.extend(
+            value
+                .as_object()
+                .into_iter()
+                .flatten()
+                .map(|(n, _)| format!("{name}.{n}")),
+        );
+    }
+    assert_eq!(told, sent);
+    // The example has them all, each of the kind it is sent as.
+    fn alike(example: &Value, real: &Value, at: &str) {
+        match (example, real) {
+            (Value::Object(e), Value::Object(r)) => {
+                assert_eq!(
+                    e.keys().collect::<Vec<_>>(),
+                    r.keys().collect::<Vec<_>>(),
+                    "{at}"
+                );
+                for (name, value) in e {
+                    alike(value, &r[name], &format!("{at}.{name}"));
+                }
+            }
+            (Value::Null, _) | (_, Value::Null) => {}
+            _ => assert_eq!(
+                std::mem::discriminant(example),
+                std::mem::discriminant(real),
+                "{at}"
+            ),
+        }
+    }
+    alike(&words["sample"], &real, "");
+}
+
 /// Values that are not the same twice.
 const MOVES: [&str; 2] = ["durationSeconds", "customerId"];
 /// The first customer of the server is another one.

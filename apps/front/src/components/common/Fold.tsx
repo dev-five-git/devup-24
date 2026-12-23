@@ -1,16 +1,21 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import type { ReactNode } from 'react'
 
-import { Icon } from '@/components/common/Icon'
+import { Icon } from './Icon'
 
-/** [선택 값 22개 보기], [선택 값 접기] once open, over what it opens (14-3-4 101:43336). */
+/**
+ * [선택 값 22개 보기], [선택 값 접기] once open, over what it opens (14-3-4 101:43336). `tight`: 8 between
+ * the lines of it instead of 16 (07-10-9 99:22318).
+ */
 export function Fold({
   open,
   close,
+  tight = false,
   children,
 }: {
   open: string
   close: string
+  tight?: boolean
   children: ReactNode
 }) {
   return (
@@ -58,7 +63,7 @@ export function Fold({
           <Icon bg="currentColor" name="caret-down" size="16px" />
         </Box>
       </Flex>
-      <VStack gap="16px" pt="16px">
+      <VStack gap={tight ? '8px' : '16px'} pt={tight ? '8px' : '16px'}>
         {children}
       </VStack>
     </Box>

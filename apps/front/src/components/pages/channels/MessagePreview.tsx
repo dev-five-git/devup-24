@@ -9,12 +9,12 @@ export function MessagePreview({ when, zone }: { when: string; zone: string }) {
     {
       bar: 'down',
       lines: [`${when} (${zone})`, '응답 코드 503'],
-      title: '[장애] 감시 대상 이름',
+      title: '[장애] 고객 이름 · 감시 대상 이름',
     },
     {
       bar: 'up',
       lines: [`${when} (${zone}) · 지속 18분`],
-      title: '[회복] 감시 대상 이름',
+      title: '[회복] 고객 이름 · 감시 대상 이름',
     },
   ]
   return (

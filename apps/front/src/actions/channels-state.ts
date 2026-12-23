@@ -1,7 +1,8 @@
 import type { NaverWorksField, Step } from '@/lib/naver-works'
+import type { WebhookField } from '@/lib/webhook'
 
 export type ChannelErrors = Partial<
-  Record<'name' | 'webhookUrl' | 'emailTo' | NaverWorksField, string>
+  Record<'name' | 'emailTo' | WebhookField | NaverWorksField, string>
 >
 
 /** What 저장 answered (07-3): field errors, a refusal, or done. */
@@ -21,9 +22,11 @@ export interface TryResult {
   wait: number
   /** Nothing was sent: the channel was tried less than 10 seconds ago. */
   waited?: boolean
+  /** 웹훅: the value to look at (07-10-2). */
+  field?: WebhookField | null
   /** 네이버웍스: the step it stopped at (07-4-2). */
   stoppedAt?: Step | null
-  /** 네이버웍스: what is not filled in; nothing was sent (07-4-4). */
+  /** 네이버웍스, 웹훅: what is not filled in; nothing was sent (07-4-4). */
   errors?: ChannelErrors
 }
 

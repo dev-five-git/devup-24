@@ -1,16 +1,27 @@
+import type { IconName } from '@/components/common/Icon'
 import { serverApi } from '@/lib/api'
 import { ofCustomer } from '@/lib/customer'
 import { loadScope, newFor } from '@/lib/customer-data'
 import type { NaverWorks } from '@/lib/naver-works'
 import { gmtLabel, offsetMinutes, zonedParts } from '@/lib/timezone'
 
-export type ChannelKind = 'slack' | 'jandi' | 'email' | 'naverWorks'
+export type ChannelKind = 'slack' | 'jandi' | 'email' | 'naverWorks' | 'webhook'
 
 export const CHANNEL_LABEL: Record<ChannelKind, string> = {
   email: '이메일',
   jandi: '잔디',
   naverWorks: '네이버웍스',
   slack: 'Slack',
+  webhook: '웹훅',
+}
+
+/** Where it is listed: to pick (07-2), saved (07, 07-10-10) and lost (03-D3). */
+export const CHANNEL_ICON: Record<ChannelKind, IconName> = {
+  email: 'envelope-simple',
+  jandi: 'chat-circle-text',
+  naverWorks: 'chat-circle-text',
+  slack: 'chat-circle-text',
+  webhook: 'paper-plane-tilt',
 }
 
 /** A channel as the list and the form use it. */
@@ -22,6 +33,8 @@ export interface Channel {
   /** Masked webhook (its first 4 secret characters), the recipients or the 채널 ID. */
   destination: string
   naverWorks?: NaverWorks | null
+  /** 웹훅: the names of its headers, their values as dots; empty ones cannot be read any more. */
+  requestHeaders?: Record<string, string>
   /** 보낼 수 없음 (07-9): its webhook or secrets, or the mail server's password, cannot be read. */
   secretLost: boolean
   /** With it: a 설정 파일 came without it (FR-042). */
@@ -44,6 +57,16 @@ const LOST: Record<ChannelKind, string> = {
   jandi: '웹훅 주소를',
   naverWorks: '인증 값을',
   slack: '웹훅 주소를',
+  webhook: '받을 주소를',
+}
+
+/** And what a 설정 파일 came without. */
+const EMPTY: Record<ChannelKind, string> = {
+  email: '메일 비밀번호가',
+  jandi: '웹훅 주소가',
+  naverWorks: '인증 값이',
+  slack: '웹훅 주소가',
+  webhook: '받을 주소가',
 }
 
 /**
@@ -55,8 +78,7 @@ export function lastSent(
   timeZone: string,
   now: Date,
 ): string | null {
-  if (c.secretEmpty)
-    return `보낼 수 없음 · ${c.kind === 'naverWorks' ? '인증 값이' : '웹훅 주소가'} 비어 있음`
+  if (c.secretEmpty) return `보낼 수 없음 · ${EMPTY[c.kind]} 비어 있음`
   if (c.secretLost) return `보낼 수 없음 · ${LOST[c.kind]} 읽지 못함`
   if (!c.lastSentAt) return null
   const at = zonedParts(timeZone, new Date(c.lastSentAt))
