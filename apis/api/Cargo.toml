@@ -10,16 +10,16 @@ publish = false
 demo = []
 
 [dependencies]
-vespera = "0.9.1"
+vespera = "0.10.1"
 serde = { version = "1", features = ["derive"] }
-tokio = { version = "1.53", features = ["full"] }
+tokio = { version = "1.55", features = ["full"] }
 tower-http = { version = "0.7", features = ["cors"] }
 sea-orm = { version = "2.0.4", features = ["runtime-tokio-rustls", "sqlx-postgres", "sqlx-sqlite", "macros", "chrono", "uuid"] }
 vespertide = "0.3.0"
 chrono = { version = "0.4", features = ["serde"] }
 serde_json = "1"
 # Already in the tree through reqwest/lettre; used directly for uploaded logos.
-base64 = "0.22"
+base64 = "0.23"
 reqwest = { version = "0.13", features = ["form", "json"] }
 hickory-resolver = "0.26"
 surge-ping = "0.9"

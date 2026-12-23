@@ -12,26 +12,26 @@
   "dependencies": {
     "@devup-api/fetch": "^0.1",
     "@devup-api/react-query": "^0.1",
-    "@devup-ui/components": "^0.1",
+    "@devup-ui/components": "^1.2",
     "@devup-ui/react": "^1",
     "@devup-ui/reset-css": "^1",
-    "@tanstack/react-query": "^5.104",
+    "@tanstack/react-query": "^5.108",
     "react": "^19.3.1",
     "react-server-dom-webpack": "19.3.1",
-    "vinext": "1.0.0"
+    "vinext": "1.4.9"
   },
   "devDependencies": {
-    "@devup-api/vite-plugin": "0.1.16",
-    "@devup-ui/vite-plugin": "1.0.72",
-    "@tanstack/react-query-devtools": "^5.104",
+    "@devup-api/vite-plugin": "0.1.19",
+    "@devup-ui/vite-plugin": "1.1.5",
+    "@tanstack/react-query-devtools": "^5.108",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "@vitejs/plugin-react": "6.1.1",
-    "@vitejs/plugin-rsc": "0.5.37",
-    "oxc-transform-react": "^0.152.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "oxc-transform-react": "^0.164.0",
     "react-dom": "19.3.1",
-    "vite": "8.3.7"
+    "vite": "8.4.5"
   }
 }

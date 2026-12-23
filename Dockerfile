@@ -6,7 +6,7 @@
 #
 # Node 24 matches CI (setup-node 24).
 
-FROM oven/bun:1.4-alpine AS bun
+FROM oven/bun:1.5-alpine AS bun
 
 FROM node:24-alpine AS front
 RUN apk add --no-cache libstdc++ libgcc
@@ -20,7 +20,7 @@ COPY apps/front ./apps/front
 # Readable by the node user whatever the checkout's umask was.
 RUN cd apps/front && bun run build && chmod -R a+rX dist/standalone
 
-FROM rust:1.98-alpine AS api
+FROM rust:1.100-alpine AS api
 RUN apk add --no-cache musl-dev cmake make perl clang
 WORKDIR /app
 COPY Cargo.lock Cargo.toml ./
