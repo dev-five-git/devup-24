@@ -171,8 +171,10 @@ describe('/api-keys (SCR-12)', () => {
   })
 
   it('has an empty state and a failure block', async () => {
-    expect((await open([])).textContent).toContain(
-      '아직 발급한 API 키가 없습니다',
+    const empty = await open([])
+    expect(empty.textContent).toContain('아직 발급한 API 키가 없습니다')
+    expect(empty.querySelector('main a[href="/api-docs"]')?.textContent).toBe(
+      'API 문서 보기',
     )
     expect(
       (await open(null)).querySelector('main [role=alert]')?.textContent,
@@ -279,6 +281,9 @@ describe('발급 (12-2)', () => {
     expect(
       [...(top()?.querySelectorAll('code') ?? [])].map((c) => c.textContent),
     ).toEqual([RAW, `Authorization: Bearer ${RAW}`])
+    // A new tab: in this one the key would be gone.
+    const docs = top()?.querySelector('a[href="/api-docs"]')
+    expect(docs?.getAttribute('target')).toBe('_blank')
     expect(button('다 했습니다').disabled).toBe(true)
     // A press outside is no answer; ✕ asks.
     await act(async () => {

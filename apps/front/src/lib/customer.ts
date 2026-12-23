@@ -52,6 +52,7 @@ export function ofCustomer(current: { id: number } | null | undefined): {
 
 /** Screens that show a list; the ones under them belong to one customer. */
 const LISTS = [
+  '/api-docs',
   '/api-keys',
   '/channels',
   '/customers',

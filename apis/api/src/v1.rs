@@ -28,6 +28,10 @@ use crate::services::api_requests::{self, Before};
 use crate::services::{api_keys, login_log};
 use crate::utils::AppState;
 
+#[cfg(test)]
+mod docs;
+mod wrong;
+
 pub const ROOT: &str = "/api/v1";
 /// 목록 조회는 한 번에 최대 100건 (FR-039).
 const MOST: usize = 100;
@@ -820,12 +824,14 @@ async fn answer(
     );
     parts.extensions.insert(CurrentAdmin::key(key.name.clone()));
     parts.extensions.insert(ByKey);
+    // Kept for the words of what is refused in it.
+    let sent = body.clone().unwrap_or_default();
     let response = match body {
         Ok(body) => next.run(Request::from_parts(parts, Body::from(body))).await,
         Err(e) => e.into_response(),
     };
 
-    let status = response.status();
+    let mut status = response.status();
     let bytes = to_bytes(response.into_body(), ANSWER_LIMIT)
         .await
         .map_err(ApiError::internal)?;
@@ -835,10 +841,14 @@ async fn answer(
             tell_as_v1(op, &mut told);
             told.to_string()
         }
-        Ok(v) => v.to_string(),
-        // The words of the framework for a value of the wrong type.
-        Err(_) => json!({ "code": "invalid_input", "message": String::from_utf8_lossy(&bytes) })
-            .to_string(),
+        Ok(v) => wrong::told(op, &sent, v).to_string(),
+        // The framework could not read the body or the query, and says so in its own words.
+        Err(_) => {
+            if status == StatusCode::BAD_REQUEST {
+                status = StatusCode::UNPROCESSABLE_ENTITY;
+            }
+            wrong::unread(op.method == Method::GET).to_string()
+        }
     };
     if let Some(name) = &request_key {
         api_requests::end(&state.db, key.id, name, status.as_u16(), &answer).await?;
@@ -861,17 +871,17 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     /// The whole server on a port of its own, with two customers.
-    struct Server {
-        state: AppState,
+    pub(super) struct Server {
+        pub(super) state: AppState,
         at: String,
-        own: i32,
+        pub(super) own: i32,
         other: i32,
         /// A monitor of `other`.
-        theirs: i32,
+        pub(super) theirs: i32,
     }
 
     impl Server {
-        async fn start() -> Self {
+        pub(super) async fn start() -> Self {
             let state = testing::state().await;
             let theirs = testing::monitor(&state.db).await;
             let own = customer::ActiveModel {
@@ -896,7 +906,7 @@ mod tests {
             }
         }
 
-        async fn key(
+        pub(super) async fn key(
             &self,
             role: ApiKeyRole,
             change: impl FnOnce(&mut api_key::ActiveModel),
@@ -916,7 +926,7 @@ mod tests {
             key
         }
 
-        async fn send(
+        pub(super) async fn send(
             &self,
             key: &str,
             method: Method,
@@ -946,7 +956,7 @@ mod tests {
             (status, body)
         }
 
-        async fn post(&self, key: &str, path: &str, body: Value) -> (u16, Value) {
+        pub(super) async fn post(&self, key: &str, path: &str, body: Value) -> (u16, Value) {
             let (status, body, _) = self.send(key, Method::POST, path, Some(body), None).await;
             (status, body)
         }
