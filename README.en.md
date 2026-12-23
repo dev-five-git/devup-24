@@ -20,7 +20,7 @@ The screens are in Korean for now.
 One container runs both the screens and the API. Your data lives in the `/data` volume.
 
 ```bash
-git clone --branch v0.3.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.4.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # prints the first setup code
@@ -75,10 +75,10 @@ Under 설정 > 데이터 (Settings > Data) you choose how long records are kept.
 
 [Back up](#back-up-and-restore) first. Then install the new version the same way as before. The database is updated when the server starts. If you run it straight from the folder, move the old folder's `data` into the new one.
 
-With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.3.0`. Your data stays in the `devup24-data` volume.
+With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.4.0`. Your data stays in the `devup24-data` volume.
 
 ```bash
-git fetch --tags && git checkout v0.3.0
+git fetch --tags && git checkout v0.4.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # not present up to v0.1.1
