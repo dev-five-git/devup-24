@@ -11,8 +11,6 @@ export interface TextFieldProps extends Omit<
   helper?: string
   error?: string
   w?: string
-  /** Shown outside the box on its right, like '일' (설정 11:23741). */
-  unit?: string
   /** A code: every letter as typed. The font draws the x of 2x3 as a multiplication sign. */
   exact?: boolean
 }
@@ -28,7 +26,6 @@ export function TextField({
   error,
   id,
   w = '320px',
-  unit,
   exact = false,
   ...props
 }: TextFieldProps) {
@@ -94,23 +91,7 @@ export function TextField({
       >
         {label}
       </Text>
-      {/* With a unit the box shares its row; without one the markup is as before. */}
-      {unit ? (
-        <Flex alignItems="center" gap="8px">
-          <Box flex="1" minW="0">
-            {box}
-          </Box>
-          <Text
-            color="$title"
-            typography="devup24Body14Regular"
-            whiteSpace="pre"
-          >
-            {unit}
-          </Text>
-        </Flex>
-      ) : (
-        box
-      )}
+      {box}
       {message && (
         <FieldMessage error={Boolean(error)} id={messageId}>
           {message}

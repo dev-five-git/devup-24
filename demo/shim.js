@@ -273,27 +273,38 @@
   var SENDS = ['저장', '게시', '시험 보내기', '연결 확인', '새 버전 확인']
   // Run buttons of a confirm window.
   var CONFIRMS = ['삭제', '줄이기', '다시 만들기']
+  // '90일' or '90'.
+  function daysIn(text) {
+    var typed = /^(\d+)\s*일?$/.exec(String(text).trim())
+    return typed ? Number(typed[1]) : NaN
+  }
   var savedDays = null
+  var savedSummary = null
   var savedField = null
   function noteSavedDays() {
     var field = document.getElementById('retention-days')
-    if (field && field !== savedField) {
+    var summary = document.getElementById('summary-days')
+    if (field && summary && field !== savedField) {
       savedField = field
-      // Nothing is ever saved here, so the page's value is the saved one.
-      if (savedDays === null) savedDays = Number(field.getAttribute('value'))
+      // Nothing is ever saved here, so the page's values are the saved ones.
+      if (savedDays === null) {
+        savedDays = daysIn(field.getAttribute('value'))
+        savedSummary = Number(summary.value)
+      }
     }
   }
-  // 기록 보관 기간's [저장] (no form): goes on when the card handles it without the server.
+  // 보관 기간's [저장] (no form): goes on when the card handles it without the server.
   function retentionGoesOn(button) {
     var field = document.getElementById('retention-days')
-    if (!field || button.form) return false
+    var summary = document.getElementById('summary-days')
+    if (!field || !summary || button.form) return false
     noteSavedDays()
-    var raw = field.value.trim()
-    var days = /^\d+$/.test(raw) ? Number(raw) : NaN
-    // Not a number of days in range: the card says what is wrong, nothing is sent.
-    if (!(days >= 7 && days <= 730)) return true
+    var days = daysIn(field.value)
+    var summaryDays = Number(summary.value)
+    // Not days in range, or summaries kept shorter than them: the card says so, nothing is sent.
+    if (!(days >= 7 && days <= 730) || summaryDays < days) return true
     // Shorter: the card asks first (확인 창); its [줄이기] is stopped.
-    return savedDays !== null && days < savedDays
+    return days < savedDays || summaryDays < savedSummary
   }
   function isWrite(button) {
     var label = button.textContent.replace(/\s+/g, ' ').trim()

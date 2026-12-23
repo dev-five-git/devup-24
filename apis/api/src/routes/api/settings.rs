@@ -1,8 +1,8 @@
 //! Install settings (SCR-13): language, time zone, e-mail server and data retention.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
 use garde::Validate;
-use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
+use sea_orm::{ColumnTrait, DbBackend, EntityTrait, PaginatorTrait, QueryFilter};
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
 use vespera::Validated;
@@ -16,6 +16,7 @@ use crate::models::status_page;
 use crate::notify::send_mail;
 use crate::routes::api::channels::SendResult;
 use crate::routes::api::health::Health;
+use crate::services::cleanup::{self, CleanupReason};
 use crate::services::page_domain;
 use crate::services::settings::{
     self, BadExternalUrl, EXTERNAL_URL_KEY, EXTERNAL_URL_NOTICE_KEY, GENERAL_KEY, General,
@@ -44,8 +45,6 @@ pub struct SettingsView {
     /// IANA time zone used to show times.
     pub timezone: String,
     pub smtp: Option<SmtpView>,
-    /// Check results older than this are deleted hourly.
-    pub retention_days: i64,
     /// 외부 접속 주소: an origin such as "https://monitor.devfive.kr"; null while it is empty.
     pub external_url: Option<String>,
     /// The address is empty and nobody closed the notice about it (SCR-03-D2).
@@ -56,9 +55,6 @@ pub struct SettingsView {
 
 async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
     let smtp = settings::smtp(&state.db).await?;
-    let retention: Retention = settings::get(&state.db, RETENTION_KEY)
-        .await?
-        .unwrap_or_default();
     let general: General = settings::get(&state.db, GENERAL_KEY)
         .await?
         .unwrap_or_default();
@@ -76,7 +72,6 @@ async fn view(state: &AppState) -> Result<SettingsView, ApiError> {
             username: s.username,
             from: s.from,
         }),
-        retention_days: retention.check_days,
         external_url_notice: external_url.is_none() && closed.is_none(),
         external_url,
         heartbeat_count: monitor::Entity::find()
@@ -317,27 +312,93 @@ pub async fn put_smtp(
     Ok(Json(view(&state).await?))
 }
 
+/// A turn of 오래된 기록 정리 that failed (13-4-2).
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanupFailure {
+    pub at: DateTime<Utc>,
+    pub next_at: DateTime<Utc>,
+    pub reason: CleanupReason,
+    /// Not done for 24 hours: the dashboard tells of it too.
+    pub overdue: bool,
+}
+
+/// 설정 > 데이터 (SCR-13-4).
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct DataView {
+    /// 확인 기록 보관 기간.
+    pub check_days: i64,
+    /// 요약 보관 기간, also of 장애 이력 and 발송 기록: 365, 730, 1095 or 1825.
+    pub summary_days: i64,
+    /// 데이터 용량; null when it cannot be told.
+    pub bytes: Option<i64>,
+    /// Kept in Postgres: 백업 is another one.
+    pub postgres: bool,
+    /// The last time 오래된 기록 정리 was done; null: never yet.
+    pub cleaned_at: Option<DateTime<Utc>>,
+    /// 확인 기록 it deleted then.
+    pub checks_deleted: u64,
+    /// The last turn failed.
+    pub failure: Option<CleanupFailure>,
+}
+
+#[vespera::route(get, path = "/data", tags = ["settings"])]
+pub async fn data(State(state): State<AppState>) -> ApiResult<DataView> {
+    let retention: Retention = settings::get(&state.db, RETENTION_KEY)
+        .await?
+        .unwrap_or_default();
+    let (check_days, summary_days) = retention.days();
+    let outcome = state.engine.cleanup().await?;
+    let overdue = outcome.overdue(Utc::now());
+    Ok(Json(DataView {
+        check_days,
+        summary_days,
+        bytes: cleanup::data_bytes(&state.db).await,
+        postgres: state.db.get_database_backend() == DbBackend::Postgres,
+        cleaned_at: outcome.succeeded_at,
+        checks_deleted: outcome.checks_deleted,
+        failure: outcome.failure.map(|f| CleanupFailure {
+            at: f.at,
+            next_at: f.at + Duration::seconds(cleanup::EVERY_SECS.cast_signed()),
+            reason: f.reason,
+            overdue,
+        }),
+    }))
+}
+
 #[derive(Debug, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct RetentionInput {
     #[garde(range(min = 7, max = 730))]
     pub check_days: i64,
+    /// 365, 730, 1095 or 1825, and never fewer than check_days.
+    #[garde(range(min = 365, max = 1825))]
+    pub summary_days: i64,
 }
 
+/// Both 보관 기간 at once. What is past them goes at the next turn, within the hour.
 #[vespera::route(put, path = "/retention", tags = ["settings"], error_status = [422])]
 pub async fn put_retention(
     State(state): State<AppState>,
     Validated(Json(input)): Validated<Json<RetentionInput>>,
-) -> ApiResult<SettingsView> {
-    settings::put(
-        &state.db,
-        RETENTION_KEY,
-        &Retention {
-            check_days: input.check_days,
-        },
-    )
-    .await?;
-    Ok(Json(view(&state).await?))
+) -> ApiResult<DataView> {
+    if !Retention::SUMMARY_DAYS.contains(&input.summary_days) {
+        return Err(ApiError::invalid(
+            "요약 보관 기간은 1년, 2년, 3년, 5년 가운데 하나입니다",
+        ));
+    }
+    if input.summary_days < input.check_days {
+        return Err(ApiError::invalid(
+            "요약 보관 기간은 확인 기록 보관 기간보다 짧게 정할 수 없습니다",
+        ));
+    }
+    let retention = Retention {
+        check_days: input.check_days,
+        summary_days: input.summary_days,
+    };
+    settings::put(&state.db, RETENTION_KEY, &retention).await?;
+    data(State(state)).await
 }
 
 #[derive(Debug, Deserialize, Schema, Validate)]
@@ -426,6 +487,47 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(emptied.external_url, None);
+    }
+
+    #[rstest]
+    #[case::shorter(30, 365, true)]
+    #[case::both_at_two_years(730, 730, true)]
+    #[case::summaries_shorter(730, 365, false)]
+    #[case::not_a_choice(90, 400, false)]
+    #[tokio::test]
+    async fn both_periods_are_saved_together(
+        #[case] check_days: i64,
+        #[case] summary_days: i64,
+        #[case] taken: bool,
+    ) {
+        let state = state().await;
+        let Json(first) = data(State(state.clone())).await.unwrap();
+        assert_eq!((first.check_days, first.summary_days), (90, 730));
+        assert!(first.bytes.is_some_and(|b| b > 0) && !first.postgres);
+        assert!(first.cleaned_at.is_none() && first.failure.is_none());
+        let input = RetentionInput {
+            check_days,
+            summary_days,
+        };
+        let saved = put_retention(State(state.clone()), Validated(Json(input))).await;
+        assert_eq!(saved.is_ok(), taken);
+        let Json(now) = data(State(state)).await.unwrap();
+        let expected = if taken {
+            (check_days, summary_days)
+        } else {
+            (90, 730)
+        };
+        assert_eq!((now.check_days, now.summary_days), expected);
+    }
+
+    /// Saved by a version that had only the first of the two.
+    #[tokio::test]
+    async fn an_older_setting_keeps_its_days() {
+        let state = state().await;
+        let old = serde_json::json!({ "checkDays": 30 });
+        settings::put(&state.db, RETENTION_KEY, &old).await.unwrap();
+        let Json(now) = data(State(state)).await.unwrap();
+        assert_eq!((now.check_days, now.summary_days), (30, 730));
     }
 
     #[tokio::test]

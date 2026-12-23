@@ -32,6 +32,7 @@ use crate::models::monitor::MonitorStatus;
 use crate::models::notification_channel;
 use crate::models::{customer, monitor, notification_log, status_page};
 use crate::notify::FINAL_ATTEMPT;
+use crate::services::cleanup::{CleanupReason, Outcome};
 use crate::utils::AppState;
 
 #[derive(Debug, Serialize, Schema)]
@@ -45,6 +46,16 @@ pub struct SystemWarnings {
     pub secrets: Option<SecretsWarning>,
     /// API 키 that expire within 7 days (orange, of every customer): null when none does.
     pub keys: Option<KeysWarning>,
+    /// 오래된 기록 정리 was not done for 24 hours (orange, SCR-03-D1): null when it was.
+    pub cleanup: Option<CleanupWarning>,
+}
+
+#[derive(Debug, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanupWarning {
+    /// The last time it was done; null: never.
+    pub cleaned_at: Option<DateTime<Utc>>,
+    pub reason: CleanupReason,
 }
 
 /// 곧 만료될 API 키 (SCR-03-K1): only those that are on. It goes when they are turned off, deleted
@@ -262,7 +273,16 @@ pub async fn warnings(
         delivery: delivery_warning(&state).await?,
         secrets: secrets_warning(&state, &admin).await?,
         keys: keys_warning(&state).await?,
+        cleanup: cleanup_warning(&state.engine.cleanup().await?, Utc::now()),
     }))
+}
+
+fn cleanup_warning(outcome: &Outcome, now: DateTime<Utc>) -> Option<CleanupWarning> {
+    let failure = outcome.failure.as_ref().filter(|_| outcome.overdue(now))?;
+    Some(CleanupWarning {
+        cleaned_at: outcome.succeeded_at,
+        reason: failure.reason,
+    })
 }
 
 pub(super) async fn keys_warning(state: &AppState) -> Result<Option<KeysWarning>, ApiError> {

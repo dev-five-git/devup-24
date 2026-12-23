@@ -46,11 +46,34 @@ Public status pages accept 60 requests a minute from each visitor. Make sure you
 
 Passwords for private status pages are limited per page. Ten wrong passwords from one address within 10 minutes block that address from the page for 10 minutes. If visitors cannot be told apart, more than 30 wrong passwords in a minute stop the page from accepting passwords for one minute. Visitors who have already entered the password are not affected.
 
-## Back up and update
+## Back up and restore
 
-Stop the server and copy **both `devup24.db` and `secret.key`** from the data folder (`/data` in Docker, `/var/lib/devup24` for the Linux service). With Postgres, use `pg_dump` and copy `secret.key`. Then install the new version the same way as before. The database is updated when the server starts. If you run it straight from the folder, move the old folder's `data` into the new one.
+Stop the server first, because a copy made while it is running can be damaged. Then copy **both `devup24.db` and `secret.key`** from the data folder (`/data` in Docker, `/var/lib/devup24` for the Linux service). With Postgres, use `pg_dump` and copy `secret.key`. If you set the key with `DEVUP24_SECRET_KEY`, keep that value instead of `secret.key`.
+
+To restore, stop the server, put the two files in the new server's data folder as `devup24.db` and `secret.key`, and start it. With Postgres, restore the dump into an empty database and put `secret.key` in the data folder. Use the same version as the backup or a newer one. If you moved to another server, keep the old one off. If both are running, every alert is sent twice.
+
+For the Linux service, change the owner of the files before you start it.
+
+```bash
+sudo chown devup24:devup24 /var/lib/devup24/devup24.db /var/lib/devup24/secret.key
+```
+
+With Docker, run this in the folder that holds the backup files. If you use `docker cp` instead, the files may belong to another user and the server may not be able to read them.
+
+```bash
+docker stop devup24    # skip this on a new server with no container yet
+docker run --rm -u root -v devup24-data:/data -v "$PWD":/backup:ro devup24 sh -c \
+  'cp /backup/devup24-backup.db /data/devup24.db && cp /backup/devup24-secret.key /data/secret.key && chown node:node /data/devup24.db /data/secret.key'
+docker start devup24   # on a new server, use the docker run command from the install steps
+```
 
 The mail password, alert webhook URLs, and the tokens and request headers of your monitors are encrypted, and only `secret.key` can open them. If you lose this file, you have to enter those values again. If two-factor authentication is on, you also have to sign in with a recovery code, then turn it off and on again. Anyone who has both files can read the values, so keep backups where only the server's administrators can see them. Versions up to v0.1.1 have no `secret.key`; it is created the first time a newer version starts.
+
+Under 설정 > 데이터 (Settings > Data) you choose how long records are kept. Deleting old records does not shrink the database right away; new records reuse the space.
+
+## Update
+
+[Back up](#back-up-and-restore) first. Then install the new version the same way as before. The database is updated when the server starts. If you run it straight from the folder, move the old folder's `data` into the new one.
 
 With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.3.0`. Your data stays in the `devup24-data` volume.
 

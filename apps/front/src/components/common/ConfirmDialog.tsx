@@ -8,6 +8,8 @@ import { closeDialog } from './leave'
 
 export interface ConfirmOptions {
   title: string
+  /** In a box between the two: what changes, a line each (13-4-5). */
+  lines?: string[]
   body: string
   /** The answer that goes on (닫기, 삭제…). */
   confirmLabel: string
@@ -22,6 +24,7 @@ export interface ConfirmOptions {
  */
 export function ConfirmDialog({
   title,
+  lines,
   body,
   confirmLabel,
   cancelLabel,
@@ -44,7 +47,7 @@ export function ConfirmDialog({
   return (
     <Box
       ref={dialog}
-      aria-describedby="confirm-body"
+      aria-describedby={lines ? 'confirm-lines confirm-body' : 'confirm-body'}
       aria-labelledby="confirm-title"
       as="dialog"
       bg="$surface"
@@ -63,7 +66,7 @@ export function ConfirmDialog({
       w="400px"
     >
       <VStack gap="24px">
-        <VStack gap="8px">
+        <VStack gap={lines ? '12px' : '8px'}>
           <Text
             as="h2"
             color="$title"
@@ -74,10 +77,32 @@ export function ConfirmDialog({
           >
             {title}
           </Text>
+          {lines && (
+            <VStack
+              bg="$subtle"
+              borderRadius="8px"
+              gap="4px"
+              id="confirm-lines"
+              px="16px"
+              py="12px"
+            >
+              {lines.map((line) => (
+                <Text
+                  key={line}
+                  color="$title"
+                  typography="devup24Body14Medium"
+                  wordBreak="keep-all"
+                >
+                  {line}
+                </Text>
+              ))}
+            </VStack>
+          )}
           <Text
             color="$textDefault"
             id="confirm-body"
             typography="devup24Body14Regular"
+            whiteSpace="pre-line"
             wordBreak="keep-all"
           >
             {body}

@@ -4280,6 +4280,36 @@
         }
       }
     },
+    "/api/settings/data": {
+      "get": {
+        "operationId": "data",
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/external-url": {
       "put": {
         "operationId": "put_external_url",
@@ -4528,6 +4558,7 @@
         "tags": [
           "settings"
         ],
+        "summary": "Both 보관 기간 at once. What is past them goes at the next turn, within the hour.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4544,7 +4575,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SettingsView"
+                  "$ref": "#/components/schemas/DataView"
                 }
               }
             }
@@ -6967,6 +6998,64 @@
           "points"
         ]
       },
+      "CleanupFailure": {
+        "type": "object",
+        "description": "A turn of 오래된 기록 정리 that failed (13-4-2).",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Not done for 24 hours: the dashboard tells of it too."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CleanupReason"
+          }
+        },
+        "required": [
+          "at",
+          "nextAt",
+          "reason",
+          "overdue"
+        ]
+      },
+      "CleanupReason": {
+        "type": "string",
+        "description": "Why it failed, for the line of 설정 > 데이터. What the database said is in the log.",
+        "enum": [
+          "noPermission",
+          "diskFull",
+          "serverDiskFull",
+          "noConnection",
+          "other"
+        ]
+      },
+      "CleanupWarning": {
+        "type": "object",
+        "properties": {
+          "cleanedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The last time it was done; null: never."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CleanupReason"
+          }
+        },
+        "required": [
+          "cleanedAt",
+          "reason"
+        ]
+      },
       "ConfigEventKind": {
         "type": "string",
         "enum": [
@@ -7200,6 +7289,68 @@
           "incidentCount",
           "incidentSeconds",
           "firstCheckedAt"
+        ]
+      },
+      "DataView": {
+        "type": "object",
+        "description": "설정 > 데이터 (SCR-13-4).",
+        "properties": {
+          "bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "데이터 용량; null when it cannot be told."
+          },
+          "checkDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "확인 기록 보관 기간."
+          },
+          "checksDeleted": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "확인 기록 it deleted then.",
+            "minimum": 0
+          },
+          "cleanedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The last time 오래된 기록 정리 was done; null: never yet."
+          },
+          "failure": {
+            "description": "The last turn failed.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleanupFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postgres": {
+            "type": "boolean",
+            "description": "Kept in Postgres: 백업 is another one."
+          },
+          "summaryDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "요약 보관 기간, also of 장애 이력 and 발송 기록: 365, 730, 1095 or 1825."
+          }
+        },
+        "required": [
+          "checkDays",
+          "summaryDays",
+          "bytes",
+          "postgres",
+          "cleanedAt",
+          "checksDeleted",
+          "failure"
         ]
       },
       "Day": {
@@ -11164,10 +11315,18 @@
             "format": "int64",
             "minimum": 7,
             "maximum": 730
+          },
+          "summaryDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "365, 730, 1095 or 1825, and never fewer than check_days.",
+            "minimum": 365,
+            "maximum": 1825
           }
         },
         "required": [
-          "checkDays"
+          "checkDays",
+          "summaryDays"
         ]
       },
       "SameName": {
@@ -11384,11 +11543,6 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "retentionDays": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Check results older than this are deleted hourly."
-          },
           "smtp": {
             "anyOf": [
               {
@@ -11408,7 +11562,6 @@
           "language",
           "timezone",
           "smtp",
-          "retentionDays",
           "externalUrl",
           "externalUrlNotice",
           "heartbeatCount"
@@ -11993,6 +12146,17 @@
       "SystemWarnings": {
         "type": "object",
         "properties": {
+          "cleanup": {
+            "description": "오래된 기록 정리 was not done for 24 hours (orange, SCR-03-D1): null when it was.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleanupWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "delivery": {
             "description": "알림 N건을 보내지 못했습니다 (orange): null when every alert got through.",
             "anyOf": [
@@ -12042,7 +12206,8 @@
           "probe",
           "delivery",
           "secrets",
-          "keys"
+          "keys",
+          "cleanup"
         ]
       },
       "TagItem": {
