@@ -9,6 +9,7 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { NoticeTable } from '@/components/pages/status-pages/[id]/notices/NoticeTable'
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
+import { UnpublishedBanner } from '@/components/status-page-editor/UnpublishedBanner'
 import { loadNotices } from '@/lib/notices'
 import { openPath } from '@/lib/status-pages'
 
@@ -50,8 +51,13 @@ export default async function NoticesPage({
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <EditorHeader path={openPath(data.page)} title={data.page.title} />
+        <EditorHeader
+          path={openPath(data.page)}
+          published={data.page.isPublished}
+          title={data.page.title}
+        />
         <EditorTabs current="notices" id={id} />
+        {!data.page.isPublished && <UnpublishedBanner id={id} tab="notices" />}
         {data.notices === null ? (
           <Box
             bg="$surface"
@@ -113,7 +119,14 @@ export default async function NoticesPage({
         )}
       </VStack>
       {query?.posted === '1' && (
-        <FlashToast param="posted" text="공지를 게시했습니다" />
+        <FlashToast
+          param="posted"
+          text={
+            data.page.isPublished
+              ? '공지를 게시했습니다'
+              : '공지를 저장했습니다'
+          }
+        />
       )}
       {query?.deleted === '1' && (
         <FlashToast param="deleted" text="공지를 삭제했습니다" />

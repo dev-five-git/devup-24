@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { TextLink } from '@/components/common/TextLink'
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { NewNoticeForm } from '@/components/pages/status-pages/[id]/notices/new/NewNoticeForm'
+import { UnpublishedBanner } from '@/components/status-page-editor/UnpublishedBanner'
 import { incidentStart, loadNotices } from '@/lib/notices'
 
 export const metadata: Metadata = { title: '새 장애 공지' }
@@ -54,6 +55,7 @@ export default async function NewNoticePage({
             새 장애 공지
           </Text>
         </VStack>
+        {!data.page.isPublished && <UnpublishedBanner id={id} tab="notices" />}
         <NewNoticeForm
           incidentId={start ? incidentId : null}
           pageId={id}

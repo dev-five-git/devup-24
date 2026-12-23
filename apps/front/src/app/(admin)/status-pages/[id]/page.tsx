@@ -6,6 +6,7 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { StatusPageEditor } from '@/components/pages/status-pages/[id]/StatusPageEditor'
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
+import { UnpublishedBanner } from '@/components/status-page-editor/UnpublishedBanner'
 import { fromDetail } from '@/lib/status-page-editor'
 import { loadEditor, openPath } from '@/lib/status-pages'
 import { timezoneOptions } from '@/lib/timezone-options'
@@ -36,8 +37,13 @@ export default async function EditStatusPage({ params }: EditPageProps) {
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <EditorHeader path={openPath(data.page)} title={data.page.title} />
+        <EditorHeader
+          path={openPath(data.page)}
+          published={data.page.isPublished}
+          title={data.page.title}
+        />
         <EditorTabs current="content" id={id} />
+        {!data.page.isPublished && <UnpublishedBanner id={id} tab="content" />}
         <StatusPageEditor
           customerId={data.page.customerId}
           id={id}

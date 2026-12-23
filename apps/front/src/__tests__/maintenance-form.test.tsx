@@ -62,6 +62,7 @@ const MONITORS = [
 const PAGES = [
   {
     id: 5,
+    isPublished: true,
     monitors: [
       { displayName: '위키', monitorId: 1 },
       { displayName: null, monitorId: 2 },
@@ -70,7 +71,13 @@ const PAGES = [
     timezone: null,
     title: '서비스 상태',
   },
-  { id: 6, monitors: [], timezone: 'UTC', title: '사내 시스템 상태' },
+  {
+    id: 6,
+    isPublished: false,
+    monitors: [],
+    timezone: 'UTC',
+    title: '사내 시스템 상태',
+  },
 ]
 const turn = (day: string) => ({
   day,
@@ -207,7 +214,8 @@ describe('/maintenances/new (SCR-10-2)', () => {
     expect(main()).toContain('알릴 상태 페이지를 고르면 여기에 보입니다.')
     await pick('사내 위키', '메일 서버')
     expect(field('서비스 상태 · 대상이 들어 있음').checked).toBe(true)
-    expect(field('사내 시스템 상태').checked).toBe(false)
+    // Not published yet, it can be picked all the same (FR-030).
+    expect(field('사내 시스템 상태 · 게시 안 함').checked).toBe(false)
     expect(main()).toContain(
       '예정된 점검 · 12월 27일(일) 02:00~05:00 (GMT+9)사내 위키 서버 정기 점검접속할 수 없습니다.대상: 위키, 메일 서버',
     )
@@ -418,7 +426,7 @@ describe('/maintenances/new (SCR-10-2)', () => {
 
   it('a page deleted meanwhile is left out', async () => {
     await open({ pages: [PAGES[1], { ...PAGES[0], gone: true }] })
-    expect(field('사내 시스템 상태')).toBeDefined()
+    expect(field('사내 시스템 상태 · 게시 안 함')).toBeDefined()
     expect(main()).not.toContain('서비스 상태')
   })
 
@@ -536,7 +544,7 @@ describe('대상 (SCR-10-2-4, 10-2-5)', () => {
     )
     await press(chip('외부'))
     // Picked by hand from here on, whatever the targets.
-    await press(field('사내 시스템 상태'))
+    await press(field('사내 시스템 상태 · 게시 안 함'))
     await press(field('서비스 상태 · 대상이 들어 있음'))
     await type('제목', '점검')
     await save()

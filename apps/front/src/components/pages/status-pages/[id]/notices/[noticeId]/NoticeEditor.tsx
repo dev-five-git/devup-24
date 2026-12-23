@@ -30,24 +30,29 @@ import { NoticeRecord } from './NoticeRecord'
  */
 export function NoticeEditor({
   pageId,
+  published,
   notice,
   services,
   timezone,
 }: {
   pageId: number
+  /** 게시: what is added to a page nobody sees is only kept (명세 31:50742). */
+  published: boolean
   notice: AdminNotice
   services: PageService[]
   timezone: string
 }) {
   const router = useRouter()
   const move = useMove()
-  const [state, setState] = useState<NoticeState>(notice.state)
+  // Until another one is chosen it is the 단계 the notice is at, which a 기록 changes.
+  const [chosen, setChosen] = useState<NoticeState>()
+  const state = chosen ?? notice.state
   const [body, setBody] = useState('')
   const [error, setError] = useState<string | undefined>()
   const [failed, setFailed] = useState<string | null>(null)
   const [posted, setPosted] = useState(0)
   const [posting, startPosting] = useTransition()
-  const [now] = useState(() => new Date())
+  const [now, setNow] = useState(() => new Date())
   const { confirm, dialog: asking } = useConfirm()
   const over = [...body].length > NOTICE_MAX
 
@@ -65,6 +70,8 @@ export function NoticeEditor({
       setFailed(result.message)
       if (result.ok) {
         setBody('')
+        setChosen(undefined)
+        setNow(new Date())
         setPosted((n) => n + 1)
         router.refresh()
       }
@@ -157,7 +164,7 @@ export function NoticeEditor({
           >
             새 기록
           </Text>
-          <StateChoice name="state" onChange={setState} value={state} />
+          <StateChoice name="state" onChange={setChosen} value={state} />
           <NoticeBodyField
             error={error}
             id="record-body"
@@ -208,7 +215,11 @@ export function NoticeEditor({
       <NoticePreview notice={preview} now={now} timeZone={timezone} />
       <ToastRegion>
         {posted > 0 && (
-          <Toast key={posted} text="기록을 게시했습니다" tone="success" />
+          <Toast
+            key={posted}
+            text={published ? '기록을 게시했습니다' : '기록을 저장했습니다'}
+            tone="success"
+          />
         )}
       </ToastRegion>
       {asking}

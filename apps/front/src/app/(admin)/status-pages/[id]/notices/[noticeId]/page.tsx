@@ -7,6 +7,7 @@ import { AdminHeader } from '@/components/layout/AdminHeader'
 import { NoticeStateBadge } from '@/components/notices/NoticeStateBadge'
 import { EditNoticeTitle } from '@/components/pages/status-pages/[id]/notices/[noticeId]/EditNoticeTitle'
 import { NoticeEditor } from '@/components/pages/status-pages/[id]/notices/[noticeId]/NoticeEditor'
+import { UnpublishedBanner } from '@/components/status-page-editor/UnpublishedBanner'
 import { loadNotices } from '@/lib/notices'
 
 export const metadata: Metadata = { title: '장애 공지' }
@@ -72,10 +73,12 @@ export default async function NoticePage({ params }: NoticePageProps) {
             />
           </Flex>
         </VStack>
+        {!data.page.isPublished && <UnpublishedBanner id={id} tab="notices" />}
+        {/* No key: the toast of a 기록 added stays while the list grows. */}
         <NoticeEditor
-          key={`${notice.updates.length}-${notice.state}`}
           notice={notice}
           pageId={id}
+          published={data.page.isPublished}
           services={data.services}
           timezone={data.timezone}
         />

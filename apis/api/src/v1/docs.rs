@@ -10,7 +10,7 @@ use sea_orm::{ActiveModelTrait, ConnectionTrait, EntityTrait, Set};
 use serde_json::{Map, Value, json};
 
 use super::tests::Server;
-use super::{ApiKeyRole, NOT_YET, OPS, Of, Op, Shape, monitor, of_page, tells_tags};
+use super::{ApiKeyRole, OPS, Of, Op, Shape, monitor, tells_tags};
 use crate::models::monitor::MonitorStatus;
 use crate::models::{check_result, customer, incident, maintenance};
 
@@ -75,7 +75,6 @@ fn is_hidden(op: &Op, sent: bool, name: &str) -> bool {
     // stoppedAt: the step at which 네이버웍스 failed.
     matches!(name, "naverWorks" | "savedId" | "stoppedAt")
         || sent && name == "customerId"
-        || of_page(op) && name == NOT_YET
         || op.shape == Shape::Quiet && name == "heartbeatPath"
 }
 

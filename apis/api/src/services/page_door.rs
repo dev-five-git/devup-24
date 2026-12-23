@@ -226,6 +226,7 @@ mod tests {
                 Path(self.page),
                 HeaderMap::new(),
                 Validated(Json(PageVisibilityInput {
+                    is_published: true,
                     domain: None,
                     is_private: private,
                     password: password.map(str::to_string),
@@ -535,6 +536,8 @@ mod tests {
         assert_eq!(
             serde_json::to_value(told).unwrap(),
             serde_json::json!({
+                "isPublished": true,
+                "activeNoticeCount": 0,
                 "isPrivate": true,
                 "hasPassword": true,
                 "poweredBy": true,

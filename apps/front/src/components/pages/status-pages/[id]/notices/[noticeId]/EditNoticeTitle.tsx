@@ -1,6 +1,6 @@
 'use client'
 
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { useState, useTransition } from 'react'
 
 import { editNotice } from '@/actions/notices'
@@ -67,15 +67,19 @@ export function EditNoticeTitle({
 
   return (
     <>
-      <Button
-        icon="pencil-simple"
-        onClick={show}
-        size="sm"
-        touch
-        variant="ghost"
-      >
-        제목·영향 고치기
-      </Button>
+      {/* Under 600 it can stand under the title: its pencil at the title's left end. */}
+      <Box ml={['-8px', '0']}>
+        <Button
+          icon="pencil-simple"
+          onClick={show}
+          size="sm"
+          snug
+          touch
+          variant="ghost"
+        >
+          제목·영향 고치기
+        </Button>
+      </Box>
       <Modal
         dirty={dirty}
         onClose={() => setOpen(false)}

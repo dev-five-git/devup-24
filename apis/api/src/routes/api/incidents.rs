@@ -19,9 +19,10 @@ use crate::error::{ApiError, ApiResult};
 use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
-use crate::models::{check_result, incident, monitor, status_notice, status_page_monitor};
+use crate::models::{check_result, incident, monitor, status_notice};
 use crate::notify::kind::ChannelKind;
 use crate::notify::{FINAL_ATTEMPT, retry_offsets};
+use crate::services::page_for_notice;
 use crate::utils::AppState;
 
 #[derive(Debug, Clone, Deserialize, Serialize, Schema, PartialEq, Eq)]
@@ -446,12 +447,7 @@ async fn load(state: &AppState, id: i32) -> Result<IncidentDetail, ApiError> {
         m.as_ref().map_or(1, |m| m.recovery_threshold),
     );
     let name = m.map(|m| m.name).unwrap_or_default();
-    let status_page_id = status_page_monitor::Entity::find()
-        .filter(status_page_monitor::Column::MonitorId.eq(i.monitor_id))
-        .order_by_asc(status_page_monitor::Column::StatusPageId)
-        .one(&state.db)
-        .await?
-        .map(|l| l.status_page_id);
+    let status_page_id = page_for_notice(&state.db, i.monitor_id).await?;
     let notice = status_notice::Entity::find()
         .filter(status_notice::Column::IncidentId.eq(id))
         .order_by_desc(status_notice::Column::CreatedAt)

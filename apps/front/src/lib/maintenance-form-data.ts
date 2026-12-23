@@ -40,6 +40,7 @@ async function loadForm(customerId: number, now: Date) {
       ? [
           {
             id: p.id,
+            isPublished: p.isPublished,
             services: p.monitors.map((s) => ({
               monitorId: s.monitorId,
               name: s.displayName ?? names.get(s.monitorId) ?? '',
