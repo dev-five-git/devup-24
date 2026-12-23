@@ -135,10 +135,10 @@ export function CreateStatusPage({
             w="100%"
           />
           <Flex gap="12px" justifyContent="flex-end">
-            <Button onClick={cancel} variant="secondary">
+            <Button onClick={cancel} touch variant="secondary">
               취소
             </Button>
-            <Button disabled={pending} type="submit">
+            <Button disabled={pending} touch type="submit">
               {pending ? '만드는 중…' : '만들고 편집하기'}
             </Button>
           </Flex>

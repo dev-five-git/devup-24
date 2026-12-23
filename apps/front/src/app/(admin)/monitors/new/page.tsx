@@ -173,10 +173,10 @@ export default async function NewMonitorPage({
               </VStack>
             </VStack>
             <Flex gap="12px" justifyContent="flex-end">
-              <Button href="/" variant="ghost">
+              <Button href="/" touch variant="ghost">
                 취소
               </Button>
-              <Button icon="caret-right" type="submit">
+              <Button icon="caret-right" touch type="submit">
                 다음
               </Button>
             </Flex>

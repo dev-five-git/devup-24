@@ -202,10 +202,10 @@ export function StatusPageEditor({
           />
         </FormCard>
         <Flex gap="12px" justifyContent="flex-end" pt="8px">
-          <Button onClick={cancel} variant="ghost">
+          <Button onClick={cancel} touch variant="ghost">
             취소
           </Button>
-          <Button disabled={saving} onClick={save} variant="primary">
+          <Button disabled={saving} onClick={save} touch variant="primary">
             {saving ? '저장 중' : '저장'}
           </Button>
         </Flex>

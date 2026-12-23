@@ -67,7 +67,13 @@ export function EditNoticeTitle({
 
   return (
     <>
-      <Button icon="pencil-simple" onClick={show} size="sm" variant="ghost">
+      <Button
+        icon="pencil-simple"
+        onClick={show}
+        size="sm"
+        touch
+        variant="ghost"
+      >
         제목·영향 고치기
       </Button>
       <Modal
@@ -106,10 +112,10 @@ export function EditNoticeTitle({
             value={affected}
           />
           <Flex gap="8px" justifyContent="flex-end">
-            <Button onClick={() => setOpen(false)} variant="ghost">
+            <Button onClick={() => setOpen(false)} touch variant="ghost">
               취소
             </Button>
-            <Button disabled={saving} onClick={save} variant="primary">
+            <Button disabled={saving} onClick={save} touch variant="primary">
               {saving ? '저장하는 중…' : '저장'}
             </Button>
           </Flex>

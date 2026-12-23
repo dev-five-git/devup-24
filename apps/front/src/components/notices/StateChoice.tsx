@@ -14,8 +14,15 @@ export function StateChoice({
   onChange: (state: NoticeState) => void
 }) {
   return (
-    <VStack as="fieldset" border="none" gap="8px" m="0" p="0">
-      <Text as="legend" color="$title" p="0" typography="devup24Body14SemiBold">
+    <VStack as="fieldset" border="none" m="0" p="0">
+      {/* A legend is not one of the fieldset's items: no gap comes under it. */}
+      <Text
+        as="legend"
+        color="$title"
+        mb="8px"
+        p="0"
+        typography="devup24Body14SemiBold"
+      >
         단계
       </Text>
       <Flex flexWrap="wrap" gap="8px">

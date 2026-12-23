@@ -156,7 +156,7 @@ export function SetupForm({
           </Text>
         )}
       </VStack>
-      <Button aria-busy={pending} disabled={pending} type="submit">
+      <Button aria-busy={pending} disabled={pending} touch type="submit">
         시작하기
       </Button>
     </VStack>
