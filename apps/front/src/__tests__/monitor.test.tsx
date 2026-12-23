@@ -193,8 +193,11 @@ describe('MonitorPage (SCR-04)', () => {
       ['이 장애 보기', '/incidents/9'],
       ['상태 페이지에 공지 올리기', '/status-pages/2/notices/new?incident=9'],
     ])
-    // 최근 장애 says the same as the banner.
+    // 최근 장애 says the same as the banner; cut with … when it is long, the whole is on hover.
     expect(container.textContent).toContain('진행 중12분째응답 코드 503')
+    expect(
+      container.querySelector('td [title="응답 코드 503"]')?.textContent,
+    ).toBe('응답 코드 503')
     expect(container.textContent).toContain('상태 페이지에 공지 올리기')
     // http:// has no certificate to watch.
     expect(container.textContent).not.toContain('인증서 만료')
@@ -321,6 +324,38 @@ describe('MonitorPage (SCR-04)', () => {
     expect(get).toHaveBeenCalledWith('/api/monitors/{id}/daily', {
       params: { id: 4 },
       query: { days: 7, offsetMinutes: 540 },
+    })
+  })
+
+  it('changes the graph alone with another 기간: the list stays (명세 82:33677)', async () => {
+    const history = {
+      items: [],
+      page: 2,
+      pageSize: 10,
+      total: 40,
+    }
+    serve(api({ '/api/monitors/{id}/history': history }))
+    const { container } = render(await page('4', { failed: '1', page: '2' }))
+    const tabs = [...container.querySelectorAll('[aria-label="기간"] a')]
+    expect(tabs.map((a) => a.getAttribute('href'))).toEqual([
+      '/monitors/4?failed=1&page=2',
+      '/monitors/4?period=7d&failed=1&page=2',
+      '/monitors/4?period=30d&failed=1&page=2',
+      '/monitors/4?period=90d&failed=1&page=2',
+    ])
+  })
+
+  it('keeps the rows opened on the phone, a hundred at most', async () => {
+    serve(api())
+    const { container } = render(await page('4', { more: '99' }))
+    expect(
+      container
+        .querySelectorAll('[aria-label="기간"] a')[1]
+        ?.getAttribute('href'),
+    ).toBe('/monitors/4?period=7d&more=10')
+    expect(get).toHaveBeenCalledWith('/api/monitors/{id}/history', {
+      params: { id: 4 },
+      query: { page: 1, pageSize: 100 },
     })
   })
 

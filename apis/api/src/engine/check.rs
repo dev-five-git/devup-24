@@ -585,11 +585,7 @@ fn canned(m: &CheckSpec) -> Outcome {
                 DnsRecordType::Ns => "ns1.example.com.",
                 DnsRecordType::Txt => "v=spf1 -all",
             };
-            dns_outcome(
-                vec![answer.to_string()],
-                m.dns_expected.as_deref(),
-                Some(27),
-            )
+            dns_outcome(m, vec![answer.to_string()], Some(27))
         }
         // Judged by the signals it received, which needs no network.
         MonitorKind::Heartbeat => heartbeat(m, None, Utc::now()),
@@ -931,15 +927,12 @@ async fn dns(m: &CheckSpec, timeout: Duration) -> Outcome {
                 );
             }
         };
-    dns_outcome(
-        answers,
-        m.dns_expected.as_deref(),
-        Some(elapsed_ms(started)),
-    )
+    dns_outcome(m, answers, Some(elapsed_ms(started)))
 }
 
-fn dns_outcome(answers: Vec<String>, expected: Option<&str>, latency: Option<i32>) -> Outcome {
-    match dns_verdict(&answers, expected) {
+fn dns_outcome(m: &CheckSpec, answers: Vec<String>, latency: Option<i32>) -> Outcome {
+    let kind = m.dns_record_type.as_ref().unwrap_or(&DnsRecordType::A);
+    match dns_verdict(kind, &answers, m.dns_expected.as_deref()) {
         Ok(msg) => Outcome {
             ok: true,
             latency_ms: latency,
@@ -951,7 +944,7 @@ fn dns_outcome(answers: Vec<String>, expected: Option<&str>, latency: Option<i32
             ok: false,
             latency_ms: latency,
             message: Some(detail),
-            summary: Some(summary.to_string()),
+            summary: Some(summary),
             observed: answers,
             ..Outcome::default()
         },
@@ -985,34 +978,57 @@ pub fn build_resolver(
         .map_err(|e| format!("DNS 조회기를 만들지 못했습니다: {e}"))
 }
 
+/// Whether an answer is the value expected (FR-014). As a whole: 203.0.113.10 is not
+/// 203.0.113.1. A mail server may go without its priority, and a TXT value, which is long, may be
+/// a part of it. Case and the dot at the end say nothing.
+fn is_expected(kind: &DnsRecordType, answer: &str, want: &str) -> bool {
+    let plain = |v: &str| {
+        let words: Vec<&str> = v.split_whitespace().collect();
+        words.join(" ").trim_end_matches('.').to_lowercase()
+    };
+    let (answer, want) = (plain(answer), plain(want));
+    match kind {
+        // An IPv6 address is written in more than one way.
+        DnsRecordType::A | DnsRecordType::Aaaa => match (answer.parse(), want.parse()) {
+            (Ok::<IpAddr, _>(answer), Ok::<IpAddr, _>(want)) => answer == want,
+            _ => answer == want,
+        },
+        DnsRecordType::Cname | DnsRecordType::Ns => answer == want,
+        DnsRecordType::Mx => {
+            answer == want || answer.split_once(' ').is_some_and(|(_, host)| host == want)
+        }
+        DnsRecordType::Txt => answer.contains(&want),
+    }
+}
+
 /// Ok(answers) or Err((실패 이유 문구, detail)).
 pub fn dns_verdict(
+    kind: &DnsRecordType,
     answers: &[String],
     expected: Option<&str>,
-) -> Result<String, (&'static str, String)> {
+) -> Result<String, (String, String)> {
     if answers.is_empty() {
-        return Err((NO_RECORDS, "DNS 응답에 레코드가 없습니다".to_string()));
+        return Err((
+            NO_RECORDS.to_string(),
+            "DNS 응답에 레코드가 없습니다".to_string(),
+        ));
     }
     let joined = answers.join(", ");
     // 기대값 (05-5): several values are separated by commas, and every one must be answered.
-    let wanted: Vec<String> = expected
+    let mut wanted = expected
         .unwrap_or_default()
         .split(',')
-        .map(|e| e.trim().trim_end_matches('.').to_ascii_lowercase())
-        .filter(|e| !e.is_empty())
-        .collect();
-    let answered = |want: &String| {
-        answers.iter().any(|a| {
-            a.to_ascii_lowercase()
-                .trim_end_matches('.')
-                .contains(want.as_str())
-        })
-    };
-    if wanted.iter().all(answered) {
+        .map(str::trim)
+        .filter(|e| !e.is_empty());
+    if wanted.all(|want| answers.iter().any(|a| is_expected(kind, a, want))) {
         Ok(joined)
     } else {
         let exp = expected.unwrap_or_default().trim();
-        Err((DIFFERENT, format!("기대 {exp}, 실제 {joined}")))
+        // What came is in the reason too: it says what to correct (유진 12/23).
+        Err((
+            format!("{DIFFERENT} · 실제 {joined}"),
+            format!("기대 {exp}, 실제 {joined}"),
+        ))
     }
 }
 
@@ -1213,23 +1229,57 @@ mod tests {
         assert_eq!(other.headline().as_deref(), Some(NO_ANSWER));
     }
 
-    #[test]
-    fn dns_verdict_matches_case_insensitively_and_ignores_trailing_dot() {
-        let answers = vec!["Mail.Example.com.".to_string()];
-        assert!(dns_verdict(&answers, Some("mail.example.com")).is_ok());
-        assert!(dns_verdict(&answers, Some("other.example.com")).is_err());
-        assert!(dns_verdict(&[], None).is_err());
-        assert!(dns_verdict(&answers, None).is_ok());
-        assert!(dns_verdict(&answers, Some(" , ")).is_ok());
-        let both = vec!["1.2.3.4".to_string(), "5.6.7.8".to_string()];
-        assert!(dns_verdict(&both, Some("5.6.7.8, 1.2.3.4")).is_ok());
-        assert_eq!(
-            dns_verdict(&both, Some("1.2.3.4, 9.9.9.9")),
-            Err((
-                DIFFERENT,
-                "기대 1.2.3.4, 9.9.9.9, 실제 1.2.3.4, 5.6.7.8".to_string()
-            ))
-        );
+    #[rstest::rstest]
+    #[case::the_same(DnsRecordType::A, "203.0.113.1", "203.0.113.1", true)]
+    #[case::longer(DnsRecordType::A, "203.0.113.10", "203.0.113.1", false)]
+    #[case::a_part(DnsRecordType::A, "203.0.113.10", "113.10", false)]
+    #[case::ipv6_in_full(DnsRecordType::Aaaa, "2001:db8::1", "2001:0DB8:0:0:0:0:0:1", true)]
+    #[case::ipv6_longer(DnsRecordType::Aaaa, "2001:db8::10", "2001:db8::1", false)]
+    #[case::case_and_dot(DnsRecordType::Cname, "Shop.Example.com.", "shop.example.com", true)]
+    #[case::end_of_a_name(DnsRecordType::Cname, "d1.cloudfront.net.", "cloudfront.net", false)]
+    #[case::name_server(DnsRecordType::Ns, "ns1.example.com.", "ns1.example.com.", true)]
+    #[case::another_server(DnsRecordType::Ns, "ns1.example.com.", "s1.example.com", false)]
+    #[case::mail_server(DnsRecordType::Mx, "10 mail.example.com.", "mail.example.com", true)]
+    #[case::with_priority(
+        DnsRecordType::Mx,
+        "10 mail.example.com.",
+        "10  mail.example.com",
+        true
+    )]
+    #[case::another_priority(
+        DnsRecordType::Mx,
+        "10 mail.example.com.",
+        "20 mail.example.com",
+        false
+    )]
+    #[case::end_of_a_server(DnsRecordType::Mx, "10 mail.example.com.", "example.com", false)]
+    #[case::a_part_of_a_text(
+        DnsRecordType::Txt,
+        "v=spf1 include:_spf.example.com ~all",
+        "include:_spf.example.com",
+        true
+    )]
+    #[case::another_text(DnsRecordType::Txt, "v=spf1 -all", "include:_spf.example.com", false)]
+    fn an_answer_is_compared_as_its_record_is(
+        #[case] kind: DnsRecordType,
+        #[case] answer: &str,
+        #[case] want: &str,
+        #[case] ok: bool,
+    ) {
+        let verdict = dns_verdict(&kind, &[answer.to_string()], Some(want));
+        assert_eq!(verdict.is_ok(), ok, "{verdict:?}");
+    }
+
+    #[rstest::rstest]
+    #[case::nothing_expected(None, true)]
+    #[case::only_commas(Some(" , "), true)]
+    #[case::one_of_them(Some("5.6.7.8"), true)]
+    #[case::in_any_order(Some("5.6.7.8, 1.2.3.4"), true)]
+    #[case::not_all(Some("1.2.3.4, 9.9.9.9"), false)]
+    fn every_value_expected_must_be_answered(#[case] expected: Option<&str>, #[case] ok: bool) {
+        let both = ["1.2.3.4".to_string(), "5.6.7.8".to_string()];
+        let verdict = dns_verdict(&DnsRecordType::A, &both, expected);
+        assert_eq!(verdict.is_ok(), ok, "{verdict:?}");
     }
 
     fn spec(kind: MonitorKind, target: &str, port: Option<i32>, timeout_seconds: i32) -> CheckSpec {
@@ -1309,12 +1359,22 @@ mod tests {
             Err("실제 값 degraded (기대 none)".to_string())
         );
         assert_eq!(
-            dns_verdict(&[], None),
-            Err((NO_RECORDS, "DNS 응답에 레코드가 없습니다".to_string()))
+            dns_verdict(&DnsRecordType::A, &[], None),
+            Err((
+                "레코드 없음".to_string(),
+                "DNS 응답에 레코드가 없습니다".to_string()
+            ))
         );
         assert_eq!(
-            dns_verdict(&["10.0.0.1".to_string()], Some("10.0.0.2")),
-            Err((DIFFERENT, "기대 10.0.0.2, 실제 10.0.0.1".to_string()))
+            dns_verdict(
+                &DnsRecordType::A,
+                &["10.0.0.1".to_string(), "10.0.0.3".to_string()],
+                Some("10.0.0.2")
+            ),
+            Err((
+                "값이 다름 · 실제 10.0.0.1, 10.0.0.3".to_string(),
+                "기대 10.0.0.2, 실제 10.0.0.1, 10.0.0.3".to_string()
+            ))
         );
     }
 
