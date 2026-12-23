@@ -77,17 +77,10 @@ pub struct StatusPageInput {
     /// 아래쪽 글 (선택).
     #[garde(length(chars, max = 500))]
     pub footer: Option<String>,
-    #[serde(default = "yes")]
-    #[garde(skip)]
-    pub is_published: bool,
     /// Shown monitors in display order.
     #[serde(default)]
     #[garde(length(max = 200))]
     pub monitors: Vec<PageMonitor>,
-}
-
-fn yes() -> bool {
-    true
 }
 
 fn trimmed(s: &Option<String>) -> Option<String> {
@@ -382,7 +375,8 @@ pub async fn add<C: ConnectionTrait>(
         language: Set(input.language.clone()),
         timezone: Set(trimmed(&input.timezone)),
         footer: Set(trimmed(&input.footer)),
-        is_published: Set(input.is_published),
+        // Until the screens can show and change it (v0.4.0 다음 버전), every page made is published.
+        is_published: Set(true),
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
@@ -392,7 +386,7 @@ pub async fn add<C: ConnectionTrait>(
     Ok(p)
 }
 
-/// Puts what is typed in place of what the page had. Its 공개 설정 stays.
+/// Puts what is typed in place of what the page had. Its 공개 설정 stays, and whether it is published.
 pub async fn change<C: ConnectionTrait>(
     db: &C,
     p: status_page::Model,
@@ -412,7 +406,6 @@ pub async fn change<C: ConnectionTrait>(
     am.language = Set(input.language.clone());
     am.timezone = Set(trimmed(&input.timezone));
     am.footer = Set(trimmed(&input.footer));
-    am.is_published = Set(input.is_published);
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
     am.update(db).await?;
     replace_monitors(db, id, &input.monitors).await
@@ -1193,6 +1186,38 @@ mod tests {
     }
 
     /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.
+    /// A page made is published at once; saving one that is not leaves it so.
+    #[tokio::test]
+    async fn saving_a_page_does_not_publish_it() {
+        let it = install().await;
+        let input = |title: &str| {
+            let body = serde_json::json!({
+                "customerId": it.customer, "slug": "not-yet", "title": title, "monitors": [],
+            });
+            Validated(Json(
+                serde_json::from_value::<StatusPageInput>(body).unwrap(),
+            ))
+        };
+        let state = || State(it.state.clone());
+        let Json(page) = create(state(), input("준비 중")).await.unwrap();
+        assert!(page.is_published);
+        status_page::ActiveModel {
+            id: Set(page.id),
+            is_published: Set(false),
+            ..Default::default()
+        }
+        .update(&it.state.db)
+        .await
+        .unwrap();
+        let Json(saved) = update(state(), Path(page.id), input("서비스 상태"))
+            .await
+            .unwrap();
+        assert_eq!(
+            (saved.title.as_str(), saved.is_published),
+            ("서비스 상태", false)
+        );
+    }
+
     #[tokio::test]
     async fn a_domain_opens_its_page_before_anybody_looked() {
         let it = install().await;

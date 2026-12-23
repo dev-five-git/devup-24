@@ -999,7 +999,6 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
         language: Some("ko".to_string()),
         timezone: Some("Asia/Seoul".to_string()),
         footer: Some("문의: support@example.com".to_string()),
-        is_published: true,
         monitors: vec![
             shown("shop", "쇼핑몰", "고객 서비스"),
             shown("pay", "결제", "고객 서비스"),

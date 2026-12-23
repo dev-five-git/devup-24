@@ -377,6 +377,12 @@ fn body_for(op: &Op, sent: &[u8], customer_id: i32) -> Result<Vec<u8>, ApiError>
             Some(_) => return Err(forbidden("이 키로는 다른 고객의 자료를 바꿀 수 없습니다")),
         }
     }
+    // Passed over in silence, a page meant to stay hidden would be open to everybody.
+    if of_page(op) && body.get(NOT_YET).is_some() {
+        return Err(ApiError::invalid(format!(
+            "{NOT_YET}는 아직 쓸 수 없습니다. 상태 페이지는 만들면 바로 게시됩니다"
+        )));
+    }
     Ok(body.to_string().into_bytes())
 }
 
@@ -435,6 +441,226 @@ fn shaped(op: &Op, asked: &Asked, customer_id: i32, answer: Value) -> Result<Val
             v
         }
     })
+}
+
+/// A value a PUT may leave out, and what the route behind makes of it then.
+struct Left {
+    name: &'static str,
+    /// As the answer tells it, in JSON.
+    becomes: &'static str,
+    goes: Goes,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Goes {
+    Alone,
+    /// Part of this one: nothing to say of it where that is empty or emptied.
+    With(&'static str),
+    /// This one is sent in its place.
+    Unless(&'static str),
+}
+
+const fn left(name: &'static str, becomes: &'static str, goes: Goes) -> Left {
+    Left {
+        name,
+        becomes,
+        goes,
+    }
+}
+
+#[rustfmt::skip]
+static OF_MONITOR: [Left; 23] = [
+    left("target", "null", Goes::Alone),
+    left("port", "null", Goes::Alone),
+    left("renotifyMinutes", "null", Goes::Alone),
+    left("httpMethod", "null", Goes::Alone),
+    left("acceptedStatusCodes", "null", Goes::Alone),
+    left("maxRedirects", "null", Goes::Alone),
+    left("requestHeaders", "null", Goes::Alone),
+    left("requestBody", "null", Goes::Alone),
+    left("ignoreTlsErrors", "false", Goes::Alone),
+    left("certExpiryAlertDays", "[30,14,7]", Goes::Alone),
+    left("keyword", "null", Goes::Alone),
+    left("keywordRule", "\"present\"", Goes::With("keyword")),
+    left("keywordCaseSensitive", "false", Goes::With("keyword")),
+    left("jsonPath", "null", Goes::Alone),
+    left("jsonExpected", "null", Goes::Alone),
+    left("jsonOperator", "null", Goes::Alone),
+    left("dnsRecordType", "null", Goes::Alone),
+    left("dnsResolver", "null", Goes::Alone),
+    left("dnsExpected", "null", Goes::Alone),
+    left("pingCount", "null", Goes::Alone),
+    left("description", "null", Goes::Alone),
+    left("tagNames", "[]", Goes::Alone),
+    left("channelIds", "[]", Goes::Alone),
+];
+
+static OF_CHANNEL: [Left; 1] = [left("isDefault", "false", Goes::Alone)];
+
+#[rustfmt::skip]
+static OF_PAGE: [Left; 7] = [
+    left("description", "null", Goes::Alone),
+    left("logoUrl", "null", Goes::Alone),
+    left("logoAlt", "null", Goes::Alone),
+    left("language", "\"ko\"", Goes::Alone),
+    left("timezone", "null", Goes::Alone),
+    left("footer", "null", Goes::Alone),
+    left("monitors", "[]", Goes::Alone),
+];
+
+#[rustfmt::skip]
+static OF_MAINTENANCE: [Left; 4] = [
+    left("description", "null", Goes::Alone),
+    left("starts", "null", Goes::Unless("repeat")),
+    left("ends", "null", Goes::Unless("repeat")),
+    left("repeat", "null", Goes::Alone),
+];
+
+static OF_NOTE: [Left; 1] = [left("note", "null", Goes::Alone)];
+
+fn may_be_left_out(op: &Op) -> &'static [Left] {
+    match (&op.method, op.path) {
+        (&Method::PUT, "/monitors/{id}") => &OF_MONITOR,
+        (&Method::PUT, "/channels/{id}") => &OF_CHANNEL,
+        (&Method::PUT, "/status-pages/{id}") => &OF_PAGE,
+        (&Method::PUT, "/maintenances/{id}") => &OF_MAINTENANCE,
+        (&Method::PUT, "/incidents/{id}/note") => &OF_NOTE,
+        _ => &[],
+    }
+}
+
+fn empty(v: &Value) -> bool {
+    match v {
+        Value::Null => true,
+        Value::String(s) => s.trim().is_empty(),
+        Value::Array(items) => items.is_empty(),
+        Value::Object(fields) => fields.is_empty(),
+        _ => false,
+    }
+}
+
+/// What is not in `sent` though it would change what there is `now`.
+fn left_out(fields: &'static [Left], now: &Value, sent: &Value) -> Result<(), ApiError> {
+    let mut names = Vec::new();
+    let mut can_be_emptied = false;
+    for f in fields {
+        let becomes: Value = serde_json::from_str(f.becomes).map_err(ApiError::internal)?;
+        // null says nothing of a yes or no.
+        let given = sent
+            .get(f.name)
+            .is_some_and(|v| !(becomes.is_boolean() && v.is_null()));
+        let counts = match f.goes {
+            Goes::Alone => true,
+            Goes::With(one) => !empty(&now[one]) && !sent.get(one).is_some_and(empty),
+            Goes::Unless(one) => sent.get(one).is_none_or(empty),
+        };
+        let stays = now[f.name] == becomes || empty(&now[f.name]) && empty(&becomes);
+        if counts && !given && !stays {
+            names.push(f.name);
+            can_be_emptied |= empty(&becomes);
+        }
+    }
+    if names.is_empty() {
+        return Ok(());
+    }
+    let how = if can_be_emptied {
+        " 지우려면 null이나 빈 목록을 보내 주세요."
+    } else {
+        ""
+    };
+    Err(ApiError::invalid(format!(
+        "빠진 값이 있습니다: {}.{how}",
+        names.join(", ")
+    )))
+}
+
+/// The body of a PUT, once nothing in it is missing (FR-039): a value somebody left out cuts off no
+/// alert and empties no page. What there is now is asked of the route the key reads it by.
+async fn complete(
+    op: &Op,
+    ids: &[i32],
+    key: &api_key::Model,
+    next: Next,
+    body: Vec<u8>,
+) -> Result<Vec<u8>, ApiError> {
+    let fields = may_be_left_out(op);
+    let (Some(id), Ok(mut sent)) = (ids.first(), serde_json::from_slice::<Value>(&body)) else {
+        return Ok(body);
+    };
+    if fields.is_empty() || !sent.is_object() {
+        return Ok(body);
+    }
+    let to = led_to(op, ids);
+    let at = match op.of {
+        Of::Channel => format!("/api/channels?customerId={}", key.customer_id),
+        Of::Incident => to.trim_end_matches("/note").to_string(),
+        _ => to,
+    };
+    let mut ask = Request::new(Body::empty());
+    *ask.uri_mut() = at.parse().map_err(ApiError::internal)?;
+    ask.extensions_mut()
+        .insert(CurrentAdmin::key(key.name.clone()));
+    ask.extensions_mut().insert(ByKey);
+    let answer = next.run(ask).await;
+    if !answer.status().is_success() {
+        // The route says it better.
+        return Ok(body);
+    }
+    let told = to_bytes(answer.into_body(), ANSWER_LIMIT)
+        .await
+        .map_err(ApiError::internal)?;
+    let mut now: Value = serde_json::from_slice(&told).map_err(ApiError::internal)?;
+    now = match op.of {
+        Of::Channel => now
+            .as_array_mut()
+            .and_then(|all| all.iter_mut().find(|c| c["id"] == json!(id)))
+            .map(Value::take)
+            .unwrap_or_default(),
+        Of::Incident => now["incident"].take(),
+        _ => now,
+    };
+    tell_as_v1(op, &mut now);
+    left_out(fields, &now, &sent)?;
+    // null empties a list as well.
+    for f in fields.iter().filter(|f| f.becomes == "[]") {
+        if sent.get(f.name).is_some_and(Value::is_null) {
+            sent[f.name] = json!([]);
+        }
+    }
+    Ok(sent.to_string().into_bytes())
+}
+
+/// Whether a page is published is not of v1 yet: the screens neither show nor change it.
+const NOT_YET: &str = "isPublished";
+
+/// What the screens are told, in the words of v1: the names of the 태그 as they are sent (tagNames),
+/// and nothing of NOT_YET.
+fn tell_as_v1(op: &Op, told: &mut Value) {
+    let change = |one: &mut Value| {
+        let Some(fields) = one.as_object_mut() else {
+            return;
+        };
+        if tells_tags(op)
+            && let Some(tags) = fields.remove("tags")
+        {
+            fields.insert("tagNames".to_string(), tags);
+        }
+        if of_page(op) {
+            fields.remove(NOT_YET);
+        }
+    };
+    change(told);
+    if let Some(items) = told.get_mut("items").and_then(Value::as_array_mut) {
+        items.iter_mut().for_each(change);
+    }
+}
+
+fn of_page(op: &Op) -> bool {
+    matches!(op.path, "/status-pages" | "/status-pages/{id}")
+}
+
+fn tells_tags(op: &Op) -> bool {
+    op.path.starts_with("/monitors") || op.path == "/maintenances"
 }
 
 fn told(status: StatusCode, body: String) -> Response {
@@ -574,6 +800,7 @@ async fn answer(
     if !asked.query.is_empty() {
         to = format!("{to}?{}", asked.query);
     }
+    let body = complete(op, &ids, &key, next.clone(), body).await;
     parts.uri = to.parse().map_err(ApiError::internal)?;
     parts.headers.remove(header::COOKIE);
     parts.headers.remove(header::AUTHORIZATION);
@@ -584,14 +811,21 @@ async fn answer(
     );
     parts.extensions.insert(CurrentAdmin::key(key.name.clone()));
     parts.extensions.insert(ByKey);
-    let response = next.run(Request::from_parts(parts, Body::from(body))).await;
+    let response = match body {
+        Ok(body) => next.run(Request::from_parts(parts, Body::from(body))).await,
+        Err(e) => e.into_response(),
+    };
 
     let status = response.status();
     let bytes = to_bytes(response.into_body(), ANSWER_LIMIT)
         .await
         .map_err(ApiError::internal)?;
     let answer = match serde_json::from_slice::<Value>(&bytes) {
-        Ok(v) if status.is_success() => shaped(op, &asked, key.customer_id, v)?.to_string(),
+        Ok(v) if status.is_success() => {
+            let mut told = shaped(op, &asked, key.customer_id, v)?;
+            tell_as_v1(op, &mut told);
+            told.to_string()
+        }
         Ok(v) => v.to_string(),
         // The words of the framework for a value of the wrong type.
         Err(_) => json!({ "code": "invalid_input", "message": String::from_utf8_lossy(&bytes) })
@@ -828,6 +1062,15 @@ mod tests {
             if op.shape == Shape::Quiet {
                 lines.retain(|l| !l.starts_with("told.heartbeatPath"));
             }
+            if tells_tags(op) {
+                lines = lines
+                    .into_iter()
+                    .map(|l| l.replace(".tags[]:", ".tagNames[]:"))
+                    .collect();
+            }
+            if of_page(op) {
+                lines.retain(|l| !l.contains(NOT_YET));
+            }
             assert!(
                 lines.iter().any(|l| l.starts_with("told")),
                 "{} {}",
@@ -979,6 +1222,262 @@ mod tests {
                 .await
                 .0,
             405
+        );
+    }
+
+    /// What was told, sent back: only the names the route takes.
+    fn taken(op: &str, told: &Value) -> Value {
+        let spec: Value =
+            serde_json::from_str(include_str!("../../../apps/front/openapi.json")).unwrap();
+        let names = sent_names(&spec, op);
+        let mut back = told.clone();
+        back.as_object_mut()
+            .unwrap()
+            .retain(|name, _| names.contains_key(name));
+        back
+    }
+
+    /// The fields of a body by name, and whether each may be left out.
+    fn sent_names(spec: &Value, to: &str) -> BTreeMap<String, bool> {
+        let schema =
+            &spec["paths"][to]["put"]["requestBody"]["content"]["application/json"]["schema"];
+        let input = spec
+            .pointer(schema["$ref"].as_str().unwrap().trim_start_matches('#'))
+            .unwrap();
+        let needed = input["required"].as_array().cloned().unwrap_or_default();
+        input["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(|name| (name.clone(), !needed.contains(&json!(name))))
+            .collect()
+    }
+
+    /// A field added to a route has to be put into the table as well.
+    #[test]
+    fn every_value_that_may_be_left_out_is_in_the_table() {
+        let spec: Value =
+            serde_json::from_str(include_str!("../../../apps/front/openapi.json")).unwrap();
+        for op in OPS.iter().filter(|op| op.method == Method::PUT) {
+            // Of the screens, kept when left out, or asked for by the route.
+            let others = ["savedId", "webhookUrl", "naverWorks", "emailTo"];
+            let optional: BTreeSet<String> =
+                sent_names(&spec, &op.to.replace("{n}", "{update_id}"))
+                    .into_iter()
+                    .filter(|(name, optional)| *optional && !others.contains(&name.as_str()))
+                    .map(|(name, _)| name)
+                    .collect();
+            let known = may_be_left_out(op)
+                .iter()
+                .map(|f| f.name.to_string())
+                .collect();
+            assert_eq!(optional, known, "{}", op.path);
+        }
+    }
+
+    impl Server {
+        async fn put(&self, key: &str, path: &str, body: &Value) -> (u16, Value) {
+            let (status, told, _) = self
+                .send(key, Method::PUT, path, Some(body.clone()), None)
+                .await;
+            (status, told)
+        }
+
+        async fn made(&self, key: &str, path: &str, body: Value) -> (String, Value) {
+            let (status, told) = self.post(key, path, body).await;
+            assert_eq!(status, 200, "{path} {told}");
+            (format!("{path}/{}", told["id"]), told)
+        }
+
+        /// Sent back as it was told nothing changes; and without any one of its values it is refused,
+        /// or nothing changes either. By a key of its own, since one may ask 120 times a minute.
+        async fn stays(&self, at: &str, to: &str) {
+            let key = &self.key(ApiKeyRole::Edit, |_| {}).await;
+            let now = async || {
+                let (status, told) = self.get(key, at).await;
+                assert_eq!(status, 200, "{at} {told}");
+                taken(to, &told)
+            };
+            let was = now().await;
+            let (status, told) = self.put(key, at, &was).await;
+            assert_eq!(status, 200, "{at} {told}");
+            assert_eq!(now().await, was, "{at} sent back");
+            for name in was.as_object().unwrap().keys() {
+                let mut without = was.clone();
+                without.as_object_mut().unwrap().remove(name);
+                let (status, told) = self.put(key, at, &without).await;
+                assert!([200, 422].contains(&status), "{at} without {name}: {told}");
+                assert_eq!(now().await, was, "{at} without {name}: {status} {told}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_put_without_a_value_never_changes_it() {
+        let server = Server::start().await;
+        let key = server.key(ApiKeyRole::Edit, |_| {}).await;
+        let hook = "https://wh.jandi.com/connect-api/webhook/123456/abcdef";
+        let channel = json!({ "name": "운영방", "kind": "jandi", "webhookUrl": hook });
+        let (_, channel) = server.made(&key, "/api/v1/channels", channel).await;
+        let of = |kind: &str, more: Value| {
+            let mut body = web(kind);
+            body["kind"] = json!(kind);
+            body["target"] = json!("127.0.0.1");
+            body["channelIds"] = json!([channel["id"]]);
+            for (name, value) in more.as_object().unwrap() {
+                body[name] = value.clone();
+            }
+            body
+        };
+        let http = json!({
+            "target": "http://127.0.0.1:9/", "httpMethod": "post", "acceptedStatusCodes": "200,204",
+            "maxRedirects": 3, "requestHeaders": { "Authorization": "Bearer abcdef", "X-Site": "7" },
+            "requestBody": "{}", "ignoreTlsErrors": true, "certExpiryAlertDays": [10],
+            "keyword": "정상", "keywordRule": "absent", "keywordCaseSensitive": true,
+            "renotifyMinutes": 60, "description": "첫 화면",
+        });
+        let every = [
+            of("http", http),
+            of(
+                "http",
+                json!({ "target": "http://127.0.0.1:9/", "certExpiryAlertDays": [] }),
+            ),
+            of(
+                "json",
+                json!({ "target": "http://127.0.0.1:9/", "jsonPath": "queue.size",
+                    "jsonExpected": "10", "jsonOperator": "lt" }),
+            ),
+            of(
+                "dns",
+                json!({ "target": "devfive.kr", "dnsRecordType": "mx", "dnsResolver": "127.0.0.1",
+                    "dnsExpected": "mail.devfive.kr" }),
+            ),
+            of("ping", json!({ "pingCount": 3 })),
+            of("port", json!({ "port": 9 })),
+            of(
+                "heartbeat",
+                json!({ "target": null, "intervalSeconds": 3600, "timeoutSeconds": 60 }),
+            ),
+        ];
+        let to = "/api/monitors/{id}";
+        for body in every {
+            let (at, _) = server.made(&key, "/api/v1/monitors", body).await;
+            server.stays(&at, to).await;
+        }
+
+        let (_, monitors) = server.get(&key, "/api/v1/monitors").await;
+        let shown = json!([{ "monitorId": monitors["items"][0]["id"], "displayName": "홈페이지" }]);
+        let page = json!({
+            "slug": "not-yet", "title": "서비스 상태", "description": "지금 상태", "language": "en",
+            "logoUrl": "https://devfive.kr/logo.png", "logoAlt": "데브파이브",
+            "timezone": "Asia/Tokyo", "footer": "문의", "monitors": shown,
+        });
+        let (at, _) = server.made(&key, "/api/v1/status-pages", page).await;
+        server.stays(&at, "/api/status-pages/{id}").await;
+
+        let once = json!({
+            "title": "서버 점검", "description": "잠시 멈춥니다", "timezone": "Asia/Seoul",
+            "starts": "2090-01-02T03:00", "ends": "2090-01-02T04:00", "byTag": false,
+            "monitorIds": [monitors["items"][0]["id"]], "tagNames": [], "pageIds": [], "noticeDays": 3,
+        });
+        let mut weekly = once.clone();
+        weekly["byTag"] = json!(true);
+        weekly["tagNames"] = json!(["운영"]);
+        weekly["monitorIds"] = json!([]);
+        weekly["repeat"] = json!({ "days": [1, 3], "at": "03:00", "lengthMinutes": 60,
+            "until": null, "skipped": [] });
+        weekly["starts"] = Value::Null;
+        weekly["ends"] = Value::Null;
+        for body in [once, weekly] {
+            let (at, _) = server.made(&key, "/api/v1/maintenances", body).await;
+            server.stays(&at, "/api/maintenances/{id}").await;
+        }
+    }
+
+    #[tokio::test]
+    async fn what_a_put_misses_is_named_and_null_empties_it() {
+        let server = Server::start().await;
+        let key = server.key(ApiKeyRole::Edit, |_| {}).await;
+        // Of a page nothing says whether it is published, and nothing can.
+        let page = json!({ "slug": "devfive", "title": "서비스 상태" });
+        let (at, made) = server
+            .made(&key, "/api/v1/status-pages", page.clone())
+            .await;
+        let (_, all) = server.get(&key, "/api/v1/status-pages").await;
+        let (_, one) = server.get(&key, &at).await;
+        for told in [&made, &one, &all["items"][0]] {
+            assert_eq!(
+                (&told["title"], told.get("isPublished")),
+                (&json!("서비스 상태"), None)
+            );
+        }
+        for published in [json!(false), json!(true), Value::Null] {
+            let mut hidden = page.clone();
+            hidden["isPublished"] = published;
+            for (method, path) in [(Method::POST, "/api/v1/status-pages"), (Method::PUT, &at)] {
+                let sent = Some(hidden.clone());
+                let (status, told, _) = server.send(&key, method, path, sent, None).await;
+                assert_eq!(status, 422, "{told}");
+            }
+        }
+
+        let hook = "https://wh.jandi.com/connect-api/webhook/123456/abcdef";
+        let channel =
+            json!({ "name": "운영방", "kind": "jandi", "webhookUrl": hook, "isDefault": true });
+        let (at, made) = server.made(&key, "/api/v1/channels", channel).await;
+        let mut renamed = json!({ "name": "당직방", "kind": "jandi" });
+        let (status, told) = server.put(&key, &at, &renamed).await;
+        assert_eq!(
+            (status, &told["message"]),
+            (422, &json!("빠진 값이 있습니다: isDefault."))
+        );
+        renamed["isDefault"] = json!(true);
+        let (status, told) = server.put(&key, &at, &renamed).await;
+        assert_eq!((status, &told["name"]), (200, &json!("당직방")));
+        assert_eq!(told["destination"], made["destination"]);
+
+        let mut monitor = web("홈페이지");
+        monitor["target"] = json!("http://127.0.0.1:9/");
+        monitor["channelIds"] = json!([made["id"]]);
+        monitor["keyword"] = json!("정상");
+        monitor["keywordRule"] = json!("absent");
+        let (at, _) = server.made(&key, "/api/v1/monitors", monitor.clone()).await;
+        let mut less = monitor.clone();
+        for name in ["channelIds", "tagNames", "keyword", "keywordRule"] {
+            less.as_object_mut().unwrap().remove(name);
+        }
+        let named = "빠진 값이 있습니다: keyword, keywordRule, tagNames, channelIds. 지우려면 null이나 빈 \
+                     목록을 보내 주세요.";
+        let send = async |body: &Value| {
+            let once = Some("rename-1");
+            server
+                .send(&key, Method::PUT, &at, Some(body.clone()), once)
+                .await
+        };
+        let (status, told, _) = send(&less).await;
+        assert_eq!((status, &told["message"]), (422, &json!(named)));
+        let (_, now) = server.get(&key, &at).await;
+        assert_eq!(
+            (&now["channelIds"], &now["tagNames"], &now["keyword"]),
+            (&json!([made["id"]]), &json!(["운영"]), &json!("정상"))
+        );
+        assert_eq!(now["tags"], Value::Null);
+        // Put right, the same 고유값 will do; and what goes with the keyword goes with it.
+        less["channelIds"] = Value::Null;
+        less["tagNames"] = json!([]);
+        less["keyword"] = Value::Null;
+        let (status, told, _) = send(&less).await;
+        assert_eq!(status, 200, "{told}");
+        assert_eq!(
+            (&told["channelIds"], &told["tagNames"], &told["keyword"]),
+            (&json!([]), &json!([]), &Value::Null)
+        );
+        // Another customer's is refused as before, and what is not there is not found.
+        let theirs = format!("/api/v1/monitors/{}", server.theirs);
+        assert_eq!(server.put(&key, &theirs, &less).await.0, 403);
+        assert_eq!(
+            server.put(&key, "/api/v1/monitors/9999", &less).await.0,
+            404
         );
     }
 

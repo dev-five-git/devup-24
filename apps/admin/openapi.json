@@ -11952,10 +11952,6 @@
             "description": "아래쪽 글 (선택).",
             "maxLength": 500
           },
-          "isPublished": {
-            "type": "boolean",
-            "default": true
-          },
           "language": {
             "type": [
               "string",
