@@ -848,9 +848,10 @@ mod tests {
             assert_eq!(numbers(&all.maintenances), [0, 0, 1, 0]);
             assert_eq!(numbers(&all.tags), [0, 0, 2, 0]);
         }
+        // The screens neither show nor change it, so a file does not either.
+        assert!(!yaml.contains("isPublished"));
         // Another state is no change (유진 12/23 09:25).
         let state_only = yaml
-            .replace("isPublished: true", "isPublished: false")
             .replace("isPrivate: true", "isPrivate: false")
             .replacen("paused: false", "paused: true", 3);
         let Json(state) = install.check(Some(id), &state_only).await.unwrap();

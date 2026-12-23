@@ -159,7 +159,6 @@ fn page_input(
         language: p.language.clone(),
         timezone: p.timezone.clone(),
         footer: p.footer.clone(),
-        is_published: had.map_or(p.is_published, |h| h.is_published),
         monitors,
     }
 }

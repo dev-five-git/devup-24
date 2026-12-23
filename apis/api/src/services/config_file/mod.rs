@@ -202,7 +202,6 @@ pub struct Page {
     pub timezone: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub footer: Option<String>,
-    pub is_published: bool,
     /// 'Powered by Devup24' 보이기.
     pub powered_by: bool,
     #[serde(default)]
@@ -371,7 +370,6 @@ fn page(p: status_page::Model, monitors: Vec<Shown>, with_secrets: bool) -> Page
         language: p.language,
         timezone: p.timezone,
         footer: p.footer,
-        is_published: p.is_published,
         powered_by: p.powered_by_hidden != Some(true),
         is_private,
         missing: (is_private && password_hash.is_none())

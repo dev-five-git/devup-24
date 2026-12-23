@@ -121,6 +121,7 @@ curl -X POST https://monitor.example.com/api/v1/monitors/1/resume -H "Authorizat
 - **Rate limit:** 120 requests a minute for each key. Beyond that you get a 429 with the number of seconds to wait in `Retry-After`.
 - **Lists:** newest first, up to 100 at a time, as `{"items": [...], "next": "..."}`. If there is a `next`, pass it as `?cursor=` to get the next page. Use `?limit=` to get fewer at a time.
 - **Safe retries:** put a unique value in `Idempotency-Key`. If you send the same request again within 24 hours, it is carried out only once and you get the first answer again. Using the same value for a request with different content is refused.
+- **Changing something** (`PUT`): get the current values, change what you need, and send them all back. If leaving something out would change its current value, nothing is changed and you get a 422 that names it. To clear a value, send `null` or an empty list. A webhook URL is the exception: leave it out to keep the saved one.
 - **Signal address of a batch job** (`heartbeatPath`): returned only when the monitor is created. If you missed it, copy it from the monitor's page in the admin screens.
 - **What you can use:** `customers` and `tags` (read only), `monitors` (`/{id}/pause`, `/resume`, `/checks`), `incidents` (read only, except `/{id}/note`), `channels` (`/{id}/test`), `status-pages` (`/{id}/notices`), `notices` (`/{id}/updates`), `maintenances` (`?state=upcoming|running|ended`, `/turns/{id}/extend`, `/end`)
 

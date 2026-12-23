@@ -198,6 +198,7 @@ curl -X POST https://monitor.example.com/api/v1/monitors/1/resume -H "Authorizat
 - **요청 제한:** 키마다 1분에 120번입니다. 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
 - **목록:** 최근 것부터 한 번에 100개까지 `{"items": [...], "next": "..."}`로 나옵니다. `next`가 있으면 그 값을 `?cursor=`에 넣어 다음 쪽을 부릅니다. `?limit=`으로 한 번에 받을 수를 줄일 수 있습니다.
 - **같은 요청 두 번 막기:** `Idempotency-Key`에 겹치지 않는 값을 넣으면, 24시간 안에 같은 요청을 다시 보내도 한 번만 처리하고 처음과 같은 답을 줍니다. 같은 값을 내용이 다른 요청에 쓰면 거부합니다.
+- **고치기**(`PUT`): 조회한 값에서 바꿀 것만 고쳐 모두 함께 보냅니다. 빼고 보내서 지금 값이 바뀌게 되는 항목이 있으면, 아무것도 바꾸지 않고 422로 그 이름을 알려 줍니다. 지우려면 `null`이나 빈 목록을 보냅니다. 웹훅 주소만은 빼면 저장된 값을 그대로 씁니다.
 - **배치 작업의 신호 주소**(`heartbeatPath`)는 감시를 만들 때의 답에만 나옵니다. 놓쳤으면 관리 화면의 감시 상세에서 복사합니다.
 - **다룰 수 있는 것:** `customers`, `tags`(보기), `monitors`(`/{id}/pause`, `/resume`, `/checks`), `incidents`(보기, `/{id}/note`), `channels`(`/{id}/test`), `status-pages`(`/{id}/notices`), `notices`(`/{id}/updates`), `maintenances`(`?state=upcoming|running|ended`, `/turns/{id}/extend`, `/end`)
 
