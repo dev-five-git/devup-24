@@ -34,6 +34,29 @@ function network(address: string): string {
   return `${prefix.join(':')}::/64`
 }
 
+function isNearby(connected: string): boolean {
+  return nearby.check(connected, isIP(connected) === 6 ? 'ipv6' : 'ipv4')
+}
+
+/**
+ * The names a request was asked by: Host, and X-Forwarded-Host when a nearby proxy says it. A
+ * proxy that changes Host still tells the first name in the other (README), so either one will do.
+ */
+export function namesAsked(
+  peer: string | undefined,
+  forwardedHost: string | string[] | undefined,
+  host: string | undefined,
+): string[] {
+  const connected = bare(peer)
+  const forwarded =
+    connected && isNearby(connected) ? String(forwardedHost ?? '') : ''
+  const names = [...forwarded.split(','), host ?? '']
+    .map((name) => name.trim().toLowerCase())
+    // Nothing else can stand in a host; the names are joined with a comma for the API.
+    .filter((name) => /^[a-z0-9.\-_:[\]]+$/.test(name))
+  return [...new Set(names)]
+}
+
 export interface Visitor {
   address: string
   /**
@@ -55,7 +78,7 @@ export function identifyVisitor(
 ): Visitor | null {
   const connected = bare(peer)
   if (!connected) return null
-  if (nearby.check(connected, isIP(connected) === 6 ? 'ipv6' : 'ipv4')) {
+  if (isNearby(connected)) {
     const forwarded = bare(
       String(forwardedFor ?? '')
         .split(',')

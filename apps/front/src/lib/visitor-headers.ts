@@ -7,6 +7,9 @@
  */
 export const VISITOR_HEADER = 'x-devup24-visitor'
 
+/** The names it was asked by, X-Forwarded-Host and Host: the API reads them (page_domain.rs). */
+export const NAMES_HEADER = 'x-devup24-names'
+
 /** Set with it when a page is past the limit: seconds to show, and the address asked for. */
 export const WAIT_SECONDS_HEADER = 'x-devup24-wait'
 export const WAIT_FOR_HEADER = 'x-devup24-wait-for'

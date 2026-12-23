@@ -2,7 +2,7 @@
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { usePathname } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 
 import { chooseCustomer } from '@/actions/customers'
 import { Icon } from '@/components/common/Icon'
@@ -26,17 +26,26 @@ export function CustomerOptions({
   customers,
   current,
   onDone,
+  steady = false,
 }: {
   customers: Customer[]
   /** null: 전체 보기. */
   current: Customer | null
   /** Closes what holds the list. */
   onDone: () => void
+  /** The list stays as high while looking: in a sheet, held at the bottom, the box would go down. */
+  steady?: boolean
 }) {
   const pathname = usePathname()
   const [words, setWords] = useState('')
+  const [height, setHeight] = useState<number>()
+  const list = useRef<HTMLUListElement>(null)
   const [, start] = useTransition()
   const shown = findCustomers(customers, words)
+  function search(next: string) {
+    if (steady && !words) setHeight(list.current?.offsetHeight)
+    setWords(next)
+  }
   function pick(id: number | null) {
     onDone()
     if (id !== (current?.id ?? null))
@@ -49,12 +58,13 @@ export function CustomerOptions({
           <SearchField
             clearLabel="찾는 이름 지우기"
             label="고객 이름으로 찾기"
-            onSearch={setWords}
+            onSearch={search}
             words={words}
           />
         </Box>
       )}
       <VStack
+        ref={list}
         aria-label="고객"
         as="ul"
         flex="0 1 auto"
@@ -63,6 +73,7 @@ export function CustomerOptions({
         minH="0"
         overflowY="auto"
         p="0"
+        style={height ? { flexBasis: height } : undefined}
       >
         {customers.length > 0 && shown.length === 0 && (
           <li>

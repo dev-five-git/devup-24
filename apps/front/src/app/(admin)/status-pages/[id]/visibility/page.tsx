@@ -1,0 +1,53 @@
+import { VStack } from '@devup-ui/react'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import { AdminHeader } from '@/components/layout/AdminHeader'
+import { VisibilityForm } from '@/components/pages/status-pages/[id]/visibility/VisibilityForm'
+import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
+import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
+import { loadVisibility, openPath } from '@/lib/status-pages'
+
+export const metadata: Metadata = { title: '공개 설정' }
+
+/** The moment the page was drawn: a look of today reads as its time alone. */
+function drawnAt() {
+  return new Date()
+}
+
+interface VisibilityPageProps {
+  params: Promise<{ id: string }>
+}
+
+/** /status-pages/:id/visibility 상태 페이지 편집 · 공개 설정 (08-6 31:46399). */
+export default async function VisibilityPage({ params }: VisibilityPageProps) {
+  const id = Number((await params).id)
+  const data = Number.isInteger(id) ? await loadVisibility(id) : null
+  if (!data) notFound()
+  return (
+    <>
+      <AdminHeader
+        live={false}
+        title="상태 페이지 편집"
+        username={data.username}
+      />
+      <VStack
+        as="main"
+        gap="24px"
+        pb={['24px', null, '40px']}
+        pt={['16px', null, '24px']}
+        px={['16px', null, '32px']}
+      >
+        <EditorHeader path={openPath(data.page)} title={data.page.title} />
+        <EditorTabs current="visibility" id={id} />
+        <VisibilityForm
+          address={data.address}
+          id={id}
+          initial={data.visibility}
+          loadedAt={drawnAt()}
+          timezone={data.timezone}
+        />
+      </VStack>
+    </>
+  )
+}

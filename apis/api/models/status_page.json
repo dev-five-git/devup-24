@@ -82,6 +82,24 @@
       "default": true
     },
     {
+      "name": "is_private",
+      "comment": "비공개로 보기 (FR-036): only with the password, or signed in as an admin. Nullable so SQLite adds it without a table rebuild.",
+      "type": "boolean",
+      "nullable": true
+    },
+    {
+      "name": "password_hash",
+      "comment": "Argon2 hash of the visitors' password; none while 비공개로 보기 is off. A new one asks everyone again.",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "powered_by_hidden",
+      "comment": "아래쪽 표시: true = without 'Powered by Devup24'. Nullable so SQLite adds it without a table rebuild.",
+      "type": "boolean",
+      "nullable": true
+    },
+    {
       "name": "created_at",
       "type": "timestamptz",
       "nullable": false,

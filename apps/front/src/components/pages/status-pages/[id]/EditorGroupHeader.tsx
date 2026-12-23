@@ -11,11 +11,48 @@ import {
 } from 'react'
 
 import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
+import { Icon, type IconName } from '@/components/common/Icon'
+
+/** 44 to press on a phone, 32 from 600 (12/22). */
+function IconAction({
+  icon,
+  label,
+  onClick,
+}: {
+  icon: IconName
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <Box
+      _active={{ bg: '$pressed' }}
+      _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
+      _hover={{ bg: '$muted' }}
+      alignItems="center"
+      appearance="none"
+      aria-label={label}
+      as="button"
+      bg="transparent"
+      border="none"
+      borderRadius="6px"
+      boxSize={['44px', '32px']}
+      cursor="pointer"
+      display="flex"
+      flexShrink="0"
+      justifyContent="center"
+      onClick={onClick}
+      p="0"
+      type="button"
+    >
+      <Icon bg="$sub" name={icon} size="20px" />
+    </Box>
+  )
+}
 
 /**
  * A 묶음's head (08-2 11:17869): handle, name, [이름 바꾸기] and 지우기. Renaming edits in
- * place; Enter or leaving the field keeps it, Esc goes back.
+ * place; Enter or leaving the field keeps it, Esc goes back. Under 600 [이름 바꾸기] is its pencil
+ * alone, so the name is not cut.
  */
 export function EditorGroupHeader({
   name,
@@ -48,6 +85,11 @@ export function EditorGroupHeader({
   }, [renaming])
   const shown = name.trim() || '이름 없는 묶음'
 
+  function rename() {
+    setDraft(name)
+    onRenaming(true)
+  }
+
   function key(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
       event.preventDefault()
@@ -61,7 +103,13 @@ export function EditorGroupHeader({
   }
 
   return (
-    <Flex alignItems="center" gap="8px" h="36px">
+    <Flex
+      alignItems="center"
+      gap="8px"
+      h={['44px', '36px']}
+      // The trash can stays as far from the edge as with its 32.
+      mr={['-6px', '0']}
+    >
       <Box
         ref={handleRef}
         _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
@@ -122,41 +170,31 @@ export function EditorGroupHeader({
           >
             {shown}
           </Text>
-          <Button
-            icon="pencil-simple"
-            onClick={() => {
-              setDraft(name)
-              onRenaming(true)
-            }}
-            size="sm"
-            variant="ghost"
-          >
-            이름 바꾸기
-          </Button>
+          <Flex display={['none', 'flex']} flexShrink="0">
+            <Button
+              aria-label={`${shown} 묶음 이름 바꾸기`}
+              icon="pencil-simple"
+              onClick={rename}
+              size="sm"
+              variant="ghost"
+            >
+              이름 바꾸기
+            </Button>
+          </Flex>
+          <Flex display={['flex', 'none']} flexShrink="0" mr="-8px">
+            <IconAction
+              icon="pencil-simple"
+              label={`${shown} 묶음 이름 바꾸기`}
+              onClick={rename}
+            />
+          </Flex>
         </>
       )}
-      <Box
-        _active={{ bg: '$pressed' }}
-        _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
-        _hover={{ bg: '$muted' }}
-        alignItems="center"
-        appearance="none"
-        aria-label={`${shown} 묶음 지우기`}
-        as="button"
-        bg="transparent"
-        border="none"
-        borderRadius="6px"
-        boxSize="32px"
-        cursor="pointer"
-        display="flex"
-        flexShrink="0"
-        justifyContent="center"
+      <IconAction
+        icon="trash"
+        label={`${shown} 묶음 지우기`}
         onClick={onRemove}
-        p="0"
-        type="button"
-      >
-        <Icon bg="$sub" name="trash" size="20px" />
-      </Box>
+      />
     </Flex>
   )
 }

@@ -7,7 +7,7 @@ import { StatusPageEditor } from '@/components/pages/status-pages/[id]/StatusPag
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
 import { fromDetail } from '@/lib/status-page-editor'
-import { loadEditor } from '@/lib/status-pages'
+import { loadEditor, openPath } from '@/lib/status-pages'
 import { timezoneOptions } from '@/lib/timezone-options'
 
 export const metadata: Metadata = { title: '상태 페이지 편집' }
@@ -36,7 +36,7 @@ export default async function EditStatusPage({ params }: EditPageProps) {
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <EditorHeader path={data.page.path} title={data.page.title} />
+        <EditorHeader path={openPath(data.page)} title={data.page.title} />
         <EditorTabs current="content" id={id} />
         <StatusPageEditor
           customerId={data.page.customerId}

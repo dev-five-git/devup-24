@@ -3246,6 +3246,78 @@
         }
       }
     },
+    "/api/public/domain-check": {
+      "get": {
+        "operationId": "domain_check",
+        "tags": [
+          "public"
+        ],
+        "summary": "Asked at a 자체 도메인 to see whether it leads to this server (FR-035), by the server itself and by an admin's browser. The names it was asked by are sealed in, so nobody can make one up.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/domains/{name}": {
+      "get": {
+        "operationId": "domain_page",
+        "tags": [
+          "public"
+        ],
+        "summary": "The page a 자체 도메인 opens, for the screens' server. One that is not published has an answer too: its domain must say so, and never show the admin screens.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/files/{id}": {
       "get": {
         "operationId": "file",
@@ -3321,7 +3393,167 @@
               }
             }
           },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/status/{slug}/door": {
+      "get": {
+        "operationId": "door",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageDoor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "open_door",
+        "tags": [
+          "public"
+        ],
+        "summary": "The right password opens the page to this browser for seven days.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoorInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "headers": {},
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoorOpened"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
             "description": "Error response",
             "content": {
               "application/json": {
@@ -4409,6 +4641,98 @@
         }
       }
     },
+    "/api/status-pages/{id}/domain/check": {
+      "post": {
+        "operationId": "check_domain",
+        "tags": [
+          "status-pages"
+        ],
+        "summary": "[지금 다시 확인], and the first look after saving: this server's look, and what the admin's browser found. Either one getting here is 연결됨 (유진 12/22).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainCheckInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageVisibility"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/status-pages/{id}/notices": {
       "get": {
         "operationId": "notices",
@@ -4591,6 +4915,136 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/status-pages/{id}/visibility": {
+      "get": {
+        "operationId": "visibility",
+        "tags": [
+          "status-pages"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageVisibility"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "set_visibility",
+        "tags": [
+          "status-pages"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageVisibilityInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageVisibility"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -5330,6 +5784,31 @@
         "required": [
           "code",
           "message"
+        ]
+      },
+      "Block": {
+        "type": "object",
+        "description": "No password is taken for this long. Those let in before still see the page.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/BlockKind"
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "kind",
+          "seconds"
+        ]
+      },
+      "BlockKind": {
+        "type": "string",
+        "description": "Whose wrong ones they were: what the screen says of the block (SCR-09-5-3, 09-5-4).",
+        "enum": [
+          "address",
+          "page"
         ]
       },
       "BulkAction": {
@@ -6098,6 +6577,74 @@
           "txt"
         ]
       },
+      "DomainAnswer": {
+        "type": "object",
+        "description": "What this server answers at /api/public/domain-check, by whatever name it was asked.",
+        "properties": {
+          "proof": {
+            "type": "string",
+            "description": "Only this server can make one, and read it: the names it was asked by, and when."
+          }
+        },
+        "required": [
+          "proof"
+        ]
+      },
+      "DomainCheckInput": {
+        "type": "object",
+        "properties": {
+          "proof": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the admin's browser was answered at https://{domain}/api/public/domain-check. None: it\ndid not get there."
+          }
+        }
+      },
+      "DomainPage": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "DomainState": {
+        "type": "string",
+        "enum": [
+          "checking",
+          "connected",
+          "needsSetup"
+        ]
+      },
+      "DoorInput": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "DoorOpened": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
       "EventItem": {
         "type": "object",
         "properties": {
@@ -6244,6 +6791,28 @@
           "name",
           "failedAt",
           "reason"
+        ]
+      },
+      "FoundRecords": {
+        "type": "object",
+        "description": "지금 값: where the DNS leads the domain now.",
+        "properties": {
+          "cname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "cname",
+          "ips"
         ]
       },
       "GeneralInput": {
@@ -8278,6 +8847,121 @@
           "targets"
         ]
       },
+      "PageDomain": {
+        "type": "object",
+        "description": "자체 도메인 as 공개 설정 shows it (08-6 ~ 08-6-8).",
+        "properties": {
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "goesOn": {
+            "type": "boolean",
+            "description": "Still looked at by itself."
+          },
+          "lostAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was first found not to open any more."
+          },
+          "reason": {
+            "description": "None: connected, or nobody looked yet.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "records": {
+            "description": "None: the DNS could not be asked.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoundRecords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/DomainState"
+          }
+        },
+        "required": [
+          "domain",
+          "state",
+          "reason",
+          "lostAt",
+          "checkedAt",
+          "goesOn",
+          "records"
+        ]
+      },
+      "PageDoor": {
+        "type": "object",
+        "description": "What a 비공개 page shows before the password (SCR-09-5): whose it is, and nothing of its state.",
+        "properties": {
+          "block": {
+            "description": "None: this visitor may try a password.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Block"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "logoAlt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "logoUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poweredBy": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "logoUrl",
+          "logoAlt",
+          "footer",
+          "poweredBy",
+          "language",
+          "block"
+        ]
+      },
       "PageMonitor": {
         "type": "object",
         "properties": {
@@ -8360,6 +9044,10 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시 of 공개 설정."
+          },
           "services": {
             "type": "array",
             "description": "Every monitor of the page's customer, so one added in the editor shows at once.",
@@ -8378,6 +9066,7 @@
           "services",
           "activeNotices",
           "pastNotices",
+          "poweredBy",
           "maintenances",
           "pastMaintenances"
         ]
@@ -8395,6 +9084,81 @@
         },
         "required": [
           "customerId"
+        ]
+      },
+      "PageVisibility": {
+        "type": "object",
+        "description": "공개 설정 (SCR-08-6). The password itself is never told, only that there is one.",
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageDomain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "'Powered by Devup24' 보이기."
+          },
+          "wanted": {
+            "description": "What the customer puts into the DNS. None: there is no 외부 접속 주소, and a domain can only be\ntaken away (08-6-6-2).",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Wanted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "isPrivate",
+          "hasPassword",
+          "poweredBy",
+          "domain",
+          "wanted"
+        ]
+      },
+      "PageVisibilityInput": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "자체 도메인; none or empty takes it away.",
+            "maxLength": 300
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A new password; none or empty keeps the one there is. Read only with isPrivate.",
+            "maxLength": 128
+          },
+          "poweredBy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isPrivate",
+          "poweredBy"
         ]
       },
       "PasswordChange": {
@@ -8808,6 +9572,10 @@
             ],
             "description": "아래쪽 글."
           },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "비공개: search engines must not list it (noindex)."
+          },
           "language": {
             "type": "string",
             "description": "ko or en."
@@ -8859,6 +9627,10 @@
               "$ref": "#/components/schemas/PublicNotice"
             }
           },
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시: 'Powered by Devup24' below it."
+          },
           "timezone": {
             "type": "string",
             "description": "The zone times are shown in: the page's, else the install's."
@@ -8877,6 +9649,8 @@
           "logoUrl",
           "logoAlt",
           "footer",
+          "poweredBy",
+          "isPrivate",
           "language",
           "timezone",
           "offsetMinutes",
@@ -8943,6 +9717,18 @@
           "reachable",
           "unreachable",
           "otherServer"
+        ]
+      },
+      "Reason": {
+        "type": "string",
+        "description": "Why it is not connected; the screen has the words for each.",
+        "enum": [
+          "dns",
+          "certificate",
+          "noConnection",
+          "dnsUnknown",
+          "hostNotPassed",
+          "anotherServer"
         ]
       },
       "RecentCheck": {
@@ -9577,6 +10363,13 @@
       "StatusPageDetail": {
         "type": "object",
         "properties": {
+          "connectedDomain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The 자체 도메인 it opens at, once connected."
+          },
           "customerId": {
             "type": "integer",
             "format": "int32"
@@ -9662,7 +10455,8 @@
           "footer",
           "isPublished",
           "monitors",
-          "path"
+          "path",
+          "connectedDomain"
         ]
       },
       "StatusPageInput": {
@@ -9758,9 +10552,30 @@
             "type": "integer",
             "format": "int32"
           },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "자체 도메인: connected, its address is the one shown and opened (08-7)."
+          },
+          "domainState": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DomainState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "integer",
             "format": "int32"
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "description": "비공개: only with the password (FR-036)."
           },
           "isPublished": {
             "type": "boolean"
@@ -9793,6 +10608,9 @@
           "slug",
           "title",
           "isPublished",
+          "isPrivate",
+          "domain",
+          "domainState",
           "monitorCount",
           "activeNoticeCount",
           "path",
@@ -10334,6 +11152,23 @@
           "username",
           "secretLost",
           "expiresAt"
+        ]
+      },
+      "Wanted": {
+        "type": "object",
+        "description": "What the customer puts into the DNS (08-6): a CNAME to the 외부 접속 주소, or an A or AAAA record\nwhen that is an IP address.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "CNAME, A or AAAA."
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ]
       }
     }

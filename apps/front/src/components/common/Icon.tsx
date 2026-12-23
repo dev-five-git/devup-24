@@ -7,6 +7,7 @@ export const iconNames = [
   'arrow-down',
   'arrow-left',
   'arrow-up-right',
+  'arrows-clockwise',
   'bell',
   'book-open-text',
   'broadcast',

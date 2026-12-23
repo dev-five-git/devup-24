@@ -165,7 +165,11 @@ export function LogoField({
   if (logo)
     return (
       <VStack gap="8px">
-        <Flex alignItems="center" gap="12px">
+        <Flex
+          alignItems="center"
+          flexWrap={['wrap', null, 'nowrap']}
+          gap="12px"
+        >
           <Center
             bg="$subtle"
             borderRadius="8px"
@@ -195,16 +199,25 @@ export function LogoField({
               {sizeLabel(logo.size)}
             </Text>
           </VStack>
-          <Button
-            onClick={() => input.current?.click()}
-            size="sm"
-            variant="secondary"
-          >
-            바꾸기
-          </Button>
-          <Button onClick={() => onChange(null)} size="sm" variant="ghost">
-            지우기
-          </Button>
+          {/* Below 768 on a line of their own: beside the logo they went out of the card. */}
+          <Flex gap="12px" w={['100%', null, 'auto']}>
+            <Button
+              onClick={() => input.current?.click()}
+              size="sm"
+              stacked
+              variant="secondary"
+            >
+              바꾸기
+            </Button>
+            <Button
+              onClick={() => onChange(null)}
+              size="sm"
+              stacked
+              variant="ghost"
+            >
+              지우기
+            </Button>
+          </Flex>
           {chooser}
         </Flex>
         {failure}

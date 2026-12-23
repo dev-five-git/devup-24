@@ -1,4 +1,5 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
+import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/common/Icon'
 
@@ -7,12 +8,15 @@ export interface NoticeProps {
   tone: 'danger' | 'warning' | 'info'
   title: string
   children: string
+  /** On the right, and under the text below 768: what to do about it (08-6-6). */
+  action?: ReactNode
 }
 
 /** A box above the fields it is about: what happened, and what it means now. */
-export function Notice({ tone, title, children }: NoticeProps) {
+export function Notice({ tone, title, children, action }: NoticeProps) {
   return (
     <Flex
+      alignItems={action ? ['flex-start', null, 'center'] : undefined}
       bg={
         {
           danger: '$statusDownBg',
@@ -28,6 +32,7 @@ export function Notice({ tone, title, children }: NoticeProps) {
         }[tone]
       }
       borderRadius="8px"
+      flexWrap={action ? ['wrap', null, 'nowrap'] : undefined}
       gap="10px"
       px="16px"
       py="12px"
@@ -50,7 +55,7 @@ export function Notice({ tone, title, children }: NoticeProps) {
         }
         size="20px"
       />
-      <VStack flex="1" gap="2px">
+      <VStack flex="1" gap="2px" minW="0">
         <Text
           color={
             { danger: '$danger', info: '$title', warning: '$statusPendingFg' }[
@@ -74,6 +79,11 @@ export function Notice({ tone, title, children }: NoticeProps) {
           {children}
         </Text>
       </VStack>
+      {action && (
+        <VStack flexShrink="0" w={['100%', null, 'auto']}>
+          {action}
+        </VStack>
+      )}
     </Flex>
   )
 }

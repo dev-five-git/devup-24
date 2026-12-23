@@ -1,9 +1,11 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
 import { BASE_PATH } from './base-path'
+import { addressAt, createPageDomains, NO_PAGE } from './page-domains'
 import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
-import { identifyVisitor, proxyHops } from './visitor'
+import { identifyVisitor, namesAsked, proxyHops } from './visitor'
 import {
+  NAMES_HEADER,
   SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
@@ -12,6 +14,7 @@ import {
 
 const pages = createLimiter()
 const sharedPages = createLimiter(SHARED_LIMIT)
+const pageOf = createPageDomains()
 /** app/status-wait: the screen shown instead of a page past the limit. */
 const WAIT_PATH = '/status-wait'
 /** Up to 5 seconds more by chance, so one office does not open its pages again all at once. */
@@ -77,6 +80,39 @@ function showWaitScreen(
     )) as ServerResponse['writeHead']
 }
 
+/**
+ * At a page's own domain (FR-035) / is its page and the admin screens are not there. The browser
+ * stays at the address asked for. true: answered.
+ */
+export function openAtDomain(
+  req: IncomingMessage,
+  res: ServerResponse,
+  slug: string,
+): boolean {
+  const at = addressAt(req.url ?? '/', slug)
+  const reads = req.method === 'GET' || req.method === 'HEAD'
+  // Only the API takes anything else: what an admin screen would do is not done here either.
+  if (at && (reads || at.startsWith(`${BASE_PATH}/api/`))) {
+    req.url = at
+    return false
+  }
+  if (reads && !/^\/+api(?:\/|$)/.test(req.url ?? '/')) {
+    req.url = BASE_PATH + NO_PAGE
+    return false
+  }
+  res.writeHead(404, { 'content-type': 'application/json' })
+  res.end(JSON.stringify({ code: 'not_found', message: '없는 주소입니다' }))
+  return true
+}
+
+function names(req: IncomingMessage) {
+  return namesAsked(
+    req.socket.remoteAddress,
+    req.headers['x-forwarded-host'],
+    req.headers.host,
+  )
+}
+
 /** Notes who is asking for the routes behind, and stops them past the limit. true: answered. */
 export function guardRequest(
   req: IncomingMessage,
@@ -92,8 +128,11 @@ export function guardRequest(
     SHARED_HEADER,
     WAIT_SECONDS_HEADER,
     WAIT_FOR_HEADER,
+    NAMES_HEADER,
   ])
     setHeader(req, name)
+  const asked = names(req)
+  if (asked.length) setHeader(req, NAMES_HEADER, asked.join(','))
   if (!visitor) return false
   setHeader(req, VISITOR_HEADER, visitor.address)
   if (visitor.shared) setHeader(req, SHARED_HEADER, '1')
@@ -118,15 +157,19 @@ export function guardRequest(
  * Puts the guard before every handler of the server. vinext gives routes no way to see the
  * connection, and a forwarded header alone can be made up.
  */
-export function guardServer(prototype: Pick<Server, 'emit'>) {
+export function guardServer(prototype: Pick<Server, 'emit'>, domains = pageOf) {
   const emit = prototype.emit as (...args: unknown[]) => boolean
   prototype.emit = function guarded(this: Server, ...args: unknown[]) {
-    const [event, req, res] = args
-    if (
-      event === 'request' &&
-      guardRequest(req as IncomingMessage, res as ServerResponse)
-    )
-      return true
-    return emit.apply(this, args)
+    if (args[0] !== 'request') return emit.apply(this, args)
+    const [, req, res] = args as [string, IncomingMessage, ServerResponse]
+    const go = (slug: string | null) =>
+      (slug !== null && openAtDomain(req, res, slug)) ||
+      guardRequest(req, res) ||
+      emit.apply(this, args)
+    const slug = domains(names(req))
+    // The request waits unread until somebody takes it, so its body is not lost meanwhile.
+    if (slug instanceof Promise) void slug.then(go)
+    else return go(slug)
+    return true
   } as Server['emit']
 }

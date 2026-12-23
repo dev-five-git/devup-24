@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "column": {
+        "comment": "비공개로 보기 (FR-036): only with the password, or signed in as an admin. Nullable so SQLite adds it without a table rebuild.",
+        "name": "is_private",
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "Argon2 hash of the visitors' password; none while 비공개로 보기 is off. A new one asks everyone again.",
+        "name": "password_hash",
+        "nullable": true,
+        "type": "text"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    },
+    {
+      "column": {
+        "comment": "아래쪽 표시: true = without 'Powered by Devup24'. Nullable so SQLite adds it without a table rebuild.",
+        "name": "powered_by_hidden",
+        "nullable": true,
+        "type": "boolean"
+      },
+      "fill_with": null,
+      "table": "status_page",
+      "type": "add_column"
+    }
+  ],
+  "comment": "private status pages",
+  "created_at": "2026-12-22T12:01:52Z",
+  "id": "fcb5fcfd-dbc4-4d75-8bdd-8eb88944f705",
+  "version": 19
+}

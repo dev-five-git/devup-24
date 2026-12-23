@@ -10,6 +10,7 @@ import { NoticeTable } from '@/components/pages/status-pages/[id]/notices/Notice
 import { EditorHeader } from '@/components/status-page-editor/EditorHeader'
 import { EditorTabs } from '@/components/status-page-editor/EditorTabs'
 import { loadNotices } from '@/lib/notices'
+import { openPath } from '@/lib/status-pages'
 
 export const metadata: Metadata = { title: '장애 공지' }
 
@@ -49,7 +50,7 @@ export default async function NoticesPage({
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <EditorHeader path={data.page.path} title={data.page.title} />
+        <EditorHeader path={openPath(data.page)} title={data.page.title} />
         <EditorTabs current="notices" id={id} />
         {data.notices === null ? (
           <Box

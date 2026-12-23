@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test'
+import { describe, expect, it } from 'bun:test'
 
 import {
   days,
   page,
   service,
 } from '../../components/public-status/__tests__/fixtures'
-import { API_ORIGIN } from '../api-origin'
 import type { PageState } from '../page-state'
 import {
   barsSummary,
@@ -13,7 +12,6 @@ import {
   dayTone,
   endedIn,
   groupServices,
-  loadPublicPage,
   maintenanceTime,
   noticeDay,
   overallText,
@@ -21,57 +19,7 @@ import {
   resolvedIn,
 } from '../public-status'
 
-const realFetch = globalThis.fetch
-afterEach(() => {
-  globalThis.fetch = realFetch
-})
-
-function answer(...replies: (Response | Error)[]) {
-  const seen: string[] = []
-  globalThis.fetch = mock(async (url: URL | string) => {
-    seen.push(String(url))
-    const next = replies.shift()
-    if (next instanceof Error) throw next
-    return next as Response
-  }) as unknown as typeof fetch
-  return seen
-}
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status })
-
-describe('loadPublicPage', () => {
-  it('asks once when the page is in GMT+9', async () => {
-    const seen = answer(json(page()))
-    expect((await loadPublicPage('devfive'))?.title).toBe(
-      '데브파이브 서비스 상태',
-    )
-    expect(seen).toEqual([`${API_ORIGIN}/api/public/status/devfive`])
-  })
-
-  it('asks again with the offset of a page in another time zone', async () => {
-    const seen = answer(
-      json(page({ timezone: 'America/New_York' })),
-      json(page({ offsetMinutes: -300, timezone: 'America/New_York' })),
-    )
-    const got = await loadPublicPage(
-      'devfive',
-      new Date('2026-12-21T05:00:00Z'),
-    )
-    expect(got?.offsetMinutes).toBe(-300)
-    expect(seen[1]).toBe(
-      `${API_ORIGIN}/api/public/status/devfive?offsetMinutes=-300`,
-    )
-  })
-
-  it('is null for an unknown page and throws on a failing API', async () => {
-    answer(json({ message: '없음' }, 404))
-    expect(await loadPublicPage('nope')).toBeNull()
-    answer(json({}, 500))
-    await expect(loadPublicPage('devfive')).rejects.toThrow(
-      'public status page: 500',
-    )
-  })
-
+describe('publicPath', () => {
   it('escapes the address name', () => {
     expect(publicPath('a b')).toBe('/api/public/status/a%20b')
   })

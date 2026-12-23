@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "status_page"
+          },
+          "name": "status_page_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "comment": "Lowercase, as the DNS has it, e.g. status.devfive.kr.",
+          "name": "domain",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 253
+          },
+          "unique": true
+        },
+        {
+          "default": false,
+          "name": "connected",
+          "nullable": false,
+          "type": "boolean"
+        },
+        {
+          "comment": "It was connected and is not any more: when that was first found. The looks after it do not change it.",
+          "name": "lost_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "Why it is not connected: Reason of services/domain_state.rs, as the API tells it.",
+          "name": "reason",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "comment": "Looked at every hour until then.",
+          "name": "trying_until",
+          "nullable": false,
+          "type": "timestamptz"
+        },
+        {
+          "name": "checked_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "Where the DNS led at the last look (지금 값). null: it could not be asked.",
+          "name": "records",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "comment": "Where it led when an admin's browser found this server there.",
+          "name": "seen_from_outside",
+          "nullable": true,
+          "type": "json"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "status_page_domain",
+      "type": "create_table"
+    }
+  ],
+  "comment": "status page domains",
+  "created_at": "2026-12-22T12:19:19Z",
+  "id": "a2ff420f-a491-4061-a6f1-7535b069ef8f",
+  "version": 20
+}

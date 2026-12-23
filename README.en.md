@@ -6,7 +6,8 @@ Self-hosted service health checks and uptime monitoring by [DevFive](https://dev
 
 - Checks websites, JSON APIs, ports, ping, DNS and batch jobs on a schedule you set.
 - Sends an alert to Slack, JANDI or e-mail when something goes down and when it recovers.
-- Gives your users a public status page with incident notices.
+- Gives your users a public status page with incident notices. You can protect it with a password or open it on [your customer's own domain](docs/custom-domain.md) (guide in Korean).
+- Holds alerts during planned maintenance and announces it on the status page. Maintenance can repeat every week.
 
 [Live demo](https://dev-five-git.github.io/devup-24/) · [Download](https://github.com/dev-five-git/devup-24/releases/latest) · License: [Apache-2.0](LICENSE)
 
@@ -40,6 +41,8 @@ The screens are at `http://localhost:3000`. Set `PORT` to use another port.
 ## Behind a reverse proxy
 
 Public status pages accept 60 requests a minute from each visitor. Make sure your proxy sends `X-Forwarded-For`, so visitors can be told apart. With more than one proxy in front (for example a CDN and nginx), set `DEVUP24_PROXY_HOPS` to the number of proxies.
+
+Passwords for private status pages are limited per page. Ten wrong passwords from one address within 10 minutes block that address from the page for 10 minutes. If visitors cannot be told apart, more than 30 wrong passwords in a minute stop the page from accepting passwords for one minute. Visitors who have already entered the password are not affected.
 
 ## Back up and update
 

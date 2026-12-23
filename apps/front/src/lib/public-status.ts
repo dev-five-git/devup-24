@@ -1,6 +1,4 @@
-import { API_ORIGIN } from '@/lib/api-origin'
 import { PAGE_STATE, type PageState } from '@/lib/page-state'
-import { offsetMinutes } from '@/lib/timezone'
 
 import { clock, duration, isoDate, monthDay } from './format'
 import { uptimeLabel } from './labels'
@@ -79,6 +77,9 @@ export interface PublicPage {
   logoUrl: string | null
   logoAlt: string | null
   footer: string | null
+  /** 'Powered by Devup24' at the bottom. */
+  poweredBy: boolean
+  isPrivate: boolean
   language: string
   timezone: string
   offsetMinutes: number
@@ -119,28 +120,6 @@ export function overallText(
 export function publicPath(slug: string, offset?: number): string {
   const query = offset === undefined ? '' : `?offsetMinutes=${offset}`
   return `/api/public/status/${encodeURIComponent(slug)}${query}`
-}
-
-/**
- * The published page, its days cut in the page's own time zone. The API cuts in GMT+9 unless
- * told; a page elsewhere is asked again with its zone's offset. null: no such published page.
- */
-export async function loadPublicPage(
-  slug: string,
-  now = new Date(),
-): Promise<PublicPage | null> {
-  const get = async (offset?: number) => {
-    const res = await fetch(new URL(publicPath(slug, offset), API_ORIGIN), {
-      cache: 'no-store',
-    })
-    if (res.status === 404) return null
-    if (!res.ok) throw new Error(`public status page: ${res.status}`)
-    return (await res.json()) as PublicPage
-  }
-  const page = await get()
-  if (!page) return null
-  const offset = offsetMinutes(page.timezone, now)
-  return offset === page.offsetMinutes ? page : get(offset)
 }
 
 /** Services in their 묶음, in the page's order; services without one form a nameless group. */

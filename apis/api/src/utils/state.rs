@@ -11,5 +11,7 @@ pub struct AppState {
     pub engine: EngineHandle,
     pub day_counts: DayCounts,
     pub address_lock: AddressLock,
+    /// Wrong passwords of 비공개 상태 페이지 (services/page_door.rs).
+    pub page_lock: AddressLock,
     pub unknown_names: UnknownNames,
 }

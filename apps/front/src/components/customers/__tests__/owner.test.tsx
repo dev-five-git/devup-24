@@ -113,6 +113,7 @@ const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
           {
             customerId: 2,
             id: 4,
+            isPrivate: false,
             monitorCount: 1,
             overall: 'operational',
             slug: 'ganada',

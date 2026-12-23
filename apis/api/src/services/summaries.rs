@@ -361,6 +361,7 @@ pub mod testing {
             },
             day_counts: Default::default(),
             address_lock: Default::default(),
+            page_lock: Default::default(),
             unknown_names: Default::default(),
         }
     }

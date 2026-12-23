@@ -1,6 +1,7 @@
 import { serverApi } from '@/lib/api'
 import { ofCustomer, zoneOf } from '@/lib/customer'
 import { loadScope, newFor } from '@/lib/customer-data'
+import type { PageVisibility } from '@/lib/domain-text'
 import { requestOrigin } from '@/lib/origin'
 import { offsetMinutes } from '@/lib/timezone'
 
@@ -35,6 +36,40 @@ export async function loadStatusPages(asked?: string) {
     /** null: the list could not be loaded. */
     pages: pages.data ?? null,
     username: me.data?.username ?? '',
+  }
+}
+
+/** Where [공개 화면 열기] goes: the 자체 도메인 once connected (08-7), else the first address. */
+export function openPath(page: {
+  connectedDomain?: string | null
+  path: string
+}): string {
+  return page.connectedDomain ? `https://${page.connectedDomain}` : page.path
+}
+
+/** Everything 08-6 공개 설정 needs; null when the page is not there. */
+export async function loadVisibility(id: number) {
+  const api = await serverApi()
+  const [me, page, visibility, settings, customers] = await Promise.all([
+    api.get('/api/auth/me'),
+    api.get('/api/status-pages/{id}', { params: { id } }),
+    api.get('/api/status-pages/{id}/visibility', { params: { id } }),
+    api.get('/api/settings'),
+    api.get('/api/customers'),
+  ])
+  if (!page.data || !visibility.data) return null
+  const external = settings.data?.externalUrl
+  return {
+    /** "monitor.devfive.kr/status/devfive"; null without a 외부 접속 주소. */
+    address: external ? publicAddress(external, page.data.slug) : null,
+    page: page.data,
+    timezone: zoneOf(
+      customers.data ?? [],
+      page.data.customerId,
+      settings.data?.timezone ?? 'Asia/Seoul',
+    ),
+    username: me.data?.username ?? '',
+    visibility: visibility.data as PageVisibility,
   }
 }
 

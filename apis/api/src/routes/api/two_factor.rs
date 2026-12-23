@@ -252,6 +252,7 @@ mod tests {
         finish_login, login, waiting,
     };
     use crate::routes::api::system::warnings;
+    use crate::services::address_lock::SIGN_IN;
     use crate::services::summaries::testing::state;
     use rstest::rstest;
     use sea_orm::PaginatorTrait;
@@ -650,7 +651,7 @@ mod tests {
         for _ in 0..20 {
             it.state
                 .address_lock
-                .wrong("211.45.12.7", std::time::Instant::now());
+                .wrong("211.45.12.7", SIGN_IN, std::time::Instant::now());
         }
         let refused = login(
             it.state(),

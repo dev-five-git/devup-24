@@ -9,12 +9,16 @@ export interface ListCardProps {
   title: ReactNode
   /** 1줄 right: the state badge. */
   badge?: ReactNode
+  /** Under the name: what else it is (비공개). */
+  mark?: ReactNode
   /** 전체 보기: whose it is, on a line of its own under the name. */
   owner?: string
   /** 2줄: kind · address, or the time. */
   sub?: ReactNode
   /** An address: cut at its start ('…/status/devfive'), the end being what tells them apart. */
   subEnd?: boolean
+  /** Under the sub line, in red: what is wrong with it. */
+  wrong?: string
   /** 3줄: numbers as '라벨 값'. */
   facts?: [string, ReactNode][]
   /** The last fact keeps a line of its own, however short: cards of one list stay as high. */
@@ -38,9 +42,11 @@ export interface ListCardProps {
 export function ListCard({
   title,
   badge,
+  mark,
   owner,
   sub,
   subEnd = false,
+  wrong,
   facts,
   lastFactAlone = false,
   note,
@@ -74,6 +80,7 @@ export function ListCard({
             </Flex>
           )}
         </Flex>
+        {mark && <Flex py="2px">{mark}</Flex>}
         <Owner name={owner} />
         {sub && (
           <Text
@@ -87,6 +94,16 @@ export function ListCard({
             whiteSpace="nowrap"
           >
             {subEnd ? <bdi dir="ltr">{sub}</bdi> : sub}
+          </Text>
+        )}
+        {wrong && (
+          <Text
+            color="$statusDownFg"
+            pt="2px"
+            typography="devup24Caption12Medium"
+            wordBreak="keep-all"
+          >
+            {wrong}
           </Text>
         )}
       </VStack>

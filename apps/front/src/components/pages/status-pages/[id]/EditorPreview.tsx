@@ -60,7 +60,7 @@ export function EditorPreview({ page }: { page: PublicPage | null }) {
               >
                 <PublicStatusView page={page} />
               </VStack>
-              <PublicFooter footer={page.footer} />
+              <PublicFooter footer={page.footer} poweredBy={page.poweredBy} />
             </VStack>
           </Box>
         ) : (

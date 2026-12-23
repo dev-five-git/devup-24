@@ -22,7 +22,7 @@ use crate::auth::{
 use crate::error::{ApiError, ApiResult};
 use crate::models::login_event::{self, LoginEventKind};
 use crate::models::{admin_session, admin_user, login_challenge};
-use crate::services::address_lock::{BLOCK_MINUTES, MAX_WRONG};
+use crate::services::address_lock::{BLOCK_MINUTES, MAX_WRONG, SIGN_IN};
 use crate::services::{login_log, two_factor};
 use crate::utils::AppState;
 
@@ -154,7 +154,7 @@ fn ensure_open(state: &AppState, headers: &HeaderMap, lock: Option<i64>) -> Resu
 /// Counts a wrong try against the address. The answer when that was one too many.
 fn count_address(state: &AppState, headers: &HeaderMap) -> Option<ApiError> {
     let address = login_log::one_visitor(headers)?;
-    if !state.address_lock.wrong(&address, Instant::now()) {
+    if !state.address_lock.wrong(&address, SIGN_IN, Instant::now()) {
         return None;
     }
     say!(

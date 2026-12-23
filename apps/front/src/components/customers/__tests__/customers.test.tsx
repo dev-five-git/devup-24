@@ -334,6 +334,25 @@ describe('where a window from the bottom opens (검수 14:49)', () => {
     expect(document.activeElement?.textContent).toBe('어느 고객에 추가할까요?')
   })
 
+  it('고객 바꾸기: the search box stays where it is while looking (검수 21:00)', async () => {
+    const { container } = render(
+      <CustomerSheet current={null} customers={many(9)} />,
+    )
+    await press(button(container, '고객 바꾸기: 전체 보기'))
+    const list = container.querySelector('ul[aria-label="고객"]') as HTMLElement
+    Object.defineProperty(list, 'offsetHeight', {
+      configurable: true,
+      value: 420,
+    })
+    const box = container.querySelector('input[type=search]') as HTMLElement
+    fireEvent.change(box, { target: { value: '9' } })
+    expect(list.getAttribute('style')).toContain('420px')
+    // From then on it is as high as at first, not as the few that are left.
+    Object.defineProperty(list, 'offsetHeight', { value: 48 })
+    fireEvent.change(box, { target: { value: '98' } })
+    expect(list.getAttribute('style')).toContain('420px')
+  })
+
   it('고객 바꾸기: the window itself', async () => {
     const { container } = render(
       <CustomerSheet current={null} customers={many(9)} />,
