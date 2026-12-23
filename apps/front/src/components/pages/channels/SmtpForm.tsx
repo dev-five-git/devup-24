@@ -51,6 +51,7 @@ export function SmtpForm({
   return (
     <Modal
       dirty={dirty}
+      focus="title"
       onClose={onClose}
       open
       title="메일 서버 정하기"

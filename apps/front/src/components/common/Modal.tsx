@@ -20,7 +20,8 @@ import { DISCARD, useConfirm } from './useConfirm'
  * closing loses it (명세 11:17348). With `sheet` it comes up from the bottom under 768, a handle
  * in place of ✕ (07-2-4-M 39:36733). It opens on ✕, or on the field named `focus`; a sheet, on
  * its title: a field would bring up the keyboard over the list. So does focus="title", for a window
- * that follows another: Enter pressed once more must not close it (검수 19:03).
+ * that follows another: Enter pressed once more must not close it (검수 19:03); the windows of 알림
+ * 채널 do however they were opened (명세 32:26390).
  */
 export function Modal({
   open,

@@ -47,6 +47,7 @@ export function ChannelKindPicker({
 }) {
   return (
     <Modal
+      focus="title"
       onClose={onClose}
       open={open}
       title="어디로 알림을 받을까요?"

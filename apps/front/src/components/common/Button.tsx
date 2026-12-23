@@ -27,7 +27,7 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   snug?: boolean
   /**
    * A list's main button (목록 머리, 명세 32:26393) or one at the foot of a window (07-3-M): under
-   * 600 the full width and 48 high.
+   * 600 the full width and 48 high; with touch it stays 48 up to the PC breakpoint.
    */
   wide?: boolean
   /** With ghost: drawn as secondary under 600, where it shares a line with the main button (07-3-M). */
@@ -144,7 +144,9 @@ export function Button({
           : tall
             ? '44px'
             : wide
-              ? ['48px', '40px']
+              ? touch
+                ? ['48px', null, null, '40px']
+                : ['48px', '40px']
               : stacked
                 ? size === 'md'
                   ? ['48px', null, '40px']
