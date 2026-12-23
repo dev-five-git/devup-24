@@ -1,6 +1,8 @@
 //! Query helpers shared by routes (kept out of src/routes so vespera does not mount them).
 
 pub mod address_lock;
+pub mod api_keys;
+pub mod api_requests;
 pub mod day_counts;
 pub mod domain_state;
 pub mod headers;

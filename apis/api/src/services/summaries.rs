@@ -363,6 +363,7 @@ pub mod testing {
             address_lock: Default::default(),
             page_lock: Default::default(),
             unknown_names: Default::default(),
+            api_keys: Default::default(),
         }
     }
 

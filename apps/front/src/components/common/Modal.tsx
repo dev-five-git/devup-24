@@ -30,6 +30,7 @@ export function Modal({
   width = '560px',
   dirty = false,
   sheet = false,
+  still = false,
   focus,
   children,
 }: {
@@ -41,6 +42,8 @@ export function Modal({
   /** With a question of its own when it is not about something typed. */
   dirty?: boolean | ConfirmOptions
   sheet?: boolean
+  /** A press outside does nothing: what it shows is shown once (12-3). */
+  still?: boolean
   focus?: string
   children: ReactNode
 }) {
@@ -68,7 +71,7 @@ export function Modal({
     requestClose()
   }
   function outside(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) requestClose()
+    if (!still && event.target === event.currentTarget) requestClose()
   }
   return (
     <Box

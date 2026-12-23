@@ -22,6 +22,8 @@ pub struct Model {
     #[sea_orm(has_many)]
     pub maintenances: HasMany<super::maintenance::Entity>,
     #[sea_orm(has_many)]
+    pub api_keys: HasMany<super::api_key::Entity>,
+    #[sea_orm(has_many)]
     pub system_events: HasMany<super::system_event::Entity>,
     #[sea_orm(has_many)]
     pub notification_channels: HasMany<super::notification_channel::Entity>,

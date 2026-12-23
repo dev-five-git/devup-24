@@ -8,13 +8,13 @@ import {
   mock,
   setSystemTime,
 } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/pages/home/__tests__/fixtures'
 import { eventTime } from '@/lib/timezone'
 
 import { version } from '../../package.json'
-import { cookieJar, stableIds } from '../../test-preload'
+import { cookieJar, leftFor, stableIds } from '../../test-preload'
 
 const get = mock()
 const redirect = mock((url: string) => {
@@ -159,6 +159,7 @@ describe('loadDashboard', () => {
         unchecked: 0,
         up: 0,
       },
+      chosen: null,
       customers: [],
       events: [],
       monitors: [],
@@ -167,7 +168,7 @@ describe('loadDashboard', () => {
       timezone: 'Asia/Seoul',
       update: { current: '', latest: null, show: false },
       username: '',
-      warnings: { delivery: null, probe: null, secrets: null },
+      warnings: { delivery: null, keys: null, probe: null, secrets: null },
     })
     expect(get).toHaveBeenCalledWith('/api/system/update')
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })
@@ -522,6 +523,47 @@ describe('DashboardPage', () => {
       ).toBe('/settings/security')
     })
   })
+
+  it.each([
+    ['', [2], '/api-keys'],
+    ['1', [1], '/api-keys'],
+    // The list of the chosen customer would not have it.
+    ['1', [1, 2], undefined],
+  ])(
+    'chosen %p, leads to the API 키 of %p (SCR-03-K1)',
+    async (chosen, customerIds, href) => {
+      cookieJar.get.mockReturnValue(chosen && { value: chosen })
+      const container = await main({
+        '/api/customers': [customer(1, '기본'), customer(2, '가나다 복지관')],
+        '/api/system/warnings': {
+          keys: {
+            count: 1,
+            customerIds,
+            customerName: '가나다 복지관',
+            daysLeft: 6,
+            name: '고객 대시보드 연동',
+          },
+        },
+      })
+      cookieJar.get.mockReset()
+      const band = [...container.querySelectorAll('a, button')].find(
+        (b) => b.textContent === 'API 키 보기',
+      ) as HTMLElement
+      expect(container.textContent).toContain(
+        '‘고객 대시보드 연동’ API 키가 6일 뒤 만료됩니다가나다 복지관의 키입니다.',
+      )
+      expect(band.getAttribute('href') ?? undefined).toBe(href)
+      if (href) return
+      await act(async () => {
+        fireEvent.click(band)
+      })
+      expect(leftFor()).toBe('/api-keys')
+      expect(cookieJar.set.mock.calls.at(-1)?.slice(0, 2)).toEqual([
+        'devup24_customer',
+        'all',
+      ])
+    },
+  )
 
   it('says when the shared failure began and how many failed (SCR-03-8)', async () => {
     const page = await warned({

@@ -3,7 +3,7 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from './Button'
-import { Icon } from './Icon'
+import { CopyNote } from './CopyNote'
 import { useCopy } from './useCopy'
 
 /**
@@ -60,33 +60,7 @@ export function CopyField({
           {copied ? <Text color="$statusUpFg">복사됨</Text> : '복사'}
         </Button>
       </Flex>
-      {/* Visually hidden, still announced by screen readers. */}
-      <Text
-        aria-live="polite"
-        clipPath="inset(50%)"
-        h="1px"
-        overflow="hidden"
-        pos="absolute"
-        w="1px"
-        whiteSpace="nowrap"
-      >
-        {copied ? '복사했습니다' : ''}
-      </Text>
-      {failed && (
-        <Flex alignItems="center" gap="4px" maxW="100%" role="alert">
-          <Icon bg="$statusDownFg" name="warning-circle-fill" size="16px" />
-          <Text
-            color="$statusDownFg"
-            flex="1"
-            overflowWrap="break-word"
-            textWrap="pretty"
-            typography="devup24Caption12Medium"
-            wordBreak="keep-all"
-          >
-            {`복사하지 못했습니다. 선택된 명령을 ${shortcut}로 복사해 주세요.`}
-          </Text>
-        </Flex>
-      )}
+      <CopyNote shortcut={shortcut} state={state} />
     </VStack>
   )
 }

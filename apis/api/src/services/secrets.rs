@@ -38,6 +38,8 @@ pub enum Secret {
     PagePass,
     /// What this server answers when asked by a 자체 도메인 (FR-035).
     DomainProof,
+    /// What a key was told of a request with an Idempotency-Key (FR-039).
+    ApiAnswer,
 }
 
 impl Secret {
@@ -49,6 +51,7 @@ impl Secret {
             Self::TwoFactor => b"two-factor",
             Self::PagePass => b"page-pass",
             Self::DomainProof => b"domain-proof",
+            Self::ApiAnswer => b"api-answer",
         }
     }
 }

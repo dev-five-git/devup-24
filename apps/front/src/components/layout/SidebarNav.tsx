@@ -12,7 +12,7 @@ interface Entry {
   label: string
 }
 
-/** The menu (Admin / Sidebar 4:1026): API 키 comes with its screen (명세 30:18826). */
+/** The menu (Admin / Sidebar 4:1026, 명세 30:18826). */
 const GROUPS: Entry[][] = [
   [
     { href: '/', icon: 'squares-four', label: '대시보드' },
@@ -23,6 +23,7 @@ const GROUPS: Entry[][] = [
   [
     { href: '/channels', icon: 'bell', label: '알림 채널' },
     { href: '/customers', icon: 'buildings', label: '고객 관리' },
+    { href: '/api-keys', icon: 'key', label: 'API 키' },
     { href: '/settings', icon: 'gear-six', label: '설정' },
   ],
 ]
