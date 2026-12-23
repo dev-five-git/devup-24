@@ -187,6 +187,40 @@ describe('opening a page from the signed-in screens', () => {
       })
     }
 
+    it.each([
+      ['the filter, then 기간', '#filter', '#period', '/m?period=7d&failed=1'],
+      ['기간, then the filter', '#period', '#filter', '/m?failed=1&period=7d'],
+      ['the filter, then another page', '#filter', '#other', '/n?period=7d'],
+      ['the filter off, then 기간', '#off', '#period', '/m?period=7d'],
+    ])('carries what the next one leaves: %s', async (_, one, two, to) => {
+      const root = live(
+        <>
+          <Link href="/m" id="off" keep={['period']}>
+            끄기
+          </Link>
+          <Form action="/m" id="filter" keep={['period']}>
+            <input defaultValue="1" name="failed" />
+          </Form>
+          <Link href="/m?period=7d" id="period" keep={['failed']}>
+            7일
+          </Link>
+          <Link href="/n?period=7d" id="other" keep={['failed']}>
+            다른 화면
+          </Link>
+          <Suspense>
+            <Page />
+          </Suspense>
+        </>,
+      )
+      for (const name of [one, two])
+        await act(async () => {
+          const el = root.querySelector(name) as HTMLElement
+          if (el.tagName === 'FORM') fireEvent.submit(el)
+          else fireEvent.click(el)
+        })
+      expect(push.mock.lastCall?.[0]).toBe(to)
+    })
+
     it('holds the refresh until the page is open', async () => {
       const root = slow()
       await press(root, 'a')

@@ -10,6 +10,14 @@ export interface MonitorView {
   more?: number
 }
 
+/** What each control leaves as it is, by its name in the address (명세 82:33677). */
+export const KEPT = {
+  filter: ['period'],
+  more: ['period'],
+  page: ['period', 'failed'],
+  period: ['failed', 'page', 'more'],
+}
+
 /**
  * The address of a monitor's screen: 기간 is the graph's alone and the list has its own (명세
  * 82:33677), so a link changes its part and carries the other. What stands at first is left out.

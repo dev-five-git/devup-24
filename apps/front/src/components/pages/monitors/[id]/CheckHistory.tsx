@@ -13,7 +13,7 @@ import { checkTime, dayTime, duration } from '@/lib/format'
 import { checkedText } from '@/lib/incident-text'
 import { latencyLabel } from '@/lib/rowText'
 
-import { monitorHref } from './address'
+import { KEPT, monitorHref } from './address'
 import type { Period } from './periods'
 
 export interface HistoryData {
@@ -115,7 +115,11 @@ export function CheckHistory({
             alignItems="center"
             as={Form}
             gap="8px"
-            props={{ action: `/monitors/${monitorId}`, scroll: false }}
+            props={{
+              action: `/monitors/${monitorId}`,
+              keep: KEPT.filter,
+              scroll: false,
+            }}
           >
             {period && <input name="period" type="hidden" value={period} />}
             <Toggle
@@ -289,6 +293,7 @@ export function CheckHistory({
                 page: Math.max(1, page - 1),
                 period,
               }),
+              keep: KEPT.page,
               scroll: false,
             }}
           >
@@ -303,6 +308,7 @@ export function CheckHistory({
               props={{
                 'aria-current': n === page ? 'page' : undefined,
                 href: monitorHref(monitorId, { failedOnly, page: n, period }),
+                keep: KEPT.page,
                 scroll: false,
               }}
               selectors={{ '&[aria-current=page]': { bg: '$primarySubtle' } }}
@@ -322,6 +328,7 @@ export function CheckHistory({
                 page: Math.min(pages, page + 1),
                 period,
               }),
+              keep: KEPT.page,
               scroll: false,
             }}
           >

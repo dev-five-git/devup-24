@@ -13,7 +13,7 @@ import { MOBILE_MAX, MOBILE_MORE, MOBILE_ROWS } from '@/lib/monitor'
 import { latencyLabel } from '@/lib/rowText'
 import { eventTime } from '@/lib/timezone'
 
-import { monitorHref } from './address'
+import { KEPT, monitorHref } from './address'
 import type { HistoryData } from './CheckHistory'
 import type { Period } from './periods'
 
@@ -169,6 +169,7 @@ export function MobileRecentChecks({
         h="48px"
         props={{
           href: monitorHref(monitorId, { more: more + 1, period }),
+          keep: KEPT.more,
           scroll: false,
         }}
         px="16px"
