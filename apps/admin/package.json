@@ -16,8 +16,8 @@
     "@devup-ui/react": "^1",
     "@devup-ui/reset-css": "^1",
     "@tanstack/react-query": "^5.104",
-    "react": "^19.3",
-    "react-server-dom-webpack": "19.3.0",
+    "react": "^19.3.1",
+    "react-server-dom-webpack": "19.3.1",
     "vinext": "1.0.0"
   },
   "devDependencies": {
@@ -31,7 +31,7 @@
     "@vitejs/plugin-react": "6.1.1",
     "@vitejs/plugin-rsc": "0.5.37",
     "oxc-transform-react": "^0.152.0",
-    "react-dom": "19.3.0",
+    "react-dom": "19.3.1",
     "vite": "8.3.1"
   }
 }
