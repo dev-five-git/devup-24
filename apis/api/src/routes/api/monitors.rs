@@ -92,9 +92,9 @@ pub struct MonitorInput {
     #[serde(default)]
     #[garde(skip)]
     pub keyword_case_sensitive: bool,
-    #[garde(length(max = 500))]
+    #[garde(length(chars, max = 500))]
     pub json_path: Option<String>,
-    #[garde(length(max = 1000))]
+    #[garde(length(chars, max = 1000))]
     pub json_expected: Option<String>,
     /// SCR-05-3 비교 방법. Default eq (같음); gt/lt compare numbers.
     #[garde(skip)]
@@ -103,12 +103,12 @@ pub struct MonitorInput {
     pub dns_record_type: Option<DnsRecordType>,
     #[garde(length(max = 255))]
     pub dns_resolver: Option<String>,
-    #[garde(length(max = 1000))]
+    #[garde(length(chars, max = 1000))]
     pub dns_expected: Option<String>,
     /// SCR-05-5-3 보낼 횟수, 1~5. Default 1.
     #[garde(range(min = 1, max = 5))]
     pub ping_count: Option<i32>,
-    #[garde(length(max = 2000))]
+    #[garde(length(chars, max = 2000))]
     pub description: Option<String>,
     #[serde(default)]
     #[garde(skip)]

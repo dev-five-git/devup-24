@@ -284,6 +284,8 @@ async fn link<C: ConnectionTrait>(
 #[serde(rename_all = "camelCase")]
 pub struct MaintenanceItem {
     pub id: i32,
+    /// The same, by the name it has in the other lists: there id is the turn's.
+    pub maintenance_id: i32,
     pub customer_id: i32,
     pub title: String,
     pub timezone: String,
@@ -305,6 +307,8 @@ pub struct MaintenanceItem {
 #[serde(rename_all = "camelCase")]
 pub struct TurnItem {
     pub id: i32,
+    /// The same, by its name: what [30분 늘리기] and [지금 끝내기] take.
+    pub turn_id: i32,
     pub maintenance_id: i32,
     pub customer_id: i32,
     pub title: String,
@@ -461,6 +465,7 @@ pub async fn list(
         let Some(turn) = next(m) else { continue };
         upcoming.push(MaintenanceItem {
             id: m.id,
+            maintenance_id: m.id,
             customer_id: m.customer_id,
             title: m.title.clone(),
             timezone: m.timezone.clone(),
@@ -503,6 +508,7 @@ pub async fn list(
         let m = &schedules[&t.maintenance_id];
         TurnItem {
             id: t.id,
+            turn_id: t.id,
             maintenance_id: m.id,
             customer_id: m.customer_id,
             title: t.title.clone(),

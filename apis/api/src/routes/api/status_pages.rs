@@ -1185,7 +1185,6 @@ mod tests {
         assert_eq!(answer, saved.map_err(str::to_string));
     }
 
-    /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.
     /// A page made is published at once; saving one that is not leaves it so.
     #[tokio::test]
     async fn saving_a_page_does_not_publish_it() {
@@ -1218,6 +1217,7 @@ mod tests {
         );
     }
 
+    /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.
     #[tokio::test]
     async fn a_domain_opens_its_page_before_anybody_looked() {
         let it = install().await;

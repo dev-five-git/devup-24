@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use chrono::{DateTime, Duration, Utc};
 use garde::Validate;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, EntityTrait, IntoActiveModel, QueryFilter, QueryOrder,
-    QuerySelect, Set,
+    ActiveModelTrait, ColumnTrait, Condition, EntityTrait, IntoActiveModel, QueryFilter,
+    QueryOrder, QuerySelect, Set,
 };
 use serde::{Deserialize, Serialize};
 use vespera::Schema;
@@ -42,6 +42,11 @@ pub struct IncidentQuery {
     /// Start of the period instead of days, e.g. local midnight for 오늘 (SCR-06 기간).
     pub since: Option<DateTime<Utc>>,
     pub state: Option<IncidentState>,
+    /// Pages of /api/v1: so many at once, by falling id, 진행 중 among the others. The screens ask
+    /// without, and get the 진행 중 first and up to 500 of each.
+    pub limit: Option<u64>,
+    /// With limit: only those of a smaller id.
+    pub before: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -132,6 +137,25 @@ pub async fn list(
         .unwrap_or_else(|| Utc::now() - Duration::days(q.days.unwrap_or(30).clamp(1, 365)));
     let ids: Vec<i32> = names.keys().copied().collect();
     let state_filter = q.state.unwrap_or(IncidentState::All);
+    if let Some(limit) = q.limit {
+        let ended = Condition::all()
+            .add(incident::Column::ResolvedAt.is_not_null())
+            .add(incident::Column::StartedAt.gte(since.fixed_offset()));
+        let going = Condition::all().add(incident::Column::ResolvedAt.is_null());
+        let rows = incident::Entity::find()
+            .filter(incident::Column::MonitorId.is_in(ids))
+            .filter(match state_filter {
+                IncidentState::Open => going,
+                IncidentState::Resolved => ended,
+                IncidentState::All => Condition::any().add(going).add(ended),
+            })
+            .filter(incident::Column::Id.lt(q.before.unwrap_or(i64::MAX)))
+            .order_by_desc(incident::Column::Id)
+            .limit(limit)
+            .all(&state.db)
+            .await?;
+        return Ok(Json(told(&state.db, rows, &names).await?));
+    }
     // 진행 중 comes first whatever the period (명세 11:14783); the period narrows the ended ones.
     let open = if state_filter == IncidentState::Resolved {
         vec![]
@@ -156,17 +180,24 @@ pub async fn list(
             .all(&state.db)
             .await?
     };
-    let rows: Vec<incident::Model> = open.into_iter().chain(resolved).collect();
-    let counts = alert_counts(&state.db, rows.iter().map(|i| i.id).collect()).await?;
-    Ok(Json(
-        rows.into_iter()
-            .map(|i| {
-                let n = names.get(&i.monitor_id).cloned().unwrap_or_default();
-                let sent = counts.get(&i.id).copied().unwrap_or(0);
-                item(i, n, sent)
-            })
-            .collect(),
-    ))
+    let rows = open.into_iter().chain(resolved).collect();
+    Ok(Json(told(&state.db, rows, &names).await?))
+}
+
+async fn told(
+    db: &sea_orm::DatabaseConnection,
+    rows: Vec<incident::Model>,
+    names: &HashMap<i32, String>,
+) -> Result<Vec<IncidentItem>, sea_orm::DbErr> {
+    let counts = alert_counts(db, rows.iter().map(|i| i.id).collect()).await?;
+    Ok(rows
+        .into_iter()
+        .map(|i| {
+            let name = names.get(&i.monitor_id).cloned().unwrap_or_default();
+            let sent = counts.get(&i.id).copied().unwrap_or(0);
+            item(i, name, sent)
+        })
+        .collect())
 }
 
 #[derive(Debug, Serialize, Schema)]
