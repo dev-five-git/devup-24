@@ -109,6 +109,7 @@ const api: Record<string, unknown> = {
   '/api/status-pages/{id}': {
     customerId: 1,
     id: 2,
+    isPublished: true,
     monitors: [
       { displayName: 'Golden5 API', groupName: '외부 연동', monitorId: 1 },
       { displayName: null, groupName: '웹', monitorId: 4 },
@@ -154,6 +155,18 @@ afterEach(() => {
 })
 
 describe('08-2 장애 공지 tab', () => {
+  it('says that nobody sees them while the page is not published (08-8-4-2)', async () => {
+    const page = { ...(api['/api/status-pages/{id}'] as object) }
+    serve({ '/api/status-pages/{id}': { ...page, isPublished: false } })
+    const { container } = render(await NoticesPage({ params: params() }))
+    const main = text(container.querySelector('main'))
+    expect(main).toContain('데브파이브 서비스 상태게시 안 함')
+    expect(main).toContain(
+      '게시하지 않은 상태 페이지입니다공지를 올려도 이용자가 볼 수 없습니다. 먼저 ‘공개 설정’에서 게시해 주세요.공개 설정 열기',
+    )
+    expect(main).not.toContain('공개 화면 열기')
+  })
+
   it('lists the notices going on and those of the last 90 days', async () => {
     serve()
     const { container } = render(

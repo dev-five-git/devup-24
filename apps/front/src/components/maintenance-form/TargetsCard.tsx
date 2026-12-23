@@ -288,7 +288,7 @@ export function TargetsCard({
           <Checkbox
             key={p.id}
             checked={pageIds.includes(p.id)}
-            label={`${p.title}${showsAny(p, chosen) ? ' · 대상이 들어 있음' : ''}`}
+            label={`${p.title}${p.isPublished ? '' : ' · 게시 안 함'}${showsAny(p, chosen) ? ' · 대상이 들어 있음' : ''}`}
             onChange={(e) =>
               onChange({
                 pageIds: e.currentTarget.checked

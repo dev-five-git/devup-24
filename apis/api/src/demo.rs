@@ -1031,6 +1031,7 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
         language: Some("ko".to_string()),
         timezone: Some("Asia/Seoul".to_string()),
         footer: Some("문의: support@example.com".to_string()),
+        is_published: None,
         monitors: vec![
             shown("shop", "쇼핑몰", "고객 서비스"),
             shown("pay", "결제", "고객 서비스"),
@@ -1040,7 +1041,22 @@ pub async fn fill(state: &AppState, now: DateTime<Utc>) -> Result<(), ApiError> 
             shown("orders", "주문 처리", "내부 시스템"),
         ],
     };
+    // One still being made ready: 게시 안 함 in the list (FR-030).
+    let soon = StatusPageInput {
+        slug: "new-service".to_string(),
+        title: "새 서비스 상태".to_string(),
+        monitors: vec![shown("staging", "새 서비스", "")],
+        is_published: Some(false),
+        customer_id,
+        description: None,
+        logo_url: None,
+        logo_alt: None,
+        language: Some("ko".to_string()),
+        timezone: None,
+        footer: None,
+    };
     let Json(page) = status_pages::create(State(state.clone()), Validated(Json(page))).await?;
+    let _ = status_pages::create(State(state.clone()), Validated(Json(soon))).await?;
     write_maintenance(state, clock, customer_id, by_key[SERVICED].id, page.id).await?;
     write_keys(state, clock, customer_id).await?;
 

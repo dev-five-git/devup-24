@@ -37,6 +37,10 @@ export interface PageDomain {
 
 /** 공개 설정 (SCR-08-6). */
 export interface PageVisibility {
+  /** 게시 (SCR-08-8). */
+  isPublished: boolean
+  /** 장애 공지 going on, gone with it (08-8-3-2). */
+  activeNoticeCount: number
   isPrivate: boolean
   hasPassword: boolean
   poweredBy: boolean

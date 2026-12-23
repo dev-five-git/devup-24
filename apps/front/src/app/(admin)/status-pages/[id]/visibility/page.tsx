@@ -17,7 +17,7 @@ function drawnAt() {
 
 interface VisibilityPageProps {
   params: Promise<{ id: string }>
-  /** focus=password: from [다시 넣기] (13-5-9). */
+  /** password: from [다시 넣기] (13-5-9); publish: from [공개 설정 열기] (08-8-4). */
   searchParams?: Promise<{ focus?: string }>
 }
 
@@ -44,11 +44,15 @@ export default async function VisibilityPage({
         pt={['16px', null, '24px']}
         px={['16px', null, '32px']}
       >
-        <EditorHeader path={openPath(data.page)} title={data.page.title} />
+        <EditorHeader
+          path={openPath(data.page)}
+          published={data.page.isPublished}
+          title={data.page.title}
+        />
         <EditorTabs current="visibility" id={id} />
         <VisibilityForm
           address={data.address}
-          focusPassword={focus === 'password'}
+          focus={focus}
           id={id}
           initial={data.visibility}
           loadedAt={drawnAt()}

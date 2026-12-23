@@ -81,6 +81,9 @@ pub struct StatusPageInput {
     #[serde(default)]
     #[garde(length(max = 200))]
     pub monitors: Vec<PageMonitor>,
+    /// 게시. Left out, a new page is published and one there is stays as it is (FR-030).
+    #[garde(skip)]
+    pub is_published: Option<bool>,
 }
 
 fn trimmed(s: &Option<String>) -> Option<String> {
@@ -182,11 +185,7 @@ pub async fn list(
                 .map(public_state)
                 .collect()
         };
-        let active_notice_count = status_notice::Entity::find()
-            .filter(status_notice::Column::StatusPageId.eq(p.id))
-            .filter(status_notice::Column::ResolvedAt.is_null())
-            .count(&state.db)
-            .await? as i64;
+        let active_notice_count = active_notices(&state.db, p.id).await?;
         let domain = page_domain::of_page(&state.db, p.id).await?;
         out.push(StatusPageItem {
             needs_password: page_door::no_password(&p),
@@ -207,6 +206,13 @@ pub async fn list(
         });
     }
     Ok(Json(out))
+}
+
+async fn active_notices<C: ConnectionTrait>(db: &C, page_id: i32) -> Result<i64, ApiError> {
+    let going_on = status_notice::Entity::find()
+        .filter(status_notice::Column::StatusPageId.eq(page_id))
+        .filter(status_notice::Column::ResolvedAt.is_null());
+    Ok(i64::try_from(going_on.count(db).await?).unwrap_or(i64::MAX))
 }
 
 async fn detail<C: ConnectionTrait>(db: &C, id: i32) -> Result<StatusPageDetail, ApiError> {
@@ -375,8 +381,7 @@ pub async fn add<C: ConnectionTrait>(
         language: Set(input.language.clone()),
         timezone: Set(trimmed(&input.timezone)),
         footer: Set(trimmed(&input.footer)),
-        // Until the screens can show and change it (v0.4.0 다음 버전), every page made is published.
-        is_published: Set(true),
+        is_published: Set(input.is_published.unwrap_or(true)),
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
@@ -386,7 +391,8 @@ pub async fn add<C: ConnectionTrait>(
     Ok(p)
 }
 
-/// Puts what is typed in place of what the page had. Its 공개 설정 stays, and whether it is published.
+/// Puts what is typed in place of what the page had. Its 공개 설정 stays, and unless the input says
+/// so whether it is published.
 pub async fn change<C: ConnectionTrait>(
     db: &C,
     p: status_page::Model,
@@ -406,6 +412,9 @@ pub async fn change<C: ConnectionTrait>(
     am.language = Set(input.language.clone());
     am.timezone = Set(trimmed(&input.timezone));
     am.footer = Set(trimmed(&input.footer));
+    if let Some(published) = input.is_published {
+        am.is_published = Set(published);
+    }
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
     am.update(db).await?;
     replace_monitors(db, id, &input.monitors).await
@@ -577,6 +586,10 @@ pub struct PageDomain {
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct PageVisibility {
+    /// 게시 (SCR-08-8): off, its address is none to everybody, the admin as well.
+    pub is_published: bool,
+    /// 장애 공지 going on, which nobody sees any more once it is not published (08-8-3-2).
+    pub active_notice_count: i64,
     pub is_private: bool,
     pub has_password: bool,
     /// 'Powered by Devup24' 보이기.
@@ -590,6 +603,8 @@ pub struct PageVisibility {
 #[derive(Debug, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct PageVisibilityInput {
+    #[garde(skip)]
+    pub is_published: bool,
     /// 자체 도메인; none or empty takes it away.
     #[garde(length(chars, max = 300))]
     pub domain: Option<String>,
@@ -623,6 +638,8 @@ async fn visibility_of<C: ConnectionTrait>(
         }
     });
     Ok(PageVisibility {
+        is_published: p.is_published,
+        active_notice_count: active_notices(db, p.id).await?,
         is_private: p.is_private == Some(true),
         has_password: p.password_hash.is_some(),
         powered_by: p.powered_by_hidden != Some(true),
@@ -735,6 +752,7 @@ pub async fn set_visibility(
     } else if !input.is_private {
         am.password_hash = Set(None);
     }
+    am.is_published = Set(input.is_published);
     am.is_private = Set(Some(input.is_private));
     am.powered_by_hidden = Set(Some(!input.powered_by));
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
@@ -1002,7 +1020,7 @@ pub async fn create_notice(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::routes::api::public::{domain_check, domain_page};
+    use crate::routes::api::public::{self, domain_check, domain_page};
     use crate::routes::api::settings::{ExternalUrlInput, put_external_url};
     use crate::services::domain_state::Look;
     use crate::services::summaries::testing;
@@ -1072,6 +1090,7 @@ mod tests {
                 Path(page),
                 headers,
                 Validated(Json(PageVisibilityInput {
+                    is_published: true,
                     domain: domain.map(str::to_string),
                     is_private: false,
                     password: None,
@@ -1185,9 +1204,9 @@ mod tests {
         assert_eq!(answer, saved.map_err(str::to_string));
     }
 
-    /// A page made is published at once; saving one that is not leaves it so.
+    /// A page made is published at once; 내용 · [저장] of one that is not leaves it so (FR-030).
     #[tokio::test]
-    async fn saving_a_page_does_not_publish_it() {
+    async fn only_the_switch_publishes_a_page() {
         let it = install().await;
         let input = |title: &str| {
             let body = serde_json::json!({
@@ -1200,14 +1219,43 @@ mod tests {
         let state = || State(it.state.clone());
         let Json(page) = create(state(), input("준비 중")).await.unwrap();
         assert!(page.is_published);
-        status_page::ActiveModel {
-            id: Set(page.id),
-            is_published: Set(false),
-            ..Default::default()
-        }
-        .update(&it.state.db)
+        let _ = create_notice(
+            state(),
+            Path(page.id),
+            Validated(Json(NoticeInput {
+                title: "결제 지연".to_string(),
+                state: NoticeState::Investigating,
+                body: "확인하고 있습니다.".to_string(),
+                incident_id: None,
+                affected: vec![],
+            })),
+        )
         .await
         .unwrap();
+        let switch = async |on: bool| {
+            let input = PageVisibilityInput {
+                is_published: on,
+                domain: None,
+                is_private: false,
+                password: None,
+                powered_by: true,
+            };
+            let to = (state(), Path(page.id), HeaderMap::new());
+            let Json(v) = set_visibility(to.0, to.1, to.2, Validated(Json(input)))
+                .await
+                .unwrap();
+            (v.is_published, v.active_notice_count)
+        };
+        let opens = async || {
+            let (slug, asked) = (Path("not-yet".to_string()), serde_json::json!({}));
+            let asked = Query(serde_json::from_value(asked).unwrap());
+            public::status_page(state(), slug, asked, HeaderMap::new())
+                .await
+                .is_ok()
+        };
+        assert!(opens().await);
+        assert_eq!(switch(false).await, (false, 1));
+        assert!(!opens().await);
         let Json(saved) = update(state(), Path(page.id), input("서비스 상태"))
             .await
             .unwrap();
@@ -1215,6 +1263,8 @@ mod tests {
             (saved.title.as_str(), saved.is_published),
             ("서비스 상태", false)
         );
+        assert_eq!(switch(true).await, (true, 1));
+        assert!(opens().await);
     }
 
     /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.

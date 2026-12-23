@@ -27,7 +27,7 @@ export function GettingStarted({
       border="solid 1px $borderDefault"
       borderRadius="12px"
       gap="32px"
-      px="48px"
+      px={['24px', '48px']}
       py="56px"
       w="100%"
     >
@@ -114,11 +114,16 @@ export function GettingStarted({
           </Flex>
         ))}
       </Flex>
-      <Flex gap="12px">
-        <AddForCustomer ask={customers} href="/monitors/new">
+      {/* Under 600 one above the other, as wide as the card lets them (하린 12/23). */}
+      <Flex
+        flexDirection={['column', 'row']}
+        gap={['8px', '12px']}
+        w={['100%', 'auto']}
+      >
+        <AddForCustomer ask={customers} href="/monitors/new" wide>
           첫 감시 대상 추가
         </AddForCustomer>
-        <Button href="/channels" icon="bell" variant="secondary">
+        <Button href="/channels" icon="bell" variant="secondary" wide>
           알림 채널 연결
         </Button>
       </Flex>

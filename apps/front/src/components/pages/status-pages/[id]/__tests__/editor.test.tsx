@@ -176,6 +176,22 @@ afterEach(() => {
 })
 
 describe('/status-pages/:id 편집 (08-2)', () => {
+  it('leads to the switch while it is not published (08-8-4)', async () => {
+    serve({ '/api/status-pages/{id}': { ...page, isPublished: false } })
+    const container = await open()
+    const main = container.querySelector('main')
+    expect(main?.textContent).toContain('데브파이브 서비스 상태게시 안 함')
+    expect(main?.textContent).toContain(
+      '게시하지 않은 상태 페이지입니다이용자가 열면 ‘없는 주소’가 나옵니다. 아래 미리보기로 확인하고 ‘공개 설정’에서 게시해 주세요.',
+    )
+    expect(
+      [...(main?.querySelectorAll('a') ?? [])]
+        .find((a) => a.textContent === '공개 설정 열기')
+        ?.getAttribute('href'),
+    ).toBe('/status-pages/2/visibility?focus=publish')
+    expect(main?.textContent).not.toContain('공개 화면 열기')
+  })
+
   it('opens the saved page with the preview beside', async () => {
     serve()
     const container = await open()

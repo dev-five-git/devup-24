@@ -3,19 +3,35 @@
 import { Flex, Text, VStack } from '@devup-ui/react'
 
 import { Button } from '@/components/common/Button'
+import { Icon } from '@/components/common/Icon'
 import { Modal } from '@/components/common/Modal'
 
-export type Question = 'change' | 'remove' | 'public'
+export type Question = 'change' | 'remove' | 'public' | 'unpublish'
+
+/** "비밀번호와 자체 도메인 설정은 남아 있고, …": only of what there is (명세 31:50742). */
+function stays(password: boolean, domain: boolean) {
+  const kept =
+    password && domain
+      ? '비밀번호와 자체 도메인 설정은 남아 있고, '
+      : password
+        ? '비밀번호는 남아 있고, '
+        : domain
+          ? '자체 도메인 설정은 남아 있고, '
+          : ''
+  return `${kept}언제든 다시 게시할 수 있습니다.`
+}
 
 /**
  * Asked after [저장] when somebody loses what they have now (08-6-9 72:62516, 08-6-9-2 72:62539,
- * 08-6-11 72:62623). [그대로 두기] has the focus first; it and ✕ save nothing.
+ * 08-6-11 72:62623, 08-8-3 100:42860). [그대로 두기] has the focus first; it and ✕ save nothing.
  */
 export function SaveQuestion({
   ask,
   from,
   to,
   address,
+  password,
+  notices,
   onAnswer,
 }: {
   ask: Question
@@ -24,6 +40,10 @@ export function SaveQuestion({
   to: string
   /** "monitor.devfive.kr/status/devfive"; null without a 외부 접속 주소. */
   address: string | null
+  /** 비공개: it has one, or gets it now. */
+  password: boolean
+  /** 장애 공지 going on. */
+  notices: number
   onAnswer: (yes: boolean) => void
 }) {
   const { body, go, target, title } = {
@@ -45,6 +65,12 @@ export function SaveQuestion({
       target: from,
       title: '자체 도메인 연결을 끊을까요?',
     },
+    unpublish: {
+      body: `이용자가 이 페이지를 열면 ‘없는 주소’가 나옵니다. 지금 보고 있는 사람에게도 보이지 않습니다. ${stays(password, to !== '')}`,
+      go: '게시 그만두기',
+      target: null,
+      title: '게시를 그만둘까요?',
+    },
   }[ask]
   return (
     <Modal
@@ -55,7 +81,7 @@ export function SaveQuestion({
       titleId="save-question"
       width="480px"
     >
-      <VStack gap="16px">
+      <VStack gap={ask === 'unpublish' ? '12px' : '16px'}>
         {target && (
           <VStack
             bg="$subtle"
@@ -84,6 +110,29 @@ export function SaveQuestion({
         >
           {body}
         </Text>
+        {ask === 'unpublish' && notices > 0 && (
+          <Flex
+            bg="$statusPendingBg"
+            border="solid 1px $statusPendingFg"
+            borderRadius="8px"
+            gap="8px"
+            px="16px"
+            py="12px"
+          >
+            <Flex alignItems="center" flexShrink="0" h="20px">
+              <Icon bg="$statusPendingFg" name="warning-fill" size="16px" />
+            </Flex>
+            <Text
+              color="$textDefault"
+              flex="1"
+              textWrap="pretty"
+              typography="devup24Body14Regular"
+              wordBreak="keep-all"
+            >
+              {`진행 중인 장애 공지 ${notices}개도 이용자가 볼 수 없게 됩니다.`}
+            </Text>
+          </Flex>
+        )}
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
         <Button

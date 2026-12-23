@@ -1,13 +1,12 @@
 'use client'
 
-import { Flex, Text, VStack } from '@devup-ui/react'
+import { Flex, VStack } from '@devup-ui/react'
 import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { checkDomain, saveVisibility } from '@/actions/page-visibility'
 import { Button } from '@/components/common/Button'
 import { Checkbox } from '@/components/common/Checkbox'
 import { FormCard } from '@/components/common/FormCard'
-import { Icon } from '@/components/common/Icon'
 import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
@@ -21,6 +20,7 @@ import { useMove } from '@/lib/useMove'
 
 import { SaveFailed } from '../SaveFailed'
 import { DomainCard } from './DomainCard'
+import { InfoNote } from './InfoNote'
 import { type Question, SaveQuestion } from './SaveQuestion'
 
 /** FR-036. */
@@ -32,8 +32,9 @@ interface Errors {
 }
 
 /**
- * 공개 설정 (08-6 31:46399): 자체 도메인, 비공개로 보기 and 아래쪽 표시, saved together. Somebody who would
- * lose what they have now is asked about first: the domain, then 비공개.
+ * 공개 설정 (08-6 31:46399, 08-8 100:42253): 게시, 자체 도메인, 비공개로 보기 and 아래쪽 표시, saved
+ * together. Somebody who would lose what they have now is asked about first: the domain, then
+ * 비공개, then 게시.
  */
 export function VisibilityForm({
   id,
@@ -41,7 +42,7 @@ export function VisibilityForm({
   address,
   timezone,
   loadedAt,
-  focusPassword = false,
+  focus,
 }: {
   id: number
   initial: PageVisibility
@@ -49,18 +50,19 @@ export function VisibilityForm({
   address: string | null
   timezone: string
   loadedAt: Date
-  /** From [다시 넣기] of 13-5-9. */
-  focusPassword?: boolean
+  /** password: from [다시 넣기] of 13-5-9; publish: from [공개 설정 열기] of 08-8-4. */
+  focus?: string
 }) {
   const [saved, setSaved] = useState(initial)
   const [now, setNow] = useState(loadedAt)
   const [domain, setDomain] = useState(initial.domain?.domain ?? '')
+  const [isPublished, setPublished] = useState(initial.isPublished)
   const [isPrivate, setPrivate] = useState(initial.isPrivate)
   const [password, setPassword] = useState('')
   const [poweredBy, setPoweredBy] = useState(initial.poweredBy)
   const [errors, setErrors] = useState<Errors>({})
   const [failed, setFailed] = useState<string>()
-  const [toast, setToast] = useState(0)
+  const [toast, setToast] = useState({ n: 0, text: '' })
   const [asked, setAsked] = useState<{
     ask: Question
     answer: (yes: boolean) => void
@@ -70,14 +72,16 @@ export function VisibilityForm({
   const [saving, startSaving] = useTransition()
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (focusPassword) document.getElementById('page-password')?.focus()
-  }, [focusPassword])
+    if (focus === 'password' || focus === 'publish')
+      document.getElementById(`page-${focus}`)?.focus()
+  }, [focus])
 
   const next = tidyDomain(domain)
   const old = saved.domain?.domain ?? ''
   const connected = saved.domain?.state === 'connected'
   const dirty =
     next !== old ||
+    isPublished !== saved.isPublished ||
     isPrivate !== saved.isPrivate ||
     (isPrivate && password !== '') ||
     poweredBy !== saved.poweredBy
@@ -135,10 +139,13 @@ export function VisibilityForm({
     if (connected && next !== old && !(await ask(next ? 'change' : 'remove')))
       return
     if (saved.isPrivate && !isPrivate && !(await ask('public'))) return
+    const stops = saved.isPublished && !isPublished
+    if (stops && !(await ask('unpublish'))) return
     startSaving(async () => {
       const result = await saveVisibility(id, {
         domain: next || null,
         isPrivate,
+        isPublished,
         password: (isPrivate && password) || null,
         poweredBy,
       })
@@ -153,7 +160,12 @@ export function VisibilityForm({
       setDomain(result.saved.domain?.domain ?? '')
       setPassword('')
       setFailed(undefined)
-      setToast((n) => n + 1)
+      const said = stops
+        ? '게시를 그만뒀습니다'
+        : isPublished && !saved.isPublished
+          ? '상태 페이지를 게시했습니다'
+          : '저장했습니다'
+      setToast(({ n }) => ({ n: n + 1, text: said }))
       const fresh = result.saved.domain
       if (fresh && !fresh.checkedAt) void check(fresh.domain)
     })
@@ -167,6 +179,29 @@ export function VisibilityForm({
   return (
     <VStack ref={top} gap="24px" maxW="880px" scrollMarginTop="24px" w="100%">
       {failed && <SaveFailed message={failed} />}
+      <FormCard
+        action={
+          <Toggle
+            aria-label="게시"
+            checked={isPublished}
+            id="page-publish"
+            onChange={(event) => setPublished(event.currentTarget.checked)}
+          />
+        }
+        description="켜져 있으면 이용자가 이 상태 페이지를 봅니다. 끄면 아무도 볼 수 없고 ‘없는 주소’가 나옵니다."
+        title="게시"
+      >
+        <InfoNote
+          lines={[
+            '비밀번호를 아는 사람에게만 보여 주려면, 게시를 켜 두고 아래의 ‘비공개로 보기’를 켜 주세요.',
+            ...(isPublished
+              ? []
+              : [
+                  '게시하지 않은 페이지는 ‘내용’ 탭의 미리보기로 볼 수 있습니다.',
+                ]),
+          ]}
+        />
+      </FormCard>
       <DomainCard
         address={address}
         checkFailed={checkFailed}
@@ -178,6 +213,7 @@ export function VisibilityForm({
           setErrors((e) => ({ ...e, domain: undefined }))
         }}
         onCheck={() => void check(old)}
+        published={saved.isPublished}
         saved={saved.domain ?? null}
         timezone={timezone}
         value={domain}
@@ -227,22 +263,13 @@ export function VisibilityForm({
               value={password}
               w="100%"
             />
-            <Flex bg="$subtle" borderRadius="8px" gap="8px" px="16px" py="12px">
-              <Flex alignItems="center" flexShrink="0" h="20px">
-                <Icon bg="$sub" name="info" size="16px" />
-              </Flex>
-              <Text
-                color="$textDefault"
-                flex="1"
-                textWrap="pretty"
-                typography="devup24Body14Regular"
-                wordBreak="keep-all"
-              >
-                {connected
+            <InfoNote
+              lines={[
+                connected
                   ? '원래 주소에서는 로그인한 관리자에게 비밀번호를 묻지 않습니다. 자체 도메인에서는 관리자에게도 묻습니다.'
-                  : '로그인한 관리자에게는 비밀번호를 묻지 않습니다.'}
-              </Text>
-            </Flex>
+                  : '로그인한 관리자에게는 비밀번호를 묻지 않습니다.',
+              ]}
+            />
           </>
         )}
       </FormCard>
@@ -262,14 +289,18 @@ export function VisibilityForm({
         </Button>
       </Flex>
       <ToastRegion>
-        {toast > 0 && <Toast key={toast} text="저장했습니다" tone="success" />}
+        {toast.n > 0 && (
+          <Toast key={toast.n} text={toast.text} tone="success" />
+        )}
       </ToastRegion>
       {asked && (
         <SaveQuestion
           address={address}
           ask={asked.ask}
           from={old}
+          notices={saved.activeNoticeCount}
           onAnswer={asked.answer}
+          password={isPrivate}
           to={next}
         />
       )}

@@ -25,6 +25,7 @@ const targets = [
 const pages = [
   {
     id: 1,
+    isPublished: true,
     services: [
       { monitorId: 2, name: '메일 서비스' },
       { monitorId: 1, name: '위키' },
@@ -32,7 +33,13 @@ const pages = [
     timezone: 'Asia/Seoul',
     title: '서비스 상태',
   },
-  { id: 2, services: [], timezone: 'Europe/London', title: '빈 페이지' },
+  {
+    id: 2,
+    isPublished: true,
+    services: [],
+    timezone: 'Europe/London',
+    title: '빈 페이지',
+  },
 ]
 
 describe('blankDraft', () => {
