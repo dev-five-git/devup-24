@@ -1,13 +1,15 @@
 import { serverApi } from '@/lib/api'
 import { ofCustomer } from '@/lib/customer'
 import { loadScope, newFor } from '@/lib/customer-data'
+import type { NaverWorks } from '@/lib/naver-works'
 import { gmtLabel, offsetMinutes, zonedParts } from '@/lib/timezone'
 
-export type ChannelKind = 'slack' | 'jandi' | 'email'
+export type ChannelKind = 'slack' | 'jandi' | 'email' | 'naverWorks'
 
 export const CHANNEL_LABEL: Record<ChannelKind, string> = {
   email: '이메일',
   jandi: '잔디',
+  naverWorks: '네이버웍스',
   slack: 'Slack',
 }
 
@@ -17,9 +19,10 @@ export interface Channel {
   customerId: number
   name: string
   kind: ChannelKind
-  /** Masked webhook (its first 4 secret characters) or the recipients. */
+  /** Masked webhook (its first 4 secret characters), the recipients or the 채널 ID. */
   destination: string
-  /** 보낼 수 없음 (07-9): its webhook, or the mail server's password, cannot be read. */
+  naverWorks?: NaverWorks | null
+  /** 보낼 수 없음 (07-9): its webhook or secrets, or the mail server's password, cannot be read. */
   secretLost: boolean
   isDefault: boolean
   monitorCount: number
@@ -33,6 +36,14 @@ export interface SmtpSummary {
   port: number
 }
 
+/** What of a channel cannot be read (07-9, 07-9-3). */
+const LOST: Record<ChannelKind, string> = {
+  email: '메일 비밀번호를',
+  jandi: '웹훅 주소를',
+  naverWorks: '인증 값을',
+  slack: '웹훅 주소를',
+}
+
 /**
  * "성공 · 14:03", "실패 · 11/04 · 채널을 찾을 수 없음", or none yet (SCR-07 최근 발송). One that
  * cannot send at all says so instead (07-9 56:54785).
@@ -42,8 +53,7 @@ export function lastSent(
   timeZone: string,
   now: Date,
 ): string | null {
-  if (c.secretLost)
-    return `보낼 수 없음 · ${c.kind === 'email' ? '메일 비밀번호를' : '웹훅 주소를'} 읽지 못함`
+  if (c.secretLost) return `보낼 수 없음 · ${LOST[c.kind]} 읽지 못함`
   if (!c.lastSentAt) return null
   const at = zonedParts(timeZone, new Date(c.lastSentAt))
   const today = zonedParts(timeZone, now)

@@ -1,6 +1,12 @@
+import type { NaverWorksField, Step } from '@/lib/naver-works'
+
+export type ChannelErrors = Partial<
+  Record<'name' | 'webhookUrl' | 'emailTo' | NaverWorksField, string>
+>
+
 /** What 저장 answered (07-3): field errors, a refusal, or done. */
 export interface ChannelSaveState {
-  errors: Partial<Record<'name' | 'webhookUrl' | 'emailTo', string>>
+  errors: ChannelErrors
   message: string | null
   /** Counts saves, so the list's toast plays for each. */
   saved: number
@@ -15,6 +21,10 @@ export interface TryResult {
   wait: number
   /** Nothing was sent: the channel was tried less than 10 seconds ago. */
   waited?: boolean
+  /** 네이버웍스: the step it stopped at (07-4-2). */
+  stoppedAt?: Step | null
+  /** 네이버웍스: what is not filled in; nothing was sent (07-4-4). */
+  errors?: ChannelErrors
 }
 
 export interface SmtpSaveState {

@@ -6345,12 +6345,22 @@
             "default": false
           },
           "kind": {
-            "$ref": "#/components/schemas/NotificationKind"
+            "$ref": "#/components/schemas/ChannelKind"
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "naverWorks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NaverWorksInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "webhookUrl": {
             "type": [
@@ -6375,7 +6385,7 @@
           },
           "destination": {
             "type": "string",
-            "description": "Masked webhook (its first 4 secret characters) or recipient list."
+            "description": "Masked webhook (its first 4 secret characters), recipient list, or the 메시지방's ID."
           },
           "id": {
             "type": "integer",
@@ -6385,7 +6395,7 @@
             "type": "boolean"
           },
           "kind": {
-            "$ref": "#/components/schemas/NotificationKind"
+            "$ref": "#/components/schemas/ChannelKind"
           },
           "lastReason": {
             "type": [
@@ -6414,9 +6424,20 @@
           "name": {
             "type": "string"
           },
+          "naverWorks": {
+            "description": "네이버웍스: what its edit window shows; the secrets are never told.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Saved"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "secretLost": {
             "type": "boolean",
-            "description": "보낼 수 없음: its webhook, or for 메일 the mail server's password, cannot be read any more."
+            "description": "보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot\nbe read any more."
           }
         },
         "required": [
@@ -6425,12 +6446,22 @@
           "name",
           "kind",
           "destination",
+          "naverWorks",
           "secretLost",
           "isDefault",
           "monitorCount",
           "lastSentAt",
           "lastSuccess",
           "lastReason"
+        ]
+      },
+      "ChannelKind": {
+        "type": "string",
+        "enum": [
+          "slack",
+          "jandi",
+          "email",
+          "naverWorks"
         ]
       },
       "ChannelQuery": {
@@ -6899,7 +6930,7 @@
           "channelKind": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/NotificationKind"
+                "$ref": "#/components/schemas/ChannelKind"
               },
               {
                 "type": "null"
@@ -6974,7 +7005,7 @@
             "description": "The most recent of them.",
             "allOf": [
               {
-                "$ref": "#/components/schemas/NotificationKind"
+                "$ref": "#/components/schemas/ChannelKind"
               }
             ]
           },
@@ -8009,6 +8040,17 @@
       "LostSecret": {
         "type": "object",
         "properties": {
+          "channelKind": {
+            "description": "Channels: what of it depends on its kind.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "customerName": {
             "type": "string"
           },
@@ -8035,7 +8077,8 @@
           "id",
           "customerName",
           "name",
-          "lost"
+          "lost",
+          "channelKind"
         ]
       },
       "MailTestInput": {
@@ -9088,6 +9131,44 @@
           "down",
           "maintenance",
           "paused"
+        ]
+      },
+      "NaverWorksInput": {
+        "type": "object",
+        "description": "네이버웍스 (SCR-07-4): the app and its bot in the Developer Console, and the 메시지방.",
+        "properties": {
+          "botId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On update, omit to keep the saved one."
+          },
+          "privateKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What is in the .key file. On update, omit to keep the saved one."
+          },
+          "serviceAccount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "serviceAccount",
+          "botId",
+          "channelId"
         ]
       },
       "NoteInput": {
@@ -10472,6 +10553,30 @@
           "checkDays"
         ]
       },
+      "Saved": {
+        "type": "object",
+        "description": "What of a stored channel is no secret, for its edit window.",
+        "properties": {
+          "botId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "serviceAccount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "serviceAccount",
+          "botId",
+          "channelId"
+        ]
+      },
       "SecondStep": {
         "type": "object",
         "properties": {
@@ -10571,6 +10676,17 @@
             "type": "integer",
             "format": "int64",
             "description": "Seconds until this channel can be tried again (10초에 한 번)."
+          },
+          "stoppedAt": {
+            "description": "네이버웍스: the step it stopped at (07-4-2); null when the service was not reached.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Step"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10578,6 +10694,7 @@
           "message",
           "hint",
           "reason",
+          "stoppedAt",
           "retryAfterSeconds"
         ]
       },
@@ -11175,6 +11292,15 @@
           "activeNoticeCount",
           "path",
           "overall"
+        ]
+      },
+      "Step": {
+        "type": "string",
+        "description": "Where a send stopped, in the order they are taken (07-4-2).",
+        "enum": [
+          "token",
+          "channel",
+          "message"
         ]
       },
       "StillOn": {

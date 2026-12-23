@@ -268,7 +268,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             tone="info"
           >
             알림에 ‘상세 보기’ 링크가 들어가지 않습니다. 주소를 넣으면
-            메일·Slack·잔디 알림에서 바로 열 수 있습니다.
+            메일·Slack·잔디·네이버웍스 알림에서 바로 열 수 있습니다.
           </Banner>
         )}
         <StatusCounts counts={counts} filter={active} />

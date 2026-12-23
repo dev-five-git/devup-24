@@ -289,7 +289,7 @@ describe('DashboardPage', () => {
     const { container } = render(await DashboardPage({}))
     expect(
       container.textContent?.includes(
-        '외부 접속 주소가 비어 있습니다알림에 ‘상세 보기’ 링크가 들어가지 않습니다. 주소를 넣으면 메일·Slack·잔디 알림에서 바로 열 수 있습니다.설정으로 가기',
+        '외부 접속 주소가 비어 있습니다알림에 ‘상세 보기’ 링크가 들어가지 않습니다. 주소를 넣으면 메일·Slack·잔디·네이버웍스 알림에서 바로 열 수 있습니다.설정으로 가기',
       ),
     ).toBe(externalUrlNotice)
     expect(
@@ -448,18 +448,25 @@ describe('DashboardPage', () => {
       id: 2,
       name: '잔디 운영팀',
     }
+    // 07-9-5 (83:34466).
+    const works = {
+      channelKind: 'naverWorks',
+      customerName: '데브파이브(사내)',
+      id: 6,
+      name: '네이버웍스 운영방',
+    }
 
     it('leads to every box to fill again, in the window and as rows on a phone', async () => {
       const container = await warned({
         secrets: {
-          channels: [jandi],
+          channels: [jandi, works],
           mail: true,
           monitors: [token, key],
           twoFactor: true,
         },
       })
       expect(container.textContent).toContain(
-        '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
+        '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 2개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
       )
       const press = (text: string) =>
         fireEvent.click(
@@ -489,6 +496,11 @@ describe('DashboardPage', () => {
           '잔디 운영팀알림 채널 · 데브파이브(사내) · 웹훅 주소',
           2,
         ],
+        [
+          '/channels?edit=6',
+          '네이버웍스 운영방알림 채널 · 데브파이브(사내) · Client Secret, Private Key',
+          2,
+        ],
         ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
         [
           '/settings/security',
@@ -504,6 +516,7 @@ describe('DashboardPage', () => {
         '고객 문의 폼 API 다시 넣기',
         '예약 API 다시 넣기',
         '잔디 운영팀 다시 넣기',
+        '네이버웍스 운영방 다시 넣기',
         '메일 서버 다시 넣기',
         '2단계 인증 다시 켜기',
       ])

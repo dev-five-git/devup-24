@@ -1,8 +1,10 @@
-//! Alert delivery to Slack, JANDI and e-mail, with a notification_log row per attempt.
+//! Alert delivery to Slack, JANDI, NAVER WORKS and e-mail, with a notification_log row per attempt.
 //! A failed alert is sent again one and five minutes later (FR-025); the third failure is
 //! what the dashboard reports as 알림 발송 실패 (SCR-03-8).
 
 pub mod failure;
+pub mod kind;
+pub mod naver_works;
 
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
@@ -12,11 +14,14 @@ use sea_orm::{
 };
 use serde_json::{Value, json};
 
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{monitor, monitor_channel, status_page, status_page_monitor};
 use crate::services::secrets::{self, Secret};
 use crate::services::settings::{self, SmtpSecurity, SmtpSettings};
+
+use kind::ChannelKind;
+use naver_works::NaverWorks;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AlertKind {
@@ -345,6 +350,7 @@ fn webhook_url(config: &Value) -> Result<String, String> {
 #[derive(Clone)]
 pub struct Notifier {
     http: reqwest::Client,
+    works: NaverWorks,
     db: DatabaseConnection,
 }
 
@@ -441,7 +447,11 @@ impl Notifier {
             .user_agent(concat!("Devup24/", env!("CARGO_PKG_VERSION")))
             .build()
             .unwrap_or_else(|_| reqwest::Client::new());
-        Self { http, db }
+        Self {
+            works: NaverWorks::new(http.clone()),
+            http,
+            db,
+        }
     }
 
     pub async fn send(
@@ -466,12 +476,12 @@ impl Notifier {
             say_err!("[notify] links left out: {e}");
             vec![]
         });
-        match channel.kind {
-            NotificationKind::Slack => {
+        match ChannelKind::of(channel) {
+            ChannelKind::Slack => {
                 self.post(&webhook_url(&channel.config)?, &slack_payload(&text), None)
                     .await
             }
-            NotificationKind::Jandi => {
+            ChannelKind::Jandi => {
                 self.post(
                     &webhook_url(&channel.config)?,
                     &jandi_payload(&text),
@@ -479,7 +489,18 @@ impl Notifier {
                 )
                 .await
             }
-            NotificationKind::Email => {
+            ChannelKind::NaverWorks => {
+                let account = naver_works::account(&channel.config)?;
+                if cfg!(feature = "demo") {
+                    return Ok(());
+                }
+                if alert.kind == AlertKind::Test {
+                    self.works.try_out(&account, &text).await
+                } else {
+                    self.works.send(&account, &text).await
+                }
+            }
+            ChannelKind::Email => {
                 let smtp = settings::smtp(&self.db)
                     .await
                     .map_err(|e| format!("메일 서버 설정을 읽지 못했습니다: {e}"))?

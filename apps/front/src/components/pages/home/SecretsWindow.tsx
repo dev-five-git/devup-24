@@ -36,7 +36,7 @@ function placesOf(w: SecretsWarning): Place[] {
       icon: 'chat-circle-text' as const,
       key: `c${c.id}`,
       name: c.name,
-      what: `알림 채널 · ${c.customerName} · 웹훅 주소`,
+      what: `알림 채널 · ${c.customerName} · ${c.channelKind === 'naverWorks' ? 'Client Secret, Private Key' : '웹훅 주소'}`,
     })),
     ...(w.mail
       ? [

@@ -4,8 +4,10 @@ import { revalidatePath } from 'next/cache'
 
 import { serverApi } from '@/lib/api'
 import type { ChannelKind } from '@/lib/channels'
+import { naverWorksErrors, naverWorksOf, type Step } from '@/lib/naver-works'
 
 import type {
+  ChannelErrors,
   ChannelSaveState,
   SmtpSaveState,
   TryResult,
@@ -13,7 +15,7 @@ import type {
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 
-/** The API's channel body from the form; an empty webhook keeps the saved one on edit. */
+/** The API's channel body from the form; an empty webhook or secret keeps the saved one on edit. */
 function channelOf(data: FormData) {
   const kind = text(data, 'kind') as ChannelKind
   const webhookUrl = text(data, 'webhookUrl')
@@ -29,6 +31,7 @@ function channelOf(data: FormData) {
     isDefault: data.get('isDefault') === 'on',
     kind,
     name: text(data, 'name'),
+    ...(kind === 'naverWorks' ? { naverWorks: naverWorksOf(data) } : {}),
     ...(kind !== 'email' && webhookUrl ? { webhookUrl } : {}),
   }
 }
@@ -39,19 +42,25 @@ interface Problem {
 }
 
 /** Field the API's message is about, by its words. */
-function fieldOf(message: string): keyof ChannelSaveState['errors'] | null {
+function fieldOf(message: string): keyof ChannelErrors | null {
   if (message.includes('웹훅')) return 'webhookUrl'
   if (message.includes('메일 주소')) return 'emailTo'
+  if (message.includes('채널 ID')) return 'channelId'
+  if (message.includes('Private Key')) return 'privateKey'
   return null
 }
 
-function check(data: FormData, editing: boolean): ChannelSaveState['errors'] {
-  const errors: ChannelSaveState['errors'] = {}
+function check(data: FormData, editing: boolean): ChannelErrors {
+  const errors: ChannelErrors = {}
   const c = channelOf(data)
   if (!c.name) errors.name = '채널 이름을 넣어 주세요'
   else if ([...c.name].length > 100)
     errors.name = '채널 이름은 100자까지 쓸 수 있습니다'
-  if (c.kind === 'email') {
+  if (c.kind === 'naverWorks') {
+    // Its saved secrets cannot be read any more (07-9-4): there is nothing to keep.
+    const keep = editing && !data.has('lost')
+    Object.assign(errors, naverWorksErrors(data, keep))
+  } else if (c.kind === 'email') {
     if (c.emailTo.length === 0) errors.emailTo = '받는 주소를 넣어 주세요'
     else if (!c.emailTo.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(e)))
       errors.emailTo = '메일 주소를 확인해 주세요'
@@ -101,12 +110,14 @@ function tried(data: {
   ok: boolean
   message: string
   hint?: string | null
+  stoppedAt?: Step | null
   retryAfterSeconds: number
 }): TryResult {
   return {
     hint: data.hint,
     message: data.message,
     ok: data.ok,
+    stoppedAt: data.stoppedAt,
     wait: data.retryAfterSeconds,
   }
 }
@@ -116,7 +127,13 @@ export async function tryChannel(data: FormData): Promise<TryResult> {
   const id = Number(data.get('id'))
   const errors = check(data, id > 0)
   const first = Object.values(errors)[0]
-  if (first) return { message: first, ok: false, wait: 0 }
+  if (first)
+    return {
+      message: first,
+      ok: false,
+      wait: 0,
+      ...(text(data, 'kind') === 'naverWorks' ? { errors } : {}),
+    }
   const api = await serverApi()
   const result = await api.post('/api/channels/try', {
     body: { channel: channelOf(data), ...(id > 0 ? { id } : {}) },

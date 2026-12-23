@@ -17,15 +17,37 @@ use vespera::axum::Json;
 use vespera::axum::extract::{Path, Query, State};
 
 use crate::error::{ApiError, ApiResult};
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{customer, monitor, monitor_channel};
 use crate::notify::failure::describe;
+use crate::notify::kind::ChannelKind;
+use crate::notify::naver_works::{self, Account, Saved, Step, stopped_at};
 use crate::notify::{Alert, AlertKind};
 use crate::routes::api::monitors::Deleted;
 use crate::services::secrets::{self, Secret};
 use crate::services::settings;
 use crate::utils::AppState;
+
+/// 네이버웍스 (SCR-07-4): the app and its bot in the Developer Console, and the 메시지방.
+#[derive(Debug, Deserialize, Schema, Validate)]
+#[serde(rename_all = "camelCase")]
+pub struct NaverWorksInput {
+    #[garde(length(max = 200))]
+    pub client_id: String,
+    /// On update, omit to keep the saved one.
+    #[garde(length(max = 200))]
+    pub client_secret: Option<String>,
+    #[garde(length(max = 200))]
+    pub service_account: String,
+    #[garde(length(max = 20))]
+    pub bot_id: String,
+    #[garde(length(max = 200))]
+    pub channel_id: String,
+    /// What is in the .key file. On update, omit to keep the saved one.
+    #[garde(length(max = 16384))]
+    pub private_key: Option<String>,
+}
 
 #[derive(Debug, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
@@ -35,7 +57,9 @@ pub struct ChannelInput {
     #[garde(length(chars, min = 1, max = 100))]
     pub name: String,
     #[garde(skip)]
-    pub kind: NotificationKind,
+    pub kind: ChannelKind,
+    #[garde(dive)]
+    pub naver_works: Option<NaverWorksInput>,
     /// Slack/JANDI incoming webhook. On update, omit to keep the saved one.
     #[garde(length(max = 2048))]
     pub webhook_url: Option<String>,
@@ -54,10 +78,13 @@ pub struct ChannelItem {
     pub id: i32,
     pub customer_id: i32,
     pub name: String,
-    pub kind: NotificationKind,
-    /// Masked webhook (its first 4 secret characters) or recipient list.
+    pub kind: ChannelKind,
+    /// Masked webhook (its first 4 secret characters), recipient list, or the 메시지방's ID.
     pub destination: String,
-    /// 보낼 수 없음: its webhook, or for 메일 the mail server's password, cannot be read any more.
+    /// 네이버웍스: what its edit window shows; the secrets are never told.
+    pub naver_works: Option<Saved>,
+    /// 보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot
+    /// be read any more.
     pub secret_lost: bool,
     pub is_default: bool,
     pub monitor_count: i64,
@@ -90,8 +117,9 @@ pub fn mask_webhook(url: &str) -> String {
 }
 
 fn destination(c: &notification_channel::Model) -> String {
-    match c.kind {
-        NotificationKind::Email => c
+    match ChannelKind::of(c) {
+        ChannelKind::NaverWorks => naver_works::saved(&c.config).channel_id,
+        ChannelKind::Email => c
             .config
             .get("to")
             .and_then(Value::as_array)
@@ -113,8 +141,11 @@ fn destination(c: &notification_channel::Model) -> String {
     }
 }
 
-/// The stored webhook is of another key (secret.key).
-pub fn webhook_lost(c: &notification_channel::Model) -> bool {
+/// What the channel sends with was stored with another key (secret.key).
+pub fn secret_lost(c: &notification_channel::Model) -> bool {
+    if ChannelKind::of(c) == ChannelKind::NaverWorks {
+        return naver_works::open_secrets(&c.config).is_err();
+    }
     c.config
         .get("webhookUrl")
         .and_then(Value::as_str)
@@ -143,11 +174,63 @@ fn typed_webhook(input: &ChannelInput) -> Option<&str> {
         .filter(|u| !u.is_empty())
 }
 
+/// 네이버웍스: each value typed, or for the two secrets the saved one.
+fn build_works(
+    typed: Option<&NaverWorksInput>,
+    previous: Option<&Value>,
+) -> Result<Value, ApiError> {
+    let missing = |what: &str| ApiError::invalid(format!("{what} 넣어 주세요"));
+    let typed = typed.ok_or_else(|| missing("네이버웍스 정보를"))?;
+    let text = |value: &str, what: &str| match value.trim() {
+        "" => Err(missing(what)),
+        value => Ok(value.to_string()),
+    };
+    // Those that cannot be read any more are none to keep.
+    let saved = previous.and_then(|p| naver_works::open_secrets(p).ok());
+    let secret = |value: &Option<String>| {
+        value
+            .as_deref()
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+            .map(str::to_string)
+    };
+    let account = Account {
+        client_id: text(&typed.client_id, "Client ID를")?,
+        client_secret: secret(&typed.client_secret)
+            .or_else(|| saved.as_ref().map(|s| s.0.clone()))
+            .ok_or_else(|| missing("Client Secret을"))?,
+        service_account: text(&typed.service_account, "서비스 계정을")?,
+        bot_id: text(&typed.bot_id, "봇 ID를")?,
+        channel_id: text(&typed.channel_id, "받을 채널 ID를")?,
+        private_key: secret(&typed.private_key)
+            .or_else(|| saved.map(|s| s.1))
+            .ok_or_else(|| ApiError::invalid("Private Key 파일을 올려 주세요"))?,
+    };
+    if !account.bot_id.chars().all(|c| c.is_ascii_digit()) {
+        return Err(ApiError::invalid("봇 ID는 숫자입니다"));
+    }
+    // It goes into the address of the request.
+    if !account
+        .channel_id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
+        return Err(ApiError::invalid("받을 채널 ID를 확인해 주세요"));
+    }
+    if !naver_works::is_private_key(&account.private_key) {
+        return Err(ApiError::invalid(
+            "Private Key 파일이 아닙니다. Developer Console에서 받은 .key 파일을 올려 주세요",
+        ));
+    }
+    Ok(naver_works::config(&account))
+}
+
 /// Builds the stored config, its webhook sealed; the previous one stays when none is sent on
 /// update.
 fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value, ApiError> {
     match input.kind {
-        NotificationKind::Email => {
+        ChannelKind::NaverWorks => build_works(input.naver_works.as_ref(), previous),
+        ChannelKind::Email => {
             let to: Vec<String> = input
                 .email_to
                 .iter()
@@ -159,7 +242,7 @@ fn build_config(input: &ChannelInput, previous: Option<&Value>) -> Result<Value,
             }
             Ok(json!({ "to": to }))
         }
-        NotificationKind::Slack | NotificationKind::Jandi => {
+        ChannelKind::Slack | ChannelKind::Jandi => {
             let stored = match typed_webhook(input) {
                 Some(u) if u.starts_with("https://") => secrets::seal(Secret::Webhook, u),
                 Some(_) => {
@@ -192,15 +275,17 @@ async fn to_item(
         .order_by_desc(notification_log::Column::SentAt)
         .one(&state.db)
         .await?;
-    let secret_lost = match c.kind {
-        NotificationKind::Email => settings::smtp(&state.db)
+    let kind = ChannelKind::of(&c);
+    let secret_lost = match kind {
+        ChannelKind::Email => settings::smtp(&state.db)
             .await?
             .is_some_and(|s| s.password_lost),
-        _ => webhook_lost(&c),
+        _ => secret_lost(&c),
     };
     Ok(ChannelItem {
         secret_lost,
         destination: destination(&c),
+        naver_works: (kind == ChannelKind::NaverWorks).then(|| naver_works::saved(&c.config)),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
         last_reason: last
             .as_ref()
@@ -210,7 +295,7 @@ async fn to_item(
         id: c.id,
         customer_id: c.customer_id,
         name: c.name,
-        kind: c.kind,
+        kind,
         is_default: c.is_default,
         monitor_count,
     })
@@ -253,10 +338,12 @@ pub async fn create(
         .await?
         .ok_or_else(|| ApiError::not_found("고객"))?;
     let config = build_config(&input, None)?;
+    let (kind, service) = input.kind.stored();
     let c = notification_channel::ActiveModel {
         customer_id: Set(input.customer_id),
         name: Set(input.name.trim().to_string()),
-        kind: Set(input.kind),
+        kind: Set(kind),
+        service: Set(service),
         config: Set(config),
         is_default: Set(input.is_default),
         created_at: Set(Utc::now().fixed_offset()),
@@ -280,11 +367,13 @@ pub async fn update(
     if c.customer_id != input.customer_id {
         return Err(ApiError::invalid("알림 채널의 고객은 바꿀 수 없습니다"));
     }
-    let previous = (c.kind == input.kind).then(|| c.config.clone());
+    let previous = (ChannelKind::of(&c) == input.kind).then(|| c.config.clone());
+    let (kind, service) = input.kind.stored();
     let config = build_config(&input, previous.as_ref())?;
     let mut am = c.into_active_model();
     am.name = Set(input.name.trim().to_string());
-    am.kind = Set(input.kind);
+    am.kind = Set(kind);
+    am.service = Set(service);
     am.config = Set(config);
     am.is_default = Set(input.is_default);
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
@@ -313,6 +402,8 @@ pub struct SendResult {
     pub hint: Option<String>,
     /// Failed: the short reason the list shows.
     pub reason: Option<String>,
+    /// 네이버웍스: the step it stopped at (07-4-2); null when the service was not reached.
+    pub stopped_at: Option<Step>,
     /// Seconds until this channel can be tried again (10초에 한 번).
     pub retry_after_seconds: i64,
 }
@@ -381,6 +472,7 @@ async fn send_test(
             message: "시험 메시지를 보냈습니다".to_string(),
             hint: Some("받은 곳에서 [시험]이 붙은 메시지를 확인해 주세요.".to_string()),
             reason: None,
+            stopped_at: None,
             retry_after_seconds: wait,
         },
         Err(e) => {
@@ -390,6 +482,7 @@ async fn send_test(
                 message: f.title,
                 hint: Some(f.hint),
                 reason: Some(f.reason),
+                stopped_at: stopped_at(&e).filter(|_| !naver_works::out_of_reach(&e)),
                 retry_after_seconds: wait,
             }
         }
@@ -436,23 +529,26 @@ pub async fn try_send(
         &input.channel,
         previous
             .as_ref()
-            .filter(|p| p.kind == input.channel.kind)
+            .filter(|p| ChannelKind::of(p) == input.channel.kind)
             .map(|p| &p.config),
     )?;
     let key = match input.id {
         Some(id) => format!("id:{id}"),
         // What was typed: the sealed text differs every time.
-        None => match typed_webhook(&input.channel) {
-            Some(url) => format!("new:{url}"),
-            None => format!("new:{config}"),
+        None => match (typed_webhook(&input.channel), &input.channel.naver_works) {
+            (_, Some(w)) => format!("new:{}:{}", w.bot_id, w.channel_id),
+            (Some(url), _) => format!("new:{url}"),
+            _ => format!("new:{config}"),
         },
     };
     take_turn(&key, Instant::now()).map_err(too_soon)?;
+    let (kind, service) = input.channel.kind.stored();
     let c = notification_channel::Model {
         id: input.id.unwrap_or(0),
         customer_id: input.channel.customer_id,
         name: input.channel.name.trim().to_string(),
-        kind: input.channel.kind.clone(),
+        kind,
+        service,
         config,
         is_default: input.channel.is_default,
         created_at: Utc::now().fixed_offset(),
@@ -517,6 +613,8 @@ pub async fn monitors(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::notification_channel::NotificationKind;
+    use crate::services::summaries::testing;
 
     #[test]
     fn webhook_shows_only_its_first_4_secret_characters() {
@@ -557,12 +655,95 @@ mod tests {
         assert!(!valid_email("a b@c.kr"));
     }
 
+    fn works(secret: Option<&str>, key: Option<String>) -> NaverWorksInput {
+        NaverWorksInput {
+            client_id: " Kx3a9QwP7mZ2 ".into(),
+            client_secret: secret.map(str::to_string),
+            service_account: "abcd1.serviceaccount@devfive.kr".into(),
+            bot_id: "2000123".into(),
+            channel_id: "a1b2c3d4-0000-1111-2222-333344445555".into(),
+            private_key: key,
+        }
+    }
+
+    fn of_works(customer_id: i32, naver_works: Option<NaverWorksInput>) -> ChannelInput {
+        ChannelInput {
+            customer_id,
+            name: "네이버웍스 운영방".into(),
+            kind: ChannelKind::NaverWorks,
+            naver_works,
+            webhook_url: None,
+            email_to: vec![],
+            is_default: false,
+        }
+    }
+
+    /// 네이버웍스 (07-4, 07-4-3): what is told of it has no secret, and an edit without them keeps
+    /// the saved ones.
+    #[tokio::test]
+    async fn a_naver_works_channel_keeps_its_secrets_to_itself() {
+        let state = testing::state().await;
+        let customer_id = testing::monitor(&state.db).await.customer_id;
+        let key = naver_works::testing::key_file();
+        let typed = of_works(customer_id, Some(works(Some("s3cret"), Some(key.clone()))));
+        let Json(made) = create(State(state.clone()), Validated(Json(typed)))
+            .await
+            .unwrap();
+        assert_eq!(made.kind, ChannelKind::NaverWorks);
+        assert_eq!(made.destination, "a1b2c3d4-0000-1111-2222-333344445555");
+        let told = serde_json::to_string(&made).unwrap();
+        assert!(told.contains("Kx3a9QwP7mZ2"));
+        assert!(!told.contains("s3cret") && !told.contains("PRIVATE KEY"));
+
+        let mut edit = works(None, None);
+        edit.bot_id = "2000999".into();
+        let edit = Validated(Json(of_works(customer_id, Some(edit))));
+        let Json(now) = update(State(state.clone()), Path(made.id), edit)
+            .await
+            .unwrap();
+        assert_eq!(now.naver_works.unwrap().bot_id, "2000999");
+        let row = notification_channel::Entity::find_by_id(made.id)
+            .one(&state.db)
+            .await
+            .unwrap()
+            .unwrap();
+        let account = naver_works::account(&row.config).unwrap();
+        assert_eq!(
+            (account.client_secret.as_str(), account.private_key.trim()),
+            ("s3cret", key.trim())
+        );
+
+        // Of another secret.key: 보낼 수 없음, and there is nothing to keep.
+        let mut config = row.config.clone();
+        config["privateKey"] = json!("enc:v1:AAAA");
+        let mut am = row.into_active_model();
+        am.config = Set(config);
+        let lost = am.update(&state.db).await.unwrap();
+        assert!(secret_lost(&lost));
+        assert!(to_item(&state, lost).await.unwrap().secret_lost);
+        let again = Validated(Json(of_works(customer_id, Some(works(None, None)))));
+        assert!(update(State(state), Path(made.id), again).await.is_err());
+    }
+
+    #[rstest::rstest]
+    #[case::nothing(None, "네이버웍스 정보를")]
+    #[case::no_secret(Some(works(None, None)), "Client Secret을")]
+    #[case::no_key(Some(works(Some("s"), None)), "Private Key 파일을")]
+    #[case::another_file(Some(works(Some("s"), Some("hello".into()))), "Private Key 파일이 아닙니다")]
+    #[case::bot(Some(NaverWorksInput { bot_id: "bot".into(), ..works(Some("s"), Some("x".into())) }), "봇 ID는 숫자")]
+    #[case::channel(Some(NaverWorksInput { channel_id: "a/../b".into(), ..works(Some("s"), Some("x".into())) }), "받을 채널 ID를 확인")]
+    fn what_is_missing_is_said(#[case] typed: Option<NaverWorksInput>, #[case] says: &str) {
+        let error = build_config(&of_works(1, typed), None).unwrap_err();
+        assert!(error.message.starts_with(says), "{}", error.message);
+    }
+
     #[test]
     fn update_keeps_previous_webhook() {
         let input = ChannelInput {
             customer_id: 1,
             name: "x".into(),
-            kind: NotificationKind::Slack,
+            kind: ChannelKind::Slack,
+            naver_works: None,
             webhook_url: None,
             email_to: vec![],
             is_default: false,
@@ -577,7 +758,8 @@ mod tests {
         let input = ChannelInput {
             customer_id: 1,
             name: "x".into(),
-            kind: NotificationKind::Slack,
+            kind: ChannelKind::Slack,
+            naver_works: None,
             webhook_url: Some(" https://hooks.slack.com/services/T03K9/B000/XXXXabcd ".into()),
             email_to: vec![],
             is_default: false,
@@ -590,6 +772,7 @@ mod tests {
                 customer_id: 1,
                 name: "x".into(),
                 kind: NotificationKind::Slack,
+                service: None,
                 config,
                 is_default: false,
                 created_at: Utc::now().fixed_offset(),

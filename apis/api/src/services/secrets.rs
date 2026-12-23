@@ -31,6 +31,9 @@ const SEALED: &str = "enc:v1:";
 pub enum Secret {
     MailPassword,
     Webhook,
+    /// 네이버웍스 (FR-026): of the app, and its service account's .key file.
+    WorksClient,
+    WorksKey,
     Header,
     /// What the authenticator app was given (FR-005).
     TwoFactor,
@@ -47,6 +50,8 @@ impl Secret {
         match self {
             Self::MailPassword => b"mail-password",
             Self::Webhook => b"webhook",
+            Self::WorksClient => b"naver-works-client-secret",
+            Self::WorksKey => b"naver-works-private-key",
             Self::Header => b"header",
             Self::TwoFactor => b"two-factor",
             Self::PagePass => b"page-pass",
@@ -215,9 +220,18 @@ pub async fn seal_stored(db: &DatabaseConnection) -> Result<Stored, DbErr> {
     let txn = db.begin().await?;
     for c in notification_channel::Entity::find().all(&txn).await? {
         let mut config = c.config.clone();
-        if let Some(url) = config.get_mut("webhookUrl")
-            && found.check(Secret::Webhook, url, &format!("알림 채널 ‘{}’", c.name))
-        {
+        let whose = format!("알림 채널 ‘{}’", c.name);
+        let mut changed = false;
+        for (name, what) in [
+            ("webhookUrl", Secret::Webhook),
+            ("clientSecret", Secret::WorksClient),
+            ("privateKey", Secret::WorksKey),
+        ] {
+            if let Some(value) = config.get_mut(name) {
+                changed |= found.check(what, value, &whose);
+            }
+        }
+        if changed {
             let mut am = c.into_active_model();
             am.config = Set(config);
             am.update(&txn).await?;
@@ -409,6 +423,10 @@ mod tests {
         channel("메일", mail.clone()).await;
         let other = seal_with(&key_of(&[7; 32]).unwrap(), Secret::Webhook, URL);
         channel("옛 열쇠", json!({ "webhookUrl": other })).await;
+        // 네이버웍스 has two, and one that does not open is told of once.
+        let sealed = |what| seal_with(&key_of(&[7; 32]).unwrap(), what, "s3cret");
+        let works = json!({ "clientSecret": sealed(Secret::WorksClient), "privateKey": sealed(Secret::WorksKey) });
+        channel("네이버웍스", works).await;
         settings::put(
             &db,
             SMTP_KEY,
@@ -437,7 +455,9 @@ mod tests {
             .unwrap();
         }
 
-        let unreadable = vec!["알림 채널 ‘옛 열쇠’".to_string()];
+        let unreadable = ["옛 열쇠", "네이버웍스"]
+            .map(|name| format!("알림 채널 ‘{name}’"))
+            .to_vec();
         let found = seal_stored(&db).await.unwrap();
         assert_eq!(
             (found.sealed, found.cleared, &found.unreadable),

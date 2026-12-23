@@ -68,6 +68,7 @@ export const iconNames = [
   'tag',
   'translate',
   'trash',
+  'upload-simple',
   'user-circle',
   'warning-circle-fill',
   'warning-circle',

@@ -17,9 +17,10 @@ use vespera::axum::extract::{Path, Query, State};
 use crate::engine::check::beside_change;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor_event::{self, MonitorEventKind};
-use crate::models::notification_channel::{self, NotificationKind};
+use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{check_result, incident, monitor, status_notice, status_page_monitor};
+use crate::notify::kind::ChannelKind;
 use crate::notify::{FINAL_ATTEMPT, retry_offsets};
 use crate::utils::AppState;
 
@@ -172,7 +173,7 @@ pub async fn list(
 #[serde(rename_all = "camelCase")]
 pub struct DeliveryItem {
     pub channel_name: Option<String>,
-    pub channel_kind: Option<NotificationKind>,
+    pub channel_kind: Option<ChannelKind>,
     pub event: NotificationEvent,
     pub success: bool,
     /// Raw detail, kept for 상세 확인 기록 only.
@@ -471,7 +472,7 @@ async fn deliveries_of(state: &AppState, id: i32) -> Result<Vec<DeliveryItem>, A
             let attempt = l.attempt.unwrap_or(1);
             DeliveryItem {
                 channel_name: ch.map(|c| c.name.clone()),
-                channel_kind: ch.map(|c| c.kind.clone()),
+                channel_kind: ch.map(ChannelKind::of),
                 event: l.event,
                 success: l.success,
                 reason: (!l.success)
