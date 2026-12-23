@@ -1,7 +1,7 @@
 import { serverApi } from '@/lib/api'
 
 /** Rows per [더 보기], as in 장애 이력. */
-const EVENTS_PAGE = 50
+export const EVENTS_PAGE = 50
 
 /** Everything 설정 > 보안 needs (SCR-13-2). What could not be loaded is null. */
 export async function loadSecurity(more?: string) {
@@ -22,6 +22,7 @@ export async function loadSecurity(more?: string) {
       (events.data?.length ?? 0) > shown
         ? `/settings/security?more=${pages + 1}`
         : null,
+    pages,
     timezone: settings.data?.timezone ?? 'Asia/Seoul',
     twoFactor: twoFactor.data ?? null,
     username: me.data?.username ?? '',

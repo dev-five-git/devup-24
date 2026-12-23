@@ -1,6 +1,7 @@
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import type { Metadata } from 'next'
 
+import { AddedFocus } from '@/components/common/AddedFocus'
 import { Button } from '@/components/common/Button'
 import { FormCard } from '@/components/common/FormCard'
 import { LoadFailed } from '@/components/common/LoadFailed'
@@ -9,7 +10,7 @@ import { ChangePassword } from '@/components/pages/settings/security/ChangePassw
 import { LoginEvents } from '@/components/pages/settings/security/LoginEvents'
 import { TwoFactorCard } from '@/components/pages/settings/security/TwoFactorCard'
 import { SettingsTabs } from '@/components/settings/SettingsTabs'
-import { loadSecurity } from '@/lib/security'
+import { EVENTS_PAGE, loadSecurity } from '@/lib/security'
 
 export const metadata: Metadata = { title: '보안 설정' }
 
@@ -50,53 +51,64 @@ export default async function SecurityPage({
               username={data.username}
             />
           )}
-          <Box
-            bg={['transparent', null, '$surface']}
-            border={['none', null, 'solid 1px $borderDefault']}
-            borderRadius="12px"
-            overflow="hidden"
+          <AddedFocus
+            button={data.more !== null}
+            first={EVENTS_PAGE * (data.pages - 1)}
+            presses={data.pages}
           >
-            <Text
-              as="h3"
-              color="$title"
-              id="login-events-title"
-              m="0"
-              px={['0', null, '24px']}
-              py={['8px', null, '16px']}
-              typography="devup24Heading16SemiBold"
+            <Box
+              bg={['transparent', null, '$surface']}
+              border={['none', null, 'solid 1px $borderDefault']}
+              borderRadius="12px"
+              overflow="hidden"
             >
-              보안 기록 (최근 90일)
-            </Text>
-            {!data.events && (
-              <LoadFailed
-                description="잠시 뒤 다시 시도해 주세요."
-                title="보안 기록을 불러오지 못했습니다"
-              />
-            )}
-            {data.events?.length === 0 && (
               <Text
-                borderTop={['none', null, 'solid 1px $borderDefault']}
-                color="$sub"
-                display="block"
+                as="h3"
+                color="$title"
+                id="login-events-title"
+                m="0"
                 px={['0', null, '24px']}
-                py="16px"
-                typography="devup24Body14Regular"
-                wordBreak="keep-all"
+                py={['8px', null, '16px']}
+                typography="devup24Heading16SemiBold"
               >
-                아직 기록이 없습니다. 다음 로그인부터 남습니다.
+                보안 기록 (최근 90일)
               </Text>
+              {!data.events && (
+                <LoadFailed
+                  description="잠시 뒤 다시 시도해 주세요."
+                  title="보안 기록을 불러오지 못했습니다"
+                />
+              )}
+              {data.events?.length === 0 && (
+                <Text
+                  borderTop={['none', null, 'solid 1px $borderDefault']}
+                  color="$sub"
+                  display="block"
+                  px={['0', null, '24px']}
+                  py="16px"
+                  typography="devup24Body14Regular"
+                  wordBreak="keep-all"
+                >
+                  아직 기록이 없습니다. 다음 로그인부터 남습니다.
+                </Text>
+              )}
+              {data.events && data.events.length > 0 && (
+                <LoginEvents events={data.events} timezone={data.timezone} />
+              )}
+            </Box>
+            {data.more && (
+              <Flex justifyContent="center">
+                <Button
+                  href={data.more}
+                  icon="caret-down"
+                  scroll={false}
+                  variant="secondary"
+                >
+                  더 보기
+                </Button>
+              </Flex>
             )}
-            {data.events && data.events.length > 0 && (
-              <LoginEvents events={data.events} timezone={data.timezone} />
-            )}
-          </Box>
-          {data.more && (
-            <Flex justifyContent="center">
-              <Button href={data.more} icon="caret-down" variant="secondary">
-                더 보기
-              </Button>
-            </Flex>
-          )}
+          </AddedFocus>
         </VStack>
       </VStack>
     </>

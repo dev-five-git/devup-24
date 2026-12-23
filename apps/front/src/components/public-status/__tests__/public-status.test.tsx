@@ -182,7 +182,12 @@ describe('/status/:slug (SCR-09)', () => {
       '확인 중14:05Golden5 연동이 일시적으로 응답하지 않고 있습니다.',
     ])
     // A phone shows the newest line until 기록 모두 보기 (4:3571).
+    const motions = () =>
+      [...card.querySelectorAll('li')].map((li) => li.dataset.motion)
+    expect(motions()).toEqual([undefined, undefined, undefined])
     fireEvent.click(button('기록 모두 보기 (3)'))
+    expect(motions()).toEqual([undefined, 'grow', 'grow'])
+    expect(document.activeElement).toBe(card.querySelectorAll('li')[1])
     expect(button('기록 모두 보기 (3)')).toBeUndefined()
   })
 
@@ -307,17 +312,30 @@ describe('/status/:slug (SCR-09)', () => {
       '11월 28일예약 페이지 점검 연장해결 · 40분',
     ])
     const first = rows()[0].querySelector('button') as HTMLElement
+    // What it opens stays in the page, so that it can close with its height (32:26392).
+    const area = document.getElementById(
+      first.getAttribute('aria-controls') as string,
+    ) as HTMLElement
+    const closed = area.className
+    expect(area.dataset).toMatchObject({ motion: 'expand', state: 'closed' })
     expect(first.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(first)
     expect(first.getAttribute('aria-expanded')).toBe('true')
+    expect(area.dataset.state).toBe('open')
+    expect(area.className).not.toBe(closed)
     expect(text(rows()[0].querySelector('ol'))).toBe(
       '해결12/06 10:12정상으로 돌아왔습니다.확인 중12/06 10:03확인하고 있습니다.',
     )
     fireEvent.click(first)
-    expect(rows()[0].querySelector('ol')).toBeNull()
+    expect(area.dataset.state).toBe('closed')
+    expect(area.className).toBe(closed)
     expect(iconIn(button('지난 90일 장애 모두 보기'))).toBe('caret-down')
     fireEvent.click(button('지난 90일 장애 모두 보기'))
-    expect(rows()).toHaveLength(4)
+    // The rest as one block that grows; the keyboard goes on at the first of them.
+    const added = rows()[3] as HTMLElement
+    expect(added.dataset.motion).toBe('grow')
+    expect(added.querySelectorAll('li > button')).toHaveLength(1)
+    expect(document.activeElement).toBe(added.querySelector('button'))
     expect(button('지난 90일 장애 모두 보기')).toBeUndefined()
   })
 })

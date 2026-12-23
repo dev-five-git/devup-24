@@ -51,8 +51,8 @@ function IconAction({
 
 /**
  * A 묶음's head (08-2 11:17869): handle, name, [이름 바꾸기] and 지우기. Renaming edits in
- * place; Enter or leaving the field keeps it, Esc goes back. Under 600 [이름 바꾸기] is its pencil
- * alone, so the name is not cut.
+ * place; Enter or leaving the field keeps it, Esc goes back. Under 600, and from 1024 to 1279
+ * beside the 미리보기 (79:8292), [이름 바꾸기] is its pencil alone, so the name is not cut.
  */
 export function EditorGroupHeader({
   name,
@@ -170,7 +170,7 @@ export function EditorGroupHeader({
           >
             {shown}
           </Text>
-          <Flex display={['none', 'flex']} flexShrink="0">
+          <Flex display={['none', 'flex', null, 'none', 'flex']} flexShrink="0">
             <Button
               aria-label={`${shown} 묶음 이름 바꾸기`}
               icon="pencil-simple"
@@ -181,7 +181,11 @@ export function EditorGroupHeader({
               이름 바꾸기
             </Button>
           </Flex>
-          <Flex display={['flex', 'none']} flexShrink="0" mr="-8px">
+          <Flex
+            display={['flex', 'none', null, 'flex', 'none']}
+            flexShrink="0"
+            mr="-8px"
+          >
             <IconAction
               icon="pencil-simple"
               label={`${shown} 묶음 이름 바꾸기`}

@@ -101,8 +101,16 @@ export function PastRow({
           <Icon bg="$sub" name="caret-down" size="16px" />
         </Box>
       </Flex>
-      <Box hidden={!open} id={id} pb="20px" px={['16px', null, '24px']}>
-        {open && children}
+      {/* Always in it: closing needs its height to shrink from. */}
+      <Box
+        data-motion="expand"
+        data-state={open ? 'open' : 'closed'}
+        display={open ? 'block' : 'none'}
+        id={id}
+      >
+        <Box pb="20px" px={['16px', null, '24px']}>
+          {children}
+        </Box>
       </Box>
     </Box>
   )

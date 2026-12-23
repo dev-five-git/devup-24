@@ -111,6 +111,7 @@ export function IncidentTable({
                       as="tr"
                       bg={open ? '$statusDownBg' : undefined}
                       borderTop="solid 1px $borderDefault"
+                      data-line
                       h={owners ? '56px' : '52px'}
                       pos="relative"
                       selectors={{
@@ -262,7 +263,7 @@ export function IncidentTable({
           {incidents.map((i) => {
             const open = !i.resolvedAt
             return (
-              <Box key={i.id} as="li">
+              <Box key={i.id} as="li" data-line>
                 <ListCard
                   badge={<IncidentBadge open={open} />}
                   facts={[

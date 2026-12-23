@@ -56,7 +56,8 @@ export function DashboardList({
         filter={filter}
         tags={allTags(monitors)}
       />
-      <SelectionScope action={bulkAction}>
+      {/* Another list starts with nothing chosen. The toolbar stays, and with it the focus. */}
+      <SelectionScope key={JSON.stringify(filter)} action={bulkAction}>
         <MonitorTable
           customers={customers}
           now={now}

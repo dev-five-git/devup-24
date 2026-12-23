@@ -109,8 +109,8 @@ export function CheckHistory({
         >
           {title}
         </Text>
-        {/* Keyed by the filter: a link back to all checks starts the switch again. */}
-        <AutoSubmit key={failedOnly ? 'failed' : 'all'}>
+        {/* A link back to all checks turns the switch off. */}
+        <AutoSubmit values={{ failed: failedOnly ? '1' : '' }}>
           <Flex
             alignItems="center"
             as={Form}

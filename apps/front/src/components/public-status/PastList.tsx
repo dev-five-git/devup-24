@@ -1,9 +1,14 @@
 'use client'
 
-import { Flex, Text, VStack } from '@devup-ui/react'
-import { type ReactNode, useState } from 'react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import { Icon } from '@/components/common/Icon'
+
+/** The button is gone once pressed: the focus goes to the first line it brought. */
+function focusFirst(added: HTMLElement | null) {
+  added?.querySelector('button')?.focus({ preventScroll: true })
+}
 
 /**
  * 지난 장애 and 지난 점검 (4:2825, 09-8 66:59464): what is over, newest first, the first few of
@@ -48,7 +53,22 @@ export function PastList({
         overflow="hidden"
         p="0"
       >
-        {all ? children : children.slice(0, first)}
+        {children.slice(0, first)}
+        {/* The rest opens downward as one block; the lines already there stay put. */}
+        {all && (
+          <Box
+            ref={focusFirst}
+            as="li"
+            borderTop="solid 1px $borderDefault"
+            data-motion="grow"
+            // The button's 44 and the 12 above it.
+            style={{ '--grow-from': '56px' } as CSSProperties}
+          >
+            <VStack as="ul" listStyle="none" m="0" p="0">
+              {children.slice(first)}
+            </VStack>
+          </Box>
+        )}
       </VStack>
       {!all && children.length > first && (
         <Flex

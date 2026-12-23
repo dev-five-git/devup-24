@@ -159,7 +159,10 @@ export function SmtpCard({
           >
             보내기 시험은 이메일 알림 채널의 [시험 보내기]로 합니다.
           </Text>
-          <Flex justifyContent="flex-end">
+          <Flex
+            flexDirection={['column', null, 'row']}
+            justifyContent="flex-end"
+          >
             <Button disabled={saving} touch type="submit">
               {saving ? '저장하는 중…' : '저장'}
             </Button>

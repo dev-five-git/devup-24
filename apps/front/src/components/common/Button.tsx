@@ -39,6 +39,8 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   tall?: boolean | 'phone'
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
+  /** With href: false keeps the page where it is ([더 보기]). */
+  scroll?: boolean
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
   external?: boolean
   /** With href: a file of public/ to be kept, not opened. */
@@ -59,6 +61,7 @@ export function Button({
   stacked = false,
   tall = false,
   href,
+  scroll,
   external = false,
   download = false,
   tone,
@@ -72,7 +75,7 @@ export function Button({
     ? { href, rel: 'noreferrer', target: '_blank' }
     : download && href
       ? { download: true, href: withBase(href) }
-      : { href }
+      : { href, scroll }
   return (
     <Center
       _disabled={{

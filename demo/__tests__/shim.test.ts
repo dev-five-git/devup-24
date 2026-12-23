@@ -60,6 +60,55 @@ describe('a link past the pages that were saved', () => {
   })
 })
 
+describe('a server action', () => {
+  const ask = (action: string, body: string) => {
+    const said: string[] = []
+    const window = {} as {
+      fetch: (url: string, init: object) => Promise<Response>
+    }
+    new Function(
+      'window',
+      'READS',
+      'NOTE',
+      'toast',
+      'console',
+      shim.slice(
+        shim.indexOf('// Server actions that only read, asked'),
+        shim.indexOf('// 로고 올리기'),
+      ),
+    )(
+      window,
+      { linkedMonitors: { '[1]': { body: 'saved', headers: {} } } },
+      '저장하거나 보내지 않습니다',
+      (text: string) => said.push(text),
+      { warn: () => {} },
+    )
+    const answer = window.fetch('/', {
+      body,
+      headers: { 'x-rsc-action': `0a1b2c#${action}` },
+      method: 'POST',
+    })
+    return { answer, said }
+  }
+
+  it('answers a read from what was saved', async () => {
+    const { answer, said } = ask('linkedMonitors', '[1]')
+    expect(await (await answer).text()).toBe('saved')
+    expect(said).toEqual([])
+  })
+
+  it('fails quietly for what a form asks as it is filled in (검수 12/23)', async () => {
+    const { answer, said } = ask('planTurns', '[null,{}]')
+    expect(await answer.catch((e: Error) => e.name)).toBe('TypeError')
+    expect(said).toEqual([])
+  })
+
+  it('says that a write is not sent', () => {
+    const { said } = ask('saveMonitor', '[]')
+    expect(said).toEqual(['저장하거나 보내지 않습니다'])
+  })
+})
+
 describe('the saved screen an address gets', () => {
   const saved = {
     '/': 'dashboard',

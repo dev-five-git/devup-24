@@ -482,7 +482,7 @@ describe('AutoSubmit', () => {
   it('submits when a select changes, not when typing', () => {
     const { container } = render(
       <form>
-        <AutoSubmit>
+        <AutoSubmit values={{}}>
           <select aria-label="상태" defaultValue="">
             <option value="">전체</option>
             <option value="up">정상</option>
@@ -502,6 +502,84 @@ describe('AutoSubmit', () => {
       target: { value: 'up' },
     })
     expect(submit).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts the fields to a new address and keeps the focus where it was', () => {
+    const at = (values: Record<string, string>) => (
+      <AutoSubmit values={values}>
+        <form>
+          <input aria-label="찾기" defaultValue={values.q} name="q" />
+          <select aria-label="상태" defaultValue={values.status} name="status">
+            <option value="">전체</option>
+            <option value="up">정상</option>
+          </select>
+          <input
+            aria-label="실패만 보기"
+            defaultChecked={values.failed === '1'}
+            name="failed"
+            type="checkbox"
+            value="1"
+          />
+        </form>
+      </AutoSubmit>
+    )
+    const { container, rerender } = render(
+      at({ failed: '', q: '', status: '' }),
+    )
+    const [q, failed] = container.querySelectorAll('input')
+    const status = container.querySelector('select') as HTMLSelectElement
+    // Chosen on the screen: the address follows, and the field is still the same one.
+    status.focus()
+    status.value = 'up'
+    rerender(at({ failed: '', q: '', status: 'up' }))
+    expect(container.querySelector('select')).toBe(status)
+    expect(document.activeElement).toBe(status)
+    expect(status.value).toBe('up')
+    // By a link: the fields follow the address.
+    rerender(at({ failed: '1', q: 'api', status: '' }))
+    expect([q.value, status.value, failed.checked]).toEqual(['api', '', true])
+    rerender(at({ failed: '', q: '', status: '' }))
+    expect([q.value, status.value, failed.checked]).toEqual(['', '', false])
+    // Drawn again at the same address: what is being typed stays.
+    q.value = 'pay'
+    rerender(at({ failed: '', q: '', status: '' }))
+    expect(q.value).toBe('pay')
+  })
+})
+
+describe('DashboardList', () => {
+  it('keeps the toolbar and its focus when the filter changes, and drops the selection', async () => {
+    const { DashboardList } = await import('../DashboardList')
+    const at = (search: string) => {
+      query = search
+      return (
+        <DashboardList
+          customers={null}
+          filter={Object.fromEntries(new URLSearchParams(search))}
+          monitors={monitors}
+          now={NOW}
+          timezone="Asia/Seoul"
+        />
+      )
+    }
+    try {
+      const { container, rerender } = render(at(''))
+      const status = container.querySelector(
+        'select[name="status"]',
+      ) as HTMLSelectElement
+      const all = () =>
+        container.querySelector('thead input') as HTMLInputElement
+      fireEvent.click(all())
+      expect(all().checked).toBe(true)
+      status.focus()
+      rerender(at('status=up'))
+      expect(document.activeElement).toBe(status)
+      expect(status.isConnected).toBe(true)
+      expect(status.value).toBe('up')
+      expect(all().checked).toBe(false)
+    } finally {
+      query = ''
+    }
   })
 })
 
