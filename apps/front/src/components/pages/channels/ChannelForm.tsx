@@ -200,7 +200,7 @@ export function ChannelForm({
   return (
     <Modal
       dirty={dirty}
-      focus={lost ? (works ? 'clientSecret' : 'webhookUrl') : undefined}
+      focus={lost ? (works ? 'clientSecret' : 'webhookUrl') : 'title'}
       onClose={onClose}
       open
       title={title}
@@ -337,6 +337,7 @@ export function ChannelForm({
             disabled={trying || wait > 0 || noServer}
             icon="play"
             onClick={tryNow}
+            touch
             variant="secondary"
             wide
           >
@@ -356,10 +357,10 @@ export function ChannelForm({
             gridTemplateColumns={['1fr 1fr', 'auto auto']}
             ml={[null, 'auto']}
           >
-            <Button boxed onClick={cancel} variant="ghost" wide>
+            <Button boxed onClick={cancel} touch variant="ghost" wide>
               취소
             </Button>
-            <Button disabled={saving} type="submit" wide>
+            <Button disabled={saving} touch type="submit" wide>
               {saving ? '저장하는 중…' : '저장'}
             </Button>
           </Grid>

@@ -1012,3 +1012,45 @@ describe('[알림 채널 새로 만들기 ↗] from 05', () => {
     unmount()
   })
 })
+
+describe('where the windows open (명세 32:26390)', () => {
+  const press = (el: HTMLElement) =>
+    act(async () => {
+      fireEvent.click(el)
+    })
+  const last = () =>
+    [...document.querySelectorAll('dialog[open]')].at(-1) as HTMLDialogElement
+  const row = (name: string) =>
+    [...last().querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith(name),
+    ) as HTMLButtonElement
+  const lost = { ...slack, destination: '', secretLost: true }
+
+  it.each<[string, string[], string]>([
+    ['종류 고르기', ['알림 채널 추가'], '어디로 알림을 받을까요?'],
+    ['a new channel', ['알림 채널 추가', '잔디'], '잔디 알림 채널'],
+    ['a new 웹훅', ['알림 채널 추가', '웹훅'], '웹훅 알림 채널'],
+    ['[수정] of the list', ['운영팀 메일 수정'], '운영팀 메일'],
+    ['메일 서버', ['운영팀 메일 수정', '메일 서버 정하기'], '메일 서버 정하기'],
+  ])('%s: on its title, not on ✕', async (_, path, title) => {
+    serve(api)
+    const container = await page()
+    for (const step of path) {
+      const root = document.querySelector('dialog[open]') ? last() : container
+      await press(button(root, step) ?? row(step))
+    }
+    expect(document.activeElement?.tagName).toBe('H2')
+    expect(document.activeElement?.textContent).toBe(title)
+    expect(last().contains(document.activeElement)).toBe(true)
+  })
+
+  it.each(['slack', 'jandi', 'webhook'])(
+    '%s whose address is lost: on the field to fill again',
+    async (kind) => {
+      serve({ ...api, '/api/channels': [{ ...lost, kind }] })
+      const container = await page()
+      await press(button(container, 'Slack #장애알림 수정'))
+      expect(document.activeElement?.getAttribute('name')).toBe('webhookUrl')
+    },
+  )
+})

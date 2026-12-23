@@ -183,7 +183,14 @@ export function NoticeEditor({
             칸에서 사라집니다.
           </Text>
         </VStack>
-        <Flex alignItems="center" gap="12px" pt="8px">
+        {/* Beside the preview at 1024 they do not fit on one line: 취소 and 게시 go under (11:20675). */}
+        <Flex
+          alignItems="center"
+          columnGap="12px"
+          flexWrap="wrap"
+          pt="8px"
+          rowGap="8px"
+        >
           <Button
             icon="trash"
             onClick={remove}
@@ -193,23 +200,24 @@ export function NoticeEditor({
           >
             공지 삭제
           </Button>
-          <Box flex="1" />
-          <Button
-            onClick={() => move(`/status-pages/${pageId}/notices`)}
-            touch
-            variant="ghost"
-          >
-            취소
-          </Button>
-          <Button
-            disabled={posting || over}
-            icon="broadcast"
-            onClick={post}
-            touch
-            variant="primary"
-          >
-            {posting ? '게시하는 중…' : '게시'}
-          </Button>
+          <Flex gap="12px" ml="auto">
+            <Button
+              onClick={() => move(`/status-pages/${pageId}/notices`)}
+              touch
+              variant="ghost"
+            >
+              취소
+            </Button>
+            <Button
+              disabled={posting || over}
+              icon="broadcast"
+              onClick={post}
+              touch
+              variant="primary"
+            >
+              {posting ? '게시하는 중…' : '게시'}
+            </Button>
+          </Flex>
         </Flex>
       </VStack>
       <NoticePreview notice={preview} now={now} timeZone={timezone} />
