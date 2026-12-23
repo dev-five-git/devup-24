@@ -873,8 +873,8 @@ exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
         웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
       </span>
     </div>
-    <ol class="display-0-flex--0 flex-wrap-0-wrap--255 gap-0-16px--255 list-style-0-none--255 margin-0-0--255 max-width-0-872px--255 padding-0-0--255 width-0-100_pc_--255">
-      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+    <ol class="display-0-flex--0 flex-direction-0-column--255 flex-direction-4-row--255 gap-0-16px--255 list-style-0-none--255 margin-0-0--255 max-width-0-400px--255 max-width-4-872px--255 padding-0-0--255 width-0-100_pc_--255">
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 gap-0-12px--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-100_pc_--255 width-4-280px--255">
         <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
           <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
             1
@@ -889,7 +889,7 @@ exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
           </span>
         </div>
       </li>
-      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 gap-0-12px--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-100_pc_--255 width-4-280px--255">
         <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
           <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
             2
@@ -904,7 +904,7 @@ exports[`GettingStarted guides the first setup (SCR-03-2) 1`] = `
           </span>
         </div>
       </li>
-      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 flex-shrink-0-0--255 gap-0-12px--255 max-width-0-100_pc_--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-280px--255">
+      <li class="display-0-flex--0 align-items-0-center--255 background-0-_dl_subtle--255 border-radius-0-12px--255 gap-0-12px--255 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255 width-0-100_pc_--255 width-4-280px--255">
         <div class="display-0-flex--0 justify-content-0-center--0 align-items-0-center--0 background-0-_dl_surface--255 border-0-solid_s_1px_s__dl_strong--255 border-radius-0-14px--255 height-0-28px--255 width-0-28px--255">
           <span class="color-0-_dl_title--255 typo-devup24Body14SemiBold white-space-0-pre--255">
             3

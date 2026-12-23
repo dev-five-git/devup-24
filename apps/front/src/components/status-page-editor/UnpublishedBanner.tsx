@@ -2,8 +2,9 @@ import { Banner } from '@/components/common/Banner'
 import { Button } from '@/components/common/Button'
 
 /**
- * Over 내용 and 장애 공지 of a page that is not published (08-8-4 100:42940, 08-8-4-2 100:43010). It
- * has no ✕: it goes once the page is published.
+ * Over 내용 and 장애 공지 of a page that is not published (08-8-4 100:42940, 08-8-4-2 100:43010), and
+ * over a new 공지 and one of them, which the lists open past that tab (08-8-6 113:45900). It has no
+ * ✕: it goes once the page is published.
  */
 export function UnpublishedBanner({
   id,

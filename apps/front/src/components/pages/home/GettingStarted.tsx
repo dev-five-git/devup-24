@@ -55,13 +55,14 @@ export function GettingStarted({
           웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
         </Text>
       </VStack>
+      {/* Side by side from 1280, where all three fit; one above the other before (하린 12/23). */}
       <Flex
         as="ol"
-        flexWrap="wrap"
+        flexDirection={['column', null, null, null, 'row']}
         gap="16px"
         listStyle="none"
         m="0"
-        maxW="872px"
+        maxW={['400px', null, null, null, '872px']}
         p="0"
         w="100%"
       >
@@ -72,12 +73,10 @@ export function GettingStarted({
             as="li"
             bg="$subtle"
             borderRadius="12px"
-            flexShrink="0"
             gap="12px"
-            maxW="100%"
             px="20px"
             py="16px"
-            w="280px"
+            w={['100%', null, null, null, '280px']}
           >
             <Center
               bg="$surface"

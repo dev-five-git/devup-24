@@ -1020,9 +1020,12 @@ pub async fn create_notice(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::incident;
     use crate::routes::api::public::{self, domain_check, domain_page};
     use crate::routes::api::settings::{ExternalUrlInput, put_external_url};
+    use crate::routes::api::{incidents, monitors};
     use crate::services::domain_state::Look;
+    use crate::services::page_for_notice;
     use crate::services::summaries::testing;
     use rstest::rstest;
     use vespera::axum::http::HeaderValue;
@@ -1265,6 +1268,50 @@ mod tests {
         );
         assert_eq!(switch(true).await, (true, 1));
         assert!(opens().await);
+    }
+
+    /// The first of two pages showing a monitor, while it is not published (명세 31:50742).
+    #[rstest]
+    #[case::a_published_one_first([false, true], Some(1))]
+    #[case::the_first_of_two_published([true, true], Some(0))]
+    #[case::else_the_first_of_the_others([false, false], Some(0))]
+    #[tokio::test]
+    async fn a_notice_goes_where_somebody_sees_it(
+        #[case] published: [bool; 2],
+        #[case] goes: Option<usize>,
+    ) {
+        let it = install().await;
+        let db = &it.state.db;
+        let shown = monitor::Entity::find().one(db).await.unwrap().unwrap().id;
+        assert_eq!(page_for_notice(db, shown).await.unwrap(), None);
+        let pages = [it.page, it.add("second", "두 번째").await];
+        for (id, on) in pages.into_iter().zip(published) {
+            let page = status_page::Entity::find_by_id(id).one(db).await;
+            let mut page = page.unwrap().unwrap().into_active_model();
+            page.is_published = Set(on);
+            page.update(db).await.unwrap();
+            status_page_monitor::ActiveModel {
+                status_page_id: Set(id),
+                monitor_id: Set(shown),
+                sort_order: Set(0),
+                ..Default::default()
+            }
+            .insert(db)
+            .await
+            .unwrap();
+        }
+        let of_monitor = monitors::impact(State(it.state.clone()), Path(shown)).await;
+        let outage = incident::ActiveModel {
+            monitor_id: Set(shown),
+            started_at: Set(Utc::now().fixed_offset()),
+            created_at: Set(Utc::now().fixed_offset()),
+            ..Default::default()
+        };
+        let outage = outage.insert(db).await.unwrap().id;
+        let of_outage = incidents::get_one(State(it.state.clone()), Path(outage)).await;
+        let goes = goes.map(|n| pages[n]);
+        assert_eq!(of_monitor.unwrap().0.status_page_id, goes);
+        assert_eq!(of_outage.unwrap().0.status_page_id, goes);
     }
 
     /// 결과는 표시일 뿐이고, 그 도메인으로 들어온 요청에는 늘 상태 페이지를 보여 줍니다.

@@ -119,7 +119,14 @@ export default async function NoticesPage({
         )}
       </VStack>
       {query?.posted === '1' && (
-        <FlashToast param="posted" text="공지를 게시했습니다" />
+        <FlashToast
+          param="posted"
+          text={
+            data.page.isPublished
+              ? '공지를 게시했습니다'
+              : '공지를 저장했습니다'
+          }
+        />
       )}
       {query?.deleted === '1' && (
         <FlashToast param="deleted" text="공지를 삭제했습니다" />

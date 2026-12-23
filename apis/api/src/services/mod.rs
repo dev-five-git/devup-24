@@ -34,7 +34,7 @@ use vespera::Schema;
 
 use crate::engine::check::{HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
 use crate::models::monitor::{self, MonitorStatus};
-use crate::models::{check_result, monitor_tag, tag};
+use crate::models::{check_result, monitor_tag, status_page, status_page_monitor, tag};
 use sea_orm::ActiveEnum;
 
 #[derive(Debug, Clone, Serialize, Schema)]
@@ -47,6 +47,24 @@ pub struct RecentCheck {
     pub status: Option<MonitorStatus>,
     pub latency_ms: Option<i32>,
     pub message: Option<String>,
+}
+
+/// The page a notice about the monitor goes on from its own screen and an outage's (04-2, 06-2): the
+/// first published one showing it, or else the first of the others (명세 31:50742).
+pub async fn page_for_notice<C: ConnectionTrait>(
+    db: &C,
+    monitor_id: i32,
+) -> Result<Option<i32>, DbErr> {
+    status_page_monitor::Entity::find()
+        .select_only()
+        .column(status_page_monitor::Column::StatusPageId)
+        .inner_join(status_page::Entity)
+        .filter(status_page_monitor::Column::MonitorId.eq(monitor_id))
+        .order_by_desc(status_page::Column::IsPublished)
+        .order_by_asc(status_page_monitor::Column::StatusPageId)
+        .into_tuple()
+        .one(db)
+        .await
 }
 
 /// Percentage of successful checks since a point in time, excluding maintenance.

@@ -564,13 +564,82 @@ describe('[저장]', () => {
     fireEvent.click(box('게시'))
     await press('저장')
     await press('연결 끊기')
-    await press('공개로 바꾸기')
+    await press('비공개 끄기')
     // Neither of the two is left once this is saved.
     expect(asked()?.textContent).toContain(
       '보이지 않습니다. 언제든 다시 게시할 수 있습니다.',
     )
     await press('그대로 두기')
     expect(api.put).not.toHaveBeenCalled()
+  })
+
+  // Nobody sees it once it is saved, so nothing is said to open.
+  test.each([
+    ['not published', false],
+    ['published until now', true],
+  ])('08-8-5 ~ 08-8-5-3: asks of a page %s', async (_, isPublished) => {
+    const { box, press, type } = await open({ ...both, isPublished })
+    const question = () => [
+      asked()?.querySelector('h2')?.textContent,
+      asked()?.textContent,
+    ]
+    if (isPublished) fireEvent.click(box('게시'))
+    fireEvent.click(box('비공개로 보기'))
+    type('도메인', 'help.devfive.kr')
+    await press('저장')
+    expect(question()).toEqual([
+      '도메인을 바꿀까요?',
+      expect.stringContaining(
+        '저장하면 지금 도메인의 연결이 끊깁니다. 새 도메인은 DNS를 연결하고 이 페이지를 게시해야 열립니다.그대로 두기바꾸기',
+      ),
+    ])
+    await press('그대로 두기')
+    type('도메인', '')
+    await press('저장')
+    expect(question()).toEqual([
+      '자체 도메인 연결을 끊을까요?',
+      expect.stringContaining(
+        '저장하면 이 도메인의 연결이 끊깁니다. 이 페이지를 게시하면 원래 주소(monitor.devfive.kr/status/devfive)로 열립니다.그대로 두기연결 끊기',
+      ),
+    ])
+    await press('연결 끊기')
+    expect(question()).toEqual([
+      '비공개를 끌까요?',
+      expect.stringContaining(
+        '이 페이지를 게시하면 비밀번호 없이 열리고 검색 엔진에도 나올 수 있습니다. 저장한 비밀번호는 지우므로, 다시 비공개로 바꿀 때 새로 넣어야 합니다.그대로 두기비공개 끄기',
+      ),
+    ])
+    expect(api.put).not.toHaveBeenCalled()
+  })
+
+  it('asks as ever when it is published with the same [저장]', async () => {
+    const { box, press } = await open({ ...both, isPublished: false })
+    fireEvent.click(box('게시'))
+    fireEvent.click(box('비공개로 보기'))
+    await press('저장')
+    expect(asked()?.querySelector('h2')?.textContent).toBe(
+      '누구나 볼 수 있게 바꿀까요?',
+    )
+    expect(asked()?.textContent).not.toContain('이 페이지를 게시하면')
+  })
+
+  it('does not say that a page not published goes on opening', async () => {
+    const lost: PageDomain = {
+      ...DOMAIN,
+      lostAt: DOMAIN.checkedAt,
+      state: 'needsSetup',
+    }
+    for (const saved of [
+      visibility({ domain: CONNECTED, isPublished: false, wanted: null }),
+      visibility({ domain: lost, isPublished: false }),
+    ]) {
+      const { container, unmount } = await open(saved)
+      expect(container.textContent).toMatch(
+        /외부 접속 주소를 먼저 넣어 주세요|열리지 않는 것을 확인했습니다/,
+      )
+      expect(container.textContent).not.toContain('계속 열립니다')
+      unmount()
+    }
   })
 
   it('publishes without asking (08-8-2)', async () => {

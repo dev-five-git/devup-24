@@ -141,12 +141,15 @@ export function domainText(
   {
     address,
     now,
+    published,
     timezone,
     wanted,
   }: {
     /** "monitor.devfive.kr/status/devfive"; null without a 외부 접속 주소. */
     address: string | null
     now: Date
+    /** Not published, it opens at no address: nothing is said of the first one. */
+    published: boolean
     timezone: string
     wanted?: WantedRecord | null
   },
@@ -180,7 +183,7 @@ export function domainText(
   return {
     alert: {
       text: lostAt
-        ? `${dated(lostAt)}에 열리지 않는 것을 확인했습니다. ${why} 원래 주소${address ? `(${address})` : ''}로는 계속 열립니다.`
+        ? `${dated(lostAt)}에 열리지 않는 것을 확인했습니다. ${why}${published ? ` 원래 주소${address ? `(${address})` : ''}로는 계속 열립니다.` : ''}`
         : `${why} · ${at} 확인`,
       title: TITLE[reason],
     },

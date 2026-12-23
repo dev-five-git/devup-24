@@ -15,7 +15,12 @@ const now = new Date('2026-12-22T06:50:00Z')
 /** 15:40 on the 22nd in Seoul. */
 const TODAY = '2026-12-22T06:40:00Z'
 
-function told(over: Partial<PageDomain>, wanted = CNAME, address = true) {
+function told(
+  over: Partial<PageDomain>,
+  wanted = CNAME,
+  address = true,
+  published = true,
+) {
   return domainText(
     {
       checkedAt: TODAY,
@@ -29,6 +34,7 @@ function told(over: Partial<PageDomain>, wanted = CNAME, address = true) {
     {
       address: address ? 'monitor.devfive.kr/status/devfive' : null,
       now,
+      published,
       timezone: 'Asia/Seoul',
       wanted,
     },
@@ -159,6 +165,12 @@ describe('domainText', () => {
       dns: true,
       note: '24시간 동안 1시간마다 다시 확인합니다. 다시 열리면 저절로 ‘연결됨’으로 바뀝니다.',
     })
+  })
+
+  it('08-6-8 of a page not published does not say that it opens elsewhere', () => {
+    expect(told(LOST, CNAME, true, false).alert?.text).toBe(
+      '12월 24일 09:40에 열리지 않는 것을 확인했습니다. 지금 값: A 레코드 203.0.113.10.',
+    )
   })
 
   it('08-6-8 keeps its box once the looking stops', () => {

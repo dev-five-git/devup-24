@@ -23,7 +23,8 @@ function stays(password: boolean, domain: boolean) {
 
 /**
  * Asked after [저장] when somebody loses what they have now (08-6-9 72:62516, 08-6-9-2 72:62539,
- * 08-6-11 72:62623, 08-8-3 100:42860). [그대로 두기] has the focus first; it and ✕ save nothing.
+ * 08-6-11 72:62623, 08-8-3 100:42860). [그대로 두기] has the focus first; it and ✕ save nothing. Of
+ * a page nobody sees once it is saved, none says that it opens (08-8-5 113:45856 ~ 08-8-5-3).
  */
 export function SaveQuestion({
   ask,
@@ -31,6 +32,7 @@ export function SaveQuestion({
   to,
   address,
   password,
+  published,
   notices,
   onAnswer,
 }: {
@@ -42,25 +44,32 @@ export function SaveQuestion({
   address: string | null
   /** 비공개: it has one, or gets it now. */
   password: boolean
+  /** 게시, as it will be saved. */
+  published: boolean
   /** 장애 공지 going on. */
   notices: number
   onAnswer: (yes: boolean) => void
 }) {
+  const original = `원래 주소${address ? `(${address})` : ''}로`
   const { body, go, target, title } = {
     change: {
-      body: '저장하면 지금 도메인으로는 더 이상 열리지 않습니다. 새 도메인은 DNS를 연결해야 열립니다. 원래 주소로는 계속 열립니다.',
+      body: published
+        ? '저장하면 지금 도메인으로는 더 이상 열리지 않습니다. 새 도메인은 DNS를 연결해야 열립니다. 원래 주소로는 계속 열립니다.'
+        : '저장하면 지금 도메인의 연결이 끊깁니다. 새 도메인은 DNS를 연결하고 이 페이지를 게시해야 열립니다.',
       go: '바꾸기',
       target: to,
       title: '도메인을 바꿀까요?',
     },
     public: {
-      body: '비밀번호 없이 열리고 검색 엔진에도 나올 수 있습니다. 저장한 비밀번호는 지우므로, 다시 비공개로 바꿀 때 새로 넣어야 합니다.',
-      go: '공개로 바꾸기',
+      body: `${published ? '' : '이 페이지를 게시하면 '}비밀번호 없이 열리고 검색 엔진에도 나올 수 있습니다. 저장한 비밀번호는 지우므로, 다시 비공개로 바꿀 때 새로 넣어야 합니다.`,
+      go: published ? '공개로 바꾸기' : '비공개 끄기',
       target: null,
-      title: '누구나 볼 수 있게 바꿀까요?',
+      title: published ? '누구나 볼 수 있게 바꿀까요?' : '비공개를 끌까요?',
     },
     remove: {
-      body: `저장하면 이 도메인으로는 더 이상 열리지 않습니다. 원래 주소${address ? `(${address})` : ''}로는 계속 열립니다.`,
+      body: published
+        ? `저장하면 이 도메인으로는 더 이상 열리지 않습니다. ${original}는 계속 열립니다.`
+        : `저장하면 이 도메인의 연결이 끊깁니다. 이 페이지를 게시하면 ${original} 열립니다.`,
       go: '연결 끊기',
       target: from,
       title: '자체 도메인 연결을 끊을까요?',

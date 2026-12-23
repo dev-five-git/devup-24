@@ -108,7 +108,8 @@ export function DomainCard({
   onCheck: () => void
 }) {
   const same = saved !== null && tidyDomain(value) === saved.domain
-  const text = same && domainText(saved, { address, now, timezone, wanted })
+  const text =
+    same && domainText(saved, { address, now, published, timezone, wanted })
   const checkedAt =
     text &&
     `${text.checked} 확인. ${published ? '하루에 한 번 다시 확인합니다.' : `게시하면 https://${saved.domain} 에서 열립니다.`}`
@@ -127,8 +128,8 @@ export function DomainCard({
       title="외부 접속 주소를 먼저 넣어 주세요"
       tone="warning"
     >
-      {/* Not once it is taken out of the box: saving then ends it. */}
-      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${same && saved.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
+      {/* Not once it is taken out of the box, as saving then ends it, nor of a page not published. */}
+      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${same && published && saved.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
     </Notice>
   )
   const again = text && text.note && (

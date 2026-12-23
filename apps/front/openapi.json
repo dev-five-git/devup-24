@@ -7509,7 +7509,7 @@
               "null"
             ],
             "format": "int32",
-            "description": "The first page showing the monitor (lowest id, as on 06-2): where 04-2's\n[상태 페이지에 공지 올리기] posts. None when no page shows it."
+            "description": "The page 04-2's [상태 페이지에 공지 올리기] posts on, as on 06-2: a published one first. None\nwhen no page shows the monitor."
           },
           "statusPages": {
             "type": "integer",

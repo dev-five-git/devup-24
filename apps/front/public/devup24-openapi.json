@@ -463,7 +463,7 @@
             "description": "이 장애로 올린 장애 공지의 상태 페이지 번호와 공지 번호. 없으면 null입니다."
           },
           "statusPageId": {
-            "description": "이 감시를 보여 주는 첫 번째 상태 페이지. 공지를 올릴 때 씁니다. 없으면 null입니다.",
+            "description": "이 감시를 보여 주는 상태 페이지. 게시한 페이지를 먼저 고릅니다. 공지를 올릴 때 씁니다. 없으면 null입니다.",
             "format": "int32",
             "type": [
               "integer",

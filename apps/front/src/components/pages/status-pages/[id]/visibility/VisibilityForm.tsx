@@ -301,6 +301,7 @@ export function VisibilityForm({
           notices={saved.activeNoticeCount}
           onAnswer={asked.answer}
           password={isPrivate}
+          published={isPublished}
           to={next}
         />
       )}
