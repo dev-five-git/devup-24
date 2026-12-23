@@ -7,7 +7,7 @@ import { Link } from '@/components/common/Link'
 import { withoutBase } from '@/lib/base-path'
 import { useMove } from '@/lib/useMove'
 
-import { monitorHref, type MonitorView } from './address'
+import { KEPT, monitorHref, type MonitorView } from './address'
 import { ChartPanel } from './ChartPanel'
 import { type Period, PERIODS } from './periods'
 
@@ -39,7 +39,7 @@ export function ResponseSwitch({
       return
     event.preventDefault()
     const href = withoutBase(event.currentTarget.getAttribute('href') ?? '')
-    startTransition(() => move(href, { scroll: false }))
+    startTransition(() => move(href, { keep: KEPT.period, scroll: false }))
   }
 
   return (

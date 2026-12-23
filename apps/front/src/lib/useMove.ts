@@ -4,6 +4,11 @@ import { createContext, useContext } from 'react'
 export interface MoveOptions {
   replace?: boolean
   scroll?: boolean
+  /**
+   * Names of the query this move does not decide. Pressed while the same page is still opening with
+   * another query, they are taken from there: the address drawn does not have them yet.
+   */
+  keep?: string[]
 }
 
 /** Opens a page of the app. */
