@@ -188,7 +188,9 @@ curl https://monitor.example.com/api/v1/monitors \
   -H "Authorization: Bearer $DEVUP24_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: homepage-2026-12-23" \
-  -d '{"name":"홈페이지","kind":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":10,"failureThreshold":3,"recoveryThreshold":1,"tagNames":["운영"],"channelIds":[]}'
+  -d @- <<'JSON'
+{"name":"홈페이지","kind":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":10,"failureThreshold":3,"recoveryThreshold":1,"tagNames":["운영"],"channelIds":[]}
+JSON
 
 # 배포하는 동안 감시 멈추기, 다시 시작하기
 curl -X POST https://monitor.example.com/api/v1/monitors/1/pause -H "Authorization: Bearer $DEVUP24_KEY"

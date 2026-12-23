@@ -1,12 +1,13 @@
 'use client'
 
-import { Text, VStack } from '@devup-ui/react'
+import { Flex, Text, VStack } from '@devup-ui/react'
 import { useState } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { Checkbox } from '@/components/common/Checkbox'
 import { Modal } from '@/components/common/Modal'
 import { Notice } from '@/components/common/Notice'
+import { TextLink } from '@/components/common/TextLink'
 
 import { WholeCopyField } from './WholeCopyField'
 
@@ -53,6 +54,12 @@ export function IssuedKey({
           text={`Authorization: Bearer ${apiKey}`}
           what="머리글"
         />
+        {/* In a new tab: this one would take the key with it. */}
+        <Flex>
+          <TextLink external href="/api-docs" size="touch">
+            API 문서에서 첫 요청 보내기
+          </TextLink>
+        </Flex>
         <Checkbox
           checked={kept}
           label="복사했고 안전한 곳에 보관했습니다"

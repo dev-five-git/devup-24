@@ -16,7 +16,12 @@ interface CommonProps {
 
 export type TextLinkProps = CommonProps &
   (
-    | { href: string; external?: boolean }
+    | {
+        href: string
+        external?: boolean
+        /** A file of public/ to be kept, not opened. */
+        download?: boolean
+      }
     | (Omit<ComponentProps<'button'>, 'children' | 'color'> & {
         href?: undefined
       })
@@ -55,7 +60,7 @@ export function TextLink({
     </>
   )
   if (rest.href !== undefined) {
-    const { href, external } = rest
+    const { href, external, download } = rest
     return (
       <Flex
         _active={{ color: '$linkHover' }}
@@ -66,6 +71,7 @@ export function TextLink({
         borderRadius="4px"
         color="$link"
         cursor="pointer"
+        download={download}
         gap="4px"
         href={href.startsWith('/') ? withBase(href) : href}
         minH={

@@ -2,6 +2,7 @@ import { Center, Text } from '@devup-ui/react'
 import type { ComponentProps } from 'react'
 
 import { Link } from '@/components/common/Link'
+import { withBase } from '@/lib/base-path'
 
 import { Icon, type IconName } from './Icon'
 
@@ -31,14 +32,19 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    * sm with the md look.
    */
   stacked?: boolean
-  /** 44 high on every width, for a lone link on a public page (09-6-4). */
-  tall?: boolean
+  /**
+   * 44 high on every width, for a lone link on a public page (09-6-4); 'phone': under 768 only, the
+   * look staying as it is (14-M's [복사]).
+   */
+  tall?: boolean | 'phone'
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
   /** With href: false keeps the page where it is ([더 보기]). */
   scroll?: boolean
   /** With href: another site, opened in a new tab (put arrow-up-right as the icon). */
   external?: boolean
+  /** With href: a file of public/ to be kept, not opened. */
+  download?: boolean
   /** Secondary in red text and icon, for destructive actions (SCR-04 [삭제]). */
   tone?: 'danger'
 }
@@ -57,6 +63,7 @@ export function Button({
   href,
   scroll,
   external = false,
+  download = false,
   tone,
   children,
   type = 'button',
@@ -66,7 +73,9 @@ export function Button({
   const stackedSm = stacked && size === 'sm'
   const link = external
     ? { href, rel: 'noreferrer', target: '_blank' }
-    : { href, scroll }
+    : download && href
+      ? { download: true, href: withBase(href) }
+      : { href, scroll }
   return (
     <Center
       _disabled={{
@@ -86,7 +95,7 @@ export function Button({
         outlineOffset: '2px',
       }}
       appearance="none"
-      as={href ? Link : 'button'}
+      as={href ? (download ? 'a' : Link) : 'button'}
       bg={
         {
           primary: '$primary',
@@ -124,19 +133,21 @@ export function Button({
             : { md: '8px', sm: '6px' }[size]
       }
       h={
-        tall
-          ? '44px'
-          : wide
-            ? ['48px', '40px']
-            : stacked
-              ? size === 'md'
-                ? ['48px', null, '40px']
-                : ['48px', null, '32px']
-              : touch
+        tall === 'phone'
+          ? ['44px', null, '32px']
+          : tall
+            ? '44px'
+            : wide
+              ? ['48px', '40px']
+              : stacked
                 ? size === 'md'
-                  ? ['48px', null, null, '40px']
-                  : ['44px', null, null, '32px']
-                : { md: '40px', sm: '32px' }[size]
+                  ? ['48px', null, '40px']
+                  : ['48px', null, '32px']
+                : touch
+                  ? size === 'md'
+                    ? ['48px', null, null, '40px']
+                    : ['44px', null, null, '32px']
+                  : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={
