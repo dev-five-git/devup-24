@@ -12,11 +12,12 @@ export type VisibilityResult =
 
 const FAILED = '저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
-/** 08-6 [저장]: the three cards at once; a refusal keeps every value on the screen. */
+/** 08-6 [저장]: the four cards at once; a refusal keeps every value on the screen. */
 export async function saveVisibility(
   id: number,
   input: {
     domain: string | null
+    isPublished: boolean
     isPrivate: boolean
     password: string | null
     poweredBy: boolean

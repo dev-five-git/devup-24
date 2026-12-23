@@ -43,9 +43,11 @@ const CONNECTED: PageDomain = { ...DOMAIN, reason: null, state: 'connected' }
 
 function visibility(over: Partial<PageVisibility> = {}): PageVisibility {
   return {
+    activeNoticeCount: 0,
     domain: null,
     hasPassword: false,
     isPrivate: false,
+    isPublished: true,
     poweredBy: true,
     wanted: WANTED,
     ...over,
@@ -77,6 +79,7 @@ async function open(saved: PageVisibility, focus?: string) {
         connectedDomain:
           saved.domain?.state === 'connected' ? saved.domain.domain : null,
         customerId: 1,
+        isPublished: saved.isPublished,
         path: '/status/devfive',
         slug: 'devfive',
         title: '데브파이브 서비스 상태',
@@ -118,14 +121,19 @@ const asked = () => document.querySelector('main dialog[open]')
 const sent = () => api.put.mock.calls.map(([, options]) => options.body)
 
 describe('/status-pages/:id/visibility 공개 설정 (08-6)', () => {
-  it('is a tab of the editor and has three cards', async () => {
+  it('is a tab of the editor and has four cards', async () => {
     const { container } = await open(visibility())
     expect(
       container.querySelector('nav [aria-current="page"]')?.textContent,
     ).toBe('공개 설정')
     expect(
       [...container.querySelectorAll('h3')].map((h) => h.textContent),
-    ).toEqual(['자체 도메인', '비공개로 보기', '아래쪽 표시'])
+    ).toEqual(['게시', '자체 도메인', '비공개로 보기', '아래쪽 표시'])
+  })
+
+  it('puts the focus on the switch from [공개 설정 열기] (08-8-4)', async () => {
+    const { box } = await open(visibility({ isPublished: false }), 'publish')
+    expect(document.activeElement).toBe(box('게시'))
   })
 
   it('puts the focus on the password when that is what is missing', async () => {
@@ -370,7 +378,7 @@ describe('비공개로 보기', () => {
 })
 
 describe('[저장]', () => {
-  it('sends the three cards and looks at a new domain at once', async () => {
+  it('sends the four cards and looks at a new domain at once', async () => {
     const { box, getByText, press, type } = await open(visibility())
     type('도메인', 'https://Status.devfive.kr/')
     fireEvent.click(box('‘Powered by Devup24’ 보이기'))
@@ -386,6 +394,7 @@ describe('[저장]', () => {
       {
         domain: 'status.devfive.kr',
         isPrivate: false,
+        isPublished: true,
         password: null,
         poweredBy: false,
       },
@@ -491,12 +500,167 @@ describe('[저장]', () => {
         {
           domain: to || null,
           isPrivate: false,
+          isPublished: true,
           password: null,
           poweredBy: true,
         },
       ])
     },
   )
+
+  it.each([
+    [
+      both,
+      '비밀번호와 자체 도메인 설정은 남아 있고, 언제든 다시 게시할 수 있습니다.',
+      0,
+    ],
+    [
+      visibility({ activeNoticeCount: 2, hasPassword: true, isPrivate: true }),
+      '비밀번호는 남아 있고, 언제든 다시 게시할 수 있습니다.',
+      2,
+    ],
+    [
+      visibility({ domain: DOMAIN }),
+      '자체 도메인 설정은 남아 있고, 언제든 다시 게시할 수 있습니다.',
+      0,
+    ],
+    [visibility(), '보이지 않습니다. 언제든 다시 게시할 수 있습니다.', 0],
+  ])(
+    '08-8-3: asks before the page is published no more %#',
+    async (saved, kept, notices) => {
+      const { box, container, press } = await open(saved)
+      expect(container.textContent).not.toContain('미리보기로 볼 수 있습니다')
+      fireEvent.click(box('게시'))
+      expect(container.textContent).toContain(
+        '게시하지 않은 페이지는 ‘내용’ 탭의 미리보기로 볼 수 있습니다.',
+      )
+      // The mark at the title is of what is saved.
+      expect(container.textContent).not.toContain('게시 안 함')
+      await press('저장')
+      expect(asked()?.querySelector('h2')?.textContent).toBe(
+        '게시를 그만둘까요?',
+      )
+      expect(asked()?.textContent).toContain(kept)
+      expect(
+        asked()?.textContent?.includes(
+          `진행 중인 장애 공지 ${notices}개도 이용자가 볼 수 없게 됩니다.`,
+        ),
+      ).toBe(notices > 0)
+      expect(document.activeElement?.textContent).toBe('그대로 두기')
+      await press('그대로 두기')
+      expect(api.put).not.toHaveBeenCalled()
+      await press('저장')
+      api.put.mockResolvedValue({ data: { ...saved, isPublished: false } })
+      await press('게시 그만두기')
+      expect(sent()[0].isPublished).toBe(false)
+      expect(document.body.textContent).toContain('게시를 그만뒀습니다')
+    },
+  )
+
+  it('asks about the domain, 비공개 and 게시 in this order', async () => {
+    const { box, press, type } = await open(both)
+    type('도메인', '')
+    fireEvent.click(box('비공개로 보기'))
+    fireEvent.click(box('게시'))
+    await press('저장')
+    await press('연결 끊기')
+    await press('비공개 끄기')
+    // Neither of the two is left once this is saved.
+    expect(asked()?.textContent).toContain(
+      '보이지 않습니다. 언제든 다시 게시할 수 있습니다.',
+    )
+    await press('그대로 두기')
+    expect(api.put).not.toHaveBeenCalled()
+  })
+
+  // Nobody sees it once it is saved, so nothing is said to open.
+  test.each([
+    ['not published', false],
+    ['published until now', true],
+  ])('08-8-5 ~ 08-8-5-3: asks of a page %s', async (_, isPublished) => {
+    const { box, press, type } = await open({ ...both, isPublished })
+    const question = () => [
+      asked()?.querySelector('h2')?.textContent,
+      asked()?.textContent,
+    ]
+    if (isPublished) fireEvent.click(box('게시'))
+    fireEvent.click(box('비공개로 보기'))
+    type('도메인', 'help.devfive.kr')
+    await press('저장')
+    expect(question()).toEqual([
+      '도메인을 바꿀까요?',
+      expect.stringContaining(
+        '저장하면 지금 도메인의 연결이 끊깁니다. 새 도메인은 DNS를 연결하고 이 페이지를 게시해야 열립니다.그대로 두기바꾸기',
+      ),
+    ])
+    await press('그대로 두기')
+    type('도메인', '')
+    await press('저장')
+    expect(question()).toEqual([
+      '자체 도메인 연결을 끊을까요?',
+      expect.stringContaining(
+        '저장하면 이 도메인의 연결이 끊깁니다. 이 페이지를 게시하면 원래 주소(monitor.devfive.kr/status/devfive)로 열립니다.그대로 두기연결 끊기',
+      ),
+    ])
+    await press('연결 끊기')
+    expect(question()).toEqual([
+      '비공개를 끌까요?',
+      expect.stringContaining(
+        '이 페이지를 게시하면 비밀번호 없이 열리고 검색 엔진에도 나올 수 있습니다. 저장한 비밀번호는 지우므로, 다시 비공개로 바꿀 때 새로 넣어야 합니다.그대로 두기비공개 끄기',
+      ),
+    ])
+    expect(api.put).not.toHaveBeenCalled()
+  })
+
+  it('asks as ever when it is published with the same [저장]', async () => {
+    const { box, press } = await open({ ...both, isPublished: false })
+    fireEvent.click(box('게시'))
+    fireEvent.click(box('비공개로 보기'))
+    await press('저장')
+    expect(asked()?.querySelector('h2')?.textContent).toBe(
+      '누구나 볼 수 있게 바꿀까요?',
+    )
+    expect(asked()?.textContent).not.toContain('이 페이지를 게시하면')
+  })
+
+  it('does not say that a page not published goes on opening', async () => {
+    const lost: PageDomain = {
+      ...DOMAIN,
+      lostAt: DOMAIN.checkedAt,
+      state: 'needsSetup',
+    }
+    for (const saved of [
+      visibility({ domain: CONNECTED, isPublished: false, wanted: null }),
+      visibility({ domain: lost, isPublished: false }),
+    ]) {
+      const { container, unmount } = await open(saved)
+      expect(container.textContent).toMatch(
+        /외부 접속 주소를 먼저 넣어 주세요|열리지 않는 것을 확인했습니다/,
+      )
+      expect(container.textContent).not.toContain('계속 열립니다')
+      unmount()
+    }
+  })
+
+  it('publishes without asking (08-8-2)', async () => {
+    const off = visibility({ domain: CONNECTED, isPublished: false })
+    const { box, container, press } = await open(off)
+    expect(container.querySelector('main')?.textContent).toContain(
+      '데브파이브 서비스 상태게시 안 함',
+    )
+    expect(container.textContent).not.toContain('공개 화면 열기')
+    expect(container.textContent).toContain(
+      '도메인은 연결되어 있습니다 · 12월 20일 15:40 확인. 게시하면 https://status.devfive.kr 에서 열립니다.',
+    )
+    fireEvent.click(box('게시'))
+    api.put.mockResolvedValue({ data: { ...off, isPublished: true } })
+    await press('저장')
+    expect(sent()[0].isPublished).toBe(true)
+    expect(document.body.textContent).toContain('상태 페이지를 게시했습니다')
+    expect(container.textContent).toContain(
+      'https://status.devfive.kr 에서 열립니다 · ',
+    )
+  })
 
   it('does not ask about a domain not connected yet', async () => {
     const { press, type } = await open(visibility({ domain: DOMAIN }))

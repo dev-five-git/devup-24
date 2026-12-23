@@ -45,6 +45,7 @@ const api = {
   '/api/status-pages': [
     {
       id: 1,
+      isPublished: true,
       monitorCount: 6,
       overall: 'degraded',
       slug: 'devfive',
@@ -52,6 +53,7 @@ const api = {
     },
     {
       id: 2,
+      isPublished: true,
       monitorCount: 2,
       overall: 'operational',
       slug: 'braillify',
@@ -59,6 +61,7 @@ const api = {
     },
     {
       id: 3,
+      isPublished: true,
       monitorCount: 2,
       overall: 'maintenance',
       slug: 'internal',
@@ -66,6 +69,7 @@ const api = {
     },
     {
       id: 4,
+      isPublished: true,
       monitorCount: 1,
       overall: 'outage',
       slug: 'golden5',
@@ -206,6 +210,41 @@ describe('/status-pages (SCR-08)', () => {
         .map((a) => a.getAttribute('href')),
     ).toEqual([href, href])
   })
+
+  it.each([
+    [{}, 'monitor.devfive.kr/status/devfive'],
+    // 게시 안 함 alone: what else keeps it closed does not matter yet.
+    [
+      { isPrivate: true, needsPassword: true },
+      'monitor.devfive.kr/status/devfive',
+    ],
+    [
+      { domain: 'status.devfive.kr', domainState: 'connected' },
+      'status.devfive.kr',
+    ],
+  ])(
+    '08-9: not published, its address is no link %#',
+    async (over, address) => {
+      const row = {
+        ...api['/api/status-pages'][0],
+        isPublished: false,
+        ...over,
+      }
+      serve({ ...api, '/api/status-pages': [row] })
+      const container = await page()
+      expect(
+        [...container.querySelectorAll('tbody td')]
+          .slice(0, 2)
+          .map((td) => td.textContent),
+      ).toEqual(['데브파이브 서비스 상태게시 안 함', address])
+      expect(
+        container.querySelector('tbody [title]')?.getAttribute('title'),
+      ).toBe(address)
+      const card = container.querySelector('ul[aria-label="상태 페이지"] li')
+      expect(card?.textContent).toContain(`게시 안 함${address}서비스`)
+      expect(container.querySelector('main a[target=_blank]')).toBeNull()
+    },
+  )
 
   it('has an empty state and a failure block', async () => {
     serve({ ...api, '/api/status-pages': [] })

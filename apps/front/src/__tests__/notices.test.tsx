@@ -9,6 +9,7 @@ import {
   mock,
   setSystemTime,
   spyOn,
+  test,
 } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 
@@ -109,6 +110,7 @@ const api: Record<string, unknown> = {
   '/api/status-pages/{id}': {
     customerId: 1,
     id: 2,
+    isPublished: true,
     monitors: [
       { displayName: 'Golden5 API', groupName: '외부 연동', monitorId: 1 },
       { displayName: null, groupName: '웹', monitorId: 4 },
@@ -122,6 +124,17 @@ function serve(over: Record<string, unknown> = {}) {
   const data = { ...api, ...over }
   get.mockImplementation(async (path: string) => ({ data: data[path] }))
 }
+/** 게시 안 함. */
+const unpublished = {
+  '/api/status-pages/{id}': {
+    ...(api['/api/status-pages/{id}'] as object),
+    isPublished: false,
+  },
+}
+const BANNER =
+  '게시하지 않은 상태 페이지입니다공지를 올려도 이용자가 볼 수 없습니다. 먼저 ‘공개 설정’에서 게시해 주세요.공개 설정 열기'
+const said = () =>
+  [...document.querySelectorAll('output')].map((o) => o.textContent).join('')
 const params = (id = '2', noticeId?: string) =>
   Promise.resolve({ id, noticeId: noticeId ?? '' })
 const text = (el: Element | null | undefined) =>
@@ -154,6 +167,21 @@ afterEach(() => {
 })
 
 describe('08-2 장애 공지 tab', () => {
+  it('says that nobody sees them while the page is not published (08-8-4-2)', async () => {
+    serve(unpublished)
+    const { container } = render(
+      await NoticesPage({
+        params: params(),
+        searchParams: Promise.resolve({ posted: '1' }),
+      }),
+    )
+    const main = text(container.querySelector('main'))
+    expect(main).toContain('데브파이브 서비스 상태게시 안 함')
+    expect(main).toContain(BANNER)
+    expect(main).not.toContain('공개 화면 열기')
+    expect(said()).toContain('공지를 저장했습니다')
+  })
+
   it('lists the notices going on and those of the last 90 days', async () => {
     serve()
     const { container } = render(
@@ -210,6 +238,15 @@ describe('08-2 장애 공지 tab', () => {
 })
 
 describe('08-4 새 장애 공지', () => {
+  test.each([
+    ['published', {}, false],
+    ['not published (08-8-6)', unpublished, true],
+  ])('of a page %s', async (_, over, told) => {
+    serve(over)
+    const { container } = render(await NewNoticePage({ params: params() }))
+    expect(container.textContent?.includes(BANNER)).toBe(told)
+  })
+
   it('starts from the outage and posts with it', async () => {
     serve()
     const { container } = render(
@@ -354,9 +391,61 @@ describe('08-5 공지', () => {
   const open = async () =>
     render(await NoticePage({ params: params('2', '5') as never })).container
 
+  it('keeps a 기록 of a page not published, and says that nobody sees it', async () => {
+    serve(unpublished)
+    const container = await open()
+    expect(text(container.querySelector('main'))).toContain(BANNER)
+    fireEvent.change(
+      document.getElementById('record-body') as HTMLTextAreaElement,
+      { target: { value: '정상입니다.' } },
+    )
+    post.mockResolvedValueOnce({ data: notices[0] })
+    await act(async () => {
+      fireEvent.click(button('게시'))
+    })
+    expect(said()).toContain('기록을 저장했습니다')
+  })
+
+  it('keeps its toast while the list grows, and goes on at the new 단계', async () => {
+    serve()
+    const { container, rerender } = render(
+      await NoticePage({ params: params('2', '5') as never }),
+    )
+    const chosen = () =>
+      container.querySelector<HTMLInputElement>('input[name=state]:checked')
+        ?.value
+    expect(chosen()).toBe('monitoring')
+    fireEvent.click(
+      container.querySelector(
+        'input[name=state][value="resolved"]',
+      ) as HTMLElement,
+    )
+    fireEvent.change(
+      document.getElementById('record-body') as HTMLTextAreaElement,
+      { target: { value: '정상입니다.' } },
+    )
+    post.mockResolvedValueOnce({ data: notices[0] })
+    await act(async () => {
+      fireEvent.click(button('게시'))
+    })
+    const [first, ...rest] = notices
+    const added = { ...first.updates[0], id: 54, state: 'resolved' }
+    serve({
+      '/api/status-pages/{id}/notices': [
+        { ...first, state: 'resolved', updates: [added, ...first.updates] },
+        ...rest,
+      ],
+    })
+    rerender(await NoticePage({ params: params('2', '5') as never }))
+    expect(container.querySelector('main ol')?.children).toHaveLength(4)
+    expect(said()).toContain('기록을 게시했습니다')
+    expect(chosen()).toBe('resolved')
+  })
+
   it('shows the 기록 newest first and adds one', async () => {
     serve()
     const container = await open()
+    expect(container.textContent).not.toContain(BANNER)
     // Title, 단계, and [제목·영향 고치기] to its right (명세 11:20670).
     expect(text(container.querySelector('main h2')?.parentElement)).toBe(
       'Golden5 API 응답 오류조치 중제목·영향 고치기',

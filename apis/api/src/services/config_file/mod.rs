@@ -194,6 +194,10 @@ pub enum MissingOfPage {
     Password,
 }
 
+const fn yes() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Page {
@@ -209,6 +213,9 @@ pub struct Page {
     pub footer: Option<String>,
     /// 'Powered by Devup24' 보이기.
     pub powered_by: bool,
+    /// 게시. A file of v0.4.0 says nothing of it: published.
+    #[serde(default = "yes")]
+    pub is_published: bool,
     #[serde(default)]
     pub is_private: bool,
     /// What a password is compared with; the password itself is kept nowhere.
@@ -380,6 +387,7 @@ fn page(p: status_page::Model, monitors: Vec<Shown>, with_secrets: bool) -> Page
         timezone: p.timezone,
         footer: p.footer,
         powered_by: p.powered_by_hidden != Some(true),
+        is_published: p.is_published,
         is_private,
         missing: (is_private && password_hash.is_none())
             .then_some(MissingOfPage::Password)

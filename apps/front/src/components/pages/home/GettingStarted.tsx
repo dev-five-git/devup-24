@@ -27,7 +27,7 @@ export function GettingStarted({
       border="solid 1px $borderDefault"
       borderRadius="12px"
       gap="32px"
-      px="48px"
+      px={['24px', '48px']}
       py="56px"
       w="100%"
     >
@@ -55,13 +55,14 @@ export function GettingStarted({
           웹사이트·서버·예약 작업을 등록하면 문제가 생길 때 바로 알려 드립니다.
         </Text>
       </VStack>
+      {/* Side by side from 1280, where all three fit; one above the other before (하린 12/23). */}
       <Flex
         as="ol"
-        flexWrap="wrap"
+        flexDirection={['column', null, null, null, 'row']}
         gap="16px"
         listStyle="none"
         m="0"
-        maxW="872px"
+        maxW={['400px', null, null, null, '872px']}
         p="0"
         w="100%"
       >
@@ -72,12 +73,10 @@ export function GettingStarted({
             as="li"
             bg="$subtle"
             borderRadius="12px"
-            flexShrink="0"
             gap="12px"
-            maxW="100%"
             px="20px"
             py="16px"
-            w="280px"
+            w={['100%', null, null, null, '280px']}
           >
             <Center
               bg="$surface"
@@ -114,11 +113,16 @@ export function GettingStarted({
           </Flex>
         ))}
       </Flex>
-      <Flex gap="12px">
-        <AddForCustomer ask={customers} href="/monitors/new">
+      {/* Under 600 one above the other, as wide as the card lets them (하린 12/23). */}
+      <Flex
+        flexDirection={['column', 'row']}
+        gap={['8px', '12px']}
+        w={['100%', 'auto']}
+      >
+        <AddForCustomer ask={customers} href="/monitors/new" wide>
           첫 감시 대상 추가
         </AddForCustomer>
-        <Button href="/channels" icon="bell" variant="secondary">
+        <Button href="/channels" icon="bell" variant="secondary" wide>
           알림 채널 연결
         </Button>
       </Flex>

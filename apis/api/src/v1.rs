@@ -390,12 +390,6 @@ fn body_for(op: &Op, sent: &[u8], customer_id: i32) -> Result<Vec<u8>, ApiError>
             Some(_) => return Err(forbidden("이 키로는 다른 고객의 자료를 바꿀 수 없습니다")),
         }
     }
-    // Passed over in silence, a page meant to stay hidden would be open to everybody.
-    if of_page(op) && body.get(NOT_YET).is_some() {
-        return Err(ApiError::invalid(format!(
-            "{NOT_YET}는 아직 쓸 수 없습니다. 상태 페이지는 만들면 바로 게시됩니다"
-        )));
-    }
     Ok(body.to_string().into_bytes())
 }
 
@@ -514,7 +508,7 @@ static OF_CHANNEL: [Left; 2] = [
 ];
 
 #[rustfmt::skip]
-static OF_PAGE: [Left; 7] = [
+static OF_PAGE: [Left; 8] = [
     left("description", "null", Goes::Alone),
     left("logoUrl", "null", Goes::Alone),
     left("logoAlt", "null", Goes::Alone),
@@ -522,6 +516,7 @@ static OF_PAGE: [Left; 7] = [
     left("timezone", "null", Goes::Alone),
     left("footer", "null", Goes::Alone),
     left("monitors", "[]", Goes::Alone),
+    left("isPublished", "true", Goes::Alone),
 ];
 
 #[rustfmt::skip]
@@ -646,11 +641,7 @@ async fn complete(
     Ok(sent.to_string().into_bytes())
 }
 
-/// Whether a page is published is not of v1 yet: the screens neither show nor change it.
-const NOT_YET: &str = "isPublished";
-
-/// What the screens are told, in the words of v1: the names of the 태그 as they are sent (tagNames),
-/// and nothing of NOT_YET.
+/// What the screens are told, in the words of v1: the names of the 태그 as they are sent (tagNames).
 fn tell_as_v1(op: &Op, told: &mut Value) {
     let change = |one: &mut Value| {
         let Some(fields) = one.as_object_mut() else {
@@ -661,18 +652,11 @@ fn tell_as_v1(op: &Op, told: &mut Value) {
         {
             fields.insert("tagNames".to_string(), tags);
         }
-        if of_page(op) {
-            fields.remove(NOT_YET);
-        }
     };
     change(told);
     if let Some(items) = told.get_mut("items").and_then(Value::as_array_mut) {
         items.iter_mut().for_each(change);
     }
-}
-
-fn of_page(op: &Op) -> bool {
-    matches!(op.path, "/status-pages" | "/status-pages/{id}")
 }
 
 fn tells_tags(op: &Op) -> bool {
@@ -1089,9 +1073,6 @@ mod tests {
                     .into_iter()
                     .map(|l| l.replace(".tags[]:", ".tagNames[]:"))
                     .collect();
-            }
-            if of_page(op) {
-                lines.retain(|l| !l.contains(NOT_YET));
             }
             assert!(
                 lines.iter().any(|l| l.starts_with("told")),
@@ -1567,28 +1548,37 @@ mod tests {
     async fn what_a_put_misses_is_named_and_null_empties_it() {
         let server = Server::start().await;
         let key = server.key(ApiKeyRole::Edit, |_| {}).await;
-        // Of a page nothing says whether it is published, and nothing can.
-        let page = json!({ "slug": "devfive", "title": "서비스 상태" });
+        // A page is published unless it says not to be, and a PUT that says nothing of one that is
+        // not is told so (FR-030).
+        let mut page = json!({ "slug": "devfive", "title": "서비스 상태" });
         let (at, made) = server
             .made(&key, "/api/v1/status-pages", page.clone())
             .await;
+        assert_eq!(made["isPublished"], json!(true));
+        let (status, told) = server.put(&key, &at, &page).await;
+        assert_eq!((status, &told["isPublished"]), (200, &json!(true)));
+        page["isPublished"] = json!(false);
+        let (status, _) = server.put(&key, &at, &page).await;
+        assert_eq!(status, 200);
         let (_, all) = server.get(&key, "/api/v1/status-pages").await;
         let (_, one) = server.get(&key, &at).await;
-        for told in [&made, &one, &all["items"][0]] {
+        for told in [&one, &all["items"][0]] {
+            assert_eq!(told["isPublished"], json!(false));
+        }
+        for left in [None, Some(Value::Null)] {
+            let fields = page.as_object_mut().unwrap();
+            fields.remove("isPublished");
+            fields.extend(left.map(|v| ("isPublished".to_string(), v)));
+            let (status, told) = server.put(&key, &at, &page).await;
             assert_eq!(
-                (&told["title"], told.get("isPublished")),
-                (&json!("서비스 상태"), None)
+                (status, &told["message"]),
+                (422, &json!("빠진 값이 있습니다: isPublished."))
             );
         }
-        for published in [json!(false), json!(true), Value::Null] {
-            let mut hidden = page.clone();
-            hidden["isPublished"] = published;
-            for (method, path) in [(Method::POST, "/api/v1/status-pages"), (Method::PUT, &at)] {
-                let sent = Some(hidden.clone());
-                let (status, told, _) = server.send(&key, method, path, sent, None).await;
-                assert_eq!(status, 422, "{told}");
-            }
-        }
+        page["slug"] = json!("not-yet");
+        page["isPublished"] = json!(false);
+        let (_, made) = server.made(&key, "/api/v1/status-pages", page).await;
+        assert_eq!(made["isPublished"], json!(false));
 
         let hook = "https://wh.jandi.com/connect-api/webhook/123456/abcdef";
         let channel =

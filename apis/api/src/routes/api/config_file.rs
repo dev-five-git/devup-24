@@ -848,10 +848,10 @@ mod tests {
             assert_eq!(numbers(&all.maintenances), [0, 0, 1, 0]);
             assert_eq!(numbers(&all.tags), [0, 0, 2, 0]);
         }
-        // The screens neither show nor change it, so a file does not either.
-        assert!(!yaml.contains("isPublished"));
         // Another state is no change (유진 12/23 09:25).
+        assert!(yaml.contains("isPublished: true"));
         let state_only = yaml
+            .replace("isPublished: true", "isPublished: false")
             .replace("isPrivate: true", "isPrivate: false")
             .replacen("paused: false", "paused: true", 3);
         let Json(state) = install.check(Some(id), &state_only).await.unwrap();
@@ -967,6 +967,23 @@ mod tests {
         assert_eq!(numbers(&new.totals.channels), [4, 0, 0, 0]);
         wanted.id = hook_of(new.customer_id).await.id;
         assert_eq!(hook_of(new.customer_id).await, wanted);
+    }
+
+    /// 게시 as the file says on a new page (FR-042); a file of v0.4.0 says nothing: published.
+    #[rstest::rstest]
+    #[case::not_published("isPublished: false", false)]
+    #[case::published("isPublished: true", true)]
+    #[case::of_v040("", true)]
+    #[tokio::test]
+    async fn a_new_page_is_published_as_the_file_says(#[case] line: &str, #[case] wanted: bool) {
+        let install = install().await;
+        let yaml = install.yaml(false).await;
+        let file = yaml.replace("isPublished: true", line);
+        let Json(done) = install.import(Err("새 고객"), &file, "skip").await.unwrap();
+        let of = async |id| install.file_of(id).await.status_pages[0].is_published;
+        assert_eq!(of(done.customer_id).await, wanted);
+        // The one it came from is not touched.
+        assert!(of(install.customer_id).await);
     }
 
     #[tokio::test]

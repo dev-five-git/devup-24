@@ -8,6 +8,7 @@ import { RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
+import { UnpublishedBadge } from '@/components/status-page-editor/UnpublishedBadge'
 import { type Customer, nameOf } from '@/lib/customer'
 import type { DomainState } from '@/lib/domain-text'
 import type { PageState } from '@/lib/page-state'
@@ -24,6 +25,8 @@ export interface StatusPageRow {
   slug: string
   overall: PageState
   monitorCount: number
+  /** 게시 안 함: its address opens nothing, so it is no link (08-9 100:43056). */
+  isPublished: boolean
   isPrivate: boolean
   /** 비공개 without a password, from a 설정 파일: nobody can open it yet. */
   needsPassword: boolean
@@ -51,11 +54,17 @@ function placeOf(page: StatusPageRow, origin: string) {
 
 /** No alert goes out when nobody can open a page, so the list says it: first what closes it to all. */
 const wrongOf = (page: StatusPageRow) =>
-  page.needsPassword
+  page.needsPassword && page.isPublished
     ? '비밀번호를 넣어야 열립니다'
     : page.domainState === 'needsSetup'
       ? '자체 도메인 설정이 필요합니다'
       : undefined
+
+/** 게시 안 함 alone, also of one that is 비공개 (명세 31:50742). */
+function markOf(page: StatusPageRow) {
+  if (!page.isPublished) return <UnpublishedBadge />
+  return page.isPrivate ? <PrivateBadge /> : null
+}
 
 /**
  * 상태 페이지 목록 (SCR-08 11:17361): the address opens the public page in a new tab; [편집]
@@ -157,46 +166,65 @@ export function StatusPageTable({
                           >
                             {p.title}
                           </Text>
-                          {p.isPrivate && <PrivateBadge />}
+                          {markOf(p)}
                         </Flex>
                         <Owner name={ownerOf(p)} />
                       </Box>
                       <Box as="td" p="0" pl="12px">
-                        <Flex
-                          _focusVisible={{
-                            outline: '2px solid $ring',
-                            outlineOffset: '2px',
-                          }}
-                          _hover={{ textDecoration: 'underline' }}
-                          alignItems="center"
-                          aria-label={`${address} 새 탭에서 열기`}
-                          as="a"
-                          borderRadius="4px"
-                          color="$link"
-                          gap="6px"
-                          href={href}
-                          minW="0"
-                          rel="noreferrer"
-                          target="_blank"
-                          textDecoration="none"
-                          textUnderlineOffset="4px"
-                        >
-                          {/* Cut at its start where it does not fit (검수 12:41): the end tells the
-                              pages apart. rtl puts the … there, the inner span keeps the address
-                              left to right; the whole of it on hover and in the link's name. */}
+                        {!p.isPublished ? (
                           <Text
+                            color="$sub"
                             direction="rtl"
                             overflow="hidden"
                             textAlign="left"
                             textOverflow="ellipsis"
                             title={address}
-                            typography="devup24Body14Medium"
+                            typography="devup24Body14Regular"
                             whiteSpace="nowrap"
                           >
                             <bdi dir="ltr">{address}</bdi>
                           </Text>
-                          <Icon bg="$link" name="arrow-up-right" size="16px" />
-                        </Flex>
+                        ) : (
+                          <Flex
+                            _focusVisible={{
+                              outline: '2px solid $ring',
+                              outlineOffset: '2px',
+                            }}
+                            _hover={{ textDecoration: 'underline' }}
+                            alignItems="center"
+                            aria-label={`${address} 새 탭에서 열기`}
+                            as="a"
+                            borderRadius="4px"
+                            color="$link"
+                            gap="6px"
+                            href={href}
+                            minW="0"
+                            rel="noreferrer"
+                            target="_blank"
+                            textDecoration="none"
+                            textUnderlineOffset="4px"
+                          >
+                            {/* Cut at its start where it does not fit (검수 12:41): the end tells the
+                              pages apart. rtl puts the … there, the inner span keeps the address
+                              left to right; the whole of it on hover and in the link's name. */}
+                            <Text
+                              direction="rtl"
+                              overflow="hidden"
+                              textAlign="left"
+                              textOverflow="ellipsis"
+                              title={address}
+                              typography="devup24Body14Medium"
+                              whiteSpace="nowrap"
+                            >
+                              <bdi dir="ltr">{address}</bdi>
+                            </Text>
+                            <Icon
+                              bg="$link"
+                              name="arrow-up-right"
+                              size="16px"
+                            />
+                          </Flex>
+                        )}
                         {wrong && (
                           <Text
                             color="$statusDownFg"
@@ -322,7 +350,7 @@ export function StatusPageTable({
                 <ListCard
                   badge={<PageStateBadge state={p.overall} />}
                   facts={[['서비스', `${p.monitorCount}개`]]}
-                  mark={p.isPrivate && <PrivateBadge />}
+                  mark={markOf(p)}
                   menu={
                     <ActionSheet
                       actions={[
@@ -342,23 +370,27 @@ export function StatusPageTable({
                   }
                   owner={ownerOf(p)}
                   sub={
-                    // The public page in a new tab, as the table's 주소.
-                    <Box
-                      _focusVisible={{
-                        outline: '2px solid $ring',
-                        outlineOffset: '2px',
-                      }}
-                      aria-label={`${address} 새 탭에서 열기`}
-                      as="a"
-                      borderRadius="4px"
-                      color="$link"
-                      href={href}
-                      rel="noreferrer"
-                      target="_blank"
-                      textDecoration="none"
-                    >
-                      {address}
-                    </Box>
+                    !p.isPublished ? (
+                      address
+                    ) : (
+                      // The public page in a new tab, as the table's 주소.
+                      <Box
+                        _focusVisible={{
+                          outline: '2px solid $ring',
+                          outlineOffset: '2px',
+                        }}
+                        aria-label={`${address} 새 탭에서 열기`}
+                        as="a"
+                        borderRadius="4px"
+                        color="$link"
+                        href={href}
+                        rel="noreferrer"
+                        target="_blank"
+                        textDecoration="none"
+                      >
+                        {address}
+                      </Box>
+                    )
                   }
                   subEnd
                   title={p.title}

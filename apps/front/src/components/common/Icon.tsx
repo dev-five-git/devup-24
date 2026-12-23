@@ -36,6 +36,7 @@ export const iconNames = [
   'file-code',
   'envelope-simple',
   'eye',
+  'eye-slash',
   'flask',
   'funnel-simple',
   'gear-six',

@@ -82,6 +82,7 @@ export function DomainCard({
   value,
   onChange,
   error,
+  published,
   saved,
   wanted,
   address,
@@ -94,6 +95,8 @@ export function DomainCard({
   value: string
   onChange: (value: string) => void
   error?: string
+  /** The page as it is saved: not published, a connected domain does not open it yet (08-8-2). */
+  published: boolean
   saved: PageDomain | null
   wanted: WantedRecord | null
   /** "monitor.devfive.kr/status/devfive"; null without a 외부 접속 주소. */
@@ -105,7 +108,11 @@ export function DomainCard({
   onCheck: () => void
 }) {
   const same = saved !== null && tidyDomain(value) === saved.domain
-  const text = same && domainText(saved, { address, now, timezone, wanted })
+  const text =
+    same && domainText(saved, { address, now, published, timezone, wanted })
+  const checkedAt =
+    text &&
+    `${text.checked} 확인. ${published ? '하루에 한 번 다시 확인합니다.' : `게시하면 https://${saved.domain} 에서 열립니다.`}`
   const needsAddress = (
     <Notice
       action={
@@ -121,8 +128,8 @@ export function DomainCard({
       title="외부 접속 주소를 먼저 넣어 주세요"
       tone="warning"
     >
-      {/* Not once it is taken out of the box: saving then ends it. */}
-      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${same && saved.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
+      {/* Not once it is taken out of the box, as saving then ends it, nor of a page not published. */}
+      {`고객 DNS에 넣을 값이 이 주소에서 나옵니다.${same && published && saved.state === 'connected' ? ' 지금 연결된 도메인은 계속 열립니다.' : ''}`}
     </Notice>
   )
   const again = text && text.note && (
@@ -268,9 +275,11 @@ export function DomainCard({
               typography="devup24Body14Medium"
               wordBreak="keep-all"
             >
-              {`https://${saved?.domain} 에서 열립니다`}
+              {published
+                ? `https://${saved?.domain} 에서 열립니다`
+                : '도메인은 연결되어 있습니다'}
               <Box as="span" display={['none', null, 'inline']}>
-                {` · ${text.checked} 확인. 하루에 한 번 다시 확인합니다.`}
+                {` · ${checkedAt}`}
               </Box>
             </Text>
           </Flex>
@@ -280,7 +289,7 @@ export function DomainCard({
             typography="devup24Caption12Regular"
             wordBreak="keep-all"
           >
-            {`${text.checked} 확인. 하루에 한 번 다시 확인합니다.`}
+            {checkedAt}
           </Text>
         </VStack>
       )}

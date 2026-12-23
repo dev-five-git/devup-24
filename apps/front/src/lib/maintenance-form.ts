@@ -45,6 +45,8 @@ export interface FormTarget {
 export interface FormPage {
   id: number
   title: string
+  /** One that is not can be picked all the same: it tells of the 점검 once it is. */
+  isPublished: boolean
   /** Of the page, or of its customer. */
   timezone: string
   /** In the page's order, by their names on it. */

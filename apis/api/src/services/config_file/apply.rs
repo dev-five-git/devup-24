@@ -171,6 +171,8 @@ fn page_input(
         timezone: p.timezone.clone(),
         footer: p.footer.clone(),
         monitors,
+        // As the file says on a new page; one there was stays as it is.
+        is_published: had.is_none().then_some(p.is_published),
     }
 }
 

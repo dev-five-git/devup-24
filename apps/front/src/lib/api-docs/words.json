@@ -1234,7 +1234,7 @@
                 },
                 {
                   "form": "숫자",
-                  "means": "이 감시를 보여 주는 첫 번째 상태 페이지. 공지를 올릴 때 씁니다. 없으면 null입니다.",
+                  "means": "이 감시를 보여 주는 상태 페이지. 게시한 페이지를 먼저 고릅니다. 공지를 올릴 때 씁니다. 없으면 null입니다.",
                   "name": "statusPageId"
                 }
               ]
@@ -1330,7 +1330,7 @@
                 },
                 {
                   "form": "숫자",
-                  "means": "이 감시를 보여 주는 첫 번째 상태 페이지. 공지를 올릴 때 씁니다. 없으면 null입니다.",
+                  "means": "이 감시를 보여 주는 상태 페이지. 게시한 페이지를 먼저 고릅니다. 공지를 올릴 때 씁니다. 없으면 null입니다.",
                   "name": "statusPageId"
                 }
               ]
@@ -1918,6 +1918,11 @@
                 },
                 {
                   "form": "true · false",
+                  "means": "게시했으면 true입니다.",
+                  "name": "isPublished"
+                },
+                {
+                  "form": "true · false",
                   "means": "비밀번호를 아는 사람만 볼 수 있으면 true입니다.",
                   "name": "isPrivate"
                 },
@@ -1961,7 +1966,7 @@
           "path": "/status-pages",
           "name": "상태 페이지 만들기",
           "about": [
-            "상태 페이지를 만들고 바로 공개합니다. 비공개로 바꾸려면 관리 화면의 ‘공개 설정’에서 비밀번호를 정해 주세요."
+            "상태 페이지를 만들고 바로 게시합니다. 아직 보이지 않게 하려면 isPublished를 false로 보내 주세요."
           ],
           "tellsNote": "보내는 값이 모두 나오고, 아래 값이 더 나옵니다.",
           "errors": [
@@ -2014,6 +2019,11 @@
               "form": "글자",
               "means": "묶음 이름. 이름이 같은 서비스끼리 묶어 보여 줍니다. 비우면 묶지 않습니다.",
               "name": "monitors[].groupName"
+            },
+            {
+              "form": "true · false",
+              "means": "게시할지. 만들 때 빼면 게시합니다. false면 누가 열어도 ‘없는 주소’가 나옵니다.",
+              "name": "isPublished"
             }
           ],
           "sends": [
@@ -2055,6 +2065,11 @@
                   "form": "글자",
                   "means": "묶음 이름. 이름이 같은 서비스끼리 묶어 보여 줍니다. 비우면 묶지 않습니다.",
                   "name": "monitors[].groupName"
+                },
+                {
+                  "form": "true · false",
+                  "means": "게시할지. 만들 때 빼면 게시합니다. false면 누가 열어도 ‘없는 주소’가 나옵니다.",
+                  "name": "isPublished"
                 },
                 {
                   "form": "글자, 2000자까지",
@@ -2279,6 +2294,11 @@
               "form": "글자",
               "means": "묶음 이름. 이름이 같은 서비스끼리 묶어 보여 줍니다. 비우면 묶지 않습니다.",
               "name": "monitors[].groupName"
+            },
+            {
+              "form": "true · false",
+              "means": "게시할지. 만들 때 빼면 게시합니다. false면 누가 열어도 ‘없는 주소’가 나옵니다.",
+              "name": "isPublished"
             }
           ],
           "sends": [
@@ -2320,6 +2340,11 @@
                   "form": "글자",
                   "means": "묶음 이름. 이름이 같은 서비스끼리 묶어 보여 줍니다. 비우면 묶지 않습니다.",
                   "name": "monitors[].groupName"
+                },
+                {
+                  "form": "true · false",
+                  "means": "게시할지. 만들 때 빼면 게시합니다. false면 누가 열어도 ‘없는 주소’가 나옵니다.",
+                  "name": "isPublished"
                 },
                 {
                   "form": "글자, 2000자까지",

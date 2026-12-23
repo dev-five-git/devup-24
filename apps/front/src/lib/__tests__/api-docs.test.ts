@@ -36,7 +36,7 @@ describe('the words of the API 문서', () => {
 
   it('says nothing of 네이버웍스, which is hidden, nor of what only the screens send', () => {
     const all = JSON.stringify(API_DOCS)
-    for (const word of ['naver', '네이버', 'savedId', 'isPublished', '—'])
+    for (const word of ['naver', '네이버', 'savedId', '—'])
       expect(all).not.toContain(word)
   })
 
@@ -158,7 +158,9 @@ describe('inputOf', () => {
     // [address, shown, what the link says of the rest]
     ['POST', '/monitors', 7, '선택 값 22개'],
     ['PUT', '/monitors/{id}', 3, '나머지 값 26개'],
-    ['POST', '/status-pages', 6, '나머지 값 6개'],
+    // Its first words tell to send isPublished: it is not to be looked for in the fold (하린 12/23).
+    ['POST', '/status-pages', 7, '나머지 값 6개'],
+    ['PUT', '/status-pages/{id}', 7, '나머지 값 6개'],
     // starts and ends, or repeat: nobody may miss that one of them is needed.
     ['POST', '/maintenances', 15, ''],
     ['PUT', '/maintenances/{id}', 15, ''],
