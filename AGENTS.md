@@ -144,6 +144,8 @@ typography takes the bare name (`typography="bodyS"`).
 ```bash
 bun run lint                  # cargo clippy/fmt/check, then oxlint
 bunx oxlint --deny-warnings   # warnings count: keep them at 0
+bun run audit                 # known vulnerabilities in the npm packages we ship
+cargo deny --locked check advisories   # and in the crates; what is let through, and why: deny.toml
 bun tsc --noEmit              # inside the app you changed (TS 7)
 bun test                      # bun test
 cargo clippy -- -D warnings && cargo fmt --check   # if you touched apis/

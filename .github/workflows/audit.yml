@@ -1,0 +1,37 @@
+name: Audit
+
+# Known vulnerabilities in what we ship (NFR-011): with every change, with every release, and every
+# day, since most are found in versions that have been out for long.
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+      - dev
+  schedule:
+    # 09:00 in Seoul
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - name: Crates
+        # What is let through, and why: deny.toml
+        run: cargo deny --locked check advisories
+      - name: npm packages
+        if: success() || failure()
+        run: bun run audit

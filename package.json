@@ -23,6 +23,7 @@
     "prelint:fix": "cargo clippy --fix --allow-dirty && cargo fmt && cargo check",
     "test": "bun test",
     "posttest": "cargo tarpaulin --out xml --out stdout --out html --all-targets && cargo test --features demo demo::",
+    "audit": "bun audit --prod --ignore=GHSA-px8p-9vwx-vf98",
     "dev": "bun run --workspaces dev",
     "api": "cargo run",
     "prepare": "husky",
