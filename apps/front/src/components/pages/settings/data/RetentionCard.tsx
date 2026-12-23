@@ -129,7 +129,7 @@ export function RetentionCard({
       <CleanupResult lines={lines} />
       <Box bg="$borderDefault" h="1px" />
       <Flex flexDirection={['column', null, 'row']} justifyContent="flex-end">
-        <Button disabled={saving} onClick={save} stacked>
+        <Button disabled={saving} onClick={save} touch>
           {saving ? '저장하는 중…' : '저장'}
         </Button>
       </Flex>
