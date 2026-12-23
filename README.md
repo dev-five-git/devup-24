@@ -6,14 +6,15 @@
 
 직접 설치해서 쓰는 서비스 감시 도구입니다. Self-hosted service health-check and uptime monitoring by DevFive.
 
-[체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · 라이선스: [Apache-2.0](LICENSE)
+[English](README.en.md) · [체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · [변경 이력](CHANGELOG.md) · [보안 정책](SECURITY.md) · [기여 안내](CONTRIBUTING.md) · 라이선스: [Apache-2.0](LICENSE)
 
 ## 할 수 있는 일
 
 - **감시:** 웹 사이트(응답 코드, 글자, 인증서 만료), JSON API, 포트, Ping, DNS, 배치 작업 신호를 정한 주기로 확인합니다.
 - **알림:** 장애가 나거나 회복하면 Slack, 잔디, 네이버웍스, 메일로 알립니다. 보내지 못한 알림은 1분 뒤와 그 5분 뒤에 다시 보냅니다.
 - **기록:** 장애 이력, 가용률, 응답 시간을 기간별로 봅니다. 확인 기록은 기본 90일(7~730일) 동안 남기고, 15분마다 요약한 값은 2년 동안 남깁니다.
-- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다.
+- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다. 비밀번호로 막거나 [고객의 도메인](docs/custom-domain.md)으로 열 수 있습니다.
+- **점검 일정:** 점검하는 동안 장애 알림을 멈추고 상태 페이지에 미리 알립니다. 요일마다 반복할 수 있습니다.
 - **설정 파일:** 고객 하나의 감시, 알림 채널, 상태 페이지, 점검 일정을 YAML이나 JSON 파일로 내보내고, 다른 서버나 고객으로 가져옵니다. 토큰과 비밀번호는 고를 때만 넣습니다.
 - **설치가 간단합니다:** 데이터는 SQLite 파일 하나에 있고, 원하면 Postgres를 씁니다.
 
@@ -70,8 +71,6 @@ tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
 인터넷에 열어 둘 때는 HTTPS를 쓰는 리버스 프록시(nginx 등) 뒤에 두고 `DEVUP24_SECURE_COOKIES=1`을 켜세요. 켜면 `http://` 주소로는 로그인할 수 없으니 관리 화면도 `https://` 주소로 엽니다. 프록시는 `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`를 넘겨야 합니다. 앞의 것으로 접속자를 구분하고, 뒤의 둘로 신호 주소와 상태 페이지 주소를 만듭니다.
 
 ## 요청 제한
-
-로그인은 같은 접속자 IP에서 10분 안에 20번 틀리면 10분 동안 막습니다. 접속자를 구분할 수 없는 환경에서는 이 제한이 꺼지고, 아이디마다 5번 연속 틀리면 15분 동안 잠그는 것만 남습니다.
 
 상태 페이지와 배치 작업 신호 주소는 1분에 60번까지 받고, 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
 
