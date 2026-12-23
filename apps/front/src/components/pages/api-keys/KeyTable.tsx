@@ -9,6 +9,7 @@ import { Icon } from '@/components/common/Icon'
 import { ListCard } from '@/components/common/ListCard'
 import { type RowAction, RowMenu } from '@/components/common/RowMenu'
 import { TableScroll } from '@/components/common/TableScroll'
+import { TextLink } from '@/components/common/TextLink'
 import { ToneBadge } from '@/components/common/ToneBadge'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
@@ -85,7 +86,12 @@ export function KeyTable({
   if (keys.length === 0)
     return (
       <Box bg="$surface" border="solid 1px $borderDefault" borderRadius="12px">
-        <VStack alignItems="center" gap="16px" px="24px" py="56px">
+        <VStack
+          alignItems="center"
+          gap="16px"
+          px={['16px', '24px']}
+          py={['40px', '56px']}
+        >
           <Center bg="$subtle" borderRadius="28px" boxSize="56px">
             <Icon bg="$sub" name="key" size="28px" />
           </Center>
@@ -101,9 +107,15 @@ export function KeyTable({
               배포 자동화나 다른 시스템에서 Devup24를 다룰 때 발급합니다.
             </Text>
           </VStack>
-          <Button icon="key" onClick={issue}>
-            API 키 발급
-          </Button>
+          {/* Under 600 the one over the list is as wide as the screen (12-5-2-M 99:27761). */}
+          <Box display={['none', 'block']}>
+            <Button icon="key" onClick={issue}>
+              API 키 발급
+            </Button>
+          </Box>
+          <TextLink href="/api-docs" icon="caret-right" size="touch">
+            API 문서 보기
+          </TextLink>
         </VStack>
       </Box>
     )

@@ -24,6 +24,7 @@ const GROUPS: Entry[][] = [
     { href: '/channels', icon: 'bell', label: '알림 채널' },
     { href: '/customers', icon: 'buildings', label: '고객 관리' },
     { href: '/api-keys', icon: 'key', label: 'API 키' },
+    { href: '/api-docs', icon: 'book-open-text', label: 'API 문서' },
     { href: '/settings', icon: 'gear-six', label: '설정' },
   ],
 ]

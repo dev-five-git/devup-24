@@ -46,6 +46,7 @@ describe('listOf', () => {
     ['/status-pages/2/notices/new', '/status-pages'],
     ['/channels', '/channels'],
     ['/customers', '/customers'],
+    ['/api-docs/monitors', '/api-docs'],
     ['/settings', '/settings'],
     ['/incidents-x', '/'],
     ['https://evil.example', '/'],
