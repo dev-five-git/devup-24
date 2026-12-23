@@ -9,7 +9,15 @@ export interface MoveOptions {
    * another query, they are taken from there: the address drawn does not have them yet.
    */
   keep?: string[]
+  /**
+   * The kept name whose list `page` counts in. When the page still opening has another value of it,
+   * the number pressed belongs to the list going away: the new list opens at its first page.
+   */
+  pageOf?: string
 }
+
+/** What a link or a form tells of its address. */
+export type Carried = Pick<MoveOptions, 'keep' | 'pageOf'>
 
 /** Opens a page of the app. */
 export type Move = (to: string, options?: MoveOptions) => void

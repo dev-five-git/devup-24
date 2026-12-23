@@ -294,6 +294,7 @@ export function CheckHistory({
                 period,
               }),
               keep: KEPT.page,
+              pageOf: 'failed',
               scroll: false,
             }}
           >
@@ -309,6 +310,7 @@ export function CheckHistory({
                 'aria-current': n === page ? 'page' : undefined,
                 href: monitorHref(monitorId, { failedOnly, page: n, period }),
                 keep: KEPT.page,
+                pageOf: 'failed',
                 scroll: false,
               }}
               selectors={{ '&[aria-current=page]': { bg: '$primarySubtle' } }}
@@ -329,6 +331,7 @@ export function CheckHistory({
                 period,
               }),
               keep: KEPT.page,
+              pageOf: 'failed',
               scroll: false,
             }}
           >
