@@ -28,7 +28,10 @@ const GROUPS: {
   },
 ]
 
-/** 채널 종류 고르기 (SCR-07-2 11:15111): one row per kind, grouped; a row opens its form. */
+/**
+ * 채널 종류 고르기 (SCR-07-2 11:15111): one row per kind, grouped; a row opens its form. 네이버웍스 is
+ * left out until the API offers it (notify/naver_works.rs).
+ */
 export function ChannelKindPicker({
   open,
   onClose,

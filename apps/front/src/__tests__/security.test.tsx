@@ -43,7 +43,7 @@ const status = (over: object = {}) => ({
 })
 const OFF = status({ enabled: false, enabledAt: null, recoveryCodesLeft: 0 })
 const event = (id: number, kind: string, more: object = {}) => ({
-  id,
+  id: String(id),
   kind,
   occurredAt: '2026-11-06T04:02:00Z',
   ...more,
@@ -123,6 +123,11 @@ describe('/settings/security 보안', () => {
       event(6, 'twoFactorOn'),
       event(7, 'twoFactorOff'),
       event(8, 'recoveryCodesRenewed'),
+      event(9, 'apiKeyIssued', { note: '배포 자동화 · 데브파이브(사내)' }),
+      event(10, 'apiKeyOff'),
+      event(11, 'apiKeyOn'),
+      event(12, 'apiKeyDeleted'),
+      event(13, 'apiKeyRefused'),
     ])
     const container = await page()
     expect(get).toHaveBeenCalledWith('/api/auth/events', {
@@ -137,23 +142,30 @@ describe('/settings/security 보안', () => {
     ).toEqual([
       ['일반', '/settings', null],
       ['보안', '/settings/security', 'page'],
+      ['데이터', '/settings/data', null],
+      ['설정 파일', '/settings/config', null],
     ])
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>
       [...tr.children].map((td) => td.textContent),
     )
     expect(rows).toEqual([
-      ['11/06 13:02', '성공', '211.45.xx.xx', '2단계 인증 통과'],
-      ['11/06 13:02', '실패', '-', '비밀번호 틀림 (1/5)'],
-      ['11/06 13:02', '잠김', '-', '-'],
+      ['11/06 13:02', '로그인', '211.45.xx.xx', '2단계 인증 통과'],
+      ['11/06 13:02', '로그인 실패', '-', '비밀번호 틀림 (1/5)'],
+      ['11/06 13:02', '로그인 잠김', '-', '-'],
       ['11/06 13:02', '접속 막힘', '-', '-'],
       ['11/06 13:02', '비밀번호 바꿈', '-', '-'],
       ['11/06 13:02', '2단계 인증 켬', '-', '-'],
       ['11/06 13:02', '2단계 인증 끔', '-', '-'],
       ['11/06 13:02', '복구 코드 받음', '-', '-'],
+      ['11/06 13:02', 'API 키 발급', '-', '배포 자동화 · 데브파이브(사내)'],
+      ['11/06 13:02', 'API 키 끔', '-', '-'],
+      ['11/06 13:02', 'API 키 켬', '-', '-'],
+      ['11/06 13:02', 'API 키 삭제', '-', '-'],
+      ['11/06 13:02', 'API 키 권한 없음', '-', '-'],
     ])
     expect(
       container.querySelectorAll('ul[aria-labelledby=login-events-title] li'),
-    ).toHaveLength(8)
+    ).toHaveLength(13)
     expect(container.textContent).not.toContain('더 보기')
   })
 
@@ -168,7 +180,7 @@ describe('/settings/security 보안', () => {
 
   it.each([
     ['nothing yet', [], '아직 기록이 없습니다. 다음 로그인부터 남습니다.'],
-    ['nothing loaded', undefined, '로그인 기록을 불러오지 못했습니다'],
+    ['nothing loaded', undefined, '보안 기록을 불러오지 못했습니다'],
   ])('says when there is %s', async (_, events, says) => {
     serve(events, null)
     const container = await page()

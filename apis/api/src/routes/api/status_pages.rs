@@ -31,7 +31,7 @@ use crate::routes::api::public::{
 use crate::routes::api::uploads;
 use crate::services::domain_state::{Answer, DomainState, Reason};
 use crate::services::page_domain::{self, Wanted};
-use crate::services::page_door::MIN_PASSWORD_CHARS;
+use crate::services::page_door::{self, MIN_PASSWORD_CHARS};
 use crate::services::settings;
 use crate::utils::AppState;
 
@@ -115,6 +115,8 @@ pub struct StatusPageItem {
     pub is_published: bool,
     /// 비공개: only with the password (FR-036).
     pub is_private: bool,
+    /// 비공개 without one, as a 설정 파일 left it: no visitor sees it until there is one.
+    pub needs_password: bool,
     /// 자체 도메인: connected, its address is the one shown and opened (08-7).
     pub domain: Option<String>,
     pub domain_state: Option<DomainState>,
@@ -194,6 +196,7 @@ pub async fn list(
             .await? as i64;
         let domain = page_domain::of_page(&state.db, p.id).await?;
         out.push(StatusPageItem {
+            needs_password: page_door::no_password(&p),
             domain_state: domain
                 .as_ref()
                 .map(|d| page_domain::connection_of(d).state(Utc::now())),
@@ -363,13 +366,12 @@ async fn replace_monitors<C: ConnectionTrait>(
     Ok(())
 }
 
-#[vespera::route(post, tags = ["status-pages"], error_status = [404, 409, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<StatusPageInput>>,
-) -> ApiResult<StatusPageDetail> {
-    let txn = state.db.begin().await?;
-    check_input(&txn, &input, None).await?;
+/// Puts a new page in.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &StatusPageInput,
+) -> Result<status_page::Model, ApiError> {
+    check_input(db, input, None).await?;
     let p = status_page::ActiveModel {
         customer_id: Set(input.customer_id),
         slug: Set(input.slug.clone()),
@@ -384,9 +386,45 @@ pub async fn create(
         created_at: Set(Utc::now().fixed_offset()),
         ..Default::default()
     }
-    .insert(&txn)
+    .insert(db)
     .await?;
-    replace_monitors(&txn, p.id, &input.monitors).await?;
+    replace_monitors(db, p.id, &input.monitors).await?;
+    Ok(p)
+}
+
+/// Puts what is typed in place of what the page had. Its 공개 설정 stays.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    p: status_page::Model,
+    input: &StatusPageInput,
+) -> Result<(), ApiError> {
+    let id = p.id;
+    if p.customer_id != input.customer_id {
+        return Err(ApiError::invalid("상태 페이지의 고객은 바꿀 수 없습니다"));
+    }
+    check_input(db, input, Some(id)).await?;
+    let mut am = p.into_active_model();
+    am.slug = Set(input.slug.clone());
+    am.title = Set(input.title.trim().to_string());
+    am.description = Set(input.description.clone().filter(|d| !d.trim().is_empty()));
+    am.logo_url = Set(input.logo_url.clone().filter(|d| !d.is_empty()));
+    am.logo_alt = Set(trimmed(&input.logo_alt));
+    am.language = Set(input.language.clone());
+    am.timezone = Set(trimmed(&input.timezone));
+    am.footer = Set(trimmed(&input.footer));
+    am.is_published = Set(input.is_published);
+    am.updated_at = Set(Some(Utc::now().fixed_offset()));
+    am.update(db).await?;
+    replace_monitors(db, id, &input.monitors).await
+}
+
+#[vespera::route(post, tags = ["status-pages"], error_status = [404, 409, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<StatusPageInput>>,
+) -> ApiResult<StatusPageDetail> {
+    let txn = state.db.begin().await?;
+    let p = add(&txn, &input).await?;
     let d = detail(&txn, p.id).await?;
     txn.commit().await?;
     Ok(Json(d))
@@ -511,23 +549,7 @@ pub async fn update(
         .one(&txn)
         .await?
         .ok_or_else(|| ApiError::not_found("상태 페이지"))?;
-    if p.customer_id != input.customer_id {
-        return Err(ApiError::invalid("상태 페이지의 고객은 바꿀 수 없습니다"));
-    }
-    check_input(&txn, &input, Some(id)).await?;
-    let mut am = p.into_active_model();
-    am.slug = Set(input.slug.clone());
-    am.title = Set(input.title.trim().to_string());
-    am.description = Set(input.description.clone().filter(|d| !d.trim().is_empty()));
-    am.logo_url = Set(input.logo_url.clone().filter(|d| !d.is_empty()));
-    am.logo_alt = Set(trimmed(&input.logo_alt));
-    am.language = Set(input.language.clone());
-    am.timezone = Set(trimmed(&input.timezone));
-    am.footer = Set(trimmed(&input.footer));
-    am.is_published = Set(input.is_published);
-    am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    am.update(&txn).await?;
-    replace_monitors(&txn, id, &input.monitors).await?;
+    change(&txn, p, &input).await?;
     let d = detail(&txn, id).await?;
     txn.commit().await?;
     Ok(Json(d))
@@ -1177,7 +1199,13 @@ mod tests {
         it.save(it.page, Some("status.devfive.kr")).await.unwrap();
         let slug = |name: &str| domain_page(State(it.state.clone()), Path(name.to_string()));
         let Json(page) = slug("Status.devfive.kr").await.unwrap();
-        assert_eq!(page.slug, "devfive");
+        assert!(page.slug == "devfive" && page.powered_by);
+        let db = &it.state.db;
+        let page = status_page::Entity::find_by_id(it.page).one(db).await;
+        let mut plain = page.unwrap().unwrap().into_active_model();
+        plain.powered_by_hidden = Set(Some(true));
+        plain.update(db).await.unwrap();
+        assert!(!slug("status.devfive.kr").await.unwrap().0.powered_by);
         assert_eq!(slug("monitor.devfive.kr").await.unwrap_err().status, 404);
         it.save(it.page, None).await.unwrap();
         assert_eq!(slug("status.devfive.kr").await.unwrap_err().status, 404);

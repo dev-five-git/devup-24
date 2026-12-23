@@ -148,6 +148,8 @@ pub struct Model {
     pub dns_record_type: Option<DnsRecordType>,
     pub dns_resolver: Option<String>,
     pub dns_expected: Option<String>,
+    /// DNS: what the last lookup answered, to tell a change from (FR-014). null until the first answer, and after an edit asks for something else.
+    pub dns_answers: Option<Json>,
     /// SCR-05-5-3 보낼 횟수: pings sent per check (1~5); any reply passes. None means 1.
     pub ping_count: Option<i32>,
     /// Push token for batch-job (heartbeat) monitors.

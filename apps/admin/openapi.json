@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "API",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/api/auth/events": {
@@ -11,7 +11,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "로그인 기록 (최근 90일), newest first (SCR-13-2).",
+        "summary": "보안 기록 (최근 90일), newest first (SCR-13-2): those of the account, and everything done with the API 키 or a 설정 파일, which are of no account.",
         "parameters": [
           {
             "name": "limit",
@@ -912,6 +912,288 @@
         }
       }
     },
+    "/api/config-file/check": {
+      "post": {
+        "operationId": "check",
+        "tags": [
+          "config-file"
+        ],
+        "summary": "Nothing stays of it. It is done as 반영하기 would do it and taken back, so what is wrong with the file shows now and not then.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckedFile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config-file/export": {
+      "post": {
+        "operationId": "send_out",
+        "tags": [
+          "config-file"
+        ],
+        "summary": "Wrong passwords count towards the lock of the login, so a stolen session cannot try them without end (13-5-4-2).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportedFile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config-file/import": {
+      "post": {
+        "operationId": "bring_in",
+        "tags": [
+          "config-file"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedFile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/customers": {
       "get": {
         "operationId": "api_customers_list",
@@ -1597,6 +1879,245 @@
                       ]
                     }
                   ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/keys": {
+      "get": {
+        "operationId": "api_keys_list",
+        "tags": [
+          "api-keys"
+        ],
+        "summary": "The newest first.",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "query",
+            "description": "Those of one customer; without it all of them (전체 보기).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApiKeyItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "issue",
+        "tags": [
+          "api-keys"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeyInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyIssued"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "errors": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "message": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "message"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "errors"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/keys/{id}": {
+      "put": {
+        "operationId": "turn",
+        "tags": [
+          "api-keys"
+        ],
+        "summary": "[끄기] and [켜기]. An expired one stays as it is.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiKeySwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "api_keys_delete",
+        "tags": [
+          "api-keys"
+        ],
+        "summary": "Only one that no longer works: off or expired.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deleted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -2772,6 +3293,19 @@
               "format": "uint64",
               "minimum": 0
             }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Only those older than this id: pages that new checks do not shift (/api/v1).",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
           }
         ],
         "responses": {
@@ -3746,6 +4280,36 @@
         }
       }
     },
+    "/api/settings/data": {
+      "get": {
+        "operationId": "data",
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/external-url": {
       "put": {
         "operationId": "put_external_url",
@@ -3994,6 +4558,7 @@
         "tags": [
           "settings"
         ],
+        "summary": "Both 보관 기간 at once. What is past them goes at the next turn, within the hour.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4010,7 +4575,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SettingsView"
+                  "$ref": "#/components/schemas/DataView"
                 }
               }
             }
@@ -5290,6 +5855,50 @@
         }
       }
     },
+    "/api/tags": {
+      "get": {
+        "operationId": "api_tags_list",
+        "tags": [
+          "tags"
+        ],
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/two-factor": {
       "get": {
         "operationId": "api_two_factor_status",
@@ -5786,6 +6395,154 @@
           "message"
         ]
       },
+      "ApiKeyEventKind": {
+        "type": "string",
+        "enum": [
+          "issued",
+          "on",
+          "off",
+          "deleted",
+          "refused"
+        ]
+      },
+      "ApiKeyInput": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expiresOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "\"2027-12-21\"; null: 만료 없음."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "role": {
+            "$ref": "#/components/schemas/ApiKeyRole"
+          }
+        },
+        "required": [
+          "customerId",
+          "name",
+          "role"
+        ]
+      },
+      "ApiKeyIssued": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/ApiKeyItem"
+          },
+          "key": {
+            "type": "string",
+            "description": "The key itself. Told here and never again."
+          }
+        },
+        "required": [
+          "key",
+          "item"
+        ]
+      },
+      "ApiKeyItem": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "daysLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "0 on that day, below 0 after it."
+          },
+          "expiresOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The last day it works, \"2027-12-21\", on the clocks of its customer. null: 만료 없음."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ApiKeyRole"
+          },
+          "startsWith": {
+            "type": "string",
+            "description": "앞 8자리, e.g. \"d24_7Fa2\". The rest is not kept."
+          },
+          "state": {
+            "$ref": "#/components/schemas/KeyState"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "name",
+          "startsWith",
+          "role",
+          "expiresOn",
+          "daysLeft",
+          "lastUsedAt",
+          "state"
+        ]
+      },
+      "ApiKeyRole": {
+        "type": "string",
+        "enum": [
+          "edit",
+          "read"
+        ]
+      },
+      "ApiKeySwitch": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      },
+      "ApiKeysQuery": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Those of one customer; without it all of them (전체 보기)."
+          }
+        },
+        "required": [
+          "customerId"
+        ]
+      },
       "Block": {
         "type": "object",
         "description": "No password is taken for this long. Those let in before still see the page.",
@@ -5901,12 +6658,22 @@
             "default": false
           },
           "kind": {
-            "$ref": "#/components/schemas/NotificationKind"
+            "$ref": "#/components/schemas/ChannelKind"
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 100
+          },
+          "naverWorks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NaverWorksInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "webhookUrl": {
             "type": [
@@ -5931,7 +6698,7 @@
           },
           "destination": {
             "type": "string",
-            "description": "Masked webhook (its first 4 secret characters) or recipient list."
+            "description": "Masked webhook (its first 4 secret characters), recipient list, or the 메시지방's ID."
           },
           "id": {
             "type": "integer",
@@ -5941,7 +6708,7 @@
             "type": "boolean"
           },
           "kind": {
-            "$ref": "#/components/schemas/NotificationKind"
+            "$ref": "#/components/schemas/ChannelKind"
           },
           "lastReason": {
             "type": [
@@ -5970,9 +6737,24 @@
           "name": {
             "type": "string"
           },
+          "naverWorks": {
+            "description": "네이버웍스: what its edit window shows; the secrets are never told.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Saved"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secretEmpty": {
+            "type": "boolean",
+            "description": "With secretLost: there never was one here, it came in a 설정 파일 without it."
+          },
           "secretLost": {
             "type": "boolean",
-            "description": "보낼 수 없음: its webhook, or for 메일 the mail server's password, cannot be read any more."
+            "description": "보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot\nbe read any more."
           }
         },
         "required": [
@@ -5981,12 +6763,23 @@
           "name",
           "kind",
           "destination",
+          "naverWorks",
           "secretLost",
+          "secretEmpty",
           "isDefault",
           "monitorCount",
           "lastSentAt",
           "lastSuccess",
           "lastReason"
+        ]
+      },
+      "ChannelKind": {
+        "type": "string",
+        "enum": [
+          "slack",
+          "jandi",
+          "email",
+          "naverWorks"
         ]
       },
       "ChannelQuery": {
@@ -6021,6 +6814,30 @@
         },
         "required": [
           "channel"
+        ]
+      },
+      "CheckInput": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "넣을 고객. None with `newCustomer` off: only whether the file can be read."
+          },
+          "newCustomer": {
+            "type": "boolean",
+            "description": "새 고객으로 만들기.",
+            "default": false
+          }
+        },
+        "required": [
+          "content"
         ]
       },
       "CheckPhase": {
@@ -6079,6 +6896,72 @@
           "summary"
         ]
       },
+      "CheckedFile": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string",
+            "description": "As it stands in the file: the name to begin with for a new customer."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckedPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "customerName",
+          "plan"
+        ]
+      },
+      "CheckedPlan": {
+        "type": "object",
+        "description": "반영 전 확인 (13-5-2): the numbers of both choices, so that changing it shows at once.",
+        "properties": {
+          "fingerprint": {
+            "type": "string",
+            "description": "Goes back with 반영하기: another one then means that the settings changed in between."
+          },
+          "leftOut": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeftOut"
+            }
+          },
+          "overwrite": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "renamed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Renamed"
+            }
+          },
+          "skip": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "unclear": {
+            "type": "array",
+            "description": "Told only with 덮어쓰기: 건너뛰기 leaves them out anyway.",
+            "items": {
+              "$ref": "#/components/schemas/UnclearName"
+            }
+          }
+        },
+        "required": [
+          "skip",
+          "overwrite",
+          "renamed",
+          "unclear",
+          "leftOut",
+          "fingerprint"
+        ]
+      },
       "ChecksQuery": {
         "type": "object",
         "properties": {
@@ -6115,6 +6998,99 @@
           "points"
         ]
       },
+      "CleanupFailure": {
+        "type": "object",
+        "description": "A turn of 오래된 기록 정리 that failed (13-4-2).",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nextAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Not done for 24 hours: the dashboard tells of it too."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CleanupReason"
+          }
+        },
+        "required": [
+          "at",
+          "nextAt",
+          "reason",
+          "overdue"
+        ]
+      },
+      "CleanupReason": {
+        "type": "string",
+        "description": "Why it failed, for the line of 설정 > 데이터. What the database said is in the log.",
+        "enum": [
+          "noPermission",
+          "diskFull",
+          "serverDiskFull",
+          "noConnection",
+          "other"
+        ]
+      },
+      "CleanupWarning": {
+        "type": "object",
+        "properties": {
+          "cleanedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The last time it was done; null: never."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CleanupReason"
+          }
+        },
+        "required": [
+          "cleanedAt",
+          "reason"
+        ]
+      },
+      "ConfigEventKind": {
+        "type": "string",
+        "enum": [
+          "secretsExported",
+          "imported"
+        ]
+      },
+      "Counts": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "secrets": {
+            "type": "integer",
+            "description": "비밀 값 다시 넣기: of the added and the changed, those left with an empty one.",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "added",
+          "changed",
+          "skipped",
+          "secrets"
+        ]
+      },
       "CustomerDelete": {
         "type": "object",
         "properties": {
@@ -6130,6 +7106,11 @@
       "CustomerImpact": {
         "type": "object",
         "properties": {
+          "apiKeys": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
           "channels": {
             "type": "integer",
             "format": "uint64",
@@ -6156,7 +7137,8 @@
           "monitors",
           "statusPages",
           "maintenances",
-          "channels"
+          "channels",
+          "apiKeys"
         ]
       },
       "CustomerInput": {
@@ -6309,6 +7291,68 @@
           "firstCheckedAt"
         ]
       },
+      "DataView": {
+        "type": "object",
+        "description": "설정 > 데이터 (SCR-13-4).",
+        "properties": {
+          "bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "데이터 용량; null when it cannot be told."
+          },
+          "checkDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "확인 기록 보관 기간."
+          },
+          "checksDeleted": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "확인 기록 it deleted then.",
+            "minimum": 0
+          },
+          "cleanedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "The last time 오래된 기록 정리 was done; null: never yet."
+          },
+          "failure": {
+            "description": "The last turn failed.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleanupFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postgres": {
+            "type": "boolean",
+            "description": "Kept in Postgres: 백업 is another one."
+          },
+          "summaryDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "요약 보관 기간, also of 장애 이력 and 발송 기록: 365, 730, 1095 or 1825."
+          }
+        },
+        "required": [
+          "checkDays",
+          "summaryDays",
+          "bytes",
+          "postgres",
+          "cleanedAt",
+          "checksDeleted",
+          "failure"
+        ]
+      },
       "Day": {
         "type": "object",
         "properties": {
@@ -6449,7 +7493,7 @@
           "channelKind": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/NotificationKind"
+                "$ref": "#/components/schemas/ChannelKind"
               },
               {
                 "type": "null"
@@ -6524,7 +7568,7 @@
             "description": "The most recent of them.",
             "allOf": [
               {
-                "$ref": "#/components/schemas/NotificationKind"
+                "$ref": "#/components/schemas/ChannelKind"
               }
             ]
           },
@@ -6605,12 +7649,17 @@
       "DomainPage": {
         "type": "object",
         "properties": {
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시 of it, for the notices its domain shows in its place."
+          },
           "slug": {
             "type": "string"
           }
         },
         "required": [
-          "slug"
+          "slug",
+          "poweredBy"
         ]
       },
       "DomainState": {
@@ -6726,6 +7775,50 @@
           "limit"
         ]
       },
+      "ExportInput": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "format": {
+            "$ref": "#/components/schemas/FileFormat"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "secrets": {
+            "type": "boolean",
+            "description": "비밀 값도 넣기: only with the admin's password.",
+            "default": false
+          }
+        },
+        "required": [
+          "customerId",
+          "format"
+        ]
+      },
+      "ExportedFile": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "\"devup24-데브파이브(사내)-20261223.yaml\"; with secrets it ends in \"-secrets\"."
+          }
+        },
+        "required": [
+          "name",
+          "content"
+        ]
+      },
       "Extended": {
         "type": "object",
         "properties": {
@@ -6791,6 +7884,13 @@
           "name",
           "failedAt",
           "reason"
+        ]
+      },
+      "FileFormat": {
+        "type": "string",
+        "enum": [
+          "yaml",
+          "json"
         ]
       },
       "FoundRecords": {
@@ -6865,6 +7965,10 @@
             "format": "int32",
             "description": "Batch jobs: how long the job ran (소요 시간), from the push's ping."
           },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
           "latencyMs": {
             "type": [
               "integer",
@@ -6875,17 +7979,34 @@
           "ok": {
             "type": "boolean"
           },
+          "received": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first 200 characters of what was received, when its text or JSON value was not as\nexpected. To be shown as text, never as HTML."
+          },
           "text": {
             "type": "string",
             "description": "내용: the result of a success, 실패 이유 문구 of a failure (never the raw error). Batch\njobs: the job's msg, \"-\" without one; a failure leads with its 실패 이유 문구."
+          },
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
+          "id",
           "checkedAt",
           "ok",
           "latencyMs",
           "text",
-          "durationSeconds"
+          "durationSeconds",
+          "received",
+          "valueChange"
         ]
       },
       "HistoryPage": {
@@ -6923,6 +8044,14 @@
       "HistoryQuery": {
         "type": "object",
         "properties": {
+          "before": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Only those older than this id: pages that new checks do not shift (/api/v1)."
+          },
           "failedOnly": {
             "type": [
               "boolean",
@@ -6952,7 +8081,8 @@
         "required": [
           "page",
           "failedOnly",
-          "pageSize"
+          "pageSize",
+          "before"
         ]
       },
       "HttpMethod": {
@@ -6964,6 +8094,80 @@
           "patch",
           "delete",
           "head"
+        ]
+      },
+      "ImportInput": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "Of the check that was shown."
+          },
+          "newCustomerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "새 고객으로 만들기: its name. customerId does not count then.",
+            "maxLength": 50
+          },
+          "sameName": {
+            "$ref": "#/components/schemas/SameName"
+          }
+        },
+        "required": [
+          "content",
+          "sameName",
+          "fingerprint"
+        ]
+      },
+      "ImportedFile": {
+        "type": "object",
+        "description": "반영한 뒤 (13-5-8).",
+        "properties": {
+          "createdCustomer": {
+            "type": "boolean"
+          },
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "heartbeats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "logos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Named"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "customerId",
+          "customerName",
+          "createdCustomer",
+          "totals",
+          "heartbeats",
+          "logos"
         ]
       },
       "IncidentCheck": {
@@ -7000,6 +8204,13 @@
               }
             ]
           },
+          "received": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first 200 characters of what was received, when its text or JSON value was not as\nexpected. To be shown as text, never as HTML."
+          },
           "skipped": {
             "type": [
               "integer",
@@ -7018,6 +8229,13 @@
           "text": {
             "type": "string",
             "description": "응답 코드 200, 시간 초과 30초…."
+          },
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
@@ -7028,7 +8246,9 @@
           "phase",
           "step",
           "of",
-          "skipped"
+          "skipped",
+          "received",
+          "valueChange"
         ]
       },
       "IncidentDetail": {
@@ -7211,6 +8431,51 @@
           "lt"
         ]
       },
+      "KeyState": {
+        "type": "string",
+        "enum": [
+          "on",
+          "off",
+          "expired"
+        ]
+      },
+      "KeysWarning": {
+        "type": "object",
+        "description": "곧 만료될 API 키 (SCR-03-K1): only those that are on. It goes when they are turned off, deleted\nor expired.",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "customerIds": {
+            "type": "array",
+            "description": "Whose they all are: the list opens in 전체 보기 when one is not the chosen customer's.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64",
+            "description": "0 on its last day."
+          },
+          "name": {
+            "type": "string",
+            "description": "The one that expires first, and whose it is."
+          }
+        },
+        "required": [
+          "count",
+          "name",
+          "customerName",
+          "daysLeft",
+          "customerIds"
+        ]
+      },
       "KeywordRule": {
         "type": "string",
         "description": "Keyword condition of a web monitor (stored as monitor.keyword_absent).",
@@ -7262,6 +8527,21 @@
           "note"
         ]
       },
+      "LeftOut": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Out"
+          }
+        },
+        "required": [
+          "title",
+          "why"
+        ]
+      },
       "LinkedMonitor": {
         "type": "object",
         "properties": {
@@ -7309,18 +8589,18 @@
             "description": "\"211.45.xx.xx\": the last two parts are never sent."
           },
           "id": {
-            "type": "integer",
-            "format": "int32"
+            "type": "string",
+            "description": "\"login-7\", \"key-7\" or \"config-7\": they come from three tables."
           },
           "kind": {
-            "$ref": "#/components/schemas/LoginEventKind"
+            "$ref": "#/components/schemas/SecurityEventKind"
           },
           "note": {
             "type": [
               "string",
               "null"
             ],
-            "description": "내용, e.g. \"비밀번호 틀림 (1/5)\"."
+            "description": "내용, e.g. \"비밀번호 틀림 (1/5)\", or the names of a key and its customer."
           },
           "occurredAt": {
             "type": "string",
@@ -7452,6 +8732,10 @@
               }
             ]
           },
+          "empty": {
+            "type": "boolean",
+            "description": "None of them was ever here: the 설정 파일 they came in had no secrets."
+          },
           "headers": {
             "type": "array",
             "description": "The names of the others.",
@@ -7462,14 +8746,30 @@
         },
         "required": [
           "auth",
-          "headers"
+          "headers",
+          "empty"
         ]
       },
       "LostSecret": {
         "type": "object",
         "properties": {
+          "channelKind": {
+            "description": "Channels: what of it depends on its kind.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChannelKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "customerName": {
             "type": "string"
+          },
+          "empty": {
+            "type": "boolean",
+            "description": "Never here: a 설정 파일 came without it."
           },
           "id": {
             "type": "integer",
@@ -7488,13 +8788,20 @@
           },
           "name": {
             "type": "string"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Monitors, 일시 정지: they wait for [재개] as well."
           }
         },
         "required": [
           "id",
           "customerName",
           "name",
-          "lost"
+          "lost",
+          "channelKind",
+          "empty",
+          "paused"
         ]
       },
       "MailTestInput": {
@@ -8549,6 +9856,61 @@
           "paused"
         ]
       },
+      "Named": {
+        "type": "object",
+        "description": "One that has something left to do.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "NaverWorksInput": {
+        "type": "object",
+        "description": "네이버웍스 (SCR-07-4): the app and its bot in the Developer Console, and the 메시지방.",
+        "properties": {
+          "botId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On update, omit to keep the saved one."
+          },
+          "privateKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What is in the .key file. On update, omit to keep the saved one."
+          },
+          "serviceAccount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "serviceAccount",
+          "botId",
+          "channelId"
+        ]
+      },
       "NoteInput": {
         "type": "object",
         "properties": {
@@ -8799,6 +10161,14 @@
           "code"
         ]
       },
+      "Of": {
+        "type": "string",
+        "enum": [
+          "monitor",
+          "channel",
+          "maintenance"
+        ]
+      },
       "OpenIncident": {
         "type": "object",
         "properties": {
@@ -8821,6 +10191,15 @@
           "id",
           "startedAt",
           "cause"
+        ]
+      },
+      "Out": {
+        "type": "string",
+        "description": "Why a 점검 일정 is not taken.",
+        "enum": [
+          "over",
+          "goingOn",
+          "noTargets"
         ]
       },
       "Overlap": {
@@ -9810,6 +11189,22 @@
           "notesUrl"
         ]
       },
+      "Renamed": {
+        "type": "object",
+        "description": "\"devfive → devfive-2\": another customer has the address.",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
       "Repeat": {
         "type": "object",
         "description": "요일마다.",
@@ -9925,10 +11320,50 @@
             "format": "int64",
             "minimum": 7,
             "maximum": 730
+          },
+          "summaryDays": {
+            "type": "integer",
+            "format": "int64",
+            "description": "365, 730, 1095 or 1825, and never fewer than check_days.",
+            "minimum": 365,
+            "maximum": 1825
           }
         },
         "required": [
-          "checkDays"
+          "checkDays",
+          "summaryDays"
+        ]
+      },
+      "SameName": {
+        "type": "string",
+        "description": "같은 이름이 있을 때.",
+        "enum": [
+          "skip",
+          "overwrite"
+        ]
+      },
+      "Saved": {
+        "type": "object",
+        "description": "What of a stored channel is no secret, for its edit window.",
+        "properties": {
+          "botId": {
+            "type": "string"
+          },
+          "channelId": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "serviceAccount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "serviceAccount",
+          "botId",
+          "channelId"
         ]
       },
       "SecondStep": {
@@ -9951,7 +11386,7 @@
       },
       "SecretsWarning": {
         "type": "object",
-        "description": "The key file is not the one they were stored with: until they are typed again, or the file is\nput back and the server restarted, these are not checked and do not alert.",
+        "description": "The key file is not the one they were stored with: until they are typed again, or the file is\nput back and the server restarted, these are not checked and do not alert. The same goes for what\na 설정 파일 came without (`empty`, SCR-03-D4).",
         "properties": {
           "channels": {
             "type": "array",
@@ -9971,6 +11406,13 @@
               "$ref": "#/components/schemas/LostSecret"
             }
           },
+          "pages": {
+            "type": "array",
+            "description": "비공개 상태 페이지 that came without their password: 없는 주소 to visitors.",
+            "items": {
+              "$ref": "#/components/schemas/LostSecret"
+            }
+          },
           "twoFactor": {
             "type": "boolean",
             "description": "The asking admin's 2단계 인증: only a recovery code signs in until it is turned off."
@@ -9979,8 +11421,30 @@
         "required": [
           "monitors",
           "channels",
+          "pages",
           "mail",
           "twoFactor"
+        ]
+      },
+      "SecurityEventKind": {
+        "type": "string",
+        "description": "What happened to an account or with an API 키 (13-2, 13-2-5).",
+        "enum": [
+          "success",
+          "failed",
+          "locked",
+          "addressBlocked",
+          "passwordChanged",
+          "twoFactorOn",
+          "twoFactorOff",
+          "recoveryCodesRenewed",
+          "apiKeyIssued",
+          "apiKeyOn",
+          "apiKeyOff",
+          "apiKeyDeleted",
+          "apiKeyRefused",
+          "secretsExported",
+          "settingsImported"
         ]
       },
       "SendResult": {
@@ -10011,6 +11475,17 @@
             "type": "integer",
             "format": "int64",
             "description": "Seconds until this channel can be tried again (10초에 한 번)."
+          },
+          "stoppedAt": {
+            "description": "네이버웍스: the step it stopped at (07-4-2); null when the service was not reached.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Step"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -10018,6 +11493,7 @@
           "message",
           "hint",
           "reason",
+          "stoppedAt",
           "retryAfterSeconds"
         ]
       },
@@ -10072,11 +11548,6 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "retentionDays": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Check results older than this are deleted hourly."
-          },
           "smtp": {
             "anyOf": [
               {
@@ -10096,7 +11567,6 @@
           "language",
           "timezone",
           "smtp",
-          "retentionDays",
           "externalUrl",
           "externalUrlNotice",
           "heartbeatCount"
@@ -10584,6 +12054,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "needsPassword": {
+            "type": "boolean",
+            "description": "비공개 without one, as a 설정 파일 left it: no visitor sees it until there is one."
+          },
           "overall": {
             "description": "지금 상태: the public page's top line (정상 · 일부 장애 · 점검 중).",
             "allOf": [
@@ -10609,12 +12083,22 @@
           "title",
           "isPublished",
           "isPrivate",
+          "needsPassword",
           "domain",
           "domainState",
           "monitorCount",
           "activeNoticeCount",
           "path",
           "overall"
+        ]
+      },
+      "Step": {
+        "type": "string",
+        "description": "Where a send stopped, in the order they are taken (07-4-2).",
+        "enum": [
+          "token",
+          "channel",
+          "message"
         ]
       },
       "StillOn": {
@@ -10667,11 +12151,33 @@
       "SystemWarnings": {
         "type": "object",
         "properties": {
+          "cleanup": {
+            "description": "오래된 기록 정리 was not done for 24 hours (orange, SCR-03-D1): null when it was.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CleanupWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "delivery": {
             "description": "알림 N건을 보내지 못했습니다 (orange): null when every alert got through.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/DeliveryWarning"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "keys": {
+            "description": "API 키 that expire within 7 days (orange, of every customer): null when none does.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeysWarning"
               },
               {
                 "type": "null"
@@ -10704,7 +12210,42 @@
         "required": [
           "probe",
           "delivery",
-          "secrets"
+          "secrets",
+          "keys",
+          "cleanup"
+        ]
+      },
+      "TagItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitorCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "monitorCount"
+        ]
+      },
+      "TagsQuery": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "customerId"
         ]
       },
       "TestResult": {
@@ -10794,6 +12335,44 @@
           "sent",
           "body",
           "testedAt"
+        ]
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "channels": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "maintenances": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "monitors": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "paused": {
+            "type": "integer",
+            "description": "Of the added monitors: they come 일시 정지.",
+            "minimum": 0
+          },
+          "replacesSecrets": {
+            "type": "boolean",
+            "description": "A saved secret is replaced by one of the file: the window before 덮어쓰기 says so (13-5-6-2)."
+          },
+          "statusPages": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Counts"
+          }
+        },
+        "required": [
+          "monitors",
+          "paused",
+          "channels",
+          "statusPages",
+          "maintenances",
+          "tags",
+          "replacesSecrets"
         ]
       },
       "TurnItem": {
@@ -10975,6 +12554,27 @@
           "enabledAt",
           "recoveryCodesLeft",
           "secretLost"
+        ]
+      },
+      "UnclearName": {
+        "type": "object",
+        "description": "\"‘예약 API’ 1개는 같은 이름이 여러 개라 건너뜁니다\".",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "of": {
+            "$ref": "#/components/schemas/Of"
+          }
+        },
+        "required": [
+          "of",
+          "name",
+          "count"
         ]
       },
       "UpdateSettings": {
@@ -11175,10 +12775,16 @@
   },
   "tags": [
     {
+      "name": "api-keys"
+    },
+    {
       "name": "auth"
     },
     {
       "name": "channels"
+    },
+    {
+      "name": "config-file"
     },
     {
       "name": "customers"
@@ -11212,6 +12818,9 @@
     },
     {
       "name": "system"
+    },
+    {
+      "name": "tags"
     },
     {
       "name": "two-factor"

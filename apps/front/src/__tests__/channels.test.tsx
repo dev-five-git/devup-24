@@ -161,6 +161,8 @@ describe('/channels (SCR-07)', () => {
         u.getAttribute('aria-label'),
       ),
     ).toEqual(['국내 협업 도구', '그 밖의 채널'])
+    // 네이버웍스 is not offered yet (유진 12/23).
+    expect(dialog().textContent).not.toContain('네이버웍스')
     fireEvent.click(
       [...dialog().querySelectorAll('button')].find((b) =>
         b.textContent?.includes('잔디'),
@@ -821,6 +823,34 @@ describe('channel actions', () => {
     // In the table and on the card.
     expect((await page()).textContent?.split(said)).toHaveLength(3)
   })
+
+  it.each([
+    ['slack', '웹훅 주소가', 'webhookUrl'],
+    ['naverWorks', '인증 값이', 'clientSecret'],
+  ])(
+    'a %s channel that a 설정 파일 left empty says so',
+    async (kind, what, box) => {
+      const c = {
+        ...slack,
+        destination: '',
+        id: 7,
+        kind,
+        secretEmpty: true,
+        secretLost: true,
+      }
+      serve({ ...api, '/api/channels': [c] })
+      const { container } = render(
+        await ChannelsPage({ searchParams: Promise.resolve({ edit: '7' }) }),
+      )
+      expect(container.textContent).toContain(
+        `보낼 수 없음 · ${what} 비어 있음`,
+      )
+      expect(dialog().textContent).toContain(
+        '가져온 설정에 값이 없습니다. 다시 넣어 주세요.',
+      )
+      expect(document.activeElement?.getAttribute('name')).toBe(box)
+    },
+  )
 
   it('opens the window of /channels?edit=, another customer’s too, asking for the webhook (07-9-2)', async () => {
     const lost = {

@@ -8,13 +8,13 @@ import {
   mock,
   setSystemTime,
 } from 'bun:test'
-import { fireEvent, render } from 'bun-test-env-dom'
+import { act, fireEvent, render } from 'bun-test-env-dom'
 
 import { events, monitors } from '@/components/pages/home/__tests__/fixtures'
 import { eventTime } from '@/lib/timezone'
 
 import { version } from '../../package.json'
-import { cookieJar, stableIds } from '../../test-preload'
+import { cookieJar, leftFor, stableIds } from '../../test-preload'
 
 const get = mock()
 const redirect = mock((url: string) => {
@@ -159,6 +159,7 @@ describe('loadDashboard', () => {
         unchecked: 0,
         up: 0,
       },
+      chosen: null,
       customers: [],
       events: [],
       monitors: [],
@@ -167,7 +168,13 @@ describe('loadDashboard', () => {
       timezone: 'Asia/Seoul',
       update: { current: '', latest: null, show: false },
       username: '',
-      warnings: { delivery: null, probe: null, secrets: null },
+      warnings: {
+        cleanup: null,
+        delivery: null,
+        keys: null,
+        probe: null,
+        secrets: null,
+      },
     })
     expect(get).toHaveBeenCalledWith('/api/system/update')
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })
@@ -433,7 +440,7 @@ describe('DashboardPage', () => {
     const token = {
       customerName: '데브파이브(사내)',
       id: 4,
-      lost: { auth: 'bearer' as const, headers: [] },
+      lost: { auth: 'bearer' as const, empty: false, headers: [] },
       name: '고객 문의 폼 API',
     }
     const key = {
@@ -447,18 +454,41 @@ describe('DashboardPage', () => {
       id: 2,
       name: '잔디 운영팀',
     }
+    // 07-9-5 (83:34466).
+    const works = {
+      channelKind: 'naverWorks',
+      customerName: '데브파이브(사내)',
+      id: 6,
+      name: '네이버웍스 운영방',
+    }
+
+    it('speaks of a 설정 파일 when that is all there is (03-D4)', async () => {
+      const container = await warned({
+        secrets: {
+          channels: [{ ...jandi, empty: true }],
+          mail: false,
+          monitors: [],
+          pages: [],
+          twoFactor: false,
+        },
+      })
+      expect(container.firstElementChild?.textContent).toStartWith(
+        '비밀 값을 다시 넣을 곳이 1곳 있습니다설정 파일에서 가져온 알림 채널 1개로 알림을 보낼 수 없습니다.',
+      )
+    })
 
     it('leads to every box to fill again, in the window and as rows on a phone', async () => {
       const container = await warned({
         secrets: {
-          channels: [jandi],
+          channels: [jandi, works],
           mail: true,
           monitors: [token, key],
+          pages: [],
           twoFactor: true,
         },
       })
       expect(container.textContent).toContain(
-        '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 1개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
+        '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다열쇠 파일(secret.key)이 바뀌었습니다. 감시 2개의 확인이 멈췄습니다. 알림 채널 2개와 메일로 알림을 보낼 수 없습니다. 2단계 인증 번호도 확인할 수 없습니다.',
       )
       const press = (text: string) =>
         fireEvent.click(
@@ -488,6 +518,11 @@ describe('DashboardPage', () => {
           '잔디 운영팀알림 채널 · 데브파이브(사내) · 웹훅 주소',
           2,
         ],
+        [
+          '/channels?edit=6',
+          '네이버웍스 운영방알림 채널 · 데브파이브(사내) · Client Secret, Private Key',
+          2,
+        ],
         ['/settings?focus=password', '메일 서버설정 · 메일 비밀번호', 2],
         [
           '/settings/security',
@@ -503,6 +538,7 @@ describe('DashboardPage', () => {
         '고객 문의 폼 API 다시 넣기',
         '예약 API 다시 넣기',
         '잔디 운영팀 다시 넣기',
+        '네이버웍스 운영방 다시 넣기',
         '메일 서버 다시 넣기',
         '2단계 인증 다시 켜기',
       ])
@@ -512,7 +548,13 @@ describe('DashboardPage', () => {
 
     it('with only 2단계 인증 left, leads straight to it (03-D3-3)', async () => {
       const container = await warned({
-        secrets: { channels: [], mail: false, monitors: [], twoFactor: true },
+        secrets: {
+          channels: [],
+          mail: false,
+          monitors: [],
+          pages: [],
+          twoFactor: true,
+        },
       })
       expect(container.firstElementChild?.textContent).toBe(
         '2단계 인증 번호를 확인할 수 없습니다열쇠 파일(secret.key)이 바뀌었습니다. 로그아웃하면 복구 코드로만 들어올 수 있으니 지금 껐다가 다시 켜 주세요.보안 설정 열기',
@@ -521,6 +563,59 @@ describe('DashboardPage', () => {
         container.firstElementChild?.querySelector('a')?.getAttribute('href'),
       ).toBe('/settings/security')
     })
+  })
+
+  it.each([
+    ['', [2], '/api-keys'],
+    ['1', [1], '/api-keys'],
+    // The list of the chosen customer would not have it.
+    ['1', [1, 2], undefined],
+  ])(
+    'chosen %p, leads to the API 키 of %p (SCR-03-K1)',
+    async (chosen, customerIds, href) => {
+      cookieJar.get.mockReturnValue(chosen && { value: chosen })
+      const container = await main({
+        '/api/customers': [customer(1, '기본'), customer(2, '가나다 복지관')],
+        '/api/system/warnings': {
+          keys: {
+            count: 1,
+            customerIds,
+            customerName: '가나다 복지관',
+            daysLeft: 6,
+            name: '고객 대시보드 연동',
+          },
+        },
+      })
+      cookieJar.get.mockReset()
+      const band = [...container.querySelectorAll('a, button')].find(
+        (b) => b.textContent === 'API 키 보기',
+      ) as HTMLElement
+      expect(container.textContent).toContain(
+        '‘고객 대시보드 연동’ API 키가 6일 뒤 만료됩니다가나다 복지관의 키입니다.',
+      )
+      expect(band.getAttribute('href') ?? undefined).toBe(href)
+      if (href) return
+      await act(async () => {
+        fireEvent.click(band)
+      })
+      expect(leftFor()).toBe('/api-keys')
+      expect(cookieJar.set.mock.calls.at(-1)?.slice(0, 2)).toEqual([
+        'devup24_customer',
+        'all',
+      ])
+    },
+  )
+
+  it('says when old records were not cleaned up for a day (SCR-03-D1)', async () => {
+    const page = await warned({
+      cleanup: { cleanedAt: null, reason: 'diskFull' },
+    })
+    expect(page.textContent).toContain(
+      '오래된 기록을 24시간 넘게 정리하지 못했습니다이유: 디스크 공간 부족. 그대로 두면 디스크가 가득 찰 수 있습니다.확인하기',
+    )
+    expect(page.querySelector('a[href="/settings/data"]')?.textContent).toBe(
+      '확인하기',
+    )
   })
 
   it('says when the shared failure began and how many failed (SCR-03-8)', async () => {

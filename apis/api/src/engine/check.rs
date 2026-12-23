@@ -97,6 +97,8 @@ pub struct Outcome {
     /// JSON: the body as received (first BODY_BYTES), for [응답 보기] (05-3). The screen lays it
     /// out, shows its first 4KB and reads 꺼낸 값 from it as the 값 위치 is typed.
     pub body: Option<String>,
+    /// What was received instead of the text or JSON value, for [받은 내용 보기] (FR-010).
+    pub received: Option<String>,
 }
 
 /// How much of a page is read for the keyword (FR-010).
@@ -107,6 +109,49 @@ const JSON_TOO_LONG: &str = "응답이 5MB를 넘어 값을 확인하지 못했�
 
 /// How much of a JSON body [응답 보기] gets: enough to read 꺼낸 값 from any usual answer.
 pub const BODY_BYTES: usize = 256 * 1024;
+
+/// How much of what was received a failed check keeps (FR-010).
+const RECEIVED_CHARS: usize = 200;
+
+/// The first characters of a body as they came, with … when there is more. Without NUL, which
+/// Postgres takes in no text.
+fn first_part(body: &str) -> String {
+    let mut chars = body.trim().chars().filter(|c| *c != '\0');
+    let mut start: String = chars.by_ref().take(RECEIVED_CHARS).collect();
+    if chars.next().is_some() {
+        start.push('…');
+    }
+    start
+}
+
+/// '203.0.113.7 → 203.0.113.10' when a lookup answered something else than the one before: only
+/// the values that went and came (명세 49:47870). Their order says nothing.
+pub fn dns_change(before: &[String], now: &[String]) -> Option<String> {
+    let missing = |from: &[String], of: &[String]| {
+        let gone: Vec<&str> = of
+            .iter()
+            .filter(|v| !from.iter().any(|w| w.eq_ignore_ascii_case(v)))
+            .map(String::as_str)
+            .collect();
+        if gone.is_empty() {
+            "없음".to_string()
+        } else {
+            gone.join(", ")
+        }
+    };
+    let (went, came) = (missing(now, before), missing(before, now));
+    (went != came).then(|| format!("{went} → {came}"))
+}
+
+/// 내용 of a check. The change of a value stands beside it and has the new one: a failure then
+/// leaves out '실제 …' (명세 49:47870).
+pub fn beside_change(text: String, ok: bool, change: Option<&str>) -> String {
+    if change.is_some() && !ok {
+        DIFFERENT.to_string()
+    } else {
+        text
+    }
+}
 
 /// The body for [응답 보기], cut at BODY_BYTES on a character boundary.
 pub fn body_for_screen(body: &str) -> String {
@@ -524,6 +569,7 @@ fn judge_body(m: &CheckSpec, body: &str, base: Outcome) -> Outcome {
         Err(text) => Outcome {
             summary: Some(text.clone()),
             message: Some(text),
+            received: Some(first_part(body)),
             ..base
         },
     }
@@ -684,8 +730,21 @@ pub fn keyword_verdict(
     }
 }
 
+/// How much of a JSON value is kept with a check: `items` as a whole may be megabytes, and is there
+/// with every check (유진 12/23 03:06).
+const VALUE_KEPT: usize = 1000;
+
+/// A JSON value for the 확인 기록 and the 실패 이유. It is compared whole.
+fn kept(value: &str) -> String {
+    match value.char_indices().nth(VALUE_KEPT) {
+        Some((end, _)) => format!("{}…", &value[..end]),
+        None => value.to_string(),
+    }
+}
+
 /// Evaluates a small JSON path ($.a.b[0].c) and compares it with the expected text (05-3
-/// 비교 방법). Returns the verdict, Ok(message) when the check passes, and the value found.
+/// 비교 방법). Returns the verdict, Ok(message) when the check passes, and the value found, both
+/// with no more of the value than is kept.
 pub fn json_verdict(
     body: &str,
     path: Option<&str>,
@@ -706,10 +765,11 @@ pub fn json_verdict(
         other => other.to_string(),
     };
     let verdict = match expected.map(str::trim).filter(|e| !e.is_empty()) {
-        Some(exp) => json_compare(&actual, operator, exp).map(|()| format!("{path} = {actual}")),
-        None => Ok(format!("{path} = {actual}")),
+        Some(exp) => json_compare(&actual, operator, exp),
+        None => Ok(()),
     };
-    (verdict, Some(actual))
+    let actual = kept(&actual);
+    (verdict.map(|()| format!("{path} = {actual}")), Some(actual))
 }
 
 /// Compares the value found with 기대값. The failure text is the 실패 이유 shown on screens:
@@ -721,7 +781,7 @@ pub fn json_compare(actual: &str, operator: &JsonOperator, expected: &str) -> Re
         JsonOperator::Contains => (actual.contains(expected), " 포함".to_string()),
         JsonOperator::Gt | JsonOperator::Lt => {
             let (Ok(a), Ok(e)) = (actual.parse::<f64>(), expected.parse::<f64>()) else {
-                return Err(format!("실제 값 {actual} (숫자가 아님)"));
+                return Err(format!("실제 값 {} (숫자가 아님)", kept(actual)));
             };
             if *operator == JsonOperator::Gt {
                 (a > e, " 초과".to_string())
@@ -733,7 +793,7 @@ pub fn json_compare(actual: &str, operator: &JsonOperator, expected: &str) -> Re
     if passes {
         Ok(())
     } else {
-        Err(format!("실제 값 {actual} (기대 {expected}{rule})"))
+        Err(format!("실제 값 {} (기대 {expected}{rule})", kept(actual)))
     }
 }
 
@@ -1147,6 +1207,101 @@ mod tests {
             json_verdict(body, Some("nope"), &JsonOperator::Eq, None).1,
             None
         );
+    }
+
+    /// `items` as a whole: 1,000 letters of it are kept, and all of it is compared.
+    #[rstest::rstest]
+    #[case::just(1000, false)]
+    #[case::longer(1001, true)]
+    fn a_long_json_value_is_kept_in_part(#[case] letters: usize, #[case] cut: bool) {
+        let value = "가".repeat(letters);
+        let body = serde_json::json!({ "items": value }).to_string();
+        let shown = if cut {
+            format!("{}…", "가".repeat(1000))
+        } else {
+            value.clone()
+        };
+        let verdict = |operator: JsonOperator, expected: Option<&str>| {
+            json_verdict(&body, Some("items"), &operator, expected)
+        };
+        let found = Some(shown.clone());
+        assert_eq!(
+            verdict(JsonOperator::Eq, None),
+            (Ok(format!("items = {shown}")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Eq, Some(value.as_str())),
+            (Ok(format!("items = {shown}")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Eq, Some("나")),
+            (Err(format!("실제 값 {shown} (기대 나)")), found.clone())
+        );
+        assert_eq!(
+            verdict(JsonOperator::Gt, Some("1")),
+            (Err(format!("실제 값 {shown} (숫자가 아님)")), found)
+        );
+    }
+
+    #[rstest::rstest]
+    #[case::same(&["a"], &["A"], None)]
+    #[case::another_order(&["a", "b"], &["b", "a"], None)]
+    #[case::one_of_two(&["a", "b"], &["a", "c"], Some("b → c"))]
+    #[case::all(&["a", "b"], &["c", "d"], Some("a, b → c, d"))]
+    #[case::one_more(&["a"], &["a", "b"], Some("없음 → b"))]
+    #[case::one_less(&["a", "b"], &["a"], Some("b → 없음"))]
+    fn dns_change_has_only_what_changed(
+        #[case] before: &[&str],
+        #[case] now: &[&str],
+        #[case] told: Option<&str>,
+    ) {
+        let all = |v: &[&str]| v.iter().map(|v| (*v).to_string()).collect::<Vec<_>>();
+        assert_eq!(dns_change(&all(before), &all(now)).as_deref(), told);
+    }
+
+    #[rstest::rstest]
+    #[case::ok(true, "b", Some("a → b"), "b")]
+    #[case::not_as_expected(false, "값이 다름 · 실제 b", Some("a → b"), "값이 다름")]
+    #[case::still_not(false, "값이 다름 · 실제 b", None, "값이 다름 · 실제 b")]
+    fn a_change_says_the_new_value_itself(
+        #[case] ok: bool,
+        #[case] text: &str,
+        #[case] change: Option<&str>,
+        #[case] told: &str,
+    ) {
+        assert_eq!(beside_change(text.to_string(), ok, change), told);
+    }
+
+    #[rstest::rstest]
+    #[case::short("\n <h1>점검 중</h1>\n", "<h1>점검 중</h1>".to_string())]
+    #[case::just("가".repeat(200).leak(), "가".repeat(200))]
+    #[case::long("가".repeat(201).leak(), format!("{}…", "가".repeat(200)))]
+    #[case::nul("a\0b", "ab".to_string())]
+    #[case::empty("", String::new())]
+    fn first_part_is_200_characters(#[case] body: &str, #[case] kept: String) {
+        assert_eq!(first_part(body), kept);
+    }
+
+    /// Only when the page was read and was not as expected (FR-010).
+    #[rstest::rstest]
+    #[case::found("로그인", 200, None)]
+    #[case::not_found("로그아웃", 200, Some("<h1>로그인</h1>"))]
+    #[case::another_code("로그인", 500, None)]
+    #[tokio::test]
+    async fn a_page_without_the_text_is_kept(
+        #[case] keyword: &str,
+        #[case] status: u16,
+        #[case] kept: Option<&str>,
+    ) {
+        let m = CheckSpec {
+            keyword: Some(keyword.to_string()),
+            ..spec(MonitorKind::Http, "http://example.com", None, 5)
+        };
+        let accepted = parse_accepted(DEFAULT_ACCEPTED).unwrap();
+        let base = Outcome::default();
+        let judged = judge_code(&m, &accepted, status, &base)
+            .unwrap_or_else(|| judge_body(&m, "<h1>로그인</h1>", base));
+        assert_eq!(judged.received.as_deref(), kept);
     }
 
     #[test]

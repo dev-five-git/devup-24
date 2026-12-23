@@ -1,0 +1,207 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "customer"
+          },
+          "index": true,
+          "name": "customer_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 50
+          }
+        },
+        {
+          "name": "key_hash",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          },
+          "unique": true
+        },
+        {
+          "comment": "앞 8자리: all that the list can show of it.",
+          "name": "starts_with",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 8
+          }
+        },
+        {
+          "name": "role",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "api_key_role",
+            "values": [
+              "edit",
+              "read"
+            ]
+          }
+        },
+        {
+          "comment": "The last second of the day picked, in the customer's timezone. null: 만료 없음.",
+          "name": "expires_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "comment": "null: it is on.",
+          "name": "turned_off_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_used_at",
+          "nullable": true,
+          "type": "timestamptz"
+        },
+        {
+          "default": "NOW()",
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "api_key",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "api_key_event_kind",
+            "values": [
+              "issued",
+              "on",
+              "off",
+              "deleted",
+              "refused"
+            ]
+          }
+        },
+        {
+          "comment": "배포 자동화 · 데브파이브(사내), and what was refused.",
+          "name": "note",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "comment": "Where it came from. Shown with its last two parts hidden.",
+          "name": "address",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "index": true,
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "api_key_event",
+      "type": "create_table"
+    },
+    {
+      "columns": [
+        {
+          "foreign_key": {
+            "on_delete": "cascade",
+            "on_update": null,
+            "ref_columns": [
+              "id"
+            ],
+            "ref_table": "api_key"
+          },
+          "name": "api_key_id",
+          "nullable": false,
+          "primary_key": true,
+          "type": "integer"
+        },
+        {
+          "name": "request_key",
+          "nullable": false,
+          "primary_key": true,
+          "type": {
+            "kind": "varchar",
+            "length": 100
+          }
+        },
+        {
+          "comment": "SHA-256 of the method, the address and the body: the same key with another request is refused.",
+          "name": "digest",
+          "nullable": false,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "comment": "null: still being done.",
+          "name": "status",
+          "nullable": true,
+          "type": "integer"
+        },
+        {
+          "comment": "The body, sealed (services/secrets.rs): it may hold the address a batch job signals to.",
+          "name": "answer",
+          "nullable": true,
+          "type": "text"
+        },
+        {
+          "index": true,
+          "name": "created_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "api_request",
+      "type": "create_table"
+    }
+  ],
+  "comment": "api keys",
+  "created_at": "2026-12-22T14:47:33Z",
+  "id": "4892d934-6699-43b5-a554-d19f5393e662",
+  "version": 21
+}

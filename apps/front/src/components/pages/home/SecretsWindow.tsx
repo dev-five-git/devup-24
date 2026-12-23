@@ -7,7 +7,7 @@ import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
 import { Modal } from '@/components/common/Modal'
-import { lostNames, type SecretsWarning } from '@/lib/lost'
+import { lostNames, onlyEmpty, type SecretsWarning } from '@/lib/lost'
 
 interface Place {
   key: string
@@ -17,6 +17,8 @@ interface Place {
   what: string
   /** In orange under it: what happens until then (03-D3-4 61:58134). */
   note?: string
+  /** The same in grey: nothing is wrong (13-5-9). */
+  aside?: string
   /** What the button says; [다시 넣기]. */
   again?: string
   href: string
@@ -26,6 +28,9 @@ function placesOf(w: SecretsWarning): Place[] {
   return [
     ...w.monitors.map((m) => ({
       href: `/monitors/${m.id}/edit?focus=secret`,
+      aside: m.paused
+        ? '일시 정지 중이라 [다시 켜기]를 눌러야 확인을 시작합니다'
+        : undefined,
       icon: 'globe-simple' as const,
       key: `m${m.id}`,
       name: m.name,
@@ -36,7 +41,15 @@ function placesOf(w: SecretsWarning): Place[] {
       icon: 'chat-circle-text' as const,
       key: `c${c.id}`,
       name: c.name,
-      what: `알림 채널 · ${c.customerName} · 웹훅 주소`,
+      what: `알림 채널 · ${c.customerName} · ${c.channelKind === 'naverWorks' ? 'Client Secret, Private Key' : '웹훅 주소'}`,
+    })),
+    ...w.pages.map((p) => ({
+      href: `/status-pages/${p.id}/visibility?focus=password`,
+      icon: 'broadcast' as const,
+      key: `p${p.id}`,
+      name: p.name,
+      note: '넣을 때까지 방문자에게 보이지 않습니다',
+      what: `상태 페이지 · ${p.customerName} · 비공개 비밀번호`,
     })),
     ...(w.mail
       ? [
@@ -96,6 +109,15 @@ function words(p: Place) {
             {p.note}
           </Text>
         )}
+        {p.aside && (
+          <Text
+            color="$sub"
+            typography="devup24Caption12Regular"
+            wordBreak="keep-all"
+          >
+            {p.aside}
+          </Text>
+        )}
       </VStack>
     </>
   )
@@ -103,7 +125,7 @@ function words(p: Place) {
 
 /**
  * [다시 넣을 곳 보기] (SCR-03-D3-2 55:52201, 휴대폰 55:53461): every place whose value has to be
- * typed again, 감시 대상 → 알림 채널 → 메일 서버 → 2단계 인증. A row leads to its box; on a phone the whole row
+ * typed again, 감시 대상 → 알림 채널 → 상태 페이지 → 메일 서버 → 2단계 인증. A row leads to its box; on a phone the whole row
  * is pressed. Opening another customer's does not change the chosen one.
  */
 export function SecretsWindow({ warning }: { warning: SecretsWarning }) {
@@ -128,8 +150,9 @@ export function SecretsWindow({ warning }: { warning: SecretsWarning }) {
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          원래 secret.key 파일을 데이터 폴더에 되돌리고 서버를 다시 켜면 모두
-          예전대로 돌아옵니다. 파일이 없으면 아래 값을 하나씩 다시 넣어 주세요.
+          {onlyEmpty(warning)
+            ? '설정 파일에 비밀 값이 들어 있지 않아 비어 있습니다. 아래 값을 하나씩 넣으면 확인과 알림을 시작합니다.'
+            : '원래 secret.key 파일을 데이터 폴더에 되돌리고 서버를 다시 켜면 모두 예전대로 돌아옵니다. 파일이 없으면 아래 값을 하나씩 다시 넣어 주세요.'}
         </Text>
         <Box
           as="ul"

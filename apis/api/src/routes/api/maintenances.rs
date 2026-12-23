@@ -30,11 +30,12 @@ use crate::utils::AppState;
 const EXTRA_MINUTES: i64 = 30;
 /// 앞으로 5번.
 const SHOWN_TURNS: usize = 5;
+const TIME_IS_PAST: &str = "이미 지난 시간입니다";
 /// How far ahead other schedules are compared with.
 const COMPARED_DAYS: i64 = 90;
 
 /// 요일마다.
-#[derive(Debug, Clone, Serialize, Deserialize, Schema, Validate)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Schema, Validate)]
 #[serde(rename_all = "camelCase")]
 pub struct Repeat {
     /// 1 (월) to 7 (일).
@@ -171,11 +172,17 @@ fn timed(
         return Err(wrong("ends", "끝은 시작보다 뒤여야 합니다"));
     }
     if end <= now {
-        return Err(wrong("ends", "이미 지난 시간입니다"));
+        return Err(wrong("ends", TIME_IS_PAST));
     }
     am.starts_at = Set(Some(start.fixed_offset()));
     am.ends_at = Set(Some(end.fixed_offset()));
     Ok(am)
+}
+
+/// 한 번 whose end has passed, or 요일마다 after its last day: there is nothing to come of it.
+pub fn is_over(input: &MaintenanceInput, now: DateTime<Utc>) -> bool {
+    timed(input, None, now)
+        .is_err_and(|e| e.code == "until" || e.code == "ends" && e.message == TIME_IS_PAST)
 }
 
 /// All of them the customer's own (FR-003). Returns the ids of the tags.
@@ -639,12 +646,52 @@ pub async fn get(
     Ok(Json(detail(&state.db, m, going).await?))
 }
 
+/// Those of a customer that are not over, as they would be edited (설정 파일).
+pub async fn to_come<C: ConnectionTrait>(
+    db: &C,
+    customer_id: i32,
+    now: DateTime<Utc>,
+) -> Result<Vec<MaintenanceDetail>, ApiError> {
+    let ids: Vec<i32> = maintenance::Entity::find()
+        .filter(maintenance::Column::CustomerId.eq(customer_id))
+        .filter(maintenance::Column::CancelledAt.is_null())
+        .order_by_asc(maintenance::Column::Id)
+        .all(db)
+        .await?
+        .into_iter()
+        .map(|m| m.id)
+        .collect();
+    let mut out = Vec::new();
+    for id in ids {
+        match editable(db, id, now).await {
+            Ok((m, going)) => out.push(detail(db, m, going).await?),
+            Err(over) if over.status == StatusCode::NOT_FOUND.as_u16() => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
+}
+
 /// Begins at once when it is time already, rather than at the next look at the clock.
-async fn begin_due(state: &AppState) -> Result<(), ApiError> {
+pub async fn begin_due(state: &AppState) -> Result<(), ApiError> {
     for id in service::step(&state.db, Utc::now()).await? {
         state.engine.reload(id);
     }
     Ok(())
+}
+
+/// Puts a new one in. One that is due begins at the next look at the clock (`begin_due`).
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &MaintenanceInput,
+    now: DateTime<Utc>,
+) -> Result<maintenance::Model, ApiError> {
+    let mut am = timed(input, None, now)?;
+    am.created_at = Set(now.fixed_offset());
+    let tags = own(db, input).await?;
+    let m = am.insert(db).await?;
+    link(db, m.id, input, &tags).await?;
+    Ok(m)
 }
 
 #[vespera::route(post, tags = ["maintenances"], error_status = [404, 422])]
@@ -653,16 +700,34 @@ pub async fn create(
     Validated(Json(input)): Validated<Json<MaintenanceInput>>,
 ) -> ApiResult<MaintenanceDetail> {
     let now = Utc::now();
-    let mut am = timed(&input, None, now)?;
-    am.created_at = Set(now.fixed_offset());
     let txn = state.db.begin().await?;
-    let tags = own(&txn, &input).await?;
-    let m = am.insert(&txn).await?;
-    link(&txn, m.id, &input, &tags).await?;
+    let m = add(&txn, &input, now).await?;
     txn.commit().await?;
     begin_due(&state).await?;
     let (m, going) = editable(&state.db, m.id, now).await?;
     Ok(Json(detail(&state.db, m, going).await?))
+}
+
+/// Puts what is typed in place of what a schedule had. `began`: the start of the turn of a 한 번 that
+/// goes on.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    before: &maintenance::Model,
+    input: &MaintenanceInput,
+    began: Option<DateTime<Utc>>,
+    now: DateTime<Utc>,
+) -> Result<maintenance::Model, ApiError> {
+    let mut am = timed(input, began, now)?;
+    // The days it may fall on do not move with a change.
+    if let (Some(from), true) = (before.repeat_from, input.repeat.is_some()) {
+        am.repeat_from = Set(Some(from));
+    }
+    am.id = Set(before.id);
+    am.updated_at = Set(Some(now.fixed_offset()));
+    let tags = own(db, input).await?;
+    let m = am.update(db).await?;
+    link(db, before.id, input, &tags).await?;
+    Ok(m)
 }
 
 /// While a turn goes on: 한 번 changes at once, except its start; 요일마다 from the next turn.
@@ -686,7 +751,6 @@ pub async fn update(
         ));
     }
     let began = once_going.as_ref().map(|t| t.starts_at.with_timezone(&Utc));
-    let mut am = timed(&input, began, now)?;
     let was = detail(&state.db, before.clone(), None).await?;
     let same_targets = was.by_tag == input.by_tag
         && if input.by_tag {
@@ -696,16 +760,8 @@ pub async fn update(
             was.monitor_ids.iter().collect::<HashSet<_>>()
                 == input.monitor_ids.iter().collect::<HashSet<_>>()
         };
-    // The days it may fall on do not move with a change.
-    if let (Some(from), true) = (before.repeat_from, input.repeat.is_some()) {
-        am.repeat_from = Set(Some(from));
-    }
-    am.id = Set(id);
-    am.updated_at = Set(Some(now.fixed_offset()));
     let txn = state.db.begin().await?;
-    let tags = own(&txn, &input).await?;
-    let m = am.update(&txn).await?;
-    link(&txn, id, &input, &tags).await?;
+    let m = change(&txn, &before, &input, began, now).await?;
     txn.commit().await?;
     if let Some(turn) = once_going {
         let wanted = if same_targets {

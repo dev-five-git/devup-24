@@ -17,11 +17,17 @@ function drawnAt() {
 
 interface VisibilityPageProps {
   params: Promise<{ id: string }>
+  /** focus=password: from [다시 넣기] (13-5-9). */
+  searchParams?: Promise<{ focus?: string }>
 }
 
 /** /status-pages/:id/visibility 상태 페이지 편집 · 공개 설정 (08-6 31:46399). */
-export default async function VisibilityPage({ params }: VisibilityPageProps) {
+export default async function VisibilityPage({
+  params,
+  searchParams,
+}: VisibilityPageProps) {
   const id = Number((await params).id)
+  const focus = (await searchParams)?.focus
   const data = Number.isInteger(id) ? await loadVisibility(id) : null
   if (!data) notFound()
   return (
@@ -42,6 +48,7 @@ export default async function VisibilityPage({ params }: VisibilityPageProps) {
         <EditorTabs current="visibility" id={id} />
         <VisibilityForm
           address={data.address}
+          focusPassword={focus === 'password'}
           id={id}
           initial={data.visibility}
           loadedAt={drawnAt()}

@@ -20,6 +20,8 @@ use crate::auth::{
     SessionLength,
 };
 use crate::error::{ApiError, ApiResult};
+use crate::models::api_key_event::{self, ApiKeyEventKind};
+use crate::models::config_event::{self, ConfigEventKind};
 use crate::models::login_event::{self, LoginEventKind};
 use crate::models::{admin_session, admin_user, login_challenge};
 use crate::services::address_lock::{BLOCK_MINUTES, MAX_WRONG, SIGN_IN};
@@ -556,45 +558,141 @@ pub struct LoginEventsQuery {
     pub limit: Option<u64>,
 }
 
+/// What happened to an account or with an API 키 (13-2, 13-2-5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Schema)]
+#[serde(rename_all = "camelCase")]
+pub enum SecurityEventKind {
+    Success,
+    Failed,
+    Locked,
+    AddressBlocked,
+    PasswordChanged,
+    TwoFactorOn,
+    TwoFactorOff,
+    RecoveryCodesRenewed,
+    ApiKeyIssued,
+    ApiKeyOn,
+    ApiKeyOff,
+    ApiKeyDeleted,
+    ApiKeyRefused,
+    SecretsExported,
+    SettingsImported,
+}
+
+impl From<ConfigEventKind> for SecurityEventKind {
+    fn from(kind: ConfigEventKind) -> Self {
+        match kind {
+            ConfigEventKind::SecretsExported => Self::SecretsExported,
+            ConfigEventKind::Imported => Self::SettingsImported,
+        }
+    }
+}
+
+impl From<LoginEventKind> for SecurityEventKind {
+    fn from(kind: LoginEventKind) -> Self {
+        match kind {
+            LoginEventKind::Success => Self::Success,
+            LoginEventKind::Failed => Self::Failed,
+            LoginEventKind::Locked => Self::Locked,
+            LoginEventKind::AddressBlocked => Self::AddressBlocked,
+            LoginEventKind::PasswordChanged => Self::PasswordChanged,
+            LoginEventKind::TwoFactorOn => Self::TwoFactorOn,
+            LoginEventKind::TwoFactorOff => Self::TwoFactorOff,
+            LoginEventKind::RecoveryCodesRenewed => Self::RecoveryCodesRenewed,
+        }
+    }
+}
+
+impl From<ApiKeyEventKind> for SecurityEventKind {
+    fn from(kind: ApiKeyEventKind) -> Self {
+        match kind {
+            ApiKeyEventKind::Issued => Self::ApiKeyIssued,
+            ApiKeyEventKind::On => Self::ApiKeyOn,
+            ApiKeyEventKind::Off => Self::ApiKeyOff,
+            ApiKeyEventKind::Deleted => Self::ApiKeyDeleted,
+            ApiKeyEventKind::Refused => Self::ApiKeyRefused,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct LoginEventItem {
-    pub id: i32,
-    pub kind: LoginEventKind,
-    /// 내용, e.g. "비밀번호 틀림 (1/5)".
+    /// "login-7", "key-7" or "config-7": they come from three tables.
+    pub id: String,
+    pub kind: SecurityEventKind,
+    /// 내용, e.g. "비밀번호 틀림 (1/5)", or the names of a key and its customer.
     pub note: Option<String>,
     /// "211.45.xx.xx": the last two parts are never sent.
     pub address: Option<String>,
     pub occurred_at: DateTime<Utc>,
 }
 
-/// 로그인 기록 (최근 90일), newest first (SCR-13-2).
+/// 보안 기록 (최근 90일), newest first (SCR-13-2): those of the account, and everything done with
+/// the API 키 or a 설정 파일, which are of no account.
 #[vespera::route(get, path = "/events", tags = ["auth"])]
 pub async fn events(
     State(state): State<AppState>,
     Extension(admin): Extension<CurrentAdmin>,
     Query(q): Query<LoginEventsQuery>,
 ) -> ApiResult<Vec<LoginEventItem>> {
-    let since = Utc::now() - Duration::days(login_log::KEPT_DAYS);
-    let rows = login_event::Entity::find()
+    let since = (Utc::now() - Duration::days(login_log::KEPT_DAYS)).fixed_offset();
+    let limit = q.limit.unwrap_or(50).clamp(1, 500);
+    let mut items: Vec<LoginEventItem> = login_event::Entity::find()
         .filter(login_event::Column::AdminUserId.eq(admin.id))
-        .filter(login_event::Column::OccurredAt.gte(since.fixed_offset()))
+        .filter(login_event::Column::OccurredAt.gte(since))
         .order_by_desc(login_event::Column::OccurredAt)
         .order_by_desc(login_event::Column::Id)
-        .limit(q.limit.unwrap_or(50).clamp(1, 500))
+        .limit(limit)
         .all(&state.db)
-        .await?;
-    Ok(Json(
-        rows.into_iter()
+        .await?
+        .into_iter()
+        .map(|r| LoginEventItem {
+            id: format!("login-{}", r.id),
+            kind: r.kind.into(),
+            note: r.note,
+            address: r.address.as_deref().map(login_log::masked),
+            occurred_at: r.occurred_at.with_timezone(&Utc),
+        })
+        .collect();
+    items.extend(
+        api_key_event::Entity::find()
+            .filter(api_key_event::Column::OccurredAt.gte(since))
+            .order_by_desc(api_key_event::Column::OccurredAt)
+            .order_by_desc(api_key_event::Column::Id)
+            .limit(limit)
+            .all(&state.db)
+            .await?
+            .into_iter()
             .map(|r| LoginEventItem {
-                id: r.id,
-                kind: r.kind,
-                note: r.note,
+                id: format!("key-{}", r.id),
+                kind: r.kind.into(),
+                note: Some(r.note),
                 address: r.address.as_deref().map(login_log::masked),
                 occurred_at: r.occurred_at.with_timezone(&Utc),
-            })
-            .collect(),
-    ))
+            }),
+    );
+    items.extend(
+        config_event::Entity::find()
+            .filter(config_event::Column::OccurredAt.gte(since))
+            .order_by_desc(config_event::Column::OccurredAt)
+            .order_by_desc(config_event::Column::Id)
+            .limit(limit)
+            .all(&state.db)
+            .await?
+            .into_iter()
+            .map(|r| LoginEventItem {
+                id: format!("config-{}", r.id),
+                kind: r.kind.into(),
+                note: Some(r.note),
+                address: r.address.as_deref().map(login_log::masked),
+                occurred_at: r.occurred_at.with_timezone(&Utc),
+            }),
+    );
+    // Each came newest first, and a stable sort keeps the order of those of one moment.
+    items.sort_by_key(|item| std::cmp::Reverse(item.occurred_at));
+    items.truncate(usize::try_from(limit).unwrap_or(usize::MAX));
+    Ok(Json(items))
 }
 
 #[vespera::route(get, path = "/me", tags = ["auth"], error_status = [401])]

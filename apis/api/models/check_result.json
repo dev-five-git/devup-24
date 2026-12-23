@@ -83,6 +83,18 @@
       "type": "integer",
       "nullable": true,
       "comment": "Batch-job signals: how long the job ran, from the push's ping (seconds; SCR-04-3 소요 시간)."
+    },
+    {
+      "name": "received",
+      "type": "text",
+      "nullable": true,
+      "comment": "The first 200 characters of what was received, when its text or JSON value was not as expected (FR-010). Nullable so SQLite adds it without a table rebuild."
+    },
+    {
+      "name": "value_change",
+      "type": "text",
+      "nullable": true,
+      "comment": "DNS: '203.0.113.7 → 203.0.113.10', only when the answer is not the one before (FR-014)."
     }
   ]
 }

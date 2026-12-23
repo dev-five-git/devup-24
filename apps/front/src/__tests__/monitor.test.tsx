@@ -190,6 +190,8 @@ describe('MonitorPage (SCR-04)', () => {
         a.getAttribute('href'),
       ]),
     ).toEqual([
+      // Across the banner under 768, and beside the text over it.
+      ['이 장애 보기', '/incidents/9'],
       ['이 장애 보기', '/incidents/9'],
       ['상태 페이지에 공지 올리기', '/status-pages/2/notices/new?incident=9'],
     ])
@@ -546,8 +548,32 @@ describe('확인 멈춤 (SCR-04-8)', () => {
   const stopped = {
     ...detail,
     checksStopped: true,
-    lost: { auth: 'bearer', headers: [] },
+    lost: { auth: 'bearer', empty: false, headers: [] },
   }
+
+  // 명세 31:38965: a 설정 파일 came without it.
+  it.each([
+    [
+      { checksStopped: true },
+      '토큰이 비어 있어 확인을 멈췄습니다가져온 설정에 값이 없습니다. 토큰을 넣으면 바로 확인합니다.',
+    ],
+    [
+      { checksStopped: false, status: 'paused' },
+      '토큰이 비어 있습니다토큰을 넣고 [다시 켜기]를 누르면 확인을 시작합니다.',
+    ],
+  ])('a token that was never here: %j', async (now, says) => {
+    const lost = { auth: 'bearer', empty: true, headers: [] }
+    serve(
+      api({
+        '/api/monitors/{id}': { ...detail, lost, openIncident: null, ...now },
+      }),
+    )
+    const { container } = render(
+      await MonitorPage({ params: Promise.resolve({ id: '4' }) }),
+    )
+    expect(container.textContent).toContain(says)
+  })
+
   it.each([
     ['no outage', { openIncident: null }, false, ' 마지막 확인 14:13'],
     ['no check yet', { lastCheckedAt: null }, false, '지금 응답 시간'],

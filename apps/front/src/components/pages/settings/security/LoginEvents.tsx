@@ -2,9 +2,8 @@ import { Box, Text, VStack } from '@devup-ui/react'
 
 import { ListCard } from '@/components/common/ListCard'
 import { TableScroll } from '@/components/common/TableScroll'
+import { type Tone, ToneBadge } from '@/components/common/ToneBadge'
 import { dayTime } from '@/lib/format'
-
-import { SecurityBadge, type SecurityTone } from './SecurityBadge'
 
 export type LoginEventKind =
   | 'success'
@@ -15,9 +14,16 @@ export type LoginEventKind =
   | 'twoFactorOn'
   | 'twoFactorOff'
   | 'recoveryCodesRenewed'
+  | 'apiKeyIssued'
+  | 'apiKeyOn'
+  | 'apiKeyOff'
+  | 'apiKeyDeleted'
+  | 'apiKeyRefused'
+  | 'secretsExported'
+  | 'settingsImported'
 
 export interface LoginEvent {
-  id: number
+  id: string
   kind: LoginEventKind
   note?: string | null
   /** Its last two parts are hidden by the server. */
@@ -25,13 +31,20 @@ export interface LoginEvent {
   occurredAt: string
 }
 
-const KIND: Record<LoginEventKind, { label: string; tone: SecurityTone }> = {
+const KIND: Record<LoginEventKind, { label: string; tone: Tone }> = {
   addressBlocked: { label: '접속 막힘', tone: 'warning' },
-  failed: { label: '실패', tone: 'down' },
-  locked: { label: '잠김', tone: 'warning' },
+  apiKeyDeleted: { label: 'API 키 삭제', tone: 'plain' },
+  apiKeyIssued: { label: 'API 키 발급', tone: 'plain' },
+  apiKeyOff: { label: 'API 키 끔', tone: 'plain' },
+  apiKeyOn: { label: 'API 키 켬', tone: 'plain' },
+  apiKeyRefused: { label: 'API 키 권한 없음', tone: 'warning' },
+  failed: { label: '로그인 실패', tone: 'down' },
+  locked: { label: '로그인 잠김', tone: 'warning' },
   passwordChanged: { label: '비밀번호 바꿈', tone: 'plain' },
   recoveryCodesRenewed: { label: '복구 코드 받음', tone: 'plain' },
-  success: { label: '성공', tone: 'up' },
+  secretsExported: { label: '비밀 값 내보냄', tone: 'plain' },
+  settingsImported: { label: '설정 가져옴', tone: 'plain' },
+  success: { label: '로그인', tone: 'up' },
   twoFactorOff: { label: '2단계 인증 끔', tone: 'plain' },
   twoFactorOn: { label: '2단계 인증 켬', tone: 'plain' },
 }
@@ -45,10 +58,10 @@ const COLUMNS = [
 
 function badge(event: LoginEvent) {
   const { label, tone } = KIND[event.kind]
-  return <SecurityBadge tone={tone}>{label}</SecurityBadge>
+  return <ToneBadge tone={tone}>{label}</ToneBadge>
 }
 
-/** 로그인 기록 as a table (SCR-13-2 31:34292), and under 768 a card each (명세 32:26393). */
+/** 보안 기록 as a table (SCR-13-2 31:34292, 13-2-5 80:33560), and under 768 a card each (명세 32:26393). */
 export function LoginEvents({
   events,
   timezone,

@@ -20,6 +20,7 @@ mod routes;
 mod service;
 mod services;
 mod utils;
+mod v1;
 mod web;
 
 use crate::{
@@ -28,7 +29,9 @@ use crate::{
 };
 use std::net::SocketAddr;
 use tower_http::cors::CorsLayer;
+use vespera::axum::Router;
 use vespera::axum::http::{HeaderValue, Method};
+use vespera::axum::middleware::from_fn_with_state;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -75,6 +78,21 @@ async fn keep_secrets(db: &sea_orm::DatabaseConnection, config: &Config) {
             say_err!("[비밀값] 저장된 값을 암호화하지 못했습니다. 다음에 켤 때 다시 합니다: {e}")
         }
     }
+}
+
+/// The routes of the screens behind their guard, and around them the gate of /api/v1.
+fn router(state: AppState) -> Router {
+    let screens = vespera::vespera!(
+        openapi = [
+            "../../apps/front/openapi.json",
+            "../../apps/admin/openapi.json"
+        ]
+    )
+    .layer(from_fn_with_state(state.clone(), auth::guard))
+    .with_state(state.clone());
+    Router::new()
+        .fallback_service(screens)
+        .layer(from_fn_with_state(state, v1::gate))
 }
 
 fn runtime() -> tokio::runtime::Runtime {
@@ -156,22 +174,12 @@ async fn app(command: cli::Command, stop: impl std::future::Future<Output = ()>)
         address_lock: Default::default(),
         page_lock: Default::default(),
         unknown_names: Default::default(),
+        api_keys: Default::default(),
     };
     let port = state.config.port;
     let listen = state.config.listen;
 
-    let app = vespera::vespera!(
-        openapi = [
-            "../../apps/front/openapi.json",
-            "../../apps/admin/openapi.json"
-        ]
-    )
-    .layer(vespera::axum::middleware::from_fn_with_state(
-        state.clone(),
-        auth::guard,
-    ))
-    .with_state(state)
-    .layer(
+    let app = router(state).layer(
         CorsLayer::new()
             .allow_origin("http://localhost:3000".parse::<HeaderValue>().unwrap())
             .allow_methods([

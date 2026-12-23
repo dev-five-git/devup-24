@@ -13,11 +13,11 @@ import { loadSecurity } from '@/lib/security'
 
 export const metadata: Metadata = { title: '보안 설정' }
 
-/** /settings/security 보안 (SCR-13-2 31:34126, 명세 31:38933): 비밀번호, 2단계 인증, 로그인 기록. */
+/** /settings/security 보안 (SCR-13-2 31:34126, 명세 31:38933): 비밀번호, 2단계 인증, 보안 기록. */
 export default async function SecurityPage({
   searchParams,
 }: {
-  /** more=2: two pages of 로그인 기록. */
+  /** more=2: two pages of 보안 기록. */
   searchParams?: Promise<{ more?: string }>
 }) {
   const data = await loadSecurity((await searchParams)?.more)
@@ -39,7 +39,7 @@ export default async function SecurityPage({
                 <ChangePassword />
               </VStack>
             }
-            description="바꾸면 이 브라우저만 남기고 다른 로그인을 모두 끊습니다."
+            description="바꾸면 이 브라우저만 남기고 다른 로그인을 모두 끊습니다. API 키는 그대로 씁니다."
             title="비밀번호"
             wrap
           />
@@ -65,12 +65,12 @@ export default async function SecurityPage({
               py={['8px', null, '16px']}
               typography="devup24Heading16SemiBold"
             >
-              로그인 기록 (최근 90일)
+              보안 기록 (최근 90일)
             </Text>
             {!data.events && (
               <LoadFailed
                 description="잠시 뒤 다시 시도해 주세요."
-                title="로그인 기록을 불러오지 못했습니다"
+                title="보안 기록을 불러오지 못했습니다"
               />
             )}
             {data.events?.length === 0 && (

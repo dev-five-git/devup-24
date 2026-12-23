@@ -23,6 +23,10 @@ pub struct Model {
     pub note: Option<String>,
     /// Batch-job signals: how long the job ran, from the push's ping (seconds; SCR-04-3 소요 시간).
     pub duration_seconds: Option<i32>,
+    /// The first 200 characters of what was received, when its text or JSON value was not as expected (FR-010). Nullable so SQLite adds it without a table rebuild.
+    pub received: Option<String>,
+    /// DNS: '203.0.113.7 → 203.0.113.10', only when the answer is not the one before (FR-014).
+    pub value_change: Option<String>,
     #[sea_orm(belongs_to, from = "monitor_id", to = "id")]
     pub monitor: HasOne<super::monitor::Entity>,
 }

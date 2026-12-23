@@ -70,7 +70,10 @@ pub struct TurnOffInput {
     pub code: String,
 }
 
-async fn account(state: &AppState, admin: &CurrentAdmin) -> Result<admin_user::Model, ApiError> {
+pub async fn account(
+    state: &AppState,
+    admin: &CurrentAdmin,
+) -> Result<admin_user::Model, ApiError> {
     admin_user::Entity::find_by_id(admin.id)
         .one(&state.db)
         .await?
@@ -247,9 +250,10 @@ mod tests {
     use super::*;
     use crate::cli;
     use crate::models::admin_session;
+    use crate::models::api_key_event::ApiKeyEventKind;
     use crate::routes::api::auth::{
-        LoginEventsQuery, LoginRequest, LoginResponse, SecondStep, abandon_login, events,
-        finish_login, login, waiting,
+        LoginEventsQuery, LoginRequest, LoginResponse, SecondStep, SecurityEventKind,
+        abandon_login, events, finish_login, login, waiting,
     };
     use crate::routes::api::system::warnings;
     use crate::services::address_lock::SIGN_IN;
@@ -353,7 +357,7 @@ mod tests {
             .await
         }
 
-        async fn notes(&self) -> Vec<(LoginEventKind, Option<String>)> {
+        async fn notes(&self) -> Vec<(SecurityEventKind, Option<String>)> {
             let all = Query(LoginEventsQuery { limit: None });
             let Json(rows) = events(self.state(), self.admin.clone(), all).await.unwrap();
             rows.into_iter().map(|r| (r.kind, r.note)).collect()
@@ -378,7 +382,26 @@ mod tests {
         let (sent, Json(body)) = it.password(PASSWORD).await.unwrap();
         assert!(!body.two_factor);
         assert_eq!(cookies_of(&sent), ["devup24_session"]);
-        assert_eq!(it.notes().await, [(LoginEventKind::Success, None)]);
+        assert_eq!(it.notes().await, [(SecurityEventKind::Success, None)]);
+    }
+
+    #[tokio::test]
+    async fn what_was_done_with_api_keys_is_told_among_the_logins() {
+        let it = install().await;
+        let _ = it.password(PASSWORD).await.unwrap();
+        let note = "배포 자동화 · 데브파이브(사내)".to_string();
+        login_log::record_key(&it.state.db, ApiKeyEventKind::Issued, None, note.clone())
+            .await
+            .unwrap();
+        let _ = it.password(PASSWORD).await.unwrap();
+        assert_eq!(
+            it.notes().await,
+            [
+                (SecurityEventKind::Success, None),
+                (SecurityEventKind::ApiKeyIssued, Some(note)),
+                (SecurityEventKind::Success, None),
+            ]
+        );
     }
 
     #[tokio::test]
@@ -505,13 +528,13 @@ mod tests {
         assert_eq!(
             notes,
             [
-                (LoginEventKind::Locked, Some("연속 5번 틀림".to_string())),
+                (SecurityEventKind::Locked, Some("연속 5번 틀림".to_string())),
                 (
-                    LoginEventKind::Failed,
+                    SecurityEventKind::Failed,
                     Some("인증 번호 틀림 (5/5)".to_string())
                 ),
                 (
-                    LoginEventKind::Failed,
+                    SecurityEventKind::Failed,
                     Some("복구 코드 틀림 (4/5)".to_string())
                 ),
             ]
@@ -575,7 +598,7 @@ mod tests {
         }
         assert!(it.password(PASSWORD).await.is_ok(), "from elsewhere");
         let noted = (
-            LoginEventKind::AddressBlocked,
+            SecurityEventKind::AddressBlocked,
             Some("10분 안에 20번 틀림".to_string()),
         );
         assert_eq!(it.notes().await.contains(&noted), !shared);
@@ -825,7 +848,10 @@ mod tests {
         assert!(!body.two_factor);
         assert_eq!(
             it.notes().await[1],
-            (LoginEventKind::TwoFactorOff, Some("서버 명령".to_string()))
+            (
+                SecurityEventKind::TwoFactorOff,
+                Some("서버 명령".to_string())
+            )
         );
     }
 }

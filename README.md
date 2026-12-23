@@ -12,9 +12,11 @@
 
 - **감시:** 웹 사이트(응답 코드, 글자, 인증서 만료), JSON API, 포트, Ping, DNS, 배치 작업 신호를 정한 주기로 확인합니다.
 - **알림:** 장애가 나거나 회복하면 Slack, 잔디, 메일로 알립니다. 보내지 못한 알림은 1분 뒤와 그 5분 뒤에 다시 보냅니다.
-- **기록:** 장애 이력, 가용률, 응답 시간을 기간별로 봅니다. 확인 기록은 기본 90일(7~730일) 동안 남기고, 15분마다 요약한 값은 2년 동안 남깁니다.
+- **기록:** 장애 이력, 가용률, 응답 시간을 기간별로 봅니다. 확인 기록은 기본 90일(7~730일) 동안 남기고, 15분마다 요약한 값은 기본 2년(1~5년) 동안 남깁니다.
 - **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다. 비밀번호로 막거나 [고객의 도메인](docs/custom-domain.md)으로 열 수 있습니다.
 - **점검 일정:** 점검하는 동안 장애 알림을 멈추고 상태 페이지에 미리 알립니다. 요일마다 반복할 수 있습니다.
+- **API:** 다른 프로그램에서 감시 대상, 알림 채널, 상태 페이지, 점검 일정을 다룹니다. [쓰는 방법](#api)
+- **설정 파일:** 고객 하나의 감시, 알림 채널, 상태 페이지, 점검 일정을 YAML이나 JSON 파일로 내보내고, 다른 서버나 고객으로 가져옵니다. 토큰, 비밀번호, 웹훅 주소는 고를 때만 넣습니다. 감시 주소나 요청 본문에 직접 적은 토큰은 그대로 들어갑니다.
 - **설치가 간단합니다:** 데이터는 SQLite 파일 하나에 있고, 원하면 Postgres를 씁니다.
 
 ![대시보드: 감시 대상 10개의 상태와 최근 30회 확인](docs/images/dashboard.jpg)
@@ -28,7 +30,7 @@
 컨테이너 하나에 화면과 API가 함께 뜹니다. 정식 버전을 받아 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
-git clone --branch v0.2.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.3.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # 처음 설정 코드가 찍힙니다
@@ -43,7 +45,7 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 컨테이너를 쓰지 않는 서버에는 [릴리스](https://github.com/dev-five-git/devup-24/releases/latest)에서 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다. 파일에 코드 서명이 없어서 처음 실행할 때 Windows나 macOS가 경고를 띄울 수 있습니다.
 
 ```bash
-tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
+tar -xzf devup24-0.3.0-linux-x64.tar.gz && cd devup24-0.3.0-linux-x64
 ./devup24             # 화면 http://localhost:3000, 첫 설정 코드가 찍힙니다
 ./devup24 setup-code  # 다른 창에서도 같은 data/를 씁니다
 ```
@@ -51,7 +53,7 @@ tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
 - `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
 - 데이터는 폴더 안 `data/devup24.db`, 비밀값을 여는 열쇠는 `data/secret.key`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
-- Windows: `devup24-0.2.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
+- Windows: `devup24-0.3.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
 ## 환경 변수
 
@@ -95,20 +97,43 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 
 설정한 뒤 devup24를 다시 시작하면 Ping을 고를 수 있습니다.
 
-## 업데이트
+## 백업과 복구
 
-업데이트하기 전에 백업하세요. 데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 **`devup24.db`와 `secret.key` 두 파일을 함께** 복사합니다. Postgres를 쓰면 `pg_dump`와 `secret.key`입니다.
+데이터 폴더(`DEVUP24_DATA_DIR`, 기본 `./data`)의 **`devup24.db`와 `secret.key` 두 파일을 함께** 백업합니다. 켜 둔 채로 복사하면 백업이 깨질 수 있으니 서버를 먼저 멈추세요. Postgres를 쓰면 `pg_dump`와 `secret.key`입니다. 열쇠를 `DEVUP24_SECRET_KEY`로 넣었다면 `secret.key` 대신 그 값을 보관합니다.
+
+되살릴 때는 서버를 멈추고 두 파일을 새 서버의 데이터 폴더에 `devup24.db`와 `secret.key`라는 이름으로 넣은 뒤 시작합니다. Postgres는 빈 데이터베이스에 덤프를 되살리고 `secret.key`를 데이터 폴더에 넣습니다. 백업할 때와 같거나 더 새로운 버전으로 시작하세요. 다른 서버로 옮겼다면 예전 서버는 꺼 두세요. 둘 다 켜 두면 알림이 두 번 갑니다.
+
+Linux 서비스로 설치했다면 시작하기 전에 파일의 주인을 바꿉니다.
+
+```bash
+sudo chown devup24:devup24 /var/lib/devup24/devup24.db /var/lib/devup24/secret.key
+```
+
+Docker는 백업 파일이 있는 폴더에서 아래처럼 합니다. `docker cp`로 넣으면 파일의 주인이 달라 서버가 읽지 못할 수 있습니다.
+
+```bash
+docker stop devup24    # 새 서버라 컨테이너가 없으면 건너뜁니다
+docker run --rm -u root -v devup24-data:/data -v "$PWD":/backup:ro devup24 sh -c \
+  'cp /backup/devup24-backup.db /data/devup24.db && cp /backup/devup24-secret.key /data/secret.key && chown node:node /data/devup24.db /data/secret.key'
+docker start devup24   # 새 서버면 설치할 때의 docker run을 씁니다
+```
 
 메일 비밀번호, 알림 웹훅 주소, 감시에 넣은 토큰과 요청 머리글은 암호화해서 저장하고, `secret.key`로만 열 수 있습니다. 이 파일을 잃어버리면 그 값들을 되살릴 수 없어 하나씩 다시 넣어야 합니다. 2단계 인증을 켰다면 인증 앱의 번호도 확인할 수 없어, 복구 코드로 로그인한 뒤 껐다가 다시 켜야 합니다. 두 파일을 같이 가진 사람은 값을 볼 수 있으니 백업은 서버 관리자만 볼 수 있는 곳에 두세요. v0.1.1까지는 `secret.key`가 없고, 새 버전을 처음 켤 때 만들어지면서 이미 저장된 값도 암호화됩니다.
+
+설정 > 데이터에서 기록을 얼마나 오래 남길지 정합니다. 오래된 기록을 지워도 데이터 용량은 바로 줄지 않고, 그 자리를 새 기록이 다시 씁니다.
+
+## 업데이트
+
+업데이트하기 전에 [백업](#백업과-복구)하세요.
 
 1. 서버를 멈추고 두 파일을 다른 곳에 복사합니다.
 2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
 3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
-Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.2.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
+Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.3.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
 
 ```bash
-git fetch --tags && git checkout v0.2.0
+git fetch --tags && git checkout v0.3.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # v0.1.1까지는 없는 파일입니다
@@ -145,7 +170,36 @@ devup24 reset-password <아이디>
 devup24 disable-2fa <아이디>
 ```
 
-인증 앱과 복구 코드를 모두 잃었을 때 씁니다. 그 계정은 비밀번호만으로 로그인하게 되고, 로그인 기록에 남습니다. 로그인한 뒤 설정 > 보안에서 다시 켭니다.
+인증 앱과 복구 코드를 모두 잃었을 때 씁니다. 그 계정은 비밀번호만으로 로그인하게 되고, 보안 기록에 남습니다. 로그인한 뒤 설정 > 보안에서 다시 켭니다.
+
+## API
+
+다른 프로그램에서 Devup24를 쓰려면 관리 화면의 **API 키**에서 키를 발급합니다. 키는 발급할 때 한 번만 보입니다. 키 하나로는 고객 한 곳의 자료만 다루고, 읽기 전용 키로는 바꿀 수 없습니다. 고객, API 키, 설정, 비공개, 자체 도메인은 어떤 키로도 바꿀 수 없습니다.
+
+주소는 관리 화면과 같고 `/api/v1`로 시작합니다. 키는 `Authorization` 머리글에 넣습니다. 상태 페이지의 자체 도메인에서는 열리지 않습니다.
+
+```bash
+# 감시 목록 보기
+curl https://monitor.example.com/api/v1/monitors \
+  -H "Authorization: Bearer $DEVUP24_KEY"
+
+# 웹 감시 만들기 (편집 키)
+curl https://monitor.example.com/api/v1/monitors \
+  -H "Authorization: Bearer $DEVUP24_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: homepage-2026-12-23" \
+  -d '{"name":"홈페이지","kind":"http","target":"https://example.com","intervalSeconds":60,"timeoutSeconds":10,"failureThreshold":3,"recoveryThreshold":1,"tagNames":["운영"],"channelIds":[]}'
+
+# 배포하는 동안 감시 멈추기, 다시 시작하기
+curl -X POST https://monitor.example.com/api/v1/monitors/1/pause -H "Authorization: Bearer $DEVUP24_KEY"
+curl -X POST https://monitor.example.com/api/v1/monitors/1/resume -H "Authorization: Bearer $DEVUP24_KEY"
+```
+
+- **요청 제한:** 키마다 1분에 120번입니다. 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
+- **목록:** 최근 것부터 한 번에 100개까지 `{"items": [...], "next": "..."}`로 나옵니다. `next`가 있으면 그 값을 `?cursor=`에 넣어 다음 쪽을 부릅니다. `?limit=`으로 한 번에 받을 수를 줄일 수 있습니다.
+- **같은 요청 두 번 막기:** `Idempotency-Key`에 겹치지 않는 값을 넣으면, 24시간 안에 같은 요청을 다시 보내도 한 번만 처리하고 처음과 같은 답을 줍니다. 같은 값을 내용이 다른 요청에 쓰면 거부합니다.
+- **배치 작업의 신호 주소**(`heartbeatPath`)는 감시를 만들 때의 답에만 나옵니다. 놓쳤으면 관리 화면의 감시 상세에서 복사합니다.
+- **다룰 수 있는 것:** `customers`, `tags`(보기), `monitors`(`/{id}/pause`, `/resume`, `/checks`), `incidents`(보기, `/{id}/note`), `channels`(`/{id}/test`), `status-pages`(`/{id}/notices`), `notices`(`/{id}/updates`), `maintenances`(`?state=upcoming|running|ended`, `/turns/{id}/extend`, `/end`)
 
 ## 개발
 

@@ -1,11 +1,17 @@
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 
 import { BASE_PATH } from './base-path'
-import { addressAt, createPageDomains, NO_PAGE } from './page-domains'
+import {
+  addressAt,
+  createPageDomains,
+  type DomainPage,
+  NO_PAGE,
+} from './page-domains'
 import { createLimiter, SHARED_LIMIT, tooManyRequests } from './rate-limit'
 import { identifyVisitor, namesAsked, proxyHops } from './visitor'
 import {
   NAMES_HEADER,
+  PLAIN_HEADER,
   SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
@@ -113,10 +119,14 @@ function names(req: IncomingMessage) {
   )
 }
 
-/** Notes who is asking for the routes behind, and stops them past the limit. true: answered. */
+/**
+ * Notes who is asking for the routes behind, and at whose domain, and stops them past the limit.
+ * true: answered.
+ */
 export function guardRequest(
   req: IncomingMessage,
   res: ServerResponse,
+  poweredBy = true,
 ): boolean {
   const visitor = identifyVisitor(
     req.socket.remoteAddress,
@@ -129,8 +139,10 @@ export function guardRequest(
     WAIT_SECONDS_HEADER,
     WAIT_FOR_HEADER,
     NAMES_HEADER,
+    PLAIN_HEADER,
   ])
     setHeader(req, name)
+  if (!poweredBy) setHeader(req, PLAIN_HEADER, '1')
   const asked = names(req)
   if (asked.length) setHeader(req, NAMES_HEADER, asked.join(','))
   if (!visitor) return false
@@ -162,14 +174,14 @@ export function guardServer(prototype: Pick<Server, 'emit'>, domains = pageOf) {
   prototype.emit = function guarded(this: Server, ...args: unknown[]) {
     if (args[0] !== 'request') return emit.apply(this, args)
     const [, req, res] = args as [string, IncomingMessage, ServerResponse]
-    const go = (slug: string | null) =>
-      (slug !== null && openAtDomain(req, res, slug)) ||
-      guardRequest(req, res) ||
+    const go = (page: DomainPage | null) =>
+      (page !== null && openAtDomain(req, res, page.slug)) ||
+      guardRequest(req, res, page?.poweredBy) ||
       emit.apply(this, args)
-    const slug = domains(names(req))
+    const page = domains(names(req))
     // The request waits unread until somebody takes it, so its body is not lost meanwhile.
-    if (slug instanceof Promise) void slug.then(go)
-    else return go(slug)
+    if (page instanceof Promise) void page.then(go)
+    else return go(page)
     return true
   } as Server['emit']
 }

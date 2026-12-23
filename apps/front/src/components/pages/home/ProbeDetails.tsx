@@ -156,6 +156,8 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
                     <Box as="td" px="16px">
                       <Text
                         color="$textDefault"
+                        fontVariantLigatures="none"
+                        overflowWrap="anywhere"
                         typography="devup24Body14Regular"
                         wordBreak="keep-all"
                       >

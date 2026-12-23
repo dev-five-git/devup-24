@@ -18,7 +18,8 @@ use vespera::axum::{Extension, Json};
 
 use crate::auth::{self, CurrentAdmin};
 use crate::engine::check::{CheckSpec, JsonOperator, KeywordRule, parse_accepted};
-use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED};
+use crate::engine::check::{FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, beside_change};
+use crate::engine::same_lookup;
 use crate::error::{ApiError, ApiResult};
 use crate::models::monitor::{self, DnsRecordType, HttpMethod, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
@@ -760,14 +761,15 @@ pub async fn rotate_heartbeat_token(
     Ok(Json(detail(&state, id).await?))
 }
 
-#[vespera::route(post, tags = ["monitors"], error_status = [404, 422])]
-pub async fn create(
-    State(state): State<AppState>,
-    Validated(Json(input)): Validated<Json<MonitorInput>>,
-) -> ApiResult<MonitorDetail> {
-    validate_input(&input)?;
-    let txn = state.db.begin().await?;
-    ensure_customer(&txn, input.customer_id).await?;
+/// Puts a new monitor in, `headers` as they are stored. Its checks begin with `engine.reload`, once
+/// it is committed.
+pub async fn add<C: ConnectionTrait>(
+    db: &C,
+    input: &MonitorInput,
+    headers: Option<Value>,
+) -> Result<monitor::Model, ApiError> {
+    validate_input(input)?;
+    ensure_customer(db, input.customer_id).await?;
     let mut am = monitor::ActiveModel {
         status: Set(MonitorStatus::Pending),
         consecutive_failures: Set(0),
@@ -776,32 +778,28 @@ pub async fn create(
         heartbeat_token: Set((input.kind == MonitorKind::Heartbeat).then(auth::random_token)),
         ..Default::default()
     };
-    fill(&mut am, &input, sealed_headers(&input, None)?);
-    let m = am.insert(&txn).await?;
-    link(&txn, m.id, &input).await?;
-    txn.commit().await?;
-    state.engine.reload(m.id);
-    Ok(Json(detail(&state, m.id).await?))
+    fill(&mut am, input, headers);
+    let m = am.insert(db).await?;
+    link(db, m.id, input).await?;
+    Ok(m)
 }
 
-#[vespera::route(put, path = "/{id}", tags = ["monitors"], error_status = [404, 422])]
-pub async fn update(
-    State(state): State<AppState>,
-    Path(id): Path<i32>,
-    Validated(Json(input)): Validated<Json<MonitorInput>>,
-) -> ApiResult<MonitorDetail> {
-    validate_input(&input)?;
-    let txn = state.db.begin().await?;
-    let m = monitor::Entity::find_by_id(id)
-        .one(&txn)
-        .await?
-        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
-    ensure_customer(&txn, input.customer_id).await?;
+/// Puts what is typed in place of what the monitor had; as with `add`, its checks go on with
+/// `engine.reload`.
+pub async fn change<C: ConnectionTrait>(
+    db: &C,
+    m: monitor::Model,
+    input: &MonitorInput,
+    headers: Option<Value>,
+) -> Result<(), ApiError> {
+    validate_input(input)?;
+    ensure_customer(db, input.customer_id).await?;
+    let id = m.id;
     let kind_changed = m.kind != input.kind;
     let had_token = m.heartbeat_token.is_some();
-    let headers = sealed_headers(&input, m.request_headers.as_ref())?;
+    let before = m.clone();
     let mut am = m.into_active_model();
-    fill(&mut am, &input, headers);
+    fill(&mut am, input, headers);
     if input.kind == MonitorKind::Heartbeat && !had_token {
         am.heartbeat_token = Set(Some(auth::random_token()));
     } else if input.kind != MonitorKind::Heartbeat {
@@ -814,8 +812,41 @@ pub async fn update(
         am.cert_alerted_days = Set(None);
     }
     am.updated_at = Set(Some(Utc::now().fixed_offset()));
-    am.update(&txn).await?;
-    link(&txn, id, &input).await?;
+    let now = am.update(db).await?;
+    if !same_lookup(&before, &now) {
+        // Its next answer is the first one: another question is no 값 바뀜.
+        let mut am = now.into_active_model();
+        am.dns_answers = Set(None);
+        am.update(db).await?;
+    }
+    link(db, id, input).await
+}
+
+#[vespera::route(post, tags = ["monitors"], error_status = [404, 422])]
+pub async fn create(
+    State(state): State<AppState>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    let txn = state.db.begin().await?;
+    let m = add(&txn, &input, sealed_headers(&input, None)?).await?;
+    txn.commit().await?;
+    state.engine.reload(m.id);
+    Ok(Json(detail(&state, m.id).await?))
+}
+
+#[vespera::route(put, path = "/{id}", tags = ["monitors"], error_status = [404, 422])]
+pub async fn update(
+    State(state): State<AppState>,
+    Path(id): Path<i32>,
+    Validated(Json(input)): Validated<Json<MonitorInput>>,
+) -> ApiResult<MonitorDetail> {
+    let txn = state.db.begin().await?;
+    let m = monitor::Entity::find_by_id(id)
+        .one(&txn)
+        .await?
+        .ok_or_else(|| ApiError::not_found("감시 대상"))?;
+    let headers = sealed_headers(&input, m.request_headers.as_ref())?;
+    change(&txn, m, &input, headers).await?;
     txn.commit().await?;
     state.engine.reload(id);
     Ok(Json(detail(&state, id).await?))
@@ -837,14 +868,14 @@ pub async fn delete(State(state): State<AppState>, Path(id): Path<i32>) -> ApiRe
     Ok(Json(Deleted { id }))
 }
 
-/// Pauses or resumes one monitor; the event records who did it ("바꾼 사람: admin"). A pause
+/// Pauses or resumes one monitor; the event says who did it (`by`: "바꾼 사람: admin"). A pause
 /// closes the outage going on (감시 중지로 종료). Returns how many it closed, or None when the
 /// monitor already was as asked.
 async fn set_paused(
     state: &AppState,
     id: i32,
     paused: bool,
-    by: &str,
+    by: String,
 ) -> Result<Option<i32>, ApiError> {
     let now = Utc::now().fixed_offset();
     let txn = state.db.begin().await?;
@@ -898,7 +929,7 @@ async fn set_paused(
         } else {
             MonitorEventKind::Resumed
         }),
-        message: Set(Some(format!("바꾼 사람: {by}"))),
+        message: Set(Some(by)),
         occurred_at: Set(now),
         ..Default::default()
     }
@@ -922,7 +953,7 @@ pub async fn pause(
     Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
 ) -> ApiResult<PauseResult> {
-    let closed = set_paused(&state, id, true, &admin.username).await?;
+    let closed = set_paused(&state, id, true, admin.changed()).await?;
     Ok(Json(PauseResult {
         closed_incidents: closed.unwrap_or(0),
     }))
@@ -934,7 +965,7 @@ pub async fn resume(
     Extension(admin): Extension<CurrentAdmin>,
     Path(id): Path<i32>,
 ) -> ApiResult<MonitorDetail> {
-    set_paused(&state, id, false, &admin.username).await?;
+    set_paused(&state, id, false, admin.changed()).await?;
     Ok(Json(detail(&state, id).await?))
 }
 
@@ -978,7 +1009,7 @@ pub async fn bulk(
         closed_incidents: 0,
     };
     for id in req.ids {
-        match set_paused(&state, id, pause, &admin.username).await {
+        match set_paused(&state, id, pause, admin.changed()).await {
             Ok(Some(closed)) => {
                 out.changed += 1;
                 out.closed_incidents += closed;
@@ -1165,11 +1196,14 @@ pub struct HistoryQuery {
     pub failed_only: Option<bool>,
     /// Rows a page (1 to 100). Default 10; Mobile 360 asks for 4 + 10 a press of 더 보기 (04-M).
     pub page_size: Option<u64>,
+    /// Only those older than this id: pages that new checks do not shift (/api/v1).
+    pub before: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Schema)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryItem {
+    pub id: i64,
     pub checked_at: DateTime<Utc>,
     pub ok: bool,
     pub latency_ms: Option<i32>,
@@ -1178,6 +1212,11 @@ pub struct HistoryItem {
     pub text: String,
     /// Batch jobs: how long the job ran (소요 시간), from the push's ping.
     pub duration_seconds: Option<i32>,
+    /// The first 200 characters of what was received, when its text or JSON value was not as
+    /// expected. To be shown as text, never as HTML.
+    pub received: Option<String>,
+    /// DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before.
+    pub value_change: Option<String>,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -1215,6 +1254,9 @@ pub async fn history(
                 .add(check_result::Column::Ok.eq(false)),
         );
     }
+    if let Some(before) = q.before {
+        query = query.filter(check_result::Column::Id.lt(before));
+    }
     let pages = query
         .order_by_desc(check_result::Column::CheckedAt)
         .order_by_desc(check_result::Column::Id)
@@ -1226,11 +1268,14 @@ pub async fn history(
         .await?
         .into_iter()
         .map(|r| HistoryItem {
-            text: history_text(job, &r),
+            id: r.id,
+            text: beside_change(history_text(job, &r), r.ok, r.value_change.as_deref()),
             checked_at: r.checked_at.with_timezone(&Utc),
             ok: r.ok,
             latency_ms: r.latency_ms,
             duration_seconds: r.duration_seconds,
+            received: r.received,
+            value_change: r.value_change,
         })
         .collect();
     Ok(Json(HistoryPage {
@@ -1527,12 +1572,72 @@ mod tests {
         m
     }
 
+    /// 값 바뀜 (FR-014): the record has both values; an edit that asks for something else begins
+    /// anew, any other keeps the last answer.
+    #[rstest::rstest]
+    #[case::another_name("example.org", true)]
+    #[case::the_same("example.com", false)]
+    #[tokio::test]
+    async fn a_dns_answer_is_forgotten_with_its_question(
+        #[case] target: &str,
+        #[case] forgotten: bool,
+    ) {
+        let state = crate::services::summaries::testing::state().await;
+        let m = crate::services::summaries::testing::monitor(&state.db).await;
+        let id = m.id;
+        let mut asked = input(MonitorKind::Dns, Some("example.com"));
+        asked.customer_id = m.customer_id;
+        let mut am = m.into_active_model();
+        am.kind = Set(MonitorKind::Dns);
+        am.target = Set(Some("example.com".to_string()));
+        am.dns_answers = Set(Some(serde_json::json!(["203.0.113.10"])));
+        am.update(&state.db).await.unwrap();
+        check_result::ActiveModel {
+            monitor_id: Set(id),
+            checked_at: Set(Utc::now().fixed_offset()),
+            ok: Set(true),
+            summary: Set(Some("203.0.113.10, 203.0.113.8".to_string())),
+            value_change: Set(Some("203.0.113.7 → 203.0.113.10".to_string())),
+            ..Default::default()
+        }
+        .insert(&state.db)
+        .await
+        .unwrap();
+        let asks = HistoryQuery {
+            page: None,
+            failed_only: None,
+            page_size: None,
+            before: None,
+        };
+        let Json(told) = history(State(state.clone()), Path(id), Query(asks))
+            .await
+            .unwrap();
+        assert_eq!(told.items[0].text, "203.0.113.10, 203.0.113.8");
+        assert_eq!(
+            told.items[0].value_change.as_deref(),
+            Some("203.0.113.7 → 203.0.113.10")
+        );
+
+        asked.target = Some(target.to_string());
+        let _ = update(State(state.clone()), Path(id), Validated(Json(asked)))
+            .await
+            .unwrap();
+        let now = monitor::Entity::find_by_id(id)
+            .one(&state.db)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(now.dns_answers.is_none(), forgotten);
+    }
+
     #[tokio::test]
     async fn a_pause_closes_the_outage_and_says_so_once() {
         let state = crate::services::summaries::testing::state().await;
         let m = down(&state).await;
         assert_eq!(
-            set_paused(&state, m.id, true, "admin").await.unwrap(),
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
             Some(1)
         );
         let i = incident::Entity::find()
@@ -1544,10 +1649,17 @@ mod tests {
         let lasted = i.resolved_at.unwrap() - i.started_at;
         assert_eq!(lasted.num_minutes(), 60);
         // Pressed again (another tab): nothing changes, nothing is written down twice.
-        assert_eq!(set_paused(&state, m.id, true, "admin").await.unwrap(), None);
+        assert_eq!(
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
+            None
+        );
         // On again: 확인 중, counted from the first; the closed outage stays closed.
         assert_eq!(
-            set_paused(&state, m.id, false, "admin").await.unwrap(),
+            set_paused(&state, m.id, false, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap(),
             Some(0)
         );
         let on = monitor::Entity::find_by_id(m.id)
@@ -1573,7 +1685,11 @@ mod tests {
             .collect();
         // No 회복: nobody knows whether it did.
         assert_eq!(kinds, [MonitorEventKind::Paused, MonitorEventKind::Resumed]);
-        assert!(set_paused(&state, 999, true, "admin").await.is_err());
+        assert!(
+            set_paused(&state, 999, true, "바꾼 사람: admin".to_string())
+                .await
+                .is_err()
+        );
     }
 
     /// Paused before or during a 점검, and resumed while that goes on.
@@ -1602,15 +1718,21 @@ mod tests {
         .insert(&state.db)
         .await
         .unwrap();
-        set_paused(&state, m.id, true, "admin").await.unwrap();
+        set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+            .await
+            .unwrap();
         maintenance::step(&state.db, now).await.unwrap();
         for (until, expected) in [
             (now, MonitorStatus::Maintenance),
             (now + Duration::hours(1), MonitorStatus::Pending),
         ] {
             maintenance::step(&state.db, until).await.unwrap();
-            set_paused(&state, m.id, true, "admin").await.unwrap();
-            set_paused(&state, m.id, false, "admin").await.unwrap();
+            set_paused(&state, m.id, true, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap();
+            set_paused(&state, m.id, false, "바꾼 사람: admin".to_string())
+                .await
+                .unwrap();
             let on = monitor::Entity::find_by_id(m.id)
                 .one(&state.db)
                 .await

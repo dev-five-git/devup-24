@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dev-five-git/vespertide/refs/heads/main/schemas/migration.schema.json",
+  "actions": [
+    {
+      "columns": [
+        {
+          "name": "id",
+          "nullable": false,
+          "primary_key": {
+            "auto_increment": true
+          },
+          "type": "integer"
+        },
+        {
+          "name": "kind",
+          "nullable": false,
+          "type": {
+            "kind": "enum",
+            "name": "config_event_kind",
+            "values": [
+              "secrets_exported",
+              "imported"
+            ]
+          }
+        },
+        {
+          "comment": "데브파이브(사내), and how much came in.",
+          "name": "note",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "comment": "Where it came from. Shown with its last two parts hidden.",
+          "name": "address",
+          "nullable": true,
+          "type": {
+            "kind": "varchar",
+            "length": 64
+          }
+        },
+        {
+          "index": true,
+          "name": "occurred_at",
+          "nullable": false,
+          "type": "timestamptz"
+        }
+      ],
+      "constraints": [],
+      "table": "config_event",
+      "type": "create_table"
+    }
+  ],
+  "comment": "config events",
+  "created_at": "2026-12-22T18:38:38Z",
+  "id": "54a2923e-df23-403a-a7e4-60e6aa26023e",
+  "version": 24
+}

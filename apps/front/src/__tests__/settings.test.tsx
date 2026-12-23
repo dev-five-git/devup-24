@@ -27,7 +27,6 @@ mock.module('next/navigation', () => ({
 }))
 
 const { default: SettingsPage } = await import('@/app/(admin)/settings/page')
-const { retentionError } = await import('@/lib/retention')
 
 const SMTP = {
   from: 'Devup24 <alerts@devfive.kr>',
@@ -58,8 +57,6 @@ const button = (label: string, root: ParentNode = document) =>
   [...root.querySelectorAll('button')].find(
     (b) => b.textContent === label && !b.closest('dialog:not([open])'),
   ) as HTMLButtonElement
-const ask = () =>
-  document.querySelector('dialog[role=alertdialog][open]') as HTMLElement
 const field = (name: string) =>
   document.querySelector(`[name=${name}], #${name}`) as HTMLInputElement
 // FormCard: the card holds a title block (h3 + line) and the fields.
@@ -91,27 +88,19 @@ afterEach(() => {
 })
 
 describe('/settings 설정', () => {
-  it('shows the saved mail server without its password, and the retention', async () => {
-    serve({ retentionDays: 90, smtp: SMTP, timezone: 'Asia/Seoul' })
+  it('shows the saved mail server without its password', async () => {
+    serve({ smtp: SMTP, timezone: 'Asia/Seoul' })
     render(await SettingsPage())
     expect(text(document.querySelector('h1'))).toBe('설정')
     expect(
       [...document.querySelectorAll('main h3')].map((h) => h.textContent),
-    ).toEqual([
-      '외부 접속 주소',
-      '메일 서버 (SMTP)',
-      '기록 보관 기간',
-      '새 버전 확인',
-    ])
+    ).toEqual(['외부 접속 주소', '메일 서버 (SMTP)', '새 버전 확인'])
     const main = text(document.querySelector('main'))
     expect(main).toContain(
       '메일 알림을 보낼 때 씁니다. 모든 메일 채널이 이 서버 하나를 함께 씁니다.',
     )
     expect(main).toContain(
       '보내기 시험은 이메일 알림 채널의 [시험 보내기]로 합니다.',
-    )
-    expect(main).toContain(
-      '기간이 지난 확인 기록은 한 시간마다 지웁니다. 이벤트는 1년, 알림 발송 기록은 2년 동안 남깁니다.',
     )
     expect(field('host').value).toBe('smtp.devfive.kr')
     expect(field('port').value).toBe('587')
@@ -121,16 +110,10 @@ describe('/settings 설정', () => {
     expect(field('password').placeholder).toBe('저장됨 · 바꿀 때만 입력')
     // Same line saved or not (07-3-4); the placeholder tells an empty field keeps it.
     expect(main).toContain('저장한 비밀번호는 다시 보이지 않습니다')
-    expect(field('retention-days').value).toBe('90')
-    const days = document.querySelector('label[for="retention-days"]')
-    expect(text(days?.parentElement)).toBe(
-      '확인 기록 보관 기간일7 ~ 730일 · 기본 90일',
-    )
   })
 
   it('asks for a password it cannot read any more, until one is typed (13-9)', async () => {
     serve({
-      retentionDays: 90,
       smtp: { ...SMTP, hasPassword: false, passwordLost: true },
     })
     const { container } = render(
@@ -159,7 +142,6 @@ describe('/settings 설정', () => {
     expect(text(document.querySelector('main'))).toContain(
       '저장한 비밀번호는 다시 보이지 않습니다',
     )
-    expect(field('retention-days').value).toBe('90')
   })
 })
 
@@ -171,7 +153,7 @@ describe('메일 서버 card', () => {
   }
 
   it('keeps what was typed after an error, then saves the same values', async () => {
-    serve({ retentionDays: 90, smtp: SMTP })
+    serve({ smtp: SMTP })
     render(await SettingsPage())
     fireEvent.change(field('port'), { target: { value: '99999' } })
     await submit()
@@ -205,86 +187,5 @@ describe('메일 서버 card', () => {
     })
     expect(toasts()).toContain('저장했습니다')
     expect(field('port').value).toBe('2525')
-  })
-})
-
-describe('확인 기록 보관 기간 card', () => {
-  async function save() {
-    await act(async () => {
-      fireEvent.click(button('저장', card('기록 보관 기간')))
-    })
-  }
-  function type(value: string) {
-    fireEvent.change(field('retention-days'), { target: { value } })
-  }
-
-  it('refuses days out of 7~730 under the field and focuses it', async () => {
-    serve({ retentionDays: 90, smtp: null })
-    render(await SettingsPage())
-    type('3')
-    await save()
-    expect(put).not.toHaveBeenCalled()
-    expect(text(document.querySelector('main'))).toContain(
-      '7~730 사이의 숫자로 넣어 주세요',
-    )
-    expect(field('retention-days').getAttribute('aria-invalid')).toBe('true')
-    expect(document.activeElement).toBe(field('retention-days'))
-    // Typing again clears it.
-    type('31')
-    expect(field('retention-days').getAttribute('aria-invalid')).not.toBe(
-      'true',
-    )
-  })
-
-  it('asks before making it shorter, saves longer without asking', async () => {
-    serve({ retentionDays: 90, smtp: null })
-    render(await SettingsPage())
-    type('30')
-    await save()
-    expect(text(ask())).toBe(
-      '보관 기간을 90일에서 30일로 줄일까요?30일보다 오래된 확인 기록은 한 시간 안에 지워지고 되돌릴 수 없습니다.취소줄이기',
-    )
-    await act(async () => {
-      fireEvent.click(button('취소', ask()))
-    })
-    expect(put).not.toHaveBeenCalled()
-
-    put.mockResolvedValueOnce({ error: {} })
-    await save()
-    await act(async () => {
-      fireEvent.click(button('줄이기', ask()))
-    })
-    expect(put).toHaveBeenLastCalledWith('/api/settings/retention', {
-      body: { checkDays: 30 },
-    })
-    expect(text(card('기록 보관 기간').querySelector('[role=alert]'))).toBe(
-      '보관 기간을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
-    )
-
-    put.mockResolvedValueOnce({ data: {} })
-    await save()
-    await act(async () => {
-      fireEvent.click(button('줄이기', ask()))
-    })
-    expect(revalidatePath).toHaveBeenCalledWith('/settings')
-    expect(card('기록 보관 기간').querySelector('[role=alert]')).toBeNull()
-    expect(toasts()).toContain('저장했습니다')
-
-    // 30 is now the saved value: going up to 365 does not ask.
-    put.mockResolvedValueOnce({ data: {} })
-    type('365')
-    await save()
-    expect(ask()).toBeNull()
-    expect(put).toHaveBeenLastCalledWith('/api/settings/retention', {
-      body: { checkDays: 365 },
-    })
-  })
-})
-
-describe('retentionError', () => {
-  it('takes whole days from 7 to 730', () => {
-    for (const ok of ['7', '90', ' 730 ']) expect(retentionError(ok)).toBeNull()
-    for (const bad of ['6', '731', '', '30.5', '-7', '삼십'])
-      expect(retentionError(bad)).toBe('7~730 사이의 숫자로 넣어 주세요')
   })
 })

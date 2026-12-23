@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 
 import { AdminHeader } from '@/components/layout/AdminHeader'
 import { AddressCard } from '@/components/pages/settings/AddressCard'
-import { RetentionCard } from '@/components/pages/settings/RetentionCard'
 import { SmtpCard } from '@/components/pages/settings/SmtpCard'
 import { UpdateCard } from '@/components/pages/settings/UpdateCard'
 import { SettingsTabs } from '@/components/settings/SettingsTabs'
@@ -12,8 +11,8 @@ import { loadSettings } from '@/lib/settings'
 export const metadata: Metadata = { title: '설정' }
 
 /**
- * /settings 설정 (명세 11:23952, 일반 31:38945): 외부 접속 주소, 메일 서버, 확인 기록 보관 기간과
- * 새 버전 확인을 카드마다 따로 저장합니다 (API가 나뉘어 있음).
+ * /settings 설정 (명세 11:23952, 일반 31:38945): 외부 접속 주소, 메일 서버와 새 버전 확인을 카드마다
+ * 따로 저장합니다 (API가 나뉘어 있음).
  */
 export default async function SettingsPage({
   searchParams,
@@ -41,7 +40,6 @@ export default async function SettingsPage({
             timezone={data.timezone}
           />
           <SmtpCard focusPassword={focus === 'password'} saved={data.smtp} />
-          <RetentionCard days={data.retentionDays} />
           {data.update && (
             <UpdateCard
               now={data.now}

@@ -25,6 +25,8 @@ export interface StatusPageRow {
   overall: PageState
   monitorCount: number
   isPrivate: boolean
+  /** 비공개 without a password, from a 설정 파일: nobody can open it yet. */
+  needsPassword: boolean
   /** 자체 도메인. */
   domain?: string | null
   domainState?: DomainState | null
@@ -47,11 +49,13 @@ function placeOf(page: StatusPageRow, origin: string) {
       }
 }
 
-/** No alert goes out when a domain stops opening, so the list says it. */
+/** No alert goes out when nobody can open a page, so the list says it: first what closes it to all. */
 const wrongOf = (page: StatusPageRow) =>
-  page.domainState === 'needsSetup'
-    ? '자체 도메인 설정이 필요합니다'
-    : undefined
+  page.needsPassword
+    ? '비밀번호를 넣어야 열립니다'
+    : page.domainState === 'needsSetup'
+      ? '자체 도메인 설정이 필요합니다'
+      : undefined
 
 /**
  * 상태 페이지 목록 (SCR-08 11:17361): the address opens the public page in a new tab; [편집]

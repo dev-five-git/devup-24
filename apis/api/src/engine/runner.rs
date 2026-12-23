@@ -16,17 +16,17 @@ use tokio::task::JoinHandle;
 
 use super::check::{
     CheckSpec, Checker, FAILED, HEARTBEAT_FAILED, HEARTBEAT_RECEIVED, JOB_FAILED, Outcome,
+    dns_change,
 };
 use super::probe::{self, Outage};
 use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state, renotify_due};
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::system_event::{self, SystemEventKind};
-use crate::models::{admin_session, check_result, incident, login_challenge, notification_log};
+use crate::models::{check_result, incident};
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::headers;
-use crate::services::settings::{self, RETENTION_KEY, Retention};
-use crate::services::{login_log, maintenance, summaries};
+use crate::services::{cleanup, maintenance, summaries};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -70,6 +70,7 @@ struct Shared {
     notifier: Notifier,
     events: broadcast::Sender<EngineEvent>,
     probe: Mutex<ProbeState>,
+    cleanup: cleanup::Last,
 }
 
 impl Shared {
@@ -117,6 +118,11 @@ impl EngineHandle {
 
     pub fn subscribe(&self) -> broadcast::Receiver<EngineEvent> {
         self.events.subscribe()
+    }
+
+    /// What came of 오래된 기록 정리 so far (설정 > 데이터).
+    pub async fn cleanup(&self) -> Result<cleanup::Outcome, sea_orm::DbErr> {
+        cleanup::last(&self.shared.db, &self.shared.cleanup).await
     }
 
     /// Runs one check now without saving it (SCR-05 "지금 시험").
@@ -182,6 +188,7 @@ fn handle(db: DatabaseConnection) -> (EngineHandle, mpsc::UnboundedReceiver<Comm
         notifier: Notifier::new(db),
         events: events.clone(),
         probe: Mutex::new(ProbeState::default()),
+        cleanup: cleanup::Last::default(),
     });
     (EngineHandle { tx, events, shared }, rx)
 }
@@ -199,7 +206,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     tokio::spawn(summaries::fill_in_background(db.clone()));
     let handle = engine.clone();
     tokio::spawn(maintenance::run(db.clone(), move |id| handle.reload(id)));
-    tokio::spawn(housekeeping(db));
+    tokio::spawn(housekeeping(engine.shared.clone()));
     engine
 }
 
@@ -283,52 +290,13 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
     }
 }
 
-/// Hourly: prune old checks (setting, default 90 days), summaries and 발송 기록 (2 years, FR-045),
-/// events (1 year) and expired sessions. 장애 이력 is never pruned.
-async fn housekeeping(db: DatabaseConnection) {
-    let mut tick = tokio::time::interval(Duration::from_secs(3600));
+/// 오래된 기록 정리, every hour from the start on.
+async fn housekeeping(shared: Arc<Shared>) {
+    let mut tick = tokio::time::interval(Duration::from_secs(cleanup::EVERY_SECS));
     loop {
         tick.tick().await;
-        if let Err(e) = prune(&db).await {
-            say_err!("[engine] housekeeping failed: {e}");
-        }
+        cleanup::turn(&shared.db, &shared.cleanup, Utc::now()).await;
     }
-}
-
-pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
-    let now = Utc::now();
-    let retention: Retention = settings::get(db, RETENTION_KEY).await?.unwrap_or_default();
-    let check_cutoff =
-        (now - chrono::Duration::days(retention.check_days.clamp(7, 730))).fixed_offset();
-    let year = (now - chrono::Duration::days(365)).fixed_offset();
-    let two_years = (now - chrono::Duration::days(summaries::KEPT_DAYS)).fixed_offset();
-    // Not before all of them are in the summaries: what is deleted cannot be added up later.
-    if summaries::is_filled(db).await? {
-        check_result::Entity::delete_many()
-            .filter(check_result::Column::CheckedAt.lt(check_cutoff))
-            .exec(db)
-            .await?;
-    }
-    summaries::prune(db, now).await?;
-    monitor_event::Entity::delete_many()
-        .filter(monitor_event::Column::OccurredAt.lt(year))
-        .exec(db)
-        .await?;
-    notification_log::Entity::delete_many()
-        .filter(notification_log::Column::SentAt.lt(two_years))
-        .exec(db)
-        .await?;
-    admin_session::Entity::delete_many()
-        .filter(admin_session::Column::ExpiresAt.lt(now.fixed_offset()))
-        .exec(db)
-        .await?;
-    login_challenge::Entity::delete_many()
-        .filter(login_challenge::Column::ExpiresAt.lt(now.fixed_offset()))
-        .exec(db)
-        .await?;
-    login_log::prune(db, now).await?;
-    maintenance::prune(db, now).await?;
-    Ok(())
 }
 
 async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
@@ -407,6 +375,14 @@ fn alert_days(m: &monitor::Model) -> Vec<i32> {
         .unwrap_or_else(|| DEFAULT_CERT_ALERT_DAYS.to_vec())
 }
 
+/// Whether both ask the same DNS question, so that their answers can be compared.
+pub fn same_lookup(a: &monitor::Model, b: &monitor::Model) -> bool {
+    a.kind == b.kind
+        && a.target == b.target
+        && a.dns_record_type == b.dns_record_type
+        && a.dns_resolver == b.dns_resolver
+}
+
 /// Persists one outcome atomically, then sends any alerts it caused.
 async fn apply(
     shared: &Shared,
@@ -434,6 +410,15 @@ async fn apply(
         None => CertAlert::None,
     };
 
+    // DNS (FR-014): what this lookup answered, and how that differs from the one before. One that
+    // answered nothing is a failure of its own and leaves the last answer to compare with.
+    let answers = (m.kind == MonitorKind::Dns && !outcome.observed.is_empty())
+        .then_some(outcome.observed.as_slice());
+    let value_change = answers.and_then(|now| {
+        let before = serde_json::from_value::<Vec<String>>(m.dns_answers.clone()?).ok()?;
+        dns_change(&before, now)
+    });
+
     let mut alerts: Vec<Alert> = Vec::new();
     let txn = shared.db.begin().await?;
 
@@ -449,6 +434,8 @@ async fn apply(
         summary: Set(outcome.headline()),
         note: Set(outcome.note.clone()),
         duration_seconds: Set(outcome.duration_seconds),
+        received: Set(outcome.received.clone()),
+        value_change: Set(value_change),
         ..Default::default()
     }
     .insert(&txn)
@@ -582,6 +569,12 @@ async fn apply(
         am.cert_issuer = Set(outcome.cert_issuer.clone());
     }
     am.cert_alerted_days = Set(cert_alerted_days);
+    // Edited while the lookup was on its way: that asks for something else now.
+    if let Some(answers) = answers
+        && same_lookup(&now_is, m)
+    {
+        am.dns_answers = Set(Some(serde_json::json!(answers)));
+    }
     am.update(&txn).await?;
 
     txn.commit().await?;
@@ -753,6 +746,62 @@ mod tests {
         assert_eq!((counts.ok, counts.failed, counts.maintenance), (1, 1, 1));
     }
 
+    /// 값 바뀜 (FR-014) is told on the check that saw it, whatever failed in between.
+    #[tokio::test]
+    async fn a_dns_answer_is_compared_with_the_one_before() {
+        use super::*;
+        use crate::services::summaries::testing;
+        let db = testing::db().await;
+        let mut am = testing::monitor(&db).await.into_active_model();
+        am.kind = Set(MonitorKind::Dns);
+        am.target = Set(Some("example.com".to_string()));
+        let asked = am.update(&db).await.unwrap();
+        let engine = handle(db.clone()).0;
+        let now_is = || async {
+            monitor::Entity::find_by_id(asked.id)
+                .one(&db)
+                .await
+                .unwrap()
+                .unwrap()
+        };
+        let looked = |answers: &[&str]| Outcome {
+            ok: !answers.is_empty(),
+            observed: answers.iter().map(|a| (*a).to_string()).collect(),
+            ..Outcome::default()
+        };
+        for answers in [
+            &["203.0.113.7", "203.0.113.8"][..],
+            &["203.0.113.8", "203.0.113.7"],
+            &[],
+            &["203.0.113.8", "203.0.113.10"],
+            &["203.0.113.8", "203.0.113.10"],
+        ] {
+            apply(&engine.shared, &now_is().await, &looked(answers))
+                .await
+                .unwrap();
+        }
+        let changes: Vec<Option<String>> = check_result::Entity::find()
+            .order_by_asc(check_result::Column::Id)
+            .all(&db)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|r| r.value_change)
+            .collect();
+        let told = Some("203.0.113.7 → 203.0.113.10".to_string());
+        assert_eq!(changes, [None, None, None, told, None]);
+
+        // Asked for something else while the lookup was on its way: that answer is not kept.
+        let mut am = now_is().await.into_active_model();
+        am.target = Set(Some("example.org".to_string()));
+        am.dns_answers = Set(None);
+        am.update(&db).await.unwrap();
+        apply(&engine.shared, &asked, &looked(&["203.0.113.8"]))
+            .await
+            .unwrap();
+        assert_eq!(now_is().await.dns_answers, None);
+    }
+
     /// Its token cannot be read (another secret.key): not one check until it is typed again, and
     /// the outage going on stays as it is.
     #[rstest::rstest]
@@ -873,38 +922,6 @@ mod tests {
             MonitorStatus::Down
         };
         assert_eq!(status, expected);
-    }
-
-    /// 원본 보관 기간 (90 days) takes the checks, not the days they made; two years take those too.
-    #[tokio::test]
-    async fn pruning_keeps_the_days_of_deleted_checks() {
-        use super::*;
-        use crate::services::summaries::testing;
-        use sea_orm::PaginatorTrait;
-        let db = testing::db().await;
-        let m = testing::monitor(&db).await;
-        let now = Utc::now();
-        let ago = |days| now - chrono::Duration::days(days);
-        for days in [1, 100, 800] {
-            testing::check(&db, m.id, ago(days), Some(120), false).await;
-        }
-        incident::ActiveModel {
-            monitor_id: Set(m.id),
-            started_at: Set(ago(800).fixed_offset()),
-            resolved_at: Set(Some(ago(799).fixed_offset())),
-            ..Default::default()
-        }
-        .insert(&db)
-        .await
-        .unwrap();
-        prune(&db).await.unwrap();
-        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 3);
-        assert_eq!(summaries::fill(&db).await.unwrap(), 1);
-        prune(&db).await.unwrap();
-        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 1);
-        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 1);
-        let counts = summaries::since(&db, m.id, ago(1000)).await.unwrap();
-        assert_eq!((counts.ok, counts.latency_sum), (2, 240));
     }
 
     #[test]
