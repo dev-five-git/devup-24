@@ -6,14 +6,16 @@
 
 직접 설치해서 쓰는 서비스 감시 도구입니다. Self-hosted service health-check and uptime monitoring by DevFive.
 
-[체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · 라이선스: [Apache-2.0](LICENSE)
+[English](README.en.md) · [체험판](https://dev-five-git.github.io/devup-24/) · [내려받기](https://github.com/dev-five-git/devup-24/releases/latest) · 설치: [Docker](#설치-docker), [Linux·Windows·macOS](#설치-내려받기) · [업데이트](#업데이트) · [변경 이력](CHANGELOG.md) · [보안 정책](SECURITY.md) · [기여 안내](CONTRIBUTING.md) · 라이선스: [Apache-2.0](LICENSE)
 
 ## 할 수 있는 일
 
 - **감시:** 웹 사이트(응답 코드, 글자, 인증서 만료), JSON API, 포트, Ping, DNS, 배치 작업 신호를 정한 주기로 확인합니다.
 - **알림:** 장애가 나거나 회복하면 Slack, 잔디, 네이버웍스, 메일로 알립니다. 보내지 못한 알림은 1분 뒤와 그 5분 뒤에 다시 보냅니다.
 - **기록:** 장애 이력, 가용률, 응답 시간을 기간별로 봅니다. 확인 기록은 기본 90일(7~730일) 동안 남기고, 15분마다 요약한 값은 2년 동안 남깁니다.
-- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다.
+- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다. 비밀번호로 막거나 [고객의 도메인](docs/custom-domain.md)으로 열 수 있습니다.
+- **점검 일정:** 점검하는 동안 장애 알림을 멈추고 상태 페이지에 미리 알립니다. 요일마다 반복할 수 있습니다.
+- **API:** 다른 프로그램에서 감시 대상, 알림 채널, 상태 페이지, 점검 일정을 다룹니다. [쓰는 방법](#api)
 - **설치가 간단합니다:** 데이터는 SQLite 파일 하나에 있고, 원하면 Postgres를 씁니다.
 
 ![대시보드: 감시 대상 10개의 상태와 최근 30회 확인](docs/images/dashboard.jpg)
@@ -27,7 +29,7 @@
 컨테이너 하나에 화면과 API가 함께 뜹니다. 정식 버전을 받아 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
-git clone --branch v0.2.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.3.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # 처음 설정 코드가 찍힙니다
@@ -42,7 +44,7 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 컨테이너를 쓰지 않는 서버에는 [릴리스](https://github.com/dev-five-git/devup-24/releases/latest)에서 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다. 파일에 코드 서명이 없어서 처음 실행할 때 Windows나 macOS가 경고를 띄울 수 있습니다.
 
 ```bash
-tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
+tar -xzf devup24-0.3.0-linux-x64.tar.gz && cd devup24-0.3.0-linux-x64
 ./devup24             # 화면 http://localhost:3000, 첫 설정 코드가 찍힙니다
 ./devup24 setup-code  # 다른 창에서도 같은 data/를 씁니다
 ```
@@ -50,7 +52,7 @@ tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
 - `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
 - 데이터는 폴더 안 `data/devup24.db`, 비밀값을 여는 열쇠는 `data/secret.key`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
-- Windows: `devup24-0.2.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
+- Windows: `devup24-0.3.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
 ## 환경 변수
 
@@ -69,8 +71,6 @@ tar -xzf devup24-0.2.0-linux-x64.tar.gz && cd devup24-0.2.0-linux-x64
 인터넷에 열어 둘 때는 HTTPS를 쓰는 리버스 프록시(nginx 등) 뒤에 두고 `DEVUP24_SECURE_COOKIES=1`을 켜세요. 켜면 `http://` 주소로는 로그인할 수 없으니 관리 화면도 `https://` 주소로 엽니다. 프록시는 `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto`를 넘겨야 합니다. 앞의 것으로 접속자를 구분하고, 뒤의 둘로 신호 주소와 상태 페이지 주소를 만듭니다.
 
 ## 요청 제한
-
-로그인은 같은 접속자 IP에서 10분 안에 20번 틀리면 10분 동안 막습니다. 접속자를 구분할 수 없는 환경에서는 이 제한이 꺼지고, 아이디마다 5번 연속 틀리면 15분 동안 잠그는 것만 남습니다.
 
 상태 페이지와 배치 작업 신호 주소는 1분에 60번까지 받고, 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
 
@@ -106,10 +106,10 @@ Ping 감시는 서버가 ICMP 소켓을 열 수 있어야 합니다. 열 수 없
 2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
 3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
-Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.2.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
+Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.3.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
 
 ```bash
-git fetch --tags && git checkout v0.2.0
+git fetch --tags && git checkout v0.3.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # v0.1.1까지는 없는 파일입니다
@@ -173,8 +173,8 @@ curl -X POST https://monitor.example.com/api/v1/monitors/1/resume -H "Authorizat
 
 - **요청 제한:** 키마다 1분에 120번입니다. 넘으면 429와 다시 요청할 수 있을 때까지의 초(`Retry-After`)로 답합니다.
 - **목록:** 최근 것부터 한 번에 100개까지 `{"items": [...], "next": "..."}`로 나옵니다. `next`가 있으면 그 값을 `?cursor=`에 넣어 다음 쪽을 부릅니다. `?limit=`으로 한 번에 받을 수를 줄일 수 있습니다.
-- **같은 요청 두 번 막기:** `Idempotency-Key`에 겹치지 않는 값을 넣으면, 24시간 안에 같은 요청을 다시 보내도 한 번만 처리하고 처음과 같은 답을 줍니다.
-- **배치 작업의 신호 주소**(`heartbeatPath`)는 감시를 만들 때의 답에만 나옵니다.
+- **같은 요청 두 번 막기:** `Idempotency-Key`에 겹치지 않는 값을 넣으면, 24시간 안에 같은 요청을 다시 보내도 한 번만 처리하고 처음과 같은 답을 줍니다. 같은 값을 내용이 다른 요청에 쓰면 거부합니다.
+- **배치 작업의 신호 주소**(`heartbeatPath`)는 감시를 만들 때의 답에만 나옵니다. 놓쳤으면 관리 화면의 감시 상세에서 복사합니다.
 - **다룰 수 있는 것:** `customers`, `tags`(보기), `monitors`(`/{id}/pause`, `/resume`, `/checks`), `incidents`(보기, `/{id}/note`), `channels`(`/{id}/test`), `status-pages`(`/{id}/notices`), `notices`(`/{id}/updates`), `maintenances`(`?state=upcoming|running|ended`, `/turns/{id}/extend`, `/end`)
 
 ## 개발
