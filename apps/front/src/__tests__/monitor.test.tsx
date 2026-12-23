@@ -190,6 +190,8 @@ describe('MonitorPage (SCR-04)', () => {
         a.getAttribute('href'),
       ]),
     ).toEqual([
+      // Across the banner under 768, and beside the text over it.
+      ['이 장애 보기', '/incidents/9'],
       ['이 장애 보기', '/incidents/9'],
       ['상태 페이지에 공지 올리기', '/status-pages/2/notices/new?incident=9'],
     ])

@@ -16,11 +16,11 @@ import { Notice } from '@/components/common/Notice'
 import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { ToneBadge } from '@/components/common/ToneBadge'
 import { isoDate } from '@/lib/format'
 
 import { CodesWindow } from './CodesWindow'
 import { PasswordFields } from './PasswordFields'
-import { SecurityBadge } from './SecurityBadge'
 import { TurnOnWindow } from './TurnOnWindow'
 
 export interface TwoFactorStatus {
@@ -98,10 +98,10 @@ export function TwoFactorCard({
       <FormCard
         action={
           enabled ? (
-            <SecurityBadge tone="up">켜짐</SecurityBadge>
+            <ToneBadge tone="up">켜짐</ToneBadge>
           ) : (
             <>
-              <SecurityBadge tone="plain">꺼짐</SecurityBadge>
+              <ToneBadge tone="plain">꺼짐</ToneBadge>
               <VStack w={['100%', null, 'auto']}>
                 <Button
                   aria-busy={beginning}

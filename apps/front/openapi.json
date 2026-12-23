@@ -7329,9 +7329,23 @@
           "ok": {
             "type": "boolean"
           },
+          "received": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first 200 characters of what was received, when its text or JSON value was not as\nexpected. To be shown as text, never as HTML."
+          },
           "text": {
             "type": "string",
             "description": "내용: the result of a success, 실패 이유 문구 of a failure (never the raw error). Batch\njobs: the job's msg, \"-\" without one; a failure leads with its 실패 이유 문구."
+          },
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
@@ -7340,7 +7354,9 @@
           "ok",
           "latencyMs",
           "text",
-          "durationSeconds"
+          "durationSeconds",
+          "received",
+          "valueChange"
         ]
       },
       "HistoryPage": {
@@ -7464,6 +7480,13 @@
               }
             ]
           },
+          "received": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first 200 characters of what was received, when its text or JSON value was not as\nexpected. To be shown as text, never as HTML."
+          },
           "skipped": {
             "type": [
               "integer",
@@ -7482,6 +7505,13 @@
           "text": {
             "type": "string",
             "description": "응답 코드 200, 시간 초과 30초…."
+          },
+          "valueChange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DNS: '203.0.113.7 → 203.0.113.10' when the answer is not the one before."
           }
         },
         "required": [
@@ -7492,7 +7522,9 @@
           "phase",
           "step",
           "of",
-          "skipped"
+          "skipped",
+          "received",
+          "valueChange"
         ]
       },
       "IncidentDetail": {

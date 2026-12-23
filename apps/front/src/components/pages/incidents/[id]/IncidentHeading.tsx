@@ -1,4 +1,5 @@
 import { Center, Flex, Text, VStack } from '@devup-ui/react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
@@ -13,6 +14,8 @@ import {
   incidentLength,
   incidentSpan,
 } from '@/lib/incident-text'
+
+import { FirstReason } from './FirstReason'
 
 /**
  * Top of 장애 상세 (SCR-06-2 11:14187): back to 장애 이력, the monitor (its name opens 감시
@@ -41,7 +44,7 @@ export function IncidentHeading({
   now: Date
 }) {
   const closer = closerOf(incident)
-  const facts: { icon: IconName; text: string }[] = [
+  const facts: { icon: IconName; text: ReactNode }[] = [
     {
       icon: 'calendar-blank',
       text: incidentSpan(incident.startedAt, incident.resolvedAt, timezone),
@@ -49,7 +52,9 @@ export function IncidentHeading({
     { icon: 'clock', text: incidentLength(incident, now) },
     {
       icon: 'warning-circle',
-      text: `첫 실패 이유: ${incident.cause ?? '접속 실패'}`,
+      text: (
+        <FirstReason>{`첫 실패 이유: ${incident.cause ?? '접속 실패'}`}</FirstReason>
+      ),
     },
     // 06-5 49:47690, 06-6 66:61812.
     ...(closer && incident.resolvedAt
@@ -116,20 +121,23 @@ export function IncidentHeading({
       </Flex>
       <Flex alignItems="center" columnGap="16px" flexWrap="wrap" rowGap="6px">
         {facts.map((f) => (
-          // A long 첫 실패 이유 goes on in the next line.
           <Flex key={f.icon} alignItems="flex-start" gap="6px" maxW="100%">
             <Center flexShrink="0" h="20px">
               <Icon bg="$sub" name={f.icon} size="16px" />
             </Center>
-            <Text
-              color="$textDefault"
-              minW="0"
-              overflowWrap="anywhere"
-              typography="devup24Body14Regular"
-              wordBreak="keep-all"
-            >
-              {f.text}
-            </Text>
+            {typeof f.text === 'string' ? (
+              <Text
+                color="$textDefault"
+                minW="0"
+                overflowWrap="anywhere"
+                typography="devup24Body14Regular"
+                wordBreak="keep-all"
+              >
+                {f.text}
+              </Text>
+            ) : (
+              f.text
+            )}
           </Flex>
         ))}
       </Flex>

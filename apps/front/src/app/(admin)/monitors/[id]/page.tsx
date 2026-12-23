@@ -144,8 +144,23 @@ export default async function MonitorPage({
         {m.openIncident && (
           <Banner
             action={
-              <>
-                {/* Mobile 360 keeps only the notice, across the banner (04-M 11:11364). */}
+              <Flex
+                alignItems={['stretch', null, 'center']}
+                flexDirection={['column', null, 'row']}
+                gap={['8px', null, '12px']}
+              >
+                {/* Under 768 both go across the banner, this one first: the whole reason is
+                    there (명세 31:57640). */}
+                <Box display={['block', null, 'none']}>
+                  <Button
+                    href={`/incidents/${m.openIncident.id}`}
+                    size="sm"
+                    touch
+                    variant="secondary"
+                  >
+                    이 장애 보기
+                  </Button>
+                </Box>
                 <Box display={['none', null, 'block']}>
                   <Button
                     href={`/incidents/${m.openIncident.id}`}
@@ -168,7 +183,7 @@ export default async function MonitorPage({
                     상태 페이지에 공지 올리기
                   </Button>
                 )}
-              </>
+              </Flex>
             }
             icon="warning-circle-fill"
             title={`장애 ${ongoingFor(m.openIncident.startedAt, now)} · ${eventTime(m.openIncident.startedAt, timezone, now)}부터`}

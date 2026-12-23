@@ -172,6 +172,7 @@ export function RecentEvents({
                     <Text
                       color="$sub"
                       display="block"
+                      fontVariantLigatures="none"
                       overflow="hidden"
                       textOverflow="ellipsis"
                       typography="devup24Body14Regular"

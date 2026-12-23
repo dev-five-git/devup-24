@@ -2,9 +2,8 @@ import { Box, Text, VStack } from '@devup-ui/react'
 
 import { ListCard } from '@/components/common/ListCard'
 import { TableScroll } from '@/components/common/TableScroll'
+import { type Tone, ToneBadge } from '@/components/common/ToneBadge'
 import { dayTime } from '@/lib/format'
-
-import { SecurityBadge, type SecurityTone } from './SecurityBadge'
 
 export type LoginEventKind =
   | 'success'
@@ -30,7 +29,7 @@ export interface LoginEvent {
   occurredAt: string
 }
 
-const KIND: Record<LoginEventKind, { label: string; tone: SecurityTone }> = {
+const KIND: Record<LoginEventKind, { label: string; tone: Tone }> = {
   addressBlocked: { label: '접속 막힘', tone: 'warning' },
   apiKeyDeleted: { label: 'API 키 삭제', tone: 'plain' },
   apiKeyIssued: { label: 'API 키 발급', tone: 'plain' },
@@ -55,7 +54,7 @@ const COLUMNS = [
 
 function badge(event: LoginEvent) {
   const { label, tone } = KIND[event.kind]
-  return <SecurityBadge tone={tone}>{label}</SecurityBadge>
+  return <ToneBadge tone={tone}>{label}</ToneBadge>
 }
 
 /** 보안 기록 as a table (SCR-13-2 31:34292, 13-2-5 80:33560), and under 768 a card each (명세 32:26393). */

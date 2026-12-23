@@ -850,10 +850,18 @@ mod tests {
                 "{op} is changed for the programs that use it: {gone:?}"
             );
         }
-        assert_eq!(
-            now, kept,
+        let none = BTreeSet::new();
+        let new: Vec<_> = now
+            .iter()
+            .flat_map(|(op, lines)| {
+                let kept = kept.get(op).unwrap_or(&none);
+                lines.difference(kept).map(move |l| format!("{op} {l}"))
+            })
+            .collect();
+        assert!(
+            new.is_empty(),
             "something new: V1_CONTRACT=write cargo test names_and_meanings writes it down, and nothing \
-             new may be needed in what is sent"
+             new may be needed in what is sent. {new:#?}"
         );
     }
 

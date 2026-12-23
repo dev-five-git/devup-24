@@ -211,6 +211,7 @@ export function IncidentTable({
                         <Text
                           color="$textDefault"
                           display="block"
+                          fontVariantLigatures="none"
                           overflow="hidden"
                           textOverflow="ellipsis"
                           title={i.cause ?? '접속 실패'}

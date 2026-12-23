@@ -1,4 +1,4 @@
-import type { SecurityTone } from '@/components/pages/settings/security/SecurityBadge'
+import type { Tone } from '@/components/common/ToneBadge'
 
 import { dayClock, isoDate } from './format'
 
@@ -39,7 +39,7 @@ export const ROLE: Record<KeyRole, string> = { edit: '편집', read: '읽기 전
 /** 상태 of the list: 사용 중, 만료 6일 전, 내일 만료, 오늘 만료, 꺼짐, 만료됨. */
 export function keyState({ daysLeft, state }: ApiKey): {
   label: string
-  tone: SecurityTone
+  tone: Tone
 } {
   if (state === 'expired') return { label: '만료됨', tone: 'down' }
   if (state === 'off') return { label: '꺼짐', tone: 'plain' }
