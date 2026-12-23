@@ -162,7 +162,7 @@ describe('inputOf', () => {
     // starts and ends, or repeat: nobody may miss that one of them is needed.
     ['POST', '/maintenances', 15, ''],
     ['PUT', '/maintenances/{id}', 15, ''],
-    ['POST', '/channels', 5, ''],
+    ['POST', '/channels', 6, ''],
     ['PUT', '/incidents/{id}/note', 1, ''],
     ['GET', '/monitors', 0, ''],
   ] as const)('%s %s', (method, path, shown, rest) => {

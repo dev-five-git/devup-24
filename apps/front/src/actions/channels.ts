@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { serverApi } from '@/lib/api'
 import type { ChannelKind } from '@/lib/channels'
 import { naverWorksErrors, naverWorksOf, type Step } from '@/lib/naver-works'
+import { addressError, headersOf, type WebhookField } from '@/lib/webhook'
 
 import type {
   ChannelErrors,
@@ -19,6 +20,7 @@ const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 function channelOf(data: FormData) {
   const kind = text(data, 'kind') as ChannelKind
   const webhookUrl = text(data, 'webhookUrl')
+  const typed = headersOf(text(data, 'requestHeaders'))
   return {
     customerId: Number(data.get('customerId')),
     emailTo:
@@ -33,6 +35,9 @@ function channelOf(data: FormData) {
     name: text(data, 'name'),
     ...(kind === 'naverWorks' ? { naverWorks: naverWorksOf(data) } : {}),
     ...(kind !== 'email' && webhookUrl ? { webhookUrl } : {}),
+    ...(kind === 'webhook'
+      ? { requestHeaders: 'headers' in typed ? typed.headers : {} }
+      : {}),
   }
 }
 
@@ -43,11 +48,27 @@ interface Problem {
 
 /** Field the API's message is about, by its words. */
 function fieldOf(message: string): keyof ChannelErrors | null {
-  if (message.includes('웹훅')) return 'webhookUrl'
+  if (/머리글|값을 다시/.test(message)) return 'requestHeaders'
+  if (/웹훅|받을 주소|http:\/\//.test(message)) return 'webhookUrl'
   if (message.includes('메일 주소')) return 'emailTo'
   if (message.includes('채널 ID')) return 'channelId'
   if (message.includes('Private Key')) return 'privateKey'
   return null
+}
+
+/** 웹훅 (07-10-4, 07-10-5). `keep`: an address is saved, so none need be typed. */
+function webhookErrors(data: FormData, keep: boolean): ChannelErrors {
+  const errors: ChannelErrors = {}
+  const url = text(data, 'webhookUrl')
+  const wrong = url
+    ? addressError(url)
+    : keep
+      ? null
+      : '받을 주소를 넣어 주세요'
+  if (wrong) errors.webhookUrl = wrong
+  const typed = headersOf(text(data, 'requestHeaders'))
+  if ('error' in typed) errors.requestHeaders = typed.error
+  return errors
 }
 
 function check(data: FormData, editing: boolean): ChannelErrors {
@@ -56,10 +77,12 @@ function check(data: FormData, editing: boolean): ChannelErrors {
   if (!c.name) errors.name = '채널 이름을 넣어 주세요'
   else if ([...c.name].length > 100)
     errors.name = '채널 이름은 100자까지 쓸 수 있습니다'
+  // Its saved secrets cannot be read any more (07-9-4): there is nothing to keep.
+  const keep = editing && !data.has('lost')
   if (c.kind === 'naverWorks') {
-    // Its saved secrets cannot be read any more (07-9-4): there is nothing to keep.
-    const keep = editing && !data.has('lost')
     Object.assign(errors, naverWorksErrors(data, keep))
+  } else if (c.kind === 'webhook') {
+    Object.assign(errors, webhookErrors(data, keep))
   } else if (c.kind === 'email') {
     if (c.emailTo.length === 0) errors.emailTo = '받는 주소를 넣어 주세요'
     else if (!c.emailTo.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(e)))
@@ -110,10 +133,12 @@ function tried(data: {
   ok: boolean
   message: string
   hint?: string | null
+  field?: WebhookField | null
   stoppedAt?: Step | null
   retryAfterSeconds: number
 }): TryResult {
   return {
+    field: data.field,
     hint: data.hint,
     message: data.message,
     ok: data.ok,
@@ -132,7 +157,9 @@ export async function tryChannel(data: FormData): Promise<TryResult> {
       message: first,
       ok: false,
       wait: 0,
-      ...(text(data, 'kind') === 'naverWorks' ? { errors } : {}),
+      ...(['naverWorks', 'webhook'].includes(text(data, 'kind'))
+        ? { errors }
+        : {}),
     }
   const api = await serverApi()
   const result = await api.post('/api/channels/try', {

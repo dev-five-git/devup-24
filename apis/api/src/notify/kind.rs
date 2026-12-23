@@ -13,14 +13,17 @@ pub enum ChannelKind {
     Jandi,
     Email,
     NaverWorks,
+    Webhook,
 }
 
 const NAVER_WORKS: &str = "naverWorks";
+const WEBHOOK: &str = "webhook";
 
 impl ChannelKind {
     pub fn of(c: &Model) -> Self {
         match (c.service.as_deref(), &c.kind) {
             (Some(NAVER_WORKS), _) => Self::NaverWorks,
+            (Some(WEBHOOK), _) => Self::Webhook,
             (_, NotificationKind::Slack) => Self::Slack,
             (_, NotificationKind::Jandi) => Self::Jandi,
             (_, NotificationKind::Email) => Self::Email,
@@ -34,6 +37,7 @@ impl ChannelKind {
             Self::Jandi => (NotificationKind::Jandi, None),
             Self::Email => (NotificationKind::Email, None),
             Self::NaverWorks => (NotificationKind::Jandi, Some(NAVER_WORKS.to_string())),
+            Self::Webhook => (NotificationKind::Jandi, Some(WEBHOOK.to_string())),
         }
     }
 }

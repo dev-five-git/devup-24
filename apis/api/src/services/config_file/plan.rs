@@ -191,10 +191,31 @@ fn same_channel(file: &Channel, had: &Channel) -> bool {
         }
         (f, h) => f.is_none() == h.is_none(),
     };
+    // As many, and of the same names: a value the file has not stays.
+    let headers = file.request_headers.len() + file.missing_headers.len()
+        == had.request_headers.len() + had.missing_headers.len()
+        && file
+            .request_headers
+            .iter()
+            .all(|(name, value)| had.request_headers.get(name) == Some(value))
+        && file
+            .missing_headers
+            .iter()
+            .all(|h| channel_has(had, &h.header));
     file.is_default == had.is_default
         && file.email_to == had.email_to
+        && headers
         && kept(&file.webhook_url, &had.webhook_url)
         && works
+}
+
+/// A header of a 웹훅 by its name in any case.
+fn channel_has(c: &Channel, name: &str) -> bool {
+    let missing = c.missing_headers.iter().map(|h| &h.header);
+    c.request_headers
+        .keys()
+        .chain(missing)
+        .any(|n| n.eq_ignore_ascii_case(name))
 }
 
 /// A header by its name in any case.
@@ -541,8 +562,16 @@ pub async fn plan<C: ConnectionTrait>(
                 let empty = c
                     .missing
                     .iter()
-                    .any(|m| old.is_none_or(|o| o.missing.contains(m)));
+                    .any(|m| old.is_none_or(|o| o.missing.contains(m)))
+                    || c.missing_headers.iter().any(|h| {
+                        old.is_none_or(|o| {
+                            !o.request_headers
+                                .keys()
+                                .any(|name| name.eq_ignore_ascii_case(&h.header))
+                        })
+                    });
                 let brings = c.webhook_url.is_some()
+                    || !c.request_headers.is_empty()
                     || c.naver_works
                         .as_ref()
                         .is_some_and(|w| w.client_secret.is_some() || w.private_key.is_some());
@@ -615,6 +644,7 @@ async fn fingerprint<C: ConnectionTrait>(
     let mut plain = had.clone();
     for c in &mut plain.channels {
         c.webhook_url = None;
+        c.request_headers.clear();
         c.naver_works = None;
     }
     for m in &mut plain.monitors {

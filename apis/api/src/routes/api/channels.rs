@@ -1,6 +1,6 @@
-//! Notification channels (SCR-07): Slack, JANDI, e-mail. Secrets are never returned.
+//! Notification channels (SCR-07): Slack, JANDI, e-mail, webhooks. Secrets are never returned.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -21,11 +21,12 @@ use crate::error::{ApiError, ApiResult};
 use crate::models::notification_channel;
 use crate::models::notification_log::{self, NotificationEvent};
 use crate::models::{customer, monitor, monitor_channel};
-use crate::notify::failure::describe;
+use crate::notify::failure::{InQuestion, describe, in_question};
 use crate::notify::kind::ChannelKind;
 use crate::notify::naver_works::{self, Account, Saved, Step, stopped_at};
-use crate::notify::{Alert, AlertKind, recipients};
+use crate::notify::{Alert, AlertKind, recipients, webhook};
 use crate::routes::api::monitors::Deleted;
+use crate::services::headers;
 use crate::services::secrets::{self, Secret};
 use crate::services::settings;
 use crate::utils::AppState;
@@ -61,9 +62,12 @@ pub struct ChannelInput {
     pub kind: ChannelKind,
     #[garde(dive)]
     pub naver_works: Option<NaverWorksInput>,
-    /// Slack/JANDI incoming webhook. On update, omit to keep the saved one.
+    /// Slack/JANDI incoming webhook, or where a 웹훅 sends to. On update, omit to keep the saved one.
     #[garde(length(max = 2048))]
     pub webhook_url: Option<String>,
+    /// 웹훅: sent with every alert. Dots stand for the saved value of the same name.
+    #[garde(skip)]
+    pub request_headers: Option<BTreeMap<String, String>>,
     /// E-mail recipients.
     #[serde(default)]
     #[garde(length(max = 20))]
@@ -84,6 +88,8 @@ pub struct ChannelItem {
     pub destination: String,
     /// 이메일: the recipients, as they are sent. Empty for the other kinds.
     pub email_to: Vec<String>,
+    /// 웹훅: the names of its headers, every value as dots. Empty for the other kinds.
+    pub request_headers: BTreeMap<String, String>,
     /// 네이버웍스: what its edit window shows; the secrets are never told.
     pub naver_works: Option<Saved>,
     /// 보낼 수 없음: its webhook or 네이버웍스 values, or for 메일 the mail server's password, cannot
@@ -106,19 +112,23 @@ const SECRET_AFTER: [&str; 2] = [
 ];
 
 /// "https://hooks.slack.com/services/T03K…": the address up to its secret part and the first
-/// 4 characters of it (명세 11:17348 저장하면 앞 4자리만 보입니다).
+/// 4 characters of it (명세 11:17348 저장하면 앞 4자리만 보입니다). The secret may come right after the
+/// server (https://a.kr?token=…), or before it (https://name:password@a.kr): neither is shown.
 pub fn mask_webhook(url: &str) -> String {
-    let start = SECRET_AFTER
-        .iter()
-        .find(|p| url.starts_with(*p))
-        .map(|p| p.len())
-        .or_else(|| {
-            let after_scheme = url.find("://").map_or(0, |i| i + 3);
-            url[after_scheme..].find('/').map(|i| after_scheme + i + 1)
-        })
-        .unwrap_or(url.len());
-    let shown: String = url[start..].chars().take(4).collect();
-    format!("{}{shown}…", &url[..start])
+    if let Some(prefix) = SECRET_AFTER.iter().find(|p| url.starts_with(*p)) {
+        let shown: String = url[prefix.len()..].chars().take(4).collect();
+        return format!("{prefix}{shown}…");
+    }
+    let (scheme, rest) = url.split_once("://").unwrap_or(("", url));
+    let ends = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let (server, after) = rest.split_at(ends);
+    let server = match server.rsplit_once('@') {
+        Some((_, server)) => format!("…@{server}"),
+        None => server.to_string(),
+    };
+    let mut after = after.chars();
+    let shown: String = after.by_ref().take(5).collect();
+    format!("{scheme}://{server}{shown}…")
 }
 
 fn destination(c: &notification_channel::Model) -> String {
@@ -141,6 +151,9 @@ pub fn secret_lost(c: &notification_channel::Model) -> bool {
     if ChannelKind::of(c) == ChannelKind::NaverWorks {
         return naver_works::open_secrets(&c.config).is_err();
     }
+    if headers::lost(c.config.get("requestHeaders")).is_some() {
+        return true;
+    }
     c.config
         .get("webhookUrl")
         .and_then(Value::as_str)
@@ -151,6 +164,9 @@ pub fn secret_lost(c: &notification_channel::Model) -> bool {
 pub fn secret_empty(c: &notification_channel::Model) -> bool {
     if ChannelKind::of(c) == ChannelKind::NaverWorks {
         return naver_works::left_empty(&c.config);
+    }
+    if headers::lost(c.config.get("requestHeaders")).is_some_and(|l| l.empty) {
+        return true;
     }
     c.config
         .get("webhookUrl")
@@ -280,26 +296,65 @@ fn build_config(
             Ok(json!({ "to": to }))
         }
         ChannelKind::Slack | ChannelKind::Jandi => {
-            let stored = match typed_webhook(input) {
-                Some(u) if u.starts_with("https://") => secrets::seal(Secret::Webhook, u),
-                Some(_) => {
-                    return Err(ApiError::invalid("웹훅 주소는 https://로 시작합니다"));
-                }
-                None if absent == Absent::LeftEmpty => previous
-                    .and_then(|p| p["webhookUrl"].as_str())
-                    .unwrap_or(secrets::EMPTY)
-                    .to_string(),
-                None => previous
-                    .and_then(|p| p.get("webhookUrl"))
-                    .and_then(Value::as_str)
-                    // One that cannot be read any more is no address to keep.
-                    .filter(|sealed| secrets::open(Secret::Webhook, sealed).is_ok())
-                    .map(str::to_string)
-                    .ok_or_else(|| ApiError::invalid("웹훅 주소를 입력해 주세요"))?,
-            };
+            if typed_webhook(input).is_some_and(|u| !u.starts_with("https://")) {
+                return Err(ApiError::invalid("웹훅 주소는 https://로 시작합니다"));
+            }
+            let stored = address(input, previous, absent, "웹훅 주소를 입력해 주세요")?;
             Ok(json!({ "webhookUrl": stored }))
         }
+        ChannelKind::Webhook => {
+            if let Some(url) = typed_webhook(input) {
+                webhook::check_address(url).map_err(ApiError::invalid)?;
+            }
+            let typed = input.request_headers.as_ref();
+            typed
+                .map_or(Ok(()), webhook::check_headers)
+                .map_err(ApiError::invalid)?;
+            let stored = address(input, previous, absent, "받을 주소를 넣어 주세요")?;
+            let had = previous.and_then(|p| p.get("requestHeaders"));
+            let sealed = if absent == Absent::LeftEmpty {
+                headers::seal_or_empty(typed, had)
+            } else {
+                let again = |name| ApiError::invalid(format!("‘{name}’ 값을 다시 넣어 주세요"));
+                headers::seal(typed, readable(had).as_ref()).map_err(again)?
+            };
+            Ok(json!({
+                "webhookUrl": stored,
+                "requestHeaders": sealed.unwrap_or_else(|| json!({})),
+            }))
+        }
     }
+}
+
+/// The address of a webhook, sealed: what is typed, or the saved one.
+fn address(
+    input: &ChannelInput,
+    previous: Option<&Value>,
+    absent: Absent,
+    ask: &str,
+) -> Result<String, ApiError> {
+    let saved = previous.and_then(|p| p["webhookUrl"].as_str());
+    match typed_webhook(input) {
+        Some(url) => Ok(secrets::seal(Secret::Webhook, url)),
+        None if absent == Absent::LeftEmpty => Ok(saved.unwrap_or(secrets::EMPTY).to_string()),
+        None => saved
+            // One that cannot be read any more is no address to keep.
+            .filter(|sealed| secrets::open(Secret::Webhook, sealed).is_ok())
+            .map(str::to_string)
+            .ok_or_else(|| ApiError::invalid(ask)),
+    }
+}
+
+/// The saved headers that dots may stand for: not one that cannot be read any more.
+fn readable(saved: Option<&Value>) -> Option<Value> {
+    let kept = saved?.as_object()?.iter().filter(|(_, sealed)| {
+        sealed
+            .as_str()
+            .is_some_and(|s| headers::open_value(s).is_ok())
+    });
+    Some(Value::Object(
+        kept.map(|(n, v)| (n.clone(), v.clone())).collect(),
+    ))
 }
 
 async fn to_item(
@@ -328,6 +383,7 @@ async fn to_item(
         secret_empty: secret_empty(&c),
         destination: destination(&c),
         email_to: recipients(&c.config),
+        request_headers: headers::all_dotted(c.config.get("requestHeaders")),
         naver_works: (kind == ChannelKind::NaverWorks).then(|| naver_works::saved(&c.config)),
         last_sent_at: last.as_ref().map(|l| l.sent_at.with_timezone(&Utc)),
         last_reason: last
@@ -464,6 +520,8 @@ pub struct SendResult {
     pub hint: Option<String>,
     /// Failed: the short reason the list shows.
     pub reason: Option<String>,
+    /// Failed 웹훅: which value to look at (명세 99:22474); null when it is neither.
+    pub field: Option<InQuestion>,
     /// 네이버웍스: the step it stopped at (07-4-2); null when the service was not reached.
     pub stopped_at: Option<Step>,
     /// Seconds until this channel can be tried again (10초에 한 번).
@@ -506,6 +564,7 @@ async fn send_test(
     saved: bool,
 ) -> Result<SendResult, ApiError> {
     let alert = Alert {
+        id: Alert::new_id(),
         kind: AlertKind::Test,
         monitor_id: None,
         monitor_name: c.name.clone(),
@@ -514,7 +573,7 @@ async fn send_test(
         incident_id: None,
         at: Utc::now(),
     };
-    let result = state.engine.notifier().send(c, &alert).await;
+    let result = state.engine.notifier().send(c, &alert, 1).await;
     if saved {
         notification_log::ActiveModel {
             channel_id: Set(Some(c.id)),
@@ -532,8 +591,16 @@ async fn send_test(
         Ok(()) => SendResult {
             ok: true,
             message: "시험 메시지를 보냈습니다".to_string(),
-            hint: Some("받은 곳에서 [시험]이 붙은 메시지를 확인해 주세요.".to_string()),
+            hint: Some(
+                if ChannelKind::of(c) == ChannelKind::Webhook {
+                    "받은 곳에서 event가 test인 요청을 확인해 주세요."
+                } else {
+                    "받은 곳에서 [시험]이 붙은 메시지를 확인해 주세요."
+                }
+                .to_string(),
+            ),
             reason: None,
+            field: None,
             stopped_at: None,
             retry_after_seconds: wait,
         },
@@ -544,6 +611,7 @@ async fn send_test(
                 message: f.title,
                 hint: Some(f.hint),
                 reason: Some(f.reason),
+                field: in_question(&e),
                 stopped_at: stopped_at(&e).filter(|_| !naver_works::out_of_reach(&e)),
                 retry_after_seconds: wait,
             }
@@ -694,6 +762,93 @@ mod tests {
             "https://example.com/hook…"
         );
         assert_eq!(mask_webhook("https://example.com"), "https://example.com…");
+        // The token right after the server was shown whole, and so was a password (하린 12/23).
+        for (url, shown) in [
+            ("https://a.kr?token=abcdef", "https://a.kr?toke…"),
+            (
+                "http://10.0.0.31:8080/alerts",
+                "http://10.0.0.31:8080/aler…",
+            ),
+            ("https://admin:pass@a.kr/devup24", "https://…@a.kr/devu…"),
+            ("https://admin:p@ss@a.kr?t=1", "https://…@a.kr?t=1…"),
+        ] {
+            assert_eq!(mask_webhook(url), shown);
+        }
+    }
+
+    fn of_webhook(customer_id: i32, url: Option<&str>, headers: &[(&str, &str)]) -> ChannelInput {
+        let headers = headers.iter().map(|(n, v)| (n.to_string(), v.to_string()));
+        serde_json::from_value(json!({
+            "customerId": customer_id, "name": "사내 알림 서버", "kind": "webhook",
+            "webhookUrl": url, "requestHeaders": headers.collect::<BTreeMap<_, _>>(),
+        }))
+        .unwrap()
+    }
+
+    /// 07-10-7: the address by its first letters, the headers by their names; dots keep a value.
+    #[tokio::test]
+    async fn a_webhook_shows_no_secret_and_keeps_what_is_left() {
+        let state = testing::state().await;
+        let customer = testing::monitor(&state.db).await.customer_id;
+        let make = async |input| create(State(state.clone()), Validated(Json(input))).await;
+        let secret = [
+            ("Authorization", "Bearer k3yV8s2Qw7"),
+            ("X-Site-Id", "1024"),
+        ];
+        let url = "https://hooks.ganada.or.kr/devup24-s3cret";
+        let Json(made) = make(of_webhook(customer, Some(url), &secret))
+            .await
+            .unwrap();
+        let shown = serde_json::to_value(&made).unwrap();
+        assert_eq!(
+            (
+                &shown["kind"],
+                &shown["destination"],
+                &shown["requestHeaders"]
+            ),
+            (
+                &json!("webhook"),
+                &json!("https://hooks.ganada.or.kr/devu…"),
+                &json!({ "Authorization": "Bearer ••••••••", "X-Site-Id": "••••••••" })
+            )
+        );
+        let stored = async || {
+            notification_channel::Entity::find_by_id(made.id)
+                .one(&state.db)
+                .await
+                .unwrap()
+                .unwrap()
+        };
+        for text in [shown.to_string(), stored().await.config.to_string()] {
+            for secret in ["s3cret", "k3y", "1024"] {
+                assert!(!text.contains(secret), "{text}");
+            }
+        }
+        // Neither typed again; one header is gone, another is new.
+        let left = [("authorization", "Bearer ••••••••"), ("X-New", "7")];
+        let edit =
+            async |input| update(State(state.clone()), Path(made.id), Validated(Json(input))).await;
+        let _ = edit(of_webhook(customer, None, &left)).await.unwrap();
+        let (to, headers) = webhook::open(&stored().await.config).unwrap();
+        assert_eq!(to, url);
+        assert_eq!(headers["authorization"], "Bearer k3yV8s2Qw7");
+        assert_eq!(headers["x-new"], "7");
+        assert!(!headers.contains_key("x-site-id"));
+        // Dots of a header that was never there, and an address of another kind.
+        let refused = edit(of_webhook(customer, None, &[("X-Other", "••••••••")])).await;
+        assert_eq!(
+            refused.unwrap_err().message,
+            "‘X-Other’ 값을 다시 넣어 주세요"
+        );
+        let none = make(of_webhook(customer, None, &[])).await;
+        assert_eq!(none.unwrap_err().message, "받을 주소를 넣어 주세요");
+        let with_a_password = make(of_webhook(customer, Some("https://a:b@a.kr"), &[])).await;
+        assert!(
+            with_a_password
+                .unwrap_err()
+                .message
+                .starts_with("아이디와 비밀번호는")
+        );
     }
 
     #[test]
@@ -734,6 +889,7 @@ mod tests {
             customer_id,
             name: "네이버웍스 운영방".into(),
             kind: ChannelKind::NaverWorks,
+            request_headers: None,
             naver_works,
             webhook_url: None,
             email_to: vec![],
@@ -836,6 +992,7 @@ mod tests {
             customer_id: 1,
             name: "x".into(),
             kind: ChannelKind::Slack,
+            request_headers: None,
             naver_works: None,
             webhook_url: None,
             email_to: vec![],
@@ -855,6 +1012,7 @@ mod tests {
             customer_id: 1,
             name: "x".into(),
             kind: ChannelKind::Slack,
+            request_headers: None,
             naver_works: None,
             webhook_url: Some(" https://hooks.slack.com/services/T03K9/B000/XXXXabcd ".into()),
             email_to: vec![],

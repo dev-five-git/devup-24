@@ -12,6 +12,7 @@ import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import { Owner } from '@/components/customers/Owner'
 import {
   type Channel,
+  CHANNEL_ICON,
   CHANNEL_LABEL,
   lastSent,
   sendsWell,
@@ -62,7 +63,7 @@ export function ChannelTable({
           typography="devup24Body14Regular"
           wordBreak="keep-all"
         >
-          장애가 나면 알림을 받을 Slack·잔디·이메일을 더해 주세요.
+          장애가 나면 알림을 받을 Slack·잔디·이메일·웹훅을 더해 주세요.
         </Text>
       </VStack>
       <Button icon="plus" onClick={add}>
@@ -165,11 +166,7 @@ export function ChannelTable({
                         >
                           <Icon
                             bg="$textDefault"
-                            name={
-                              c.kind === 'email'
-                                ? 'envelope-simple'
-                                : 'chat-circle-text'
-                            }
+                            name={CHANNEL_ICON[c.kind]}
                             size="16px"
                           />
                         </Center>

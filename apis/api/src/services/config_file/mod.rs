@@ -100,6 +100,11 @@ pub struct Channel {
     pub email_to: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook_url: Option<String>,
+    /// 웹훅: every value is a secret.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub request_headers: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub missing_headers: Vec<MissingHeader>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub naver_works: Option<Works>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -267,6 +272,8 @@ fn channel(c: notification_channel::Model, with_secrets: bool) -> Channel {
         is_default: c.is_default,
         email_to: Vec::new(),
         webhook_url: None,
+        request_headers: BTreeMap::new(),
+        missing_headers: Vec::new(),
         naver_works: None,
         missing: Vec::new(),
     };
@@ -280,7 +287,7 @@ fn channel(c: notification_channel::Model, with_secrets: bool) -> Channel {
                 .map(str::to_string)
                 .collect();
         }
-        ChannelKind::Slack | ChannelKind::Jandi => {
+        ChannelKind::Slack | ChannelKind::Jandi | ChannelKind::Webhook => {
             let stored = c.config["webhookUrl"].as_str().unwrap_or_default();
             // One this key does not open has nothing to give either.
             out.webhook_url = with_secrets
@@ -289,6 +296,8 @@ fn channel(c: notification_channel::Model, with_secrets: bool) -> Channel {
             if out.webhook_url.is_none() {
                 out.missing = vec![MissingOfChannel::WebhookUrl];
             }
+            (out.request_headers, out.missing_headers) =
+                headers::all_for_file(c.config.get("requestHeaders"), with_secrets);
         }
         ChannelKind::NaverWorks => {
             let saved = naver_works::saved(&c.config);

@@ -1380,13 +1380,18 @@
                 },
                 {
                   "form": "글자",
-                  "means": "보내는 곳. Slack과 잔디는 웹훅 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
+                  "means": "보내는 곳. Slack, 잔디, 웹훅은 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
                   "name": "destination"
                 },
                 {
                   "form": "글자 목록",
                   "means": "이메일의 받는 메일 주소. 다른 종류는 빈 목록입니다.",
                   "name": "emailTo"
+                },
+                {
+                  "form": "이름과 값의 묶음",
+                  "means": "웹훅의 요청 머리글. 값은 모두 점(••••••••)으로 나옵니다. 다른 종류는 비어 있습니다.",
+                  "name": "requestHeaders"
                 },
                 {
                   "form": "숫자",
@@ -1410,7 +1415,7 @@
                 },
                 {
                   "form": "true · false",
-                  "means": "웹훅 주소나 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 웹훅 주소는 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
+                  "means": "보낼 주소나 요청 머리글, 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 보낼 주소와 요청 머리글은 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
                   "name": "secretLost"
                 },
                 {
@@ -1464,20 +1469,30 @@
                   "needed": true
                 },
                 {
-                  "form": "slack · jandi · email",
-                  "means": "채널 종류. slack은 Slack, jandi는 잔디, email은 이메일입니다.",
+                  "form": "slack · jandi · email · webhook",
+                  "means": "채널 종류. slack은 Slack, jandi는 잔디, email은 이메일, webhook은 웹훅입니다.",
                   "name": "kind",
                   "needed": true
                 }
               ]
             },
             {
-              "title": "Slack과 잔디",
+              "title": "Slack, 잔디, 웹훅",
               "rows": [
                 {
                   "form": "글자, 2048자까지",
-                  "means": "웹훅 주소. https://로 시작합니다. 만들 때는 꼭 넣습니다. 고칠 때 빼면 저장된 주소를 그대로 씁니다. 종류를 바꾸면 다시 넣어야 합니다.",
+                  "means": "보낼 주소. Slack과 잔디는 https://로 시작하는 웹훅 주소, 웹훅은 http:// 또는 https://로 시작하는 받을 주소입니다. 만들 때는 꼭 넣습니다. 고칠 때 빼면 저장된 주소를 그대로 씁니다. 종류를 바꾸면 다시 넣어야 합니다.",
                   "name": "webhookUrl"
+                }
+              ]
+            },
+            {
+              "title": "웹훅",
+              "rows": [
+                {
+                  "form": "이름과 값의 묶음, 10개까지",
+                  "means": "함께 보낼 요청 머리글. 조회하면 값은 모두 점(••••••••)으로 나옵니다. 점을 그대로 보내면 저장된 값을 씁니다. Host, Content-Type, Content-Length, Connection, Transfer-Encoding은 쓸 수 없습니다.",
+                  "name": "requestHeaders"
                 }
               ]
             },
@@ -1517,13 +1532,18 @@
                 },
                 {
                   "form": "글자",
-                  "means": "보내는 곳. Slack과 잔디는 웹훅 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
+                  "means": "보내는 곳. Slack, 잔디, 웹훅은 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
                   "name": "destination"
                 },
                 {
                   "form": "글자 목록",
                   "means": "이메일의 받는 메일 주소. 다른 종류는 빈 목록입니다.",
                   "name": "emailTo"
+                },
+                {
+                  "form": "이름과 값의 묶음",
+                  "means": "웹훅의 요청 머리글. 값은 모두 점(••••••••)으로 나옵니다. 다른 종류는 비어 있습니다.",
+                  "name": "requestHeaders"
                 },
                 {
                   "form": "숫자",
@@ -1547,7 +1567,7 @@
                 },
                 {
                   "form": "true · false",
-                  "means": "웹훅 주소나 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 웹훅 주소는 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
+                  "means": "보낼 주소나 요청 머리글, 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 보낼 주소와 요청 머리글은 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
                   "name": "secretLost"
                 },
                 {
@@ -1618,20 +1638,30 @@
                   "needed": true
                 },
                 {
-                  "form": "slack · jandi · email",
-                  "means": "채널 종류. slack은 Slack, jandi는 잔디, email은 이메일입니다.",
+                  "form": "slack · jandi · email · webhook",
+                  "means": "채널 종류. slack은 Slack, jandi는 잔디, email은 이메일, webhook은 웹훅입니다.",
                   "name": "kind",
                   "needed": true
                 }
               ]
             },
             {
-              "title": "Slack과 잔디",
+              "title": "Slack, 잔디, 웹훅",
               "rows": [
                 {
                   "form": "글자, 2048자까지",
-                  "means": "웹훅 주소. https://로 시작합니다. 만들 때는 꼭 넣습니다. 고칠 때 빼면 저장된 주소를 그대로 씁니다. 종류를 바꾸면 다시 넣어야 합니다.",
+                  "means": "보낼 주소. Slack과 잔디는 https://로 시작하는 웹훅 주소, 웹훅은 http:// 또는 https://로 시작하는 받을 주소입니다. 만들 때는 꼭 넣습니다. 고칠 때 빼면 저장된 주소를 그대로 씁니다. 종류를 바꾸면 다시 넣어야 합니다.",
                   "name": "webhookUrl"
+                }
+              ]
+            },
+            {
+              "title": "웹훅",
+              "rows": [
+                {
+                  "form": "이름과 값의 묶음, 10개까지",
+                  "means": "함께 보낼 요청 머리글. 조회하면 값은 모두 점(••••••••)으로 나옵니다. 점을 그대로 보내면 저장된 값을 씁니다. Host, Content-Type, Content-Length, Connection, Transfer-Encoding은 쓸 수 없습니다.",
+                  "name": "requestHeaders"
                 }
               ]
             },
@@ -1671,13 +1701,18 @@
                 },
                 {
                   "form": "글자",
-                  "means": "보내는 곳. Slack과 잔디는 웹훅 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
+                  "means": "보내는 곳. Slack, 잔디, 웹훅은 주소의 앞부분만, 이메일은 받는 주소를 쉼표로 이어 보여 줍니다.",
                   "name": "destination"
                 },
                 {
                   "form": "글자 목록",
                   "means": "이메일의 받는 메일 주소. 다른 종류는 빈 목록입니다.",
                   "name": "emailTo"
+                },
+                {
+                  "form": "이름과 값의 묶음",
+                  "means": "웹훅의 요청 머리글. 값은 모두 점(••••••••)으로 나옵니다. 다른 종류는 비어 있습니다.",
+                  "name": "requestHeaders"
                 },
                 {
                   "form": "숫자",
@@ -1701,7 +1736,7 @@
                 },
                 {
                   "form": "true · false",
-                  "means": "웹훅 주소나 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 웹훅 주소는 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
+                  "means": "보낼 주소나 요청 머리글, 메일 서버의 비밀번호를 읽지 못해 보낼 수 없으면 true입니다. 보낼 주소와 요청 머리글은 채널을 고쳐서, 메일 서버의 비밀번호는 관리 화면의 설정에서 다시 넣습니다.",
                   "name": "secretLost"
                 },
                 {
@@ -1821,6 +1856,11 @@
                   "form": "글자",
                   "means": "다음에 할 일",
                   "name": "hint"
+                },
+                {
+                  "form": "webhookUrl · requestHeaders",
+                  "means": "웹훅을 보내지 못했을 때 살펴볼 값. webhookUrl은 받을 주소, requestHeaders는 요청 머리글입니다. 어느 쪽도 아니거나 다른 종류의 채널이면 null입니다.",
+                  "name": "field"
                 },
                 {
                   "form": "숫자",

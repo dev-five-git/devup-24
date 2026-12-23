@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 
 import { Icon } from '@/components/common/Icon'
 import { Modal } from '@/components/common/Modal'
-import type { ChannelKind } from '@/lib/channels'
+import { CHANNEL_ICON, type ChannelKind } from '@/lib/channels'
 
 const GROUPS: {
   title: string
@@ -23,6 +23,7 @@ const GROUPS: {
         name: '이메일',
         note: '보내는 메일 서버(SMTP) 정보가 필요합니다',
       },
+      { kind: 'webhook', name: '웹훅', note: '정한 주소로 JSON을 보냅니다' },
     ],
     title: '그 밖의 채널',
   },
@@ -97,11 +98,7 @@ export function ChannelKindPicker({
                     >
                       <Icon
                         bg="$textDefault"
-                        name={
-                          k.kind === 'email'
-                            ? 'envelope-simple'
-                            : 'chat-circle-text'
-                        }
+                        name={CHANNEL_ICON[k.kind]}
                         size="20px"
                       />
                     </Center>

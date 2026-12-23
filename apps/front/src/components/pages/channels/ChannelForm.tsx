@@ -41,12 +41,14 @@ import { useClearableErrors } from '@/lib/useClearableErrors'
 import { MessagePreview } from './MessagePreview'
 import { NaverWorksFields } from './NaverWorksFields'
 import { NaverWorksGuide } from './NaverWorksGuide'
+import { PayloadPreview } from './PayloadPreview'
 import { SmtpNote } from './SmtpNote'
 import { TestSteps } from './TestSteps'
 import { TryResultBox } from './TryResultBox'
+import { WebhookFields } from './WebhookFields'
 
 const GUIDE: Record<
-  Exclude<ChannelKind, 'email' | 'naverWorks'>,
+  Exclude<ChannelKind, 'email' | 'naverWorks' | 'webhook'>,
   { href: string; label: string }
 > = {
   jandi: {
@@ -61,13 +63,30 @@ const GUIDE: Record<
 
 const START: ChannelSaveState = { errors: {}, message: null, saved: 0 }
 
+/** What cannot be read any more has to be typed again (07-10-8), or never came with the 설정 파일. */
+function webhookLost(channel: Channel): ChannelErrors {
+  const again = (what: string) =>
+    channel.secretEmpty
+      ? LEFT_EMPTY
+      : `저장한 ${what} 읽지 못했습니다. 다시 넣어 주세요.`
+  const headers = Object.keys(channel.requestHeaders ?? {}).length > 0
+  return {
+    webhookUrl: again('주소를'),
+    ...(headers ? { requestHeaders: again('값을') } : {}),
+  }
+}
+
 /** What the last test was sent with: another value, another answer. */
-const TESTED = new Set<string>(['webhookUrl', ...NAVER_WORKS_FIELDS])
+const TESTED = new Set<string>([
+  'webhookUrl',
+  'requestHeaders',
+  ...NAVER_WORKS_FIELDS,
+])
 
 /**
  * 채널 입력 창 (07-3 잔디 11:15461, Slack in the same frame, 07-3-2/3 이메일, 07-4 네이버웍스
- * 31:45949): 이름, the webhook, the recipients or 네이버웍스's six, 기본 채널, a preview, [시험
- * 보내기] with what is typed (10초에 한 번), 저장. Editing shows the saved webhook only as its first 4
+ * 31:45949, 07-10 웹훅 99:20736): 이름, the webhook, the recipients or 네이버웍스's six, 기본 채널, a
+ * preview, [시험 보내기] with what is typed (10초에 한 번), 저장. Editing shows the saved webhook only as its first 4
  * secret characters; left empty it stays.
  */
 export function ChannelForm({
@@ -97,16 +116,19 @@ export function ChannelForm({
 }) {
   const email = kind === 'email'
   const works = kind === 'naverWorks'
+  const webhook = kind === 'webhook'
   // 07-9-2 (56:54963), 07-9-4 (83:34353): the box is empty and has to be filled.
   const lost = !email && Boolean(channel?.secretLost)
   const [state, action, saving] = useActionState(
     saveChannel,
-    works && lost
+    lost && works
       ? {
           ...START,
           errors: channel?.secretEmpty ? NAVER_WORKS_EMPTY : NAVER_WORKS_LOST,
         }
-      : START,
+      : lost && webhook
+        ? { ...START, errors: webhookLost(channel as Channel) }
+        : START,
   )
   // What a test found empty, until the next 저장 answers.
   const [tried, setTried] = useState<{
@@ -149,7 +171,8 @@ export function ChannelForm({
     const data = new FormData(form.current as HTMLFormElement)
     startTry(async () => {
       const said = await tryChannel(data)
-      if (works) setTried({ after: state, errors: said.errors ?? {} })
+      if (works || webhook)
+        setTried({ after: state, errors: said.errors ?? {} })
       // Too soon: nothing was sent, so the last result stays and only the wait shows.
       if (!said.waited) setResult(said.errors ? null : said)
       setWait(said.wait)
@@ -159,7 +182,8 @@ export function ChannelForm({
     setDirty(true)
     clearOnInput(event)
     if (
-      event.target instanceof HTMLInputElement &&
+      (event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement) &&
       TESTED.has(event.target.name)
     )
       setResult(null)
@@ -193,7 +217,9 @@ export function ChannelForm({
         <input name="kind" type="hidden" value={kind} />
         <input name="customerId" type="hidden" value={customerId} />
         {channel && <input name="id" type="hidden" value={channel.id} />}
-        {works && lost && <input name="lost" type="hidden" value="1" />}
+        {(works || webhook) && lost && (
+          <input name="lost" type="hidden" value="1" />
+        )}
         {whose}
         {/* 잔디·Slack: two columns, the input left and 미리보기 right (11:15461, 폭 800). */}
         <Flex
@@ -225,6 +251,13 @@ export function ChannelForm({
                 errors={errors}
                 keeps={Boolean(channel) && !lost}
                 saved={channel?.naverWorks}
+              />
+            ) : webhook ? (
+              <WebhookFields
+                channel={channel}
+                errors={errors}
+                lost={lost}
+                result={result}
               />
             ) : email ? (
               <TextField
@@ -266,11 +299,11 @@ export function ChannelForm({
                 />
                 <TextLink
                   external
-                  href={GUIDE[kind].href}
+                  href={GUIDE[kind as keyof typeof GUIDE].href}
                   icon="arrow-up-right"
                   size="md"
                 >
-                  {GUIDE[kind].label}
+                  {GUIDE[kind as keyof typeof GUIDE].label}
                 </TextLink>
               </VStack>
             )}
@@ -287,8 +320,10 @@ export function ChannelForm({
             {result?.stoppedAt && !trying && (
               <TestSteps stoppedAt={result.stoppedAt} />
             )}
+            {webhook && <PayloadPreview beside={false} />}
           </VStack>
-          {!email && !works && (
+          {webhook && <PayloadPreview beside />}
+          {!email && !works && !webhook && (
             <MessagePreview when={preview.when} zone={preview.zone} />
           )}
         </Flex>

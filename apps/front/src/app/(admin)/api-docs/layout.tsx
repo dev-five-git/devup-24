@@ -87,6 +87,12 @@ export default async function ApiDocsLayout({
                 })),
                 title: '주소 목록',
               },
+              {
+                entries: [
+                  { href: '/api-docs/webhook', label: '웹훅으로 받는 내용' },
+                ],
+                title: '웹훅',
+              },
             ]}
           />
           <VStack flex="1" gap={['12px', null, '16px']} minW="0">

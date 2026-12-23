@@ -508,7 +508,10 @@ static OF_MONITOR: [Left; 23] = [
     left("channelIds", "[]", Goes::Alone),
 ];
 
-static OF_CHANNEL: [Left; 1] = [left("isDefault", "false", Goes::Alone)];
+static OF_CHANNEL: [Left; 2] = [
+    left("requestHeaders", "null", Goes::Alone),
+    left("isDefault", "false", Goes::Alone),
+];
 
 #[rustfmt::skip]
 static OF_PAGE: [Left; 7] = [

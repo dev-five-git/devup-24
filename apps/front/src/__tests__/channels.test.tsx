@@ -817,6 +817,7 @@ describe('channel actions', () => {
   it.each([
     ['slack', '보낼 수 없음 · 웹훅 주소를 읽지 못함'],
     ['email', '보낼 수 없음 · 메일 비밀번호를 읽지 못함'],
+    ['webhook', '보낼 수 없음 · 받을 주소를 읽지 못함'],
   ])('says a %s channel cannot send (07-9)', async (kind, said) => {
     const c = { ...slack, destination: '', kind, secretLost: true }
     serve({ ...api, '/api/channels': [c] })
@@ -827,6 +828,7 @@ describe('channel actions', () => {
   it.each([
     ['slack', '웹훅 주소가', 'webhookUrl'],
     ['naverWorks', '인증 값이', 'clientSecret'],
+    ['webhook', '받을 주소가', 'webhookUrl'],
   ])(
     'a %s channel that a 설정 파일 left empty says so',
     async (kind, what, box) => {

@@ -31,6 +31,8 @@ const { default: ApiDocsPage } = await import('../app/(admin)/api-docs/page')
 const { default: ApiRulesPage } =
   await import('../app/(admin)/api-docs/rules/page')
 const group = await import('../app/(admin)/api-docs/[group]/page')
+const { default: WebhookDocsPage } =
+  await import('../app/(admin)/api-docs/webhook/page')
 
 let externalUrl: string | null
 beforeEach(() => {
@@ -78,6 +80,7 @@ describe('/api-docs around its chapters (SCR-14)', () => {
       '점검 일정7',
       '고객1',
       '태그1',
+      '웹훅으로 받는 내용',
     ])
     expect(text(nav?.querySelector('[aria-current=page]'))).toBe('장애3')
     const field = container.querySelector('select') as HTMLSelectElement
@@ -248,6 +251,38 @@ describe('주소 목록', () => {
 
   it('is not there for a chapter that is not', async () => {
     await expect(group.default(props('settings'))).rejects.toThrow('notFound')
+  })
+})
+
+describe('/api-docs/webhook (SCR-14-4)', () => {
+  it('shows what is sent, every event and every value', () => {
+    const { container } = render(<WebhookDocsPage />)
+    expect([...container.querySelectorAll('h2, h3')].map(text)).toEqual([
+      '웹훅으로 받는 내용',
+      '보내는 내용',
+      'event 값',
+      '값의 뜻',
+      '받는 쪽이 할 일',
+    ])
+    const example = JSON.parse(text(container.querySelector('pre')))
+    expect(example.title).toBe('[장애] 가나다 복지관 · 홈페이지')
+    expect(table(container, 'event 값').map((r) => r[0])).toEqual([
+      'down',
+      'up',
+      'renotify',
+      'certExpiring',
+      'probeOutage',
+      'test',
+    ])
+    expect(table(container, '값의 뜻')).toContainEqual([
+      'customer',
+      'id, name',
+      '이 알림 채널의 고객',
+    ])
+    expect(container.textContent).toContain('15초 안에 200~299로 응답해 주세요')
+    expect(
+      [...container.querySelectorAll('a')].map((a) => a.getAttribute('href')),
+    ).toEqual(['/channels'])
   })
 })
 
