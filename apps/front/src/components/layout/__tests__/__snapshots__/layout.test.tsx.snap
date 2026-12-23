@@ -142,7 +142,7 @@ exports[`AdminSidebar shows the logo, menu and version 1`] = `
     </div>
     <div class="display-0-flex--0 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
       <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
-        v0.4.0
+        v0.5.0
       </span>
     </div>
   </aside>
@@ -629,7 +629,7 @@ exports[`AdminDrawer holds the logo, the 44px menu, close and version 1`] = `
     </div>
     <div class="display-0-flex--0 padding-right-0-20px--255 padding-left-0-20px--255 padding-bottom-0-16px--255 padding-top-0-16px--255">
       <span class="color-0-_dl_sub--255 typo-devup24Caption12Regular white-space-0-pre--255">
-        v0.4.0
+        v0.5.0
       </span>
     </div>
   </div>

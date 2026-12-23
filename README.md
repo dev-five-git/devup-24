@@ -11,9 +11,9 @@
 ## 할 수 있는 일
 
 - **감시:** 웹 사이트(응답 코드, 글자, 인증서 만료), JSON API, 포트, Ping, DNS, 배치 작업 신호를 정한 주기로 확인합니다.
-- **알림:** 장애가 나거나 회복하면 Slack, 잔디, 메일로 알립니다. 보내지 못한 알림은 1분 뒤와 그 5분 뒤에 다시 보냅니다.
+- **알림:** 장애가 나거나 회복하면 Slack, 잔디, 메일, 웹훅으로 알립니다. 웹훅은 정한 주소로 JSON을 보냅니다. 보내지 못한 알림은 1분 뒤와 그 5분 뒤에 다시 보냅니다.
 - **기록:** 장애 이력, 가용률, 응답 시간을 기간별로 봅니다. 확인 기록은 기본 90일(7~730일) 동안 남기고, 15분마다 요약한 값은 기본 2년(1~5년) 동안 남깁니다.
-- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다. 비밀번호로 막거나 [고객의 도메인](docs/custom-domain.md)으로 열 수 있습니다.
+- **공개 상태 페이지:** 이용자에게 지금 상태, 지난 90일, 장애 공지를 보여 줍니다. 비밀번호로 막거나, 게시를 끄거나, [고객의 도메인](docs/custom-domain.md)으로 열 수 있습니다.
 - **점검 일정:** 점검하는 동안 장애 알림을 멈추고 상태 페이지에 미리 알립니다. 요일마다 반복할 수 있습니다.
 - **API:** 다른 프로그램에서 감시 대상, 알림 채널, 상태 페이지, 점검 일정을 다룹니다. [쓰는 방법](#api)
 - **설정 파일:** 고객 하나의 감시, 알림 채널, 상태 페이지, 점검 일정을 YAML이나 JSON 파일로 내보내고, 다른 서버나 고객으로 가져옵니다. 토큰, 비밀번호, 웹훅 주소는 고를 때만 넣습니다. 감시 주소나 요청 본문에 직접 적은 토큰은 그대로 들어갑니다.
@@ -30,7 +30,7 @@
 컨테이너 하나에 화면과 API가 함께 뜹니다. 정식 버전을 받아 루트 `Dockerfile`로 만듭니다. 데이터는 `/data`에 있으니 볼륨을 붙입니다.
 
 ```bash
-git clone --branch v0.4.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.5.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # 처음 설정 코드가 찍힙니다
@@ -45,7 +45,7 @@ docker logs devup24   # 처음 설정 코드가 찍힙니다
 컨테이너를 쓰지 않는 서버에는 [릴리스](https://github.com/dev-five-git/devup-24/releases/latest)에서 플랫폼별 폴더를 받습니다(linux-x64, linux-arm64, darwin-arm64, win-x64). 폴더 안에 Node가 들어 있어 따로 설치할 것이 없습니다. 파일에 코드 서명이 없어서 처음 실행할 때 Windows나 macOS가 경고를 띄울 수 있습니다.
 
 ```bash
-tar -xzf devup24-0.4.0-linux-x64.tar.gz && cd devup24-0.4.0-linux-x64
+tar -xzf devup24-0.5.0-linux-x64.tar.gz && cd devup24-0.5.0-linux-x64
 ./devup24             # 화면 http://localhost:3000, 첫 설정 코드가 찍힙니다
 ./devup24 setup-code  # 다른 창에서도 같은 data/를 씁니다
 ```
@@ -53,7 +53,7 @@ tar -xzf devup24-0.4.0-linux-x64.tar.gz && cd devup24-0.4.0-linux-x64
 - `devup24`가 API와 화면(`web/`)을 함께 띄우고, 둘 중 하나가 멈추면 함께 끝납니다. 서비스 관리자(systemd 등)로 다시 띄우세요.
 - 데이터는 폴더 안 `data/devup24.db`, 비밀값을 여는 열쇠는 `data/secret.key`입니다. `DEVUP24_DATA_DIR`로 옮길 수 있습니다.
 - Linux 서비스: 폴더에서 `sudo ./install.sh` (프로그램 `/opt/devup24`, 데이터 `/var/lib/devup24`, 설정 `/etc/devup24.env`). 관리 명령은 `sudo devup24 setup-code`처럼 sudo를 붙입니다. `--uninstall`은 데이터를 남기고, `--purge`는 데이터까지 지웁니다.
-- Windows: `devup24-0.4.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
+- Windows: `devup24-0.5.0-win-x64-setup.exe`를 실행하면 `Program Files\Devup24`에 설치하고 `devup24` 서비스(자동 시작, 멈추면 다시 시작)로 등록합니다. 관리 명령은 관리자 권한 명령 프롬프트에서 `devup24 setup-code`. 제거해도 `data` 폴더는 묻고 남깁니다. 설치 파일 없이 폴더만 쓸 때는 관리자 권한으로 `devup24 service install` / `devup24 service uninstall`.
 
 ## 환경 변수
 
@@ -118,7 +118,7 @@ docker run --rm -u root -v devup24-data:/data -v "$PWD":/backup:ro devup24 sh -c
 docker start devup24   # 새 서버면 설치할 때의 docker run을 씁니다
 ```
 
-메일 비밀번호, 알림 웹훅 주소, 감시에 넣은 토큰과 요청 머리글은 암호화해서 저장하고, `secret.key`로만 열 수 있습니다. 이 파일을 잃어버리면 그 값들을 되살릴 수 없어 하나씩 다시 넣어야 합니다. 2단계 인증을 켰다면 인증 앱의 번호도 확인할 수 없어, 복구 코드로 로그인한 뒤 껐다가 다시 켜야 합니다. 두 파일을 같이 가진 사람은 값을 볼 수 있으니 백업은 서버 관리자만 볼 수 있는 곳에 두세요. v0.1.1까지는 `secret.key`가 없고, 새 버전을 처음 켤 때 만들어지면서 이미 저장된 값도 암호화됩니다.
+메일 비밀번호, 알림 웹훅 주소, 웹훅과 감시에 넣은 토큰과 요청 머리글은 암호화해서 저장하고, `secret.key`로만 열 수 있습니다. 이 파일을 잃어버리면 그 값들을 되살릴 수 없어 하나씩 다시 넣어야 합니다. 2단계 인증을 켰다면 인증 앱의 번호도 확인할 수 없어, 복구 코드로 로그인한 뒤 껐다가 다시 켜야 합니다. 두 파일을 같이 가진 사람은 값을 볼 수 있으니 백업은 서버 관리자만 볼 수 있는 곳에 두세요. v0.1.1까지는 `secret.key`가 없고, 새 버전을 처음 켤 때 만들어지면서 이미 저장된 값도 암호화됩니다.
 
 설정 > 데이터에서 기록을 얼마나 오래 남길지 정합니다. 오래된 기록을 지워도 데이터 용량은 바로 줄지 않고, 그 자리를 새 기록이 다시 씁니다.
 
@@ -130,10 +130,10 @@ docker start devup24   # 새 서버면 설치할 때의 docker run을 씁니다
 2. 설치할 때와 같은 방법으로 새 버전을 설치합니다. 폴더를 직접 실행했다면 예전 폴더의 `data`를 새 폴더로 옮깁니다.
 3. 다시 시작합니다. 시작할 때 DB 구조가 새 버전에 맞게 저절로 바뀝니다.
 
-Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.4.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
+Docker는 `devup-24` 폴더에서 아래처럼 합니다. `v0.5.0` 자리에 받을 버전을 넣습니다. 데이터는 `devup24-data` 볼륨에 그대로 남습니다.
 
 ```bash
-git fetch --tags && git checkout v0.4.0
+git fetch --tags && git checkout v0.5.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # v0.1.1까지는 없는 파일입니다
@@ -141,6 +141,8 @@ docker build -t devup24 .
 docker rm -f devup24
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 ```
+
+이전 버전으로 되돌리려면 서버를 멈추고, 업데이트하기 전에 백업한 두 파일을 [되살린 뒤](#백업과-복구) 이전 버전을 시작합니다. 백업한 뒤에 쌓인 기록과 바꾼 설정은 사라집니다. 실행 파일만 되돌리면 새 버전에서 만든 자료를 이전 버전이 다르게 읽을 수 있습니다.
 
 관리 화면은 하루에 한 번 새 정식 버전이 있는지 확인하고, 있으면 모든 화면 위쪽에 안내 띠를 띄웁니다. 보안 수정이 들어간 버전(릴리스 이름이나 내용에 `[security]` 또는 '보안 수정')은 띠를 닫아도 다음 로그인 때 다시 나옵니다.
 
@@ -177,6 +179,8 @@ devup24 disable-2fa <아이디>
 다른 프로그램에서 Devup24를 쓰려면 관리 화면의 **API 키**에서 키를 발급합니다. 키는 발급할 때 한 번만 보입니다. 키 하나로는 고객 한 곳의 자료만 다루고, 읽기 전용 키로는 바꿀 수 없습니다. 고객, API 키, 설정, 비공개, 자체 도메인은 어떤 키로도 바꿀 수 없습니다.
 
 주소는 관리 화면과 같고 `/api/v1`로 시작합니다. 키는 `Authorization` 머리글에 넣습니다. 상태 페이지의 자체 도메인에서는 열리지 않습니다.
+
+모든 주소의 입력과 응답, 예시는 관리 화면의 **API 문서**에 있고, 거기서 OpenAPI 파일도 내려받을 수 있습니다. 설치하기 전이라면 저장소의 [OpenAPI 파일](apps/front/public/devup24-openapi.json)을 보세요.
 
 ```bash
 # 감시 목록 보기

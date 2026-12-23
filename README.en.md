@@ -5,7 +5,7 @@
 Self-hosted service health checks and uptime monitoring by [DevFive](https://devfive.kr).
 
 - Checks websites, JSON APIs, ports, ping, DNS and batch jobs on a schedule you set.
-- Sends an alert to Slack, JANDI or e-mail when something goes down and when it recovers.
+- Sends an alert to Slack, JANDI, e-mail or your own webhook (as JSON) when something goes down and when it recovers.
 - Gives your users a public status page with incident notices. You can protect it with a password or open it on [your customer's own domain](docs/custom-domain.md) (guide in Korean).
 - Has an [API](#api) for managing monitors, alert channels, status pages and maintenance from other programs.
 - Holds alerts during planned maintenance and announces it on the status page. Maintenance can repeat every week.
@@ -20,7 +20,7 @@ The screens are in Korean for now.
 One container runs both the screens and the API. Your data lives in the `/data` volume.
 
 ```bash
-git clone --branch v0.4.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
+git clone --branch v0.5.0 https://github.com/dev-five-git/devup-24.git && cd devup-24
 docker build -t devup24 .
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 docker logs devup24   # prints the first setup code
@@ -67,7 +67,7 @@ docker run --rm -u root -v devup24-data:/data -v "$PWD":/backup:ro devup24 sh -c
 docker start devup24   # on a new server, use the docker run command from the install steps
 ```
 
-The mail password, alert webhook URLs, and the tokens and request headers of your monitors are encrypted, and only `secret.key` can open them. If you lose this file, you have to enter those values again. If two-factor authentication is on, you also have to sign in with a recovery code, then turn it off and on again. Anyone who has both files can read the values, so keep backups where only the server's administrators can see them. Versions up to v0.1.1 have no `secret.key`; it is created the first time a newer version starts.
+The mail password, alert webhook URLs, and the tokens and request headers of your webhooks and monitors are encrypted, and only `secret.key` can open them. If you lose this file, you have to enter those values again. If two-factor authentication is on, you also have to sign in with a recovery code, then turn it off and on again. Anyone who has both files can read the values, so keep backups where only the server's administrators can see them. Versions up to v0.1.1 have no `secret.key`; it is created the first time a newer version starts.
 
 Under 설정 > 데이터 (Settings > Data) you choose how long records are kept. Deleting old records does not shrink the database right away; new records reuse the space.
 
@@ -75,10 +75,10 @@ Under 설정 > 데이터 (Settings > Data) you choose how long records are kept.
 
 [Back up](#back-up-and-restore) first. Then install the new version the same way as before. The database is updated when the server starts. If you run it straight from the folder, move the old folder's `data` into the new one.
 
-With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.4.0`. Your data stays in the `devup24-data` volume.
+With Docker, run this in the `devup-24` folder, with the version you want in place of `v0.5.0`. Your data stays in the `devup24-data` volume.
 
 ```bash
-git fetch --tags && git checkout v0.4.0
+git fetch --tags && git checkout v0.5.0
 docker stop devup24
 docker cp devup24:/data/devup24.db ./devup24-backup.db
 docker cp devup24:/data/secret.key ./devup24-secret.key   # not present up to v0.1.1
@@ -86,6 +86,8 @@ docker build -t devup24 .
 docker rm -f devup24
 docker run -d --name devup24 --restart always -p 3000:3000 -v devup24-data:/data devup24
 ```
+
+To go back to the previous version, stop the server, [restore](#back-up-and-restore) the two files you backed up before the update, and start the previous version. Records and settings changed after that backup are lost. If you only put the old program back, it may misread what the newer version saved.
 
 ## Commands
 
@@ -100,6 +102,8 @@ Run these on the server. With Docker, put `docker exec -it devup24` in front.
 To use Devup24 from another program, issue a key on the **API 키** (API keys) screen. The key is shown only once. Each key works for one customer, and a read-only key (읽기 전용) cannot change anything. No key can change customers, API keys, settings, or a status page's password and domain.
 
 The API is at the same address as the screens, under `/api/v1`. Send the key in the `Authorization` header. The API does not open on a status page's own domain.
+
+Every address, with its input, output and examples, is on the **API 문서** (API docs, in Korean) screen, where you can also download the OpenAPI file. Before you install, see the [OpenAPI file](apps/front/public/devup24-openapi.json) in this repository.
 
 ```bash
 # List monitors

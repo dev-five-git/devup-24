@@ -121,7 +121,7 @@ exports[`/login renders SCR-02 with keep-signed-in checked 1`] = `
     </div>
     <footer class="display-0-flex--0 align-items-0-center--255 height-0-64px--255 padding-right-2-32px--255 padding-left-2-32px--255 width-0-100_pc_--255">
       <span class="color-0-_dl_sub--255 overflow-wrap-0-break-word--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
-        v0.4.0 · 오픈소스
+        v0.5.0 · 오픈소스
       </span>
       <div class="flex-0-1--255 height-0-1px--255">
       </div>
@@ -237,7 +237,7 @@ exports[`/login shows 02-3 while the account is locked, with the way out 1`] = `
     </div>
     <footer class="display-0-flex--0 align-items-0-center--255 height-0-64px--255 padding-right-2-32px--255 padding-left-2-32px--255 width-0-100_pc_--255">
       <span class="color-0-_dl_sub--255 overflow-wrap-0-break-word--255 typo-devup24Caption12Regular white-space-0-pre--255 word-break-0-keep-all--255">
-        v0.4.0 · 오픈소스
+        v0.5.0 · 오픈소스
       </span>
       <div class="flex-0-1--255 height-0-1px--255">
       </div>
