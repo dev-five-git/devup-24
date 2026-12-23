@@ -8,6 +8,7 @@ import { ReopenCountdown } from '@/components/pages/status-wait/ReopenCountdown'
 import { PublicMessage } from '@/components/public-status/PublicMessage'
 import { PublicMessageText } from '@/components/public-status/PublicMessageText'
 import { withoutBase } from '@/lib/base-path'
+import { saysPoweredBy } from '@/lib/powered-by'
 import { TOO_MANY_TITLE, TOO_MANY_WHY } from '@/lib/rate-limit'
 import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor-headers'
 
@@ -27,7 +28,11 @@ export default async function StatusWaitPage() {
   const seconds = Number(asked.get(WAIT_SECONDS_HEADER))
   if (!seconds) notFound()
   return (
-    <PublicMessage icon="hourglass-medium" title={TOO_MANY_TITLE}>
+    <PublicMessage
+      icon="hourglass-medium"
+      poweredBy={await saysPoweredBy()}
+      title={TOO_MANY_TITLE}
+    >
       <ReopenCountdown seconds={seconds} />
       <noscript>
         <style>{'#reopens{display:none}'}</style>

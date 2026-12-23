@@ -3,10 +3,12 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { describe, expect, it, mock, test } from 'bun:test'
 
 import { register } from '../../instrumentation'
+import type { DomainPage } from '../page-domains'
 import { LIMIT, SHARED_LIMIT } from '../rate-limit'
 import { guardRequest, guardServer, publicPagePath } from '../request-guard'
 import {
   NAMES_HEADER,
+  PLAIN_HEADER,
   SHARED_HEADER,
   VISITOR_HEADER,
   WAIT_FOR_HEADER,
@@ -212,22 +214,25 @@ it('guards requests and passes every other event on', () => {
 })
 
 describe('at the domain of a page', () => {
+  const SOME: DomainPage = { poweredBy: true, slug: 'some' }
   function serve(
     url: string,
     method = 'GET',
-    find: (names: string[]) => string | null | Promise<string | null> = (
-      names,
-    ) => (names.includes('status.devfive.kr') ? 'some' : null),
+    find: (
+      names: string[],
+    ) => DomainPage | null | Promise<DomainPage | null> = (names) =>
+      names.includes('status.devfive.kr') ? SOME : null,
     host = 'status.devfive.kr',
   ) {
     const emit = mock().mockReturnValue(true)
     const server = { emit } as unknown as Pick<Server, 'emit'>
     guardServer(server, find)
-    const headers: Record<string, string> = { host }
+    // Made up by the visitor: taken off.
+    const headers: Record<string, string> = { [PLAIN_HEADER]: '1', host }
     const req = {
       headers,
       method,
-      rawHeaders: ['host', host],
+      rawHeaders: ['host', host, PLAIN_HEADER, '1'],
       socket: { remoteAddress: '198.51.100.40' },
       url,
     }
@@ -252,6 +257,7 @@ describe('at the domain of a page', () => {
     expect(emit).toHaveBeenCalledTimes(1)
     expect(req.url).toBe(at)
     expect(req.headers[NAMES_HEADER]).toBe('status.devfive.kr')
+    expect(req.headers[PLAIN_HEADER]).toBeUndefined()
     expect(res.writeHead).not.toHaveBeenCalled()
   })
 
@@ -270,13 +276,24 @@ describe('at the domain of a page', () => {
     const { emit, req } = serve('/login', 'GET', undefined, 'ops.devfive.kr')
     expect(emit).toHaveBeenCalledTimes(1)
     expect(req.url).toBe('/login')
+    expect(req.headers[PLAIN_HEADER]).toBeUndefined()
+  })
+
+  it('tells the notices there when the page hides Powered by', () => {
+    const { req } = serve('/login', 'GET', () => ({
+      ...SOME,
+      poweredBy: false,
+    }))
+    expect(req.url).toBe('/status/-')
+    expect(req.headers[PLAIN_HEADER]).toBe('1')
+    expect(req.rawHeaders.join()).toContain(`${PLAIN_HEADER},1`)
   })
 
   it('holds the request until the name is known', async () => {
-    const { promise, resolve } = Promise.withResolvers<string | null>()
+    const { promise, resolve } = Promise.withResolvers<DomainPage | null>()
     const { emit, req } = serve('/', 'GET', () => promise)
     expect(emit).not.toHaveBeenCalled()
-    resolve('some')
+    resolve(SOME)
     await promise
     await Promise.resolve()
     expect(emit).toHaveBeenCalledTimes(1)

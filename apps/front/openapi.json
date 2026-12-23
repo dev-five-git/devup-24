@@ -6605,12 +6605,17 @@
       "DomainPage": {
         "type": "object",
         "properties": {
+          "poweredBy": {
+            "type": "boolean",
+            "description": "아래쪽 표시 of it, for the notices its domain shows in its place."
+          },
           "slug": {
             "type": "string"
           }
         },
         "required": [
-          "slug"
+          "slug",
+          "poweredBy"
         ]
       },
       "DomainState": {

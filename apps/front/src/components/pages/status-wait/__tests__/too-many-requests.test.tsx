@@ -10,7 +10,11 @@ import {
 import { act, render } from 'bun-test-env-dom'
 import { renderToString } from 'react-dom/server'
 
-import { WAIT_FOR_HEADER, WAIT_SECONDS_HEADER } from '@/lib/visitor-headers'
+import {
+  PLAIN_HEADER,
+  WAIT_FOR_HEADER,
+  WAIT_SECONDS_HEADER,
+} from '@/lib/visitor-headers'
 
 import { requestHeaders } from '../../../../../test-preload'
 
@@ -63,6 +67,15 @@ describe('/status-wait (09-6-3)', () => {
       now += seconds * 1000
       tick()
     })
+
+  it('says Powered by Devup24 unless the page of that domain hides it', async () => {
+    const { container, rerender } = render(await sent('/status/a', 42))
+    expect(text(container.querySelector('footer'))).toContain('Powered by')
+    requestHeaders.set(PLAIN_HEADER, '1')
+    rerender(await sent('/status/a', 42))
+    requestHeaders.delete(PLAIN_HEADER)
+    expect(container.querySelector('footer')).toBeNull()
+  })
 
   it('counts down by the clock and opens the same address again at 0', async () => {
     const { container, unmount } = render(await sent('/status/a', 42))

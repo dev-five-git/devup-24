@@ -1177,7 +1177,13 @@ mod tests {
         it.save(it.page, Some("status.devfive.kr")).await.unwrap();
         let slug = |name: &str| domain_page(State(it.state.clone()), Path(name.to_string()));
         let Json(page) = slug("Status.devfive.kr").await.unwrap();
-        assert_eq!(page.slug, "devfive");
+        assert!(page.slug == "devfive" && page.powered_by);
+        let db = &it.state.db;
+        let page = status_page::Entity::find_by_id(it.page).one(db).await;
+        let mut plain = page.unwrap().unwrap().into_active_model();
+        plain.powered_by_hidden = Set(Some(true));
+        plain.update(db).await.unwrap();
+        assert!(!slug("status.devfive.kr").await.unwrap().0.powered_by);
         assert_eq!(slug("monitor.devfive.kr").await.unwrap_err().status, 404);
         it.save(it.page, None).await.unwrap();
         assert_eq!(slug("status.devfive.kr").await.unwrap_err().status, 404);

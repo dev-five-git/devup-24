@@ -51,20 +51,18 @@ describe('addressAt', () => {
 })
 
 describe('createPageDomains', () => {
+  const SOME = { poweredBy: true, slug: 'some' }
   let time = 0
   const clock = () => time
 
   it('asks once for a name and answers at once while that is fresh', async () => {
     const ask = mock(async (name: string) =>
-      name === 'status.devfive.kr' ? 'some' : null,
+      name === 'status.devfive.kr' ? SOME : null,
     )
     const find = createPageDomains(ask, clock)
     const names = ['status.devfive.kr:443', 'monitor.devfive.kr']
-    expect(await Promise.all([find(names), find(names)])).toEqual([
-      'some',
-      'some',
-    ])
-    expect(find(names)).toBe('some')
+    expect(await Promise.all([find(names), find(names)])).toEqual([SOME, SOME])
+    expect(find(names)).toBe(SOME)
     expect(find(['monitor.devfive.kr.'])).toBeNull()
     expect(ask).toHaveBeenCalledTimes(2)
     // Taken away since.
@@ -76,19 +74,19 @@ describe('createPageDomains', () => {
   test.each([[[]], [['localhost:3000']], [['203.0.113.10:3000']], [['[::1]']]])(
     'asks nobody about %p',
     (names) => {
-      const ask = mock(async () => 'some')
+      const ask = mock(async () => SOME)
       expect(createPageDomains(ask, clock)(names)).toBeNull()
       expect(ask).not.toHaveBeenCalled()
     },
   )
 
   it('keeps to the last answer while the API is away', async () => {
-    const ask = mock(async (): Promise<string | null> => 'some')
+    const ask = mock(async (): Promise<typeof SOME | null> => SOME)
     const find = createPageDomains(ask, clock)
     await find(['status.devfive.kr'])
     ask.mockRejectedValue(new Error('away'))
     time += FRESH_MS
-    expect(await find(['status.devfive.kr'])).toBe('some')
+    expect(await find(['status.devfive.kr'])).toBe(SOME)
     expect(await find(['new.devfive.kr'])).toBeNull()
   })
 
@@ -106,12 +104,18 @@ describe('createPageDomains', () => {
     const fetched = spyOn(globalThis, 'fetch')
     afterEach(() => fetched.mockReset())
     test.each([
-      [Response.json({ slug: 'some' }), 'some'],
+      [Response.json(SOME), SOME],
+      [
+        Response.json({ ...SOME, poweredBy: false }),
+        { ...SOME, poweredBy: false },
+      ],
+      // Not said: without it.
+      [Response.json({ slug: 'some' }), { ...SOME, poweredBy: false }],
       [Response.json({ code: 'not_found' }, { status: 404 }), null],
       [new Response('', { status: 500 }), null],
-    ])('case %#', async (answer, slug) => {
+    ])('case %#', async (answer, page) => {
       fetched.mockResolvedValue(answer)
-      expect(await createPageDomains()(['status.devfive.kr'])).toBe(slug)
+      expect(await createPageDomains()(['status.devfive.kr'])).toEqual(page)
       expect(String(fetched.mock.calls[0][0])).toEndWith(
         '/api/public/domains/status.devfive.kr',
       )

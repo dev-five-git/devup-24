@@ -9,6 +9,9 @@ import {
 } from 'bun:test'
 import { act, fireEvent, render } from 'bun-test-env-dom'
 
+import { PLAIN_HEADER } from '@/lib/visitor-headers'
+
+import { requestHeaders } from '../../../../test-preload'
 import { page } from './fixtures'
 
 mock.module('next/navigation', () => ({
@@ -149,12 +152,21 @@ describe('/status/:slug (SCR-09)', () => {
     expect(metadata.title).toEqual({
       absolute: '상태 페이지를 찾을 수 없습니다',
     })
-    const { container } = render(<NotFound />)
+    const { container, rerender } = render(await NotFound())
     expect(text(container)).toBe(
       '상태 페이지를 찾을 수 없습니다주소를 다시 확인해 주세요.Powered by· 공개 오픈소스',
     )
     // No customer is known: no logo and no 문의처.
     expect(container.querySelectorAll('img')).toHaveLength(1)
+
+    // At a 자체 도메인 whose page hides it: no line above it either (명세 92:36167).
+    requestHeaders.set(PLAIN_HEADER, '1')
+    rerender(await NotFound())
+    requestHeaders.delete(PLAIN_HEADER)
+    expect(text(container)).toBe(
+      '상태 페이지를 찾을 수 없습니다주소를 다시 확인해 주세요.',
+    )
+    expect(container.querySelector('footer')).toBeNull()
   })
 
   it('shows 진행 중인 장애 with 영향 and its 기록, newest first', async () => {

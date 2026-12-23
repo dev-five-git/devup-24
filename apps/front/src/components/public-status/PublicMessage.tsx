@@ -7,14 +7,17 @@ import { PublicFooter } from './PublicFooter'
 
 /**
  * A public page with nothing to show but why (09-6-2 11:22843, 09-6-3 39:40009): no customer is
- * known here, so only the Devup24 line stays at the bottom, without a logo or 문의처.
+ * known here, so only the Devup24 line stays at the bottom, without a logo or 문의처. At a 자체 도메인
+ * even that may be off (lib/powered-by.ts).
  */
 export function PublicMessage({
   icon,
+  poweredBy,
   title,
   children,
 }: {
   icon: IconName
+  poweredBy: boolean
   title: string
   children: ReactNode
 }) {
@@ -38,7 +41,7 @@ export function PublicMessage({
         {children}
       </VStack>
       <Box flex="1" w="1px" />
-      <PublicFooter />
+      <PublicFooter poweredBy={poweredBy} />
     </VStack>
   )
 }
