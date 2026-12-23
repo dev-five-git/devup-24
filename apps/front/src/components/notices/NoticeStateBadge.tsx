@@ -18,7 +18,6 @@ export function NoticeStateBadge({
     return (
       <Flex
         alignItems="center"
-        alignSelf="flex-start"
         bg="$statusUpBg"
         borderRadius="12px"
         gap="4px"
@@ -41,7 +40,6 @@ export function NoticeStateBadge({
   return (
     <Flex
       alignItems="center"
-      alignSelf="flex-start"
       bg={tone === 'current' ? '$primarySubtle' : '$muted'}
       borderRadius="12px"
       h="24px"

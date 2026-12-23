@@ -184,12 +184,19 @@ export function NoticeEditor({
           </Text>
         </VStack>
         <Flex alignItems="center" gap="12px" pt="8px">
-          <Button icon="trash" onClick={remove} tone="danger" variant="ghost">
+          <Button
+            icon="trash"
+            onClick={remove}
+            tone="danger"
+            touch
+            variant="ghost"
+          >
             공지 삭제
           </Button>
           <Box flex="1" />
           <Button
             onClick={() => move(`/status-pages/${pageId}/notices`)}
+            touch
             variant="ghost"
           >
             취소
@@ -198,6 +205,7 @@ export function NoticeEditor({
             disabled={posting || over}
             icon="broadcast"
             onClick={post}
+            touch
             variant="primary"
           >
             {posting ? '게시하는 중…' : '게시'}

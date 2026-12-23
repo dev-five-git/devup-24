@@ -193,7 +193,7 @@ export function MonitorForm({
         />
       )}
       <Flex gap="12px" justifyContent="flex-end">
-        <Button href={cancelHref} variant="ghost">
+        <Button href={cancelHref} touch variant="ghost">
           취소
         </Button>
         {/* A batch job is checked by its own signal; there is nothing to try (11:12442). */}
@@ -203,6 +203,7 @@ export function MonitorForm({
             icon="play"
             name="intent"
             onClick={test}
+            touch
             type="submit"
             value="test"
             variant="secondary"
@@ -214,6 +215,7 @@ export function MonitorForm({
           disabled={pending}
           name="intent"
           onClick={save}
+          touch
           type="submit"
           value="save"
         >

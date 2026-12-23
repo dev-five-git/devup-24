@@ -21,6 +21,11 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
    */
   touch?: boolean
   /**
+   * With touch and sm, a ghost one that starts a line under 600: 8 at its sides there, which the
+   * place it is in takes back with a margin, so that its icon stands at the line's end (11:20674).
+   */
+  snug?: boolean
+  /**
    * A list's main button (목록 머리, 명세 32:26393) or one at the foot of a window (07-3-M): under
    * 600 the full width and 48 high.
    */
@@ -56,6 +61,7 @@ export function Button({
   icon,
   iconColor,
   touch = false,
+  snug = false,
   wide = false,
   boxed = false,
   stacked = false,
@@ -151,11 +157,13 @@ export function Button({
       }
       props={href ? link : { type }}
       px={
-        touchSm
-          ? ['20px', null, null, '16px']
-          : stackedSm
-            ? ['20px', null, '16px']
-            : { md: '20px', sm: '16px' }[size]
+        snug
+          ? ['8px', '20px', null, '16px']
+          : touchSm
+            ? ['20px', null, null, '16px']
+            : stackedSm
+              ? ['20px', null, '16px']
+              : { md: '20px', sm: '16px' }[size]
       }
       py="0"
       selectors={{

@@ -130,10 +130,10 @@ export function SmtpForm({
         />
         <Flex gap="12px" justifyContent="flex-end">
           <Box flex="1" />
-          <Button onClick={cancel} variant="ghost">
+          <Button onClick={cancel} touch variant="ghost">
             취소
           </Button>
-          <Button disabled={saving} type="submit">
+          <Button disabled={saving} touch type="submit">
             {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

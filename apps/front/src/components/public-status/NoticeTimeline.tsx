@@ -37,19 +37,29 @@ export function NoticeTimeline({
           <Flex
             key={u.id}
             ref={all && i === 1 ? focusLine : undefined}
-            _focusVisible={{
-              outline: '2px solid $ring',
-              outlineOffset: '2px',
-            }}
+            _focusVisible={{ outline: 'none' }}
             as="li"
-            borderRadius="4px"
             data-motion={all && !newest ? 'grow' : undefined}
             display={[newest || every ? 'flex' : 'none', null, 'flex']}
             gap="12px"
-            // The button's room.
+            // Room for the ring to the right and below: what grows cuts what is past it. The margins
+            // take it back, so that nothing moves.
+            mb={newest ? undefined : '-4px'}
+            mr={newest ? undefined : '-4px'}
+            pb={newest ? undefined : '4px'}
+            pr={newest ? undefined : '4px'}
+            selectors={{
+              // Around the words alone, not the 20 above them (32:26390).
+              '&:focus-visible > :last-child': {
+                borderRadius: '4px',
+                outline: '2px solid $ring',
+                outlineOffset: '2px',
+              },
+            }}
+            // The button's 44, and the 4 for the ring that the margin takes back.
             style={
               all && i === 1
-                ? ({ '--grow-from': '44px' } as CSSProperties)
+                ? ({ '--grow-from': '48px' } as CSSProperties)
                 : undefined
             }
           >
@@ -89,7 +99,7 @@ export function NoticeTimeline({
                 />
               )}
             </VStack>
-            <VStack flex="1" gap="4px" minW="0" pt={newest ? '0' : '20px'}>
+            <VStack flex="1" gap="4px" minW="0" mt={newest ? '0' : '20px'}>
               <Flex alignItems="center" gap="8px">
                 <Text
                   // Same rule as the dot: 해결 in status/up/fg, purple only while going on.

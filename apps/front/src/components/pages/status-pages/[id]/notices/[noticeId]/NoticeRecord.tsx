@@ -54,7 +54,10 @@ export function NoticeRecord({
     <Flex
       as="li"
       borderTop="solid 1px $borderDefault"
-      gap="16px"
+      // Under 600, and from 1024 to 1279 beside the 미리보기, what was written has a line to itself:
+      // beside the state it was a word or two wide, and pushed [수정] out of the card.
+      flexWrap={['wrap', 'nowrap', null, 'wrap', 'nowrap']}
+      gap={['8px', '16px', null, '8px', '16px']}
       px="24px"
       py="14px"
     >
@@ -82,6 +85,7 @@ export function NoticeRecord({
                 setError(undefined)
               }}
               size="sm"
+              touch
               variant="ghost"
             >
               취소
@@ -90,6 +94,7 @@ export function NoticeRecord({
               disabled={saving || over}
               onClick={save}
               size="sm"
+              touch
               variant="primary"
             >
               {saving ? '저장하는 중…' : '저장'}
@@ -98,7 +103,11 @@ export function NoticeRecord({
         </VStack>
       ) : (
         <>
-          <VStack flexShrink="0" gap="4px" w="120px">
+          <VStack
+            flex={['1 1 0', '0 0 120px', null, '1 1 0', '0 0 120px']}
+            gap="4px"
+            minW="0"
+          >
             <NoticeStateBadge
               state={record.state}
               tone={newest ? 'current' : 'older'}
@@ -114,7 +123,10 @@ export function NoticeRecord({
           </VStack>
           <Text
             color="$textDefault"
-            flex="1"
+            flex={['1 0 100%', '1', null, '1 0 100%', '1']}
+            minW="0"
+            order={['1', '0', null, '1', '0']}
+            overflowWrap="break-word"
             typography="devup24Body14Regular"
             whiteSpace="pre-wrap"
             wordBreak="keep-all"
@@ -125,6 +137,7 @@ export function NoticeRecord({
             icon="pencil-simple"
             onClick={() => setEditing(true)}
             size="sm"
+            touch
             variant="ghost"
           >
             수정

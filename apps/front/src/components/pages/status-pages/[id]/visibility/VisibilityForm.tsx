@@ -281,10 +281,10 @@ export function VisibilityForm({
         />
       </FormCard>
       <Flex gap="8px" justifyContent="flex-end">
-        <Button onClick={cancel} stacked variant="ghost">
+        <Button onClick={cancel} touch variant="ghost">
           취소
         </Button>
-        <Button disabled={saving} onClick={save} stacked>
+        <Button disabled={saving} onClick={save} touch>
           {saving ? '저장하는 중…' : '저장'}
         </Button>
       </Flex>

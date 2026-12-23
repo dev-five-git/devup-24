@@ -119,11 +119,17 @@ export function NewNoticeForm({
         <Flex gap="12px" justifyContent="flex-end" pt="8px">
           <Button
             onClick={() => move(`/status-pages/${pageId}/notices`)}
+            touch
             variant="ghost"
           >
             취소
           </Button>
-          <Button disabled={posting || over} onClick={post} variant="primary">
+          <Button
+            disabled={posting || over}
+            onClick={post}
+            touch
+            variant="primary"
+          >
             {posting ? '게시하는 중…' : '게시'}
           </Button>
         </Flex>

@@ -49,7 +49,13 @@ export default async function NoticePage({ params }: NoticePageProps) {
               장애 공지
             </TextLink>
           </Flex>
-          <Flex alignItems="center" gap="12px">
+          {/* On a phone the button goes under a title it has no room beside. */}
+          <Flex
+            alignItems="center"
+            columnGap="12px"
+            flexWrap={['wrap', 'nowrap']}
+            rowGap="4px"
+          >
             <Text
               as="h2"
               color="$title"

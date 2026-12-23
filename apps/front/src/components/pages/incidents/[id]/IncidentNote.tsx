@@ -98,7 +98,12 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
             </Text>
           )}
           <Box flex="1" />
-          <Button disabled={pending || over} type="submit" variant="secondary">
+          <Button
+            disabled={pending || over}
+            touch
+            type="submit"
+            variant="secondary"
+          >
             {pending ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>
