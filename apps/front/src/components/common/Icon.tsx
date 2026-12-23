@@ -30,6 +30,7 @@ export const iconNames = [
   'clock',
   'code',
   'copy',
+  'database',
   'dots-three',
   'download-simple',
   'file-code',

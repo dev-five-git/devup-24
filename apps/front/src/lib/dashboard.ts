@@ -47,6 +47,7 @@ export async function loadDashboard() {
     username: me.data?.username ?? '',
     update: update.data ?? { current: '', latest: null, show: false },
     warnings: warnings.data ?? {
+      cleanup: null,
       delivery: null,
       keys: null,
       probe: null,

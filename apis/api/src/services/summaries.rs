@@ -20,8 +20,6 @@ const FILLED_KEY: &str = "summaries_filled_at";
 /// Quarters filled in one transaction: 7 days. SQLite has one writer at a time, and a check
 /// waits at most 5 seconds for its turn.
 const FILL_STEP: i64 = 7 * 96;
-/// 요약 보관 기간 (FR-045: 2년).
-pub const KEPT_DAYS: i64 = 730;
 
 const COLUMNS: &str = "monitor_id, quarter, ok, failed, maintenance, latency_sum, latency_count";
 /// Zeros, not NULL, when nothing matches; Postgres would widen a sum of big_int to numeric.
@@ -319,9 +317,9 @@ pub async fn first_at<C: ConnectionTrait>(
     Ok(quarter.and_then(|q| DateTime::from_timestamp(q * QUARTER_SECONDS, 0)))
 }
 
-/// Deletes summaries past 요약 보관 기간.
-pub async fn prune<C: ConnectionTrait>(db: &C, now: DateTime<Utc>) -> Result<(), DbErr> {
-    let before = quarter_of(now - Duration::days(KEPT_DAYS));
+/// Deletes the summaries from before that time.
+pub async fn prune<C: ConnectionTrait>(db: &C, until: DateTime<Utc>) -> Result<(), DbErr> {
+    let before = quarter_of(until);
     db.execute_unprepared(&format!(
         "DELETE FROM check_summary WHERE quarter < {before}"
     ))

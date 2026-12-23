@@ -142,6 +142,7 @@ describe('/settings/security 보안', () => {
     ).toEqual([
       ['일반', '/settings', null],
       ['보안', '/settings/security', 'page'],
+      ['데이터', '/settings/data', null],
       ['설정 파일', '/settings/config', null],
     ])
     const rows = [...container.querySelectorAll('tbody tr')].map((tr) =>

@@ -168,7 +168,13 @@ describe('loadDashboard', () => {
       timezone: 'Asia/Seoul',
       update: { current: '', latest: null, show: false },
       username: '',
-      warnings: { delivery: null, keys: null, probe: null, secrets: null },
+      warnings: {
+        cleanup: null,
+        delivery: null,
+        keys: null,
+        probe: null,
+        secrets: null,
+      },
     })
     expect(get).toHaveBeenCalledWith('/api/system/update')
     expect(get).toHaveBeenCalledWith('/api/events', { query: { limit: 10 } })
@@ -599,6 +605,18 @@ describe('DashboardPage', () => {
       ])
     },
   )
+
+  it('says when old records were not cleaned up for a day (SCR-03-D1)', async () => {
+    const page = await warned({
+      cleanup: { cleanedAt: null, reason: 'diskFull' },
+    })
+    expect(page.textContent).toContain(
+      '오래된 기록을 24시간 넘게 정리하지 못했습니다이유: 디스크 공간 부족. 그대로 두면 디스크가 가득 찰 수 있습니다.확인하기',
+    )
+    expect(page.querySelector('a[href="/settings/data"]')?.textContent).toBe(
+      '확인하기',
+    )
+  })
 
   it('says when the shared failure began and how many failed (SCR-03-8)', async () => {
     const page = await warned({

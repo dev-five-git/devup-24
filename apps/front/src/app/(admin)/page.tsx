@@ -21,6 +21,7 @@ import { RecentEvents } from '@/components/pages/home/RecentEvents'
 import { SecretsWindow } from '@/components/pages/home/SecretsWindow'
 import { type Counts, StatusCounts } from '@/components/pages/home/StatusCounts'
 import { keysLine } from '@/lib/api-keys'
+import { cleanupWarning } from '@/lib/cleanup'
 import { nameOf } from '@/lib/customer'
 import { loadDashboard } from '@/lib/dashboard'
 import type { MonitorFilter } from '@/lib/filter'
@@ -97,7 +98,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [data, filter] = await Promise.all([loadDashboard(), searchParams])
   const { deleted, ...active } = filter ?? {}
   const { counts, customers, servedAt: now, timezone } = data
-  const { delivery, keys, probe, secrets } = data.warnings
+  const { cleanup, delivery, keys, probe, secrets } = data.warnings
   const soon = keys && keysLine(keys)
   const release = data.update.show ? data.update.latest : null
   const stopped = counts.unchecked > 0
@@ -200,6 +201,22 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             tone="warning"
           >
             {soon.text}
+          </Banner>
+        )}
+        {/* SCR-03-D1 (42:40273): 오래된 기록 정리 was not done for 24 hours. No ✕: it goes with the
+            next one that is. */}
+        {cleanup && (
+          <Banner
+            action={
+              <Button href="/settings/data" size="sm" touch variant="secondary">
+                확인하기
+              </Button>
+            }
+            icon="warning-fill"
+            title="오래된 기록을 24시간 넘게 정리하지 못했습니다"
+            tone="warning"
+          >
+            {cleanupWarning(cleanup, timezone, now)}
           </Banner>
         )}
         <ConnectionBanner />

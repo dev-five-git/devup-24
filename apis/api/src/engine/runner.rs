@@ -23,11 +23,10 @@ use super::state::{CertAlert, Transition, cert_alert, held_by_probe, next_state,
 use crate::models::monitor::{self, MonitorKind, MonitorStatus};
 use crate::models::monitor_event::{self, MonitorEventKind};
 use crate::models::system_event::{self, SystemEventKind};
-use crate::models::{admin_session, check_result, incident, login_challenge, notification_log};
+use crate::models::{check_result, incident};
 use crate::notify::{Alert, AlertKind, Notifier};
 use crate::services::headers;
-use crate::services::settings::{self, RETENTION_KEY, Retention};
-use crate::services::{api_requests, login_log, maintenance, summaries};
+use crate::services::{cleanup, maintenance, summaries};
 
 const MIN_INTERVAL_SECS: u64 = 20;
 
@@ -71,6 +70,7 @@ struct Shared {
     notifier: Notifier,
     events: broadcast::Sender<EngineEvent>,
     probe: Mutex<ProbeState>,
+    cleanup: cleanup::Last,
 }
 
 impl Shared {
@@ -118,6 +118,11 @@ impl EngineHandle {
 
     pub fn subscribe(&self) -> broadcast::Receiver<EngineEvent> {
         self.events.subscribe()
+    }
+
+    /// What came of 오래된 기록 정리 so far (설정 > 데이터).
+    pub async fn cleanup(&self) -> Result<cleanup::Outcome, sea_orm::DbErr> {
+        cleanup::last(&self.shared.db, &self.shared.cleanup).await
     }
 
     /// Runs one check now without saving it (SCR-05 "지금 시험").
@@ -183,6 +188,7 @@ fn handle(db: DatabaseConnection) -> (EngineHandle, mpsc::UnboundedReceiver<Comm
         notifier: Notifier::new(db),
         events: events.clone(),
         probe: Mutex::new(ProbeState::default()),
+        cleanup: cleanup::Last::default(),
     });
     (EngineHandle { tx, events, shared }, rx)
 }
@@ -200,7 +206,7 @@ pub fn start(db: DatabaseConnection) -> EngineHandle {
     tokio::spawn(summaries::fill_in_background(db.clone()));
     let handle = engine.clone();
     tokio::spawn(maintenance::run(db.clone(), move |id| handle.reload(id)));
-    tokio::spawn(housekeeping(db));
+    tokio::spawn(housekeeping(engine.shared.clone()));
     engine
 }
 
@@ -284,53 +290,13 @@ async fn supervise(shared: Arc<Shared>, mut rx: mpsc::UnboundedReceiver<Command>
     }
 }
 
-/// Hourly: prune old checks (setting, default 90 days), summaries and 발송 기록 (2 years, FR-045),
-/// events (1 year) and expired sessions. 장애 이력 is never pruned.
-async fn housekeeping(db: DatabaseConnection) {
-    let mut tick = tokio::time::interval(Duration::from_secs(3600));
+/// 오래된 기록 정리, every hour from the start on.
+async fn housekeeping(shared: Arc<Shared>) {
+    let mut tick = tokio::time::interval(Duration::from_secs(cleanup::EVERY_SECS));
     loop {
         tick.tick().await;
-        if let Err(e) = prune(&db).await {
-            say_err!("[engine] housekeeping failed: {e}");
-        }
+        cleanup::turn(&shared.db, &shared.cleanup, Utc::now()).await;
     }
-}
-
-pub async fn prune(db: &DatabaseConnection) -> Result<(), sea_orm::DbErr> {
-    let now = Utc::now();
-    let retention: Retention = settings::get(db, RETENTION_KEY).await?.unwrap_or_default();
-    let check_cutoff =
-        (now - chrono::Duration::days(retention.check_days.clamp(7, 730))).fixed_offset();
-    let year = (now - chrono::Duration::days(365)).fixed_offset();
-    let two_years = (now - chrono::Duration::days(summaries::KEPT_DAYS)).fixed_offset();
-    // Not before all of them are in the summaries: what is deleted cannot be added up later.
-    if summaries::is_filled(db).await? {
-        check_result::Entity::delete_many()
-            .filter(check_result::Column::CheckedAt.lt(check_cutoff))
-            .exec(db)
-            .await?;
-    }
-    summaries::prune(db, now).await?;
-    monitor_event::Entity::delete_many()
-        .filter(monitor_event::Column::OccurredAt.lt(year))
-        .exec(db)
-        .await?;
-    notification_log::Entity::delete_many()
-        .filter(notification_log::Column::SentAt.lt(two_years))
-        .exec(db)
-        .await?;
-    admin_session::Entity::delete_many()
-        .filter(admin_session::Column::ExpiresAt.lt(now.fixed_offset()))
-        .exec(db)
-        .await?;
-    login_challenge::Entity::delete_many()
-        .filter(login_challenge::Column::ExpiresAt.lt(now.fixed_offset()))
-        .exec(db)
-        .await?;
-    login_log::prune(db, now).await?;
-    api_requests::prune(db, now).await?;
-    maintenance::prune(db, now).await?;
-    Ok(())
 }
 
 async fn run_monitor(shared: Arc<Shared>, id: i32, first_delay: Duration) {
@@ -956,38 +922,6 @@ mod tests {
             MonitorStatus::Down
         };
         assert_eq!(status, expected);
-    }
-
-    /// 원본 보관 기간 (90 days) takes the checks, not the days they made; two years take those too.
-    #[tokio::test]
-    async fn pruning_keeps_the_days_of_deleted_checks() {
-        use super::*;
-        use crate::services::summaries::testing;
-        use sea_orm::PaginatorTrait;
-        let db = testing::db().await;
-        let m = testing::monitor(&db).await;
-        let now = Utc::now();
-        let ago = |days| now - chrono::Duration::days(days);
-        for days in [1, 100, 800] {
-            testing::check(&db, m.id, ago(days), Some(120), false).await;
-        }
-        incident::ActiveModel {
-            monitor_id: Set(m.id),
-            started_at: Set(ago(800).fixed_offset()),
-            resolved_at: Set(Some(ago(799).fixed_offset())),
-            ..Default::default()
-        }
-        .insert(&db)
-        .await
-        .unwrap();
-        prune(&db).await.unwrap();
-        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 3);
-        assert_eq!(summaries::fill(&db).await.unwrap(), 1);
-        prune(&db).await.unwrap();
-        assert_eq!(check_result::Entity::find().count(&db).await.unwrap(), 1);
-        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 1);
-        let counts = summaries::since(&db, m.id, ago(1000)).await.unwrap();
-        assert_eq!((counts.ok, counts.latency_sum), (2, 240));
     }
 
     #[test]
