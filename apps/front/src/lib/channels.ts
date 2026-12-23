@@ -24,6 +24,8 @@ export interface Channel {
   naverWorks?: NaverWorks | null
   /** 보낼 수 없음 (07-9): its webhook or secrets, or the mail server's password, cannot be read. */
   secretLost: boolean
+  /** With it: a 설정 파일 came without it (FR-042). */
+  secretEmpty: boolean
   isDefault: boolean
   monitorCount: number
   lastSentAt?: string | null
@@ -53,6 +55,8 @@ export function lastSent(
   timeZone: string,
   now: Date,
 ): string | null {
+  if (c.secretEmpty)
+    return `보낼 수 없음 · ${c.kind === 'naverWorks' ? '인증 값이' : '웹훅 주소가'} 비어 있음`
   if (c.secretLost) return `보낼 수 없음 · ${LOST[c.kind]} 읽지 못함`
   if (!c.lastSentAt) return null
   const at = zonedParts(timeZone, new Date(c.lastSentAt))

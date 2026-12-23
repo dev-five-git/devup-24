@@ -36,6 +36,12 @@ export const NAVER_WORKS_LOST = {
   privateKey: '저장한 Private Key를 읽지 못했습니다. 파일을 다시 올려 주세요.',
 }
 
+/** 13-5-9: a 설정 파일 came without them. */
+export const NAVER_WORKS_EMPTY = {
+  clientSecret: '가져온 설정에 값이 없습니다. 다시 넣어 주세요.',
+  privateKey: '가져온 설정에 값이 없습니다. 다시 넣어 주세요.',
+}
+
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
 
 /** The API's body; a secret left empty keeps the saved one. */

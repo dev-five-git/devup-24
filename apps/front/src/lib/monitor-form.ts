@@ -516,9 +516,23 @@ export function valuesOf(m: SavedMonitor): MonitorValues {
   }
 }
 
+/** A box whose value a 설정 파일 came without (명세 31:38965). */
+export const LEFT_EMPTY = '가져온 설정에 값이 없습니다. 다시 넣어 주세요.'
+
 /** The boxes of 수정 whose saved value cannot be read any more (05-7-2 56:54742). */
 export function lostErrors(m: SavedMonitor): FieldErrors {
   const e: FieldErrors = {}
+  if (m.lost?.empty)
+    return {
+      ...(m.lost.auth && {
+        [{ basic: 'authPassword', bearer: 'authToken', unknown: 'authKind' }[
+          m.lost.auth
+        ]]: LEFT_EMPTY,
+      }),
+      ...(m.lost.headers.length > 0 && {
+        requestHeaders: `${m.lost.headers.join(', ')}: ${LEFT_EMPTY}`,
+      }),
+    }
   if (m.lost?.auth === 'bearer')
     e.authToken = '저장한 토큰을 읽지 못했습니다. 다시 넣어 주세요.'
   if (m.lost?.auth === 'basic')

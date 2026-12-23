@@ -28,6 +28,7 @@ use crate::services::update::{self, DISMISSED_KEY, Dismissed, Release, UPDATE_KE
 use crate::engine::check::FAILED;
 use crate::engine::probe;
 use crate::error::{ApiError, ApiResult};
+use crate::models::monitor::MonitorStatus;
 use crate::models::notification_channel;
 use crate::models::{customer, monitor, notification_log, status_page};
 use crate::notify::FINAL_ATTEMPT;
@@ -91,6 +92,8 @@ pub struct LostSecret {
     pub channel_kind: Option<ChannelKind>,
     /// Never here: a 설정 파일 came without it.
     pub empty: bool,
+    /// Monitors, 일시 정지: they wait for [재개] as well.
+    pub paused: bool,
 }
 
 #[derive(Debug, Serialize, Schema)]
@@ -316,6 +319,7 @@ async fn secrets_warning(
             let lost = headers::lost(m.request_headers.as_ref())?;
             Some(LostSecret {
                 empty: lost.empty,
+                paused: m.status == MonitorStatus::Paused,
                 lost: Some(lost),
                 channel_kind: None,
                 id: m.id,
@@ -332,6 +336,7 @@ async fn secrets_warning(
         .filter(secret_lost)
         .map(|c| LostSecret {
             empty: secret_empty(&c),
+            paused: false,
             channel_kind: Some(ChannelKind::of(&c)),
             id: c.id,
             customer_name: whose(c.customer_id),
@@ -355,6 +360,7 @@ async fn secrets_warning(
         .filter(page_door::no_password)
         .map(|p| LostSecret {
             empty: true,
+            paused: false,
             channel_kind: None,
             lost: None,
             id: p.id,

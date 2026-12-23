@@ -704,7 +704,8 @@ impl Plan {
         file.status_pages
             .iter()
             .zip(&self.pages)
-            .filter(|(p, (_, slug))| p.slug != *slug)
+            // The "-2" of an earlier import is no news.
+            .filter(|(p, (fate, slug))| *fate == Fate::New && p.slug != *slug)
             .map(|(p, (_, slug))| Renamed {
                 from: p.slug.clone(),
                 to: slug.clone(),

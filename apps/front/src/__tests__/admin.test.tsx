@@ -434,7 +434,7 @@ describe('DashboardPage', () => {
     const token = {
       customerName: '데브파이브(사내)',
       id: 4,
-      lost: { auth: 'bearer' as const, headers: [] },
+      lost: { auth: 'bearer' as const, empty: false, headers: [] },
       name: '고객 문의 폼 API',
     }
     const key = {
@@ -456,12 +456,28 @@ describe('DashboardPage', () => {
       name: '네이버웍스 운영방',
     }
 
+    it('speaks of a 설정 파일 when that is all there is (03-D4)', async () => {
+      const container = await warned({
+        secrets: {
+          channels: [{ ...jandi, empty: true }],
+          mail: false,
+          monitors: [],
+          pages: [],
+          twoFactor: false,
+        },
+      })
+      expect(container.firstElementChild?.textContent).toStartWith(
+        '비밀 값을 다시 넣을 곳이 1곳 있습니다설정 파일에서 가져온 알림 채널 1개로 알림을 보낼 수 없습니다.',
+      )
+    })
+
     it('leads to every box to fill again, in the window and as rows on a phone', async () => {
       const container = await warned({
         secrets: {
           channels: [jandi, works],
           mail: true,
           monitors: [token, key],
+          pages: [],
           twoFactor: true,
         },
       })
@@ -526,7 +542,13 @@ describe('DashboardPage', () => {
 
     it('with only 2단계 인증 left, leads straight to it (03-D3-3)', async () => {
       const container = await warned({
-        secrets: { channels: [], mail: false, monitors: [], twoFactor: true },
+        secrets: {
+          channels: [],
+          mail: false,
+          monitors: [],
+          pages: [],
+          twoFactor: true,
+        },
       })
       expect(container.firstElementChild?.textContent).toBe(
         '2단계 인증 번호를 확인할 수 없습니다열쇠 파일(secret.key)이 바뀌었습니다. 로그아웃하면 복구 코드로만 들어올 수 있으니 지금 껐다가 다시 켜 주세요.보안 설정 열기',

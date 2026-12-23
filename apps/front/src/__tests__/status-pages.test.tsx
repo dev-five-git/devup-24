@@ -163,6 +163,15 @@ describe('/status-pages (SCR-08)', () => {
       'https://monitor.devfive.kr/status/devfive',
     ],
     [
+      'a 설정 파일 came without its password: nobody can open it',
+      { isPrivate: true, needsPassword: true },
+      [
+        '데브파이브 서비스 상태비공개',
+        'monitor.devfive.kr/status/devfive비밀번호를 넣어야 열립니다',
+      ],
+      'https://monitor.devfive.kr/status/devfive',
+    ],
+    [
       'being looked at, the first address alone',
       { domain: 'status.devfive.kr', domainState: 'checking' },
       ['데브파이브 서비스 상태', 'monitor.devfive.kr/status/devfive'],

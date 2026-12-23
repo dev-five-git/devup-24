@@ -29,7 +29,12 @@ import {
   type ChannelKind,
   type SmtpSummary,
 } from '@/lib/channels'
-import { NAVER_WORKS_FIELDS, NAVER_WORKS_LOST } from '@/lib/naver-works'
+import { LEFT_EMPTY } from '@/lib/monitor-form'
+import {
+  NAVER_WORKS_EMPTY,
+  NAVER_WORKS_FIELDS,
+  NAVER_WORKS_LOST,
+} from '@/lib/naver-works'
 import { submitKeeping } from '@/lib/submit-keeping'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
@@ -96,7 +101,12 @@ export function ChannelForm({
   const lost = !email && Boolean(channel?.secretLost)
   const [state, action, saving] = useActionState(
     saveChannel,
-    works && lost ? { ...START, errors: NAVER_WORKS_LOST } : START,
+    works && lost
+      ? {
+          ...START,
+          errors: channel?.secretEmpty ? NAVER_WORKS_EMPTY : NAVER_WORKS_LOST,
+        }
+      : START,
   )
   // What a test found empty, until the next 저장 answers.
   const [tried, setTried] = useState<{
@@ -236,7 +246,9 @@ export function ChannelForm({
                     (failedHere
                       ? '이 주소로 보내지 못했습니다'
                       : lost && !dirty
-                        ? '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.'
+                        ? channel?.secretEmpty
+                          ? LEFT_EMPTY
+                          : '저장한 웹훅 주소를 읽지 못했습니다. 다시 넣어 주세요.'
                         : undefined)
                   }
                   helper={

@@ -24,7 +24,13 @@ import { keysLine } from '@/lib/api-keys'
 import { nameOf } from '@/lib/customer'
 import { loadDashboard } from '@/lib/dashboard'
 import type { MonitorFilter } from '@/lib/filter'
-import { onlyTwoFactor, secretsLine } from '@/lib/lost'
+import {
+  emptyLine,
+  emptyTitle,
+  onlyEmpty,
+  onlyTwoFactor,
+  secretsLine,
+} from '@/lib/lost'
 import { versionSubject } from '@/lib/particle'
 import { eventTime } from '@/lib/timezone'
 
@@ -125,7 +131,8 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         )}
         {/* SCR-03-D3 (55:50684): of every customer, whoever is chosen, since their alerts are cut
             off too. No ✕: it goes when all are typed again. With only 2단계 인증 left it says to
-            turn that off and on before logging out (03-D3-3). */}
+            turn that off and on before logging out (03-D3-3), and with only what a 설정 파일 came
+            without it speaks of that (03-D4). */}
         {secrets &&
           (onlyTwoFactor(secrets) ? (
             <Banner
@@ -150,10 +157,14 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
             <Banner
               action={<SecretsWindow warning={secrets} />}
               icon="warning-fill"
-              title="저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다"
+              title={
+                onlyEmpty(secrets)
+                  ? emptyTitle(secrets)
+                  : '저장한 토큰·비밀번호·웹훅 주소를 읽지 못합니다'
+              }
               tone="warning"
             >
-              {secretsLine(secrets)}
+              {onlyEmpty(secrets) ? emptyLine(secrets) : secretsLine(secrets)}
             </Banner>
           ))}
         {/* SCR-03-8 (11:7081): alerts that failed three times. It clears itself once the channel

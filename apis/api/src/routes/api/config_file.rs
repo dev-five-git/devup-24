@@ -60,7 +60,7 @@ pub struct ExportedFile {
 /// Wrong passwords count towards the lock of the login, so a stolen session cannot try them without
 /// end (13-5-4-2).
 #[vespera::route(post, path = "/export", tags = ["config-file"], error_status = [401, 404, 422, 423, 429])]
-pub async fn export(
+pub async fn send_out(
     State(state): State<AppState>,
     Extension(admin): Extension<CurrentAdmin>,
     headers: HeaderMap,
@@ -250,7 +250,7 @@ pub struct ImportedFile {
 }
 
 #[vespera::route(post, path = "/import", tags = ["config-file"], error_status = [404, 409, 422])]
-pub async fn import(
+pub async fn bring_in(
     State(state): State<AppState>,
     headers: HeaderMap,
     Validated(Json(req)): Validated<Json<ImportInput>>,
@@ -475,7 +475,7 @@ mod tests {
                 "customerId": self.customer_id, "format": format, "secrets": secrets,
                 "password": password,
             });
-            export(
+            send_out(
                 State(self.state.clone()),
                 self.admin.clone(),
                 HeaderMap::new(),
@@ -650,7 +650,7 @@ mod tests {
                 "customerId": into.ok(), "newCustomerName": into.err(), "content": content,
                 "sameName": same_name, "fingerprint": checked.plan.unwrap().fingerprint,
             });
-            import(State(self.state.clone()), HeaderMap::new(), typed(input)).await
+            bring_in(State(self.state.clone()), HeaderMap::new(), typed(input)).await
         }
 
         async fn file_of(&self, customer_id: i32) -> ConfigFile {
@@ -974,12 +974,12 @@ mod tests {
         let _ = channels::create(State(install.state.clone()), typed(mail))
             .await
             .unwrap();
-        let e = import(State(install.state.clone()), HeaderMap::new(), typed(input))
+        let e = bring_in(State(install.state.clone()), HeaderMap::new(), typed(input))
             .await
             .unwrap_err();
         assert_eq!((e.status, e.code.as_str()), (409, "settings_changed"));
         let none = json!({ "content": yaml, "sameName": "skip", "fingerprint": "" });
-        let e = import(State(install.state.clone()), HeaderMap::new(), typed(none))
+        let e = bring_in(State(install.state.clone()), HeaderMap::new(), typed(none))
             .await
             .unwrap_err();
         assert_eq!(e.message, "고객을 골라 주세요");

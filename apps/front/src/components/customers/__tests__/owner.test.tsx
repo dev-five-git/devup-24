@@ -115,6 +115,7 @@ const lists: [string, (customers: Customer[] | null) => ReactElement][] = [
             id: 4,
             isPrivate: false,
             monitorCount: 1,
+            needsPassword: false,
             overall: 'operational',
             slug: 'ganada',
             title: '서비스 상태',

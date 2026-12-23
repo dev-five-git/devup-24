@@ -353,7 +353,7 @@ describe('monitor form values', () => {
   ])('secret header values, %s', (_, open, requestHeaders, lost, shown) => {
     const v = open({
       ...original,
-      lost: lost.length ? { auth: null, headers: lost } : null,
+      lost: lost.length ? { auth: null, empty: false, headers: lost } : null,
       requestHeaders,
     })
     expect([v.requestHeaders, v.headersBlank, v.headersWhy]).toEqual(shown)
@@ -382,7 +382,7 @@ describe('monitor form values', () => {
   ])('수정 with its %s lost', (auth, authKind, errors) => {
     const m = {
       ...original,
-      lost: { auth, headers: ['X-Api-Key'] },
+      lost: { auth, empty: false, headers: ['X-Api-Key'] },
       requestHeaders: { Authorization: '', 'X-Api-Key': '' },
     }
     expect(valuesOf(m)).toMatchObject({
@@ -394,6 +394,15 @@ describe('monitor form values', () => {
       ...errors,
       requestHeaders: 'X-Api-Key 값을 읽지 못했습니다. 다시 넣어 주세요.',
     })
+    // A 설정 파일 came without them (명세 31:38965).
+    const none = '가져온 설정에 값이 없습니다. 다시 넣어 주세요.'
+    expect(lostErrors({ ...m, lost: { ...m.lost, empty: true } })).toEqual({
+      ...Object.fromEntries(Object.keys(errors).map((box) => [box, none])),
+      requestHeaders: `X-Api-Key: ${none}`,
+    })
+    expect(
+      lostErrors({ ...m, lost: { auth: null, empty: true, headers: [] } }),
+    ).toEqual({})
   })
 
   it.each(['http', 'json'] as const)(

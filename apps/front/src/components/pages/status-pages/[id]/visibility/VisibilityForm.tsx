@@ -16,6 +16,7 @@ import { useConfirm } from '@/components/common/useConfirm'
 import { LEAVE, useLeaveGuard } from '@/components/common/useLeaveGuard'
 import { proofFrom } from '@/lib/domain-proof'
 import { domainError, type PageVisibility, tidyDomain } from '@/lib/domain-text'
+import { LEFT_EMPTY } from '@/lib/monitor-form'
 import { useMove } from '@/lib/useMove'
 
 import { SaveFailed } from '../SaveFailed'
@@ -194,7 +195,13 @@ export function VisibilityForm({
           <>
             <TextField
               autoComplete="new-password"
-              error={errors.password}
+              error={
+                errors.password ??
+                // It came in a 설정 파일 without one (명세 31:38965).
+                (saved.isPrivate && !saved.hasPassword && !password
+                  ? LEFT_EMPTY
+                  : undefined)
+              }
               helper={
                 saved.hasPassword
                   ? '저장한 비밀번호는 다시 보이지 않습니다. 바꾸면 이미 들어온 사람도 다시 묻습니다.'

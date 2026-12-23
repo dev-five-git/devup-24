@@ -19,6 +19,8 @@ export type LoginEventKind =
   | 'apiKeyOff'
   | 'apiKeyDeleted'
   | 'apiKeyRefused'
+  | 'secretsExported'
+  | 'settingsImported'
 
 export interface LoginEvent {
   id: string
@@ -40,6 +42,8 @@ const KIND: Record<LoginEventKind, { label: string; tone: Tone }> = {
   locked: { label: '로그인 잠김', tone: 'warning' },
   passwordChanged: { label: '비밀번호 바꿈', tone: 'plain' },
   recoveryCodesRenewed: { label: '복구 코드 받음', tone: 'plain' },
+  secretsExported: { label: '비밀 값 내보냄', tone: 'plain' },
+  settingsImported: { label: '설정 가져옴', tone: 'plain' },
   success: { label: '로그인', tone: 'up' },
   twoFactorOff: { label: '2단계 인증 끔', tone: 'plain' },
   twoFactorOn: { label: '2단계 인증 켬', tone: 'plain' },
