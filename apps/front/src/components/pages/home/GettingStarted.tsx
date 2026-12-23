@@ -7,7 +7,7 @@ import type { Customer } from '@/lib/customer'
 
 const STEPS = [
   { detail: '웹사이트·API·서버·배치 작업', title: '감시 대상 추가' },
-  { detail: 'Slack·잔디·네이버웍스·메일', title: '알림 채널 연결' },
+  { detail: 'Slack·잔디·메일', title: '알림 채널 연결' },
   { detail: '고객에게 보여 줄 공개 화면', title: '상태 페이지 만들기' },
 ]
 

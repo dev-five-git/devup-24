@@ -271,6 +271,9 @@ fn build_config(
     absent: Absent,
 ) -> Result<Value, ApiError> {
     match input.kind {
+        ChannelKind::NaverWorks if !naver_works::offered() => {
+            Err(ApiError::invalid(naver_works::NOT_OFFERED))
+        }
         ChannelKind::NaverWorks => build_works(input.naver_works.as_ref(), previous, absent),
         ChannelKind::Email => {
             let to: Vec<String> = input
@@ -743,6 +746,36 @@ mod tests {
             email_to: vec![],
             is_default: false,
         }
+    }
+
+    /// Neither [저장] nor [시험 보내기] takes one while it is not offered; the others go on.
+    #[tokio::test]
+    async fn a_naver_works_channel_is_refused_until_it_is_offered() {
+        let state = testing::state().await;
+        let customer_id = testing::monitor(&state.db).await.customer_id;
+        let key = naver_works::testing::key_file();
+        let typed = || {
+            let works = works(Some("s3cret"), Some(key.clone()));
+            of_works(customer_id, Some(works))
+        };
+        naver_works::testing::OFFERED.set(false);
+        let on = || State(state.clone());
+        let refused = create(on(), Validated(Json(typed()))).await.unwrap_err();
+        assert_eq!(refused.status, 422);
+        assert_eq!(refused.message, naver_works::NOT_OFFERED);
+        let tried = ChannelTryInput {
+            id: None,
+            channel: typed(),
+        };
+        let tried = try_send(on(), Validated(Json(tried))).await.unwrap_err();
+        assert_eq!(tried.message, naver_works::NOT_OFFERED);
+        let mail = ChannelInput {
+            kind: ChannelKind::Email,
+            naver_works: None,
+            email_to: vec!["ops@example.com".into()],
+            ..typed()
+        };
+        assert!(create(on(), Validated(Json(mail))).await.is_ok());
     }
 
     /// 네이버웍스 (07-4, 07-4-3): what is told of it has no secret, and an edit without them keeps

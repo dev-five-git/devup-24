@@ -945,6 +945,17 @@ mod tests {
                 "감시 대상 ‘예약 API’: 시간 제한은 확인 주기보다 짧아야 합니다"
             )
         );
+        // One of another server that offers 네이버웍스: this one does not.
+        naver_works::testing::OFFERED.set(false);
+        let e = install.check(None, &yaml).await.unwrap_err();
+        naver_works::testing::OFFERED.set(true);
+        assert_eq!(
+            (e.code.as_str(), e.message.as_str()),
+            (
+                "bad_item",
+                "알림 채널 ‘운영방’: 지원하지 않는 알림 채널입니다"
+            )
+        );
         let long = yaml.replace(
             "title: 서비스 상태",
             &format!("title: {}", "가".repeat(101)),
