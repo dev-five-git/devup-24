@@ -44,7 +44,7 @@ function placesOf(w: SecretsWarning): Place[] {
       what: `알림 채널 · ${c.customerName} · ${c.channelKind === 'naverWorks' ? 'Client Secret, Private Key' : '웹훅 주소'}`,
     })),
     ...w.pages.map((p) => ({
-      href: `/status-pages/${p.id}/visibility`,
+      href: `/status-pages/${p.id}/visibility?focus=password`,
       icon: 'broadcast' as const,
       key: `p${p.id}`,
       name: p.name,

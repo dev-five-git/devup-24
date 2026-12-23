@@ -162,7 +162,7 @@ export function ExportCard({
             }`}
           </Notice>
         )}
-        <Flex flexDirection={['column', null, 'row']}>
+        <Flex flexDirection={['column', null, 'row']} justifyContent="flex-end">
           <Button
             aria-busy={pending}
             disabled={pending}

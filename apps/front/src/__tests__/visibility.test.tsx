@@ -64,7 +64,7 @@ afterEach(() => {
 })
 
 /** The screen with this saved, and a 외부 접속 주소 when there is a value for the DNS. */
-async function open(saved: PageVisibility) {
+async function open(saved: PageVisibility, focus?: string) {
   api.get.mockImplementation(async (path: string) => ({
     data: {
       '/api/auth/me': { username: 'admin' },
@@ -85,7 +85,10 @@ async function open(saved: PageVisibility) {
     }[path],
   }))
   const view = render(
-    await VisibilityPage({ params: Promise.resolve({ id: '1' }) }),
+    await VisibilityPage({
+      params: Promise.resolve({ id: '1' }),
+      searchParams: Promise.resolve({ focus }),
+    }),
   )
   const box = (label: string) => view.getByLabelText(label) as HTMLInputElement
   // The account menu above has buttons of the same names in its own window.
@@ -123,6 +126,15 @@ describe('/status-pages/:id/visibility 공개 설정 (08-6)', () => {
     expect(
       [...container.querySelectorAll('h3')].map((h) => h.textContent),
     ).toEqual(['자체 도메인', '비공개로 보기', '아래쪽 표시'])
+  })
+
+  it('puts the focus on the password when that is what is missing', async () => {
+    const empty = visibility({ isPrivate: true })
+    const { box, unmount } = await open(empty, 'password')
+    expect(document.activeElement).toBe(box('비밀번호'))
+    unmount()
+    const other = await open(empty)
+    expect(document.activeElement).not.toBe(other.box('비밀번호'))
   })
 
   test.each([

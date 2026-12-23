@@ -289,12 +289,7 @@ pub async fn bring_in(
         &txn,
         ConfigEventKind::Imported,
         login_log::address(&headers),
-        format!(
-            "{} · 추가 {} · 변경 {}",
-            owner.name,
-            sum(|c| c.added),
-            sum(|c| c.changed)
-        ),
+        imported_note(&owner.name, sum(|c| c.added), sum(|c| c.changed)),
     )
     .await?;
     txn.commit().await?;
@@ -313,6 +308,17 @@ pub async fn bring_in(
         heartbeats: done.heartbeats,
         logos: done.logos,
     }))
+}
+
+/// "데브파이브(사내) · 추가 9 · 변경 4" of the 보안 기록, without what is 0.
+fn imported_note(customer: &str, added: usize, changed: usize) -> String {
+    let mut note = customer.to_string();
+    for (what, count) in [("추가", added), ("변경", changed)] {
+        if count > 0 {
+            note.push_str(&format!(" · {what} {count}"));
+        }
+    }
+    note
 }
 
 #[cfg(test)]
@@ -744,7 +750,7 @@ mod tests {
             install.log().await[0],
             (
                 login::SecurityEventKind::SettingsImported,
-                Some("새 고객 · 추가 9 · 변경 0".to_string())
+                Some("새 고객 · 추가 9".to_string())
             )
         );
         // Again into the same: its "-2" is found, and the two of one name are told apart by nobody.

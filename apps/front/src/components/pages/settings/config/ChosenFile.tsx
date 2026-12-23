@@ -4,7 +4,10 @@ import { Icon } from '@/components/common/Icon'
 import { IconButton } from '@/components/common/IconButton'
 import { sizeLabel } from '@/lib/status-page-editor'
 
-/** The file that was put in (13-5-2 31:38492); ✕ goes back to the beginning. */
+/**
+ * The file that was put in (13-5-2 31:38492); ✕ goes back to the beginning. A phone shows the whole name:
+ * the day and -secrets are at its end (명세 31:38965).
+ */
 export function ChosenFile({
   name,
   size,
@@ -31,11 +34,13 @@ export function ChosenFile({
         color="$title"
         flex="1"
         minW="0"
-        overflow="hidden"
+        overflow={['visible', null, 'hidden']}
+        overflowWrap="anywhere"
+        py="12px"
         textOverflow="ellipsis"
         title={name}
         typography="devup24Body14Medium"
-        whiteSpace="nowrap"
+        whiteSpace={['normal', null, 'nowrap']}
       >
         {name}
       </Text>

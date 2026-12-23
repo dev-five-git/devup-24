@@ -530,7 +530,7 @@ describe('가져오기 (SCR-13-5-2)', () => {
         '곳 2알림 채널 · 데브파이브 · Client Secret, Private Key다시 넣기',
       ],
       [
-        '/status-pages/4/visibility',
+        '/status-pages/4/visibility?focus=password',
         '곳 4상태 페이지 · 데브파이브 · 비공개 비밀번호넣을 때까지 방문자에게 보이지 않습니다다시 넣기',
       ],
     ])
@@ -551,6 +551,8 @@ describe('the words of a plan', () => {
         { title: '서버 이전', why: 'over' },
         { title: '정기 점검', why: 'goingOn' },
         { title: '빈 점검', why: 'noTargets' },
+        { title: '서버 이전', why: 'over' },
+        { title: '서버 이전', why: 'noTargets' },
       ],
       unclear: [
         { count: 2, name: 'Slack', of: 'channel' },
@@ -565,14 +567,16 @@ describe('the words of a plan', () => {
         row.key === 'statusPages' || row.key === 'monitors' ? [] : row.notes,
       )
     expect(notes('skip')).toEqual([
-      '‘서버 이전’은 이미 끝난 점검이라 건너뜁니다',
-      '‘빈 점검’은 대상이 없어 건너뜁니다',
+      '‘서버 이전’ 2개는 이미 끝난 점검이라 건너뜁니다',
+      '‘빈 점검’ 1개는 점검할 대상이 없어 건너뜁니다',
+      '‘서버 이전’ 1개는 점검할 대상이 없어 건너뜁니다',
     ])
     expect(notes('overwrite')).toEqual([
       '‘Slack’ 2개는 같은 이름이 여러 개라 건너뜁니다',
-      '‘서버 이전’은 이미 끝난 점검이라 건너뜁니다',
-      '‘정기 점검’은 지금 진행 중이라 건너뜁니다',
-      '‘빈 점검’은 대상이 없어 건너뜁니다',
+      '‘서버 이전’ 2개는 이미 끝난 점검이라 건너뜁니다',
+      '‘정기 점검’ 1개는 지금 진행 중이라 건너뜁니다',
+      '‘빈 점검’ 1개는 점검할 대상이 없어 건너뜁니다',
+      '‘서버 이전’ 1개는 점검할 대상이 없어 건너뜁니다',
       '‘정기’ 3개는 같은 이름이 여러 개라 건너뜁니다',
     ])
   })

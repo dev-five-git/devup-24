@@ -339,6 +339,7 @@ export function ImportCard({
             <Box bg="$borderDefault" h="1px" />
             <Flex
               gap="8px"
+              justifyContent="flex-end"
               selectors={{ '& > *': { flex: ['1', null, 'none'] } }}
             >
               <Button

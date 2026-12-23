@@ -1,7 +1,7 @@
 'use client'
 
 import { Flex, Text, VStack } from '@devup-ui/react'
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 import { checkDomain, saveVisibility } from '@/actions/page-visibility'
 import { Button } from '@/components/common/Button'
@@ -41,6 +41,7 @@ export function VisibilityForm({
   address,
   timezone,
   loadedAt,
+  focusPassword = false,
 }: {
   id: number
   initial: PageVisibility
@@ -48,6 +49,8 @@ export function VisibilityForm({
   address: string | null
   timezone: string
   loadedAt: Date
+  /** From [다시 넣기] of 13-5-9. */
+  focusPassword?: boolean
 }) {
   const [saved, setSaved] = useState(initial)
   const [now, setNow] = useState(loadedAt)
@@ -66,6 +69,9 @@ export function VisibilityForm({
   const [checkFailed, setCheckFailed] = useState(false)
   const [saving, startSaving] = useTransition()
   const top = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focusPassword) document.getElementById('page-password')?.focus()
+  }, [focusPassword])
 
   const next = tidyDomain(domain)
   const old = saved.domain?.domain ?? ''

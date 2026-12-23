@@ -1,5 +1,4 @@
 import type { ConfirmOptions } from '@/components/common/ConfirmDialog'
-import { particle } from '@/lib/particle'
 
 /** 설정 파일 (FR-042, SCR-13-5): what the API says of one, in the words of the screen. */
 
@@ -76,8 +75,21 @@ function counted(c: Counts): string[] {
 
 const LEFT_OUT = {
   goingOn: '지금 진행 중이라',
-  noTargets: '대상이 없어',
+  noTargets: '점검할 대상이 없어',
   over: '이미 끝난 점검이라',
+}
+
+/** Those of one title and one reason are one line. */
+function leftOutNotes(leftOut: CheckedPlan['leftOut']): string[] {
+  const lines: (CheckedPlan['leftOut'][number] & { count: number })[] = []
+  for (const { title, why } of leftOut) {
+    const same = lines.find((l) => l.title === title && l.why === why)
+    if (same) same.count += 1
+    else lines.push({ count: 1, title, why })
+  }
+  return lines.map(
+    (l) => `‘${l.title}’ ${l.count}개는 ${LEFT_OUT[l.why]} 건너뜁니다`,
+  )
 }
 
 /** The small lines under the numbers of a kind (13-5-5, 명세 31:38965). */
@@ -108,13 +120,10 @@ function notesOf(kind: Kind, plan: CheckedPlan, how: SameName): string[] {
       )
     case 'maintenances':
       return [
-        ...plan.leftOut
+        ...leftOutNotes(
           // Not overwriting, the one that goes on is one more of the same name.
-          .filter((l) => overwriting || l.why !== 'goingOn')
-          .map(
-            (l) =>
-              `‘${l.title}’${particle(l.title, '은', '는')} ${LEFT_OUT[l.why]} 건너뜁니다`,
-          ),
+          plan.leftOut.filter((l) => overwriting || l.why !== 'goingOn'),
+        ),
         ...unclear('maintenance'),
       ]
     default:
