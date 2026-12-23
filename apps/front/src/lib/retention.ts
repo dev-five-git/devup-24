@@ -30,6 +30,9 @@ export const SUMMARY_SHORT = '확인 기록 보관 기간보다 짧게 정할 �
 
 const years = (days: number) => `${days / 365}년`
 
+/** '2년 → 1년', in one piece where the line is cut. */
+const change = (from: string, to: string) => `${from}\u00a0→\u00a0${to}`
+
 /** Asked before a period gets shorter (13-4-4, 13-4-5, 13-4-6); null when none does. */
 export function shorterQuestion(
   saved: Periods,
@@ -49,8 +52,8 @@ export function shorterQuestion(
   const [from, to] = [years(saved.summaryDays), years(next.summaryDays)]
   if (checks && summaries)
     return asked('보관 기간을 줄일까요?', '새 기간보다 오래된 기록은', [
-      `확인 기록: ${saved.checkDays}일 → ${next.checkDays}일`,
-      `요약, 장애 이력, 알림 발송 기록: ${from} → ${to}`,
+      `확인 기록: ${change(`${saved.checkDays}일`, `${next.checkDays}일`)}`,
+      `요약, 장애 이력, 알림 발송 기록: ${change(from, to)}`,
     ])
   return checks
     ? asked(

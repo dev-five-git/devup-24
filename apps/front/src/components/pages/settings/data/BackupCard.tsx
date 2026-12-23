@@ -31,7 +31,8 @@ export function BackupCard({ postgres }: { postgres: boolean }) {
       }
       title="백업"
     >
-      <Flex m={['-12px -2px', null, '-4px -2px']}>
+      {/* The link is 44 high under 1024, 32 from there on. */}
+      <Flex m={['-12px -2px', null, null, '-4px -2px']}>
         <TextLink external href={BACKUP_DOC} size="touch">
           백업·복구 방법 보기
         </TextLink>

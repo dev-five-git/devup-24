@@ -204,11 +204,17 @@ pub async fn data_bytes(db: &DatabaseConnection) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::{status_notice, status_page};
     use crate::services::summaries::testing;
     use rstest::rstest;
     use sea_orm::{ActiveModelTrait, PaginatorTrait, Set};
 
-    async fn outage(db: &DatabaseConnection, monitor_id: i32, from: i64, until: Option<i64>) {
+    async fn outage(
+        db: &DatabaseConnection,
+        monitor_id: i32,
+        from: i64,
+        until: Option<i64>,
+    ) -> i32 {
         let ago = |days| (Utc::now() - Duration::days(days)).fixed_offset();
         let incident = incident::ActiveModel {
             monitor_id: Set(monitor_id),
@@ -216,7 +222,36 @@ mod tests {
             resolved_at: Set(until.map(ago)),
             ..Default::default()
         };
-        incident.insert(db).await.unwrap();
+        incident.insert(db).await.unwrap().id
+    }
+
+    /// What somebody wrote of an outage stays when that is deleted (유진 12/23).
+    #[tokio::test]
+    async fn a_notice_outlives_its_outage() {
+        let db = testing::db().await;
+        let m = testing::monitor(&db).await;
+        let now = Utc::now();
+        let old = outage(&db, m.id, 900, Some(800)).await;
+        let page = status_page::ActiveModel {
+            customer_id: Set(m.customer_id),
+            slug: Set("devfive".into()),
+            title: Set("서비스 상태".into()),
+            created_at: Set(now.fixed_offset()),
+            ..Default::default()
+        };
+        let page = page.insert(&db).await.unwrap();
+        let notice = status_notice::ActiveModel {
+            status_page_id: Set(page.id),
+            title: Set("응답 지연".into()),
+            state: Set(status_notice::NoticeState::Resolved),
+            incident_id: Set(Some(old)),
+            created_at: Set((now - Duration::days(900)).fixed_offset()),
+            ..Default::default()
+        };
+        notice.insert(&db).await.unwrap();
+        prune(&db, now).await.unwrap();
+        assert_eq!(incident::Entity::find().count(&db).await.unwrap(), 0);
+        assert_eq!(status_notice::Entity::find().count(&db).await.unwrap(), 1);
     }
 
     /// 원본 보관 기간 takes the checks, not the days they made; 요약 보관 기간 takes those too, and the
