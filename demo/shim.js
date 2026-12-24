@@ -9,7 +9,8 @@
 //   then [설치 방법 ↗].
 // - Nothing is saved or sent. Buttons stay as they are; pressing one that would save, delete,
 //   pause, send or sign in shows '체험판에서는 저장하거나 보내지 않습니다.' (the app's toast with
-//   Icon/info-fill) and leaves the inputs and the screen alone. A confirm window still opens; its
+//   Icon/info-fill) and leaves the inputs and the screen alone. One that makes a file to keep says
+//   '체험판에서는 파일을 내려받을 수 없습니다.' instead. A confirm window still opens; its
 //   run button is the one stopped.
 // - Long lists (확인 기록) are saved for their first pages: a page number or 더 보기 past them shows
 //   '체험판에서는 최근 기록만 볼 수 있습니다.' and stays where it is.
@@ -94,6 +95,7 @@
 
   var NOTE = '체험판에서는 저장하거나 보내지 않습니다.'
   var END = '체험판에서는 최근 기록만 볼 수 있습니다.'
+  var NO_FILE = '체험판에서는 파일을 내려받을 수 없습니다.'
   var INSTALL = 'https://github.com/dev-five-git/devup-24#설치-docker'
   var STYLE =
     'devup24-demo{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;' +
@@ -247,6 +249,12 @@
       el.remove()
     }, 4000)
   }
+  // Buttons that make a file: 상태 페이지's 정적 내보내기, and 설정 파일.
+  var FILES = ['지금 만들어 내려받기', '내보내기']
+  function noteFor(button) {
+    var label = button ? button.textContent.replace(/\s+/g, ' ').trim() : ''
+    return FILES.indexOf(label) >= 0 ? NO_FILE : NOTE
+  }
   function stop(event, text) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -266,7 +274,8 @@
   window.addEventListener(
     'submit',
     function (event) {
-      if (sends(event.target, event.submitter)) stop(event)
+      if (sends(event.target, event.submitter))
+        stop(event, noteFor(event.submitter))
     },
     true,
   )
@@ -352,7 +361,7 @@
           'button, [role="menuitem"], [aria-label="새 버전 확인"]',
         )
       if (!button || button.disabled) return
-      if (isWrite(button)) stop(event)
+      if (isWrite(button)) stop(event, noteFor(button))
     },
     true,
   )

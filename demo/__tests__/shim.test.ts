@@ -75,6 +75,21 @@ it('has no file to make: [지금 만들어 내려받기] is stopped, by the word
   expect(row).toContain("'지금 만들어 내려받기'")
 })
 
+it('says that a file cannot be had, for the buttons that make one (하린 12/24)', () => {
+  const noteFor = new Function(
+    'NOTE',
+    'NO_FILE',
+    `${shim.slice(shim.indexOf('var FILES'), shim.indexOf('function stop('))}; return noteFor`,
+  )('저장', '파일') as (button: { textContent: string } | null) => string
+  const said = ['지금 만들어 내려받기', ' 내보내기\n', '저장'].map(
+    (textContent) => noteFor({ textContent }),
+  )
+  expect(said).toEqual(['파일', '파일', '저장'])
+  // Sent with Enter there is no button.
+  expect(noteFor(null)).toBe('저장')
+  expect(shim).toContain("'체험판에서는 파일을 내려받을 수 없습니다.'")
+})
+
 describe('a server action', () => {
   const ask = (action: string, body: string) => {
     const said: string[] = []
