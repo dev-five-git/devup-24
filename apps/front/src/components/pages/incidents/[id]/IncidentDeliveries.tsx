@@ -83,6 +83,7 @@ export function IncidentDeliveries({
           <Box as="td" p="0" pl="24px">
             <Text
               color="$title"
+              display="block"
               overflow="hidden"
               textOverflow="ellipsis"
               typography="devup24Body14Medium"
@@ -106,6 +107,7 @@ export function IncidentDeliveries({
           <Box as="td" p="0" pl="12px" pr="24px">
             <Text
               color="$textDefault"
+              display="block"
               overflow="hidden"
               textOverflow="ellipsis"
               typography="devup24Body14Regular"

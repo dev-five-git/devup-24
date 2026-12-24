@@ -15,6 +15,7 @@ import { VisuallyHidden } from '@/components/common/VisuallyHidden'
 import {
   type EditorGroup,
   groupKey,
+  groupLabel,
   landing,
   moveGroup,
   moveItem,
@@ -66,7 +67,6 @@ export function ServicesEditor({
 
   const itemKey = (id: number) => `item-${id}`
   const used = new Set(groups.flatMap((g) => g.items.map((i) => i.monitorId)))
-  const name = (g: EditorGroup) => g.name.trim() || '이름 없는 묶음'
 
   function setRef(key: string) {
     return (el: HTMLButtonElement | null) => {
@@ -82,7 +82,7 @@ export function ServicesEditor({
       if (lift?.kind === 'item') {
         setLift(null)
         setSaid(
-          `‘${item.monitorName}’ 서비스를 ${name(groups[place.group])} 묶음 ${place.index + 1}번째에 놓았습니다.`,
+          `‘${item.monitorName}’ 서비스를 ${groupLabel(groups[place.group].name)} ${place.index + 1}번째에 놓았습니다.`,
         )
       } else {
         setLift({ before: groups, kind: 'item', place })
@@ -112,7 +112,7 @@ export function ServicesEditor({
     onChange(next)
     setLift({ ...lift, place: at })
     focusNext.current = itemKey(item.monitorId)
-    setSaid(`${name(next[at.group])} 묶음 ${at.index + 1}번째`)
+    setSaid(`${groupLabel(next[at.group].name)} ${at.index + 1}번째`)
   }
 
   function groupKeyDown(
@@ -124,11 +124,11 @@ export function ServicesEditor({
       event.preventDefault()
       if (lift?.kind === 'group') {
         setLift(null)
-        setSaid(`${name(group)} 묶음을 ${index + 1}번째에 놓았습니다.`)
+        setSaid(`${groupLabel(group.name)}을 ${index + 1}번째에 놓았습니다.`)
       } else {
         setLift({ before: groups, index, kind: 'group' })
         setSaid(
-          `${name(group)} 묶음을 들었습니다. ↑↓로 옮기고 Space로 놓습니다. Esc는 취소입니다.`,
+          `${groupLabel(group.name)}을 들었습니다. ↑↓로 옮기고 Space로 놓습니다. Esc는 취소입니다.`,
         )
       }
       return
@@ -272,7 +272,7 @@ export function ServicesEditor({
         <VStack key={g.key} gap="8px">
           {drop?.kind === 'group' && drop.index === gi && <DropLine />}
           <VStack
-            aria-label={name(g)}
+            aria-label={g.name.trim() || '이름 없는 묶음'}
             as="section"
             bg="$subtle"
             borderRadius="8px"

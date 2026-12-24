@@ -695,7 +695,7 @@ describe('보여 줄 서비스', () => {
     expect(groups(container)[2]).toBe('이름 없는 묶음:')
     // An empty 묶음 goes at once.
     await act(async () => {
-      fireEvent.click(handle('이름 없는 묶음 묶음 지우기'))
+      fireEvent.click(handle('이름 없는 묶음 지우기'))
     })
     expect(ask()).toBeNull()
     expect(groups(container)).toHaveLength(2)

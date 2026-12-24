@@ -175,6 +175,7 @@ export function StatusPageTable({
                           <Text
                             color="$sub"
                             direction="rtl"
+                            display="block"
                             overflow="hidden"
                             textAlign="left"
                             textOverflow="ellipsis"

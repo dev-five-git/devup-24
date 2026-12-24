@@ -24,6 +24,10 @@ export interface EditorGroup {
   items: EditorItem[]
 }
 
+/** A 묶음 as a screen reader says it: one without a name is '이름 없는 묶음', not '… 묶음 묶음'. */
+export const groupLabel = (name: string) =>
+  name.trim() ? `${name.trim()} 묶음` : '이름 없는 묶음'
+
 export interface EditorLogo {
   url: string
   name: string

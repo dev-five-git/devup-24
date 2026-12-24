@@ -290,6 +290,7 @@ export function MonitorTable({
                   {customers ? (
                     <Text
                       color="$textDefault"
+                      display="block"
                       overflow="hidden"
                       textOverflow="ellipsis"
                       title={nameOf(customers, m.customerId)}
