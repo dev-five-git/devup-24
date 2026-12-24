@@ -195,11 +195,22 @@
     })
     watch.observe(document.documentElement, { childList: true })
   }
+  // The state below says that hydration has begun; a part that streams in is still to come. React
+  // marks an element once all that is in it was matched: the bar must not be among it before that.
+  function matched() {
+    var skip = skipLink()
+    return (
+      !skip ||
+      Object.keys(skip.parentNode).some(function (key) {
+        return key.indexOf('__reactFiber$') === 0
+      })
+    )
+  }
   var waited = 0
   var hydrated = setInterval(function () {
     waited += 50
     if (
-      window.__VINEXT_RSC_BOOTSTRAP_STATE__ === 'hydrated' ||
+      (window.__VINEXT_RSC_BOOTSTRAP_STATE__ === 'hydrated' && matched()) ||
       waited > 10000
     ) {
       clearInterval(hydrated)
