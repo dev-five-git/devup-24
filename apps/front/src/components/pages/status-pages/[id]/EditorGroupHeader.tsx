@@ -12,6 +12,7 @@ import {
 
 import { Button } from '@/components/common/Button'
 import { Icon, type IconName } from '@/components/common/Icon'
+import { groupLabel } from '@/lib/status-page-editor'
 
 /** 44 to press on a phone, 32 from 600 (12/22). */
 function IconAction({
@@ -84,6 +85,7 @@ export function EditorGroupHeader({
     if (renaming) field.current?.focus()
   }, [renaming])
   const shown = name.trim() || '이름 없는 묶음'
+  const label = groupLabel(name)
 
   function rename() {
     setDraft(name)
@@ -114,7 +116,7 @@ export function EditorGroupHeader({
         ref={handleRef}
         _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
         appearance="none"
-        aria-label={`${shown} 묶음 옮기기`}
+        aria-label={`${label} 옮기기`}
         aria-pressed={lifted}
         as="button"
         bg="transparent"
@@ -172,7 +174,7 @@ export function EditorGroupHeader({
           </Text>
           <Flex display={['none', 'flex', null, 'none', 'flex']} flexShrink="0">
             <Button
-              aria-label={`${shown} 묶음 이름 바꾸기`}
+              aria-label={`${label} 이름 바꾸기`}
               icon="pencil-simple"
               onClick={rename}
               size="sm"
@@ -188,17 +190,13 @@ export function EditorGroupHeader({
           >
             <IconAction
               icon="pencil-simple"
-              label={`${shown} 묶음 이름 바꾸기`}
+              label={`${label} 이름 바꾸기`}
               onClick={rename}
             />
           </Flex>
         </>
       )}
-      <IconAction
-        icon="trash"
-        label={`${shown} 묶음 지우기`}
-        onClick={onRemove}
-      />
+      <IconAction icon="trash" label={`${label} 지우기`} onClick={onRemove} />
     </Flex>
   )
 }

@@ -161,6 +161,7 @@ export function CustomerTable({
                   <Box as="td" p="0" pl="12px">
                     <Text
                       color="$textDefault"
+                      display="block"
                       overflow="hidden"
                       textOverflow="ellipsis"
                       title={c.timezone ?? installZone}

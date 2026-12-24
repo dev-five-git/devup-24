@@ -181,6 +181,7 @@ export function KeyTable({
                   <Box as="td" p="0" pl="24px">
                     <Text
                       color="$title"
+                      display="block"
                       overflow="hidden"
                       textOverflow="ellipsis"
                       title={k.name}
