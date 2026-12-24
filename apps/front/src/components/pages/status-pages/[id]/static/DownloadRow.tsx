@@ -60,7 +60,7 @@ export function DownloadRow({ id, why }: { id: number; why?: string }) {
           {why ??
             (pending
               ? '파일을 만들고 있습니다. 다 되면 바로 내려받습니다.'
-              : '지금 상태를 zip 파일로 받을 수 있습니다. 아무 웹 서버에 올리면 같은 화면이 열립니다.')}
+              : 'zip 파일을 풀어 아무 웹 서버에 올리면 같은 화면이 열립니다. 올린 뒤에는 저절로 바뀌지 않습니다.')}
         </Text>
       </Flex>
       <ToastRegion>

@@ -20,7 +20,8 @@ const PHONE_DAYS = 30
  * One service (4:2825): name, state, 90 day bars (30 on a phone) and 가용률. Screen readers
  * hear the summary first; [날짜별 표로 보기], shown when focused, opens the same values as a
  * table (09-4 11:21411). In a 정적 상태 페이지 (`copy`) the table is there from the start, in a
- * <details>.
+ * <details>; its button is always shown where there is no mouse, as a bar's words are not (09-X5-M
+ * 126:40248).
  */
 export function ServiceRow({
   service,
@@ -54,8 +55,9 @@ export function ServiceRow({
     <VStack borderTop="solid 1px $borderDefault">
       <VStack
         gap="10px"
+        pb={copy ? '0' : ['16px', null, '20px']}
+        pt={['16px', null, '20px']}
         px={['16px', null, '24px']}
-        py={['16px', null, '20px']}
       >
         <Flex alignItems="center" gap="8px">
           <Text
@@ -119,6 +121,14 @@ export function ServiceRow({
           </Text>
         </Flex>
       </VStack>
+      {copy && (
+        // The room under the bars, which the button takes where it is shown.
+        <Box
+          _media={{ '(hover: hover)': { display: 'block' } }}
+          display="none"
+          h={['16px', null, '20px']}
+        />
+      )}
       {copy ? (
         <Box
           as="details"
@@ -126,38 +136,44 @@ export function ServiceRow({
           selectors={{ '&[open]': { pb: '20px' } }}
         >
           <Center
-            _focus={{
-              clipPath: 'none',
-              h: '32px',
-              overflow: 'visible',
-              pos: 'static',
-              px: '16px',
-              w: 'fit-content',
-            }}
             _focusVisible={{ outline: 'solid 2px $ring' }}
+            _media={{
+              '(hover: hover)': {
+                _focus: {
+                  clipPath: 'none',
+                  h: '32px',
+                  overflow: 'visible',
+                  pos: 'static',
+                  px: '16px',
+                  w: 'fit-content',
+                },
+                clipPath: 'inset(50%)',
+                h: '1px',
+                overflow: 'hidden',
+                pos: 'absolute',
+                selectors: {
+                  'details[open] > &': {
+                    clipPath: 'none',
+                    h: '32px',
+                    mb: '12px',
+                    overflow: 'visible',
+                    pos: 'static',
+                    px: '16px',
+                    w: 'fit-content',
+                  },
+                },
+                w: '1px',
+              },
+            }}
             as="summary"
             borderRadius="8px"
-            clipPath="inset(50%)"
             color="$textDefault"
             cursor="pointer"
             gap="6px"
-            h="1px"
-            overflow="hidden"
-            pos="absolute"
+            h="44px"
             px="0"
-            selectors={{
-              '&::-webkit-details-marker': { display: 'none' },
-              'details[open] > &': {
-                clipPath: 'none',
-                h: '32px',
-                mb: '12px',
-                overflow: 'visible',
-                pos: 'static',
-                px: '16px',
-                w: 'fit-content',
-              },
-            }}
-            w="1px"
+            selectors={{ '&::-webkit-details-marker': { display: 'none' } }}
+            w="fit-content"
             whiteSpace="nowrap"
           >
             <Box

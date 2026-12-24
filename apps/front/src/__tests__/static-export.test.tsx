@@ -76,7 +76,7 @@ describe('/status-pages/:id/static 정적 내보내기 (08-X1)', () => {
     expect(button.textContent).toBe('지금 만들어 내려받기')
     expect(button.disabled).toBe(false)
     expect(main.textContent).toContain(
-      '아무 웹 서버에 올리면 같은 화면이 열립니다.',
+      'zip 파일을 풀어 아무 웹 서버에 올리면 같은 화면이 열립니다. 올린 뒤에는 저절로 바뀌지 않습니다.',
     )
   })
 
