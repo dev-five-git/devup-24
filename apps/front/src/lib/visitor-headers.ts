@@ -17,5 +17,8 @@ export const PLAIN_HEADER = 'x-devup24-plain'
 export const WAIT_SECONDS_HEADER = 'x-devup24-wait'
 export const WAIT_FOR_HEADER = 'x-devup24-wait-for'
 
+/** Which held page app/static-copy draws (lib/static-copies.ts). */
+export const COPY_HEADER = 'x-devup24-copy'
+
 /** '1' next to it when many people may be behind that address (Visitor.shared). */
 export const SHARED_HEADER = 'x-devup24-visitor-shared'

@@ -1,6 +1,6 @@
 import { Text, VStack } from '@devup-ui/react'
 
-import { clock } from '@/lib/format'
+import { clock, isoDate } from '@/lib/format'
 import {
   endedIn,
   groupServices,
@@ -23,19 +23,25 @@ import { StaleBanner } from './StaleBanner'
 
 /**
  * What the public page says, drawn from one answer (4:2825), between its header and footer: the
- * live page (PublicStatus) and the 08-2 미리보기 (저장 전) both use it.
+ * live page (PublicStatus) and the 08-2 미리보기 (저장 전) both use it, and a 정적 상태 페이지
+ * (`copy`), which tells when it was made and opens its parts without a script (09-X5 124:38842).
  */
 export function PublicStatusView({
   page,
   stale = false,
+  copy = false,
 }: {
   page: PublicPage
   /** 09-6: the last refresh failed. */
   stale?: boolean
+  copy?: boolean
 }) {
   const tz = page.timezone
   const updatedAt = new Date(page.updatedAt)
-  const updated = `마지막 갱신 ${clock(page.updatedAt, tz)} (${gmtLabel(offsetMinutes(tz, updatedAt))})`
+  const zone = `(${gmtLabel(offsetMinutes(tz, updatedAt))})`
+  const updated = copy
+    ? `${isoDate(page.updatedAt, tz)} ${clock(page.updatedAt, tz)} ${zone} 기준`
+    : `마지막 갱신 ${clock(page.updatedAt, tz)} ${zone}`
   return (
     <>
       {stale && <StaleBanner updated={updated} />}
@@ -56,7 +62,13 @@ export function PublicStatusView({
             진행 중인 장애
           </Text>
           {page.activeNotices.map((n) => (
-            <NoticeCard key={n.id} notice={n} now={updatedAt} timeZone={tz} />
+            <NoticeCard
+              key={n.id}
+              copy={copy}
+              notice={n}
+              now={updatedAt}
+              timeZone={tz}
+            />
           ))}
         </VStack>
       )}
@@ -78,6 +90,7 @@ export function PublicStatusView({
           {groupServices(page.monitors).map((g, i) => (
             <ServiceGroup
               key={`${g.name ?? ''}-${i}`}
+              copy={copy}
               name={g.name}
               services={g.services}
               timeZone={tz}
@@ -87,6 +100,7 @@ export function PublicStatusView({
       )}
       {page.pastNotices.length > 0 && (
         <PastList
+          copy={copy}
           first={3}
           id="past-notices"
           more="지난 90일 장애 모두 보기"
@@ -95,6 +109,7 @@ export function PublicStatusView({
           {page.pastNotices.map((n) => (
             <PastRow
               key={n.id}
+              copy={copy}
               day={noticeDay(n.createdAt, tz)}
               ended={resolvedIn(n)}
               title={n.title}
@@ -110,6 +125,7 @@ export function PublicStatusView({
       )}
       {page.pastMaintenances.length > 0 && (
         <PastList
+          copy={copy}
           first={5}
           id="past-maintenances"
           more="지난 30일 점검 모두 보기"
@@ -118,6 +134,7 @@ export function PublicStatusView({
           {page.pastMaintenances.map((m) => (
             <PastRow
               key={`${m.startsAt} ${m.title}`}
+              copy={copy}
               day={noticeDay(m.endedAt, tz)}
               ended={endedIn(m)}
               maintenance

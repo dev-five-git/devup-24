@@ -17,7 +17,8 @@ export interface DayBar {
 
 /**
  * 하루 막대 (SCR-04-5 11:10875): one bar a day, orange on days with an outage. Pointing or the
- * arrow keys pick a day and show its balloon (명세 11:11605).
+ * arrow keys pick a day and show its balloon (명세 11:11605). `still`: a picture, for a page without
+ * scripts; the browser itself shows a day's words over its bar.
  */
 export function DailyBars({
   axis = true,
@@ -25,6 +26,7 @@ export function DailyBars({
   first,
   height = '24px',
   label,
+  still = false,
 }: {
   /** The 첫날 … 오늘 line under the bars; the public page draws its own (09). */
   axis?: boolean
@@ -34,6 +36,7 @@ export function DailyBars({
   /** "8월 9일": the left end of the axis; the right end reads 오늘. */
   first: string
   label: string
+  still?: boolean
 }) {
   const [active, setActive] = useState<number | null>(null)
   const shown = active === null ? undefined : bars[active]
@@ -68,7 +71,7 @@ export function DailyBars({
       <Flex
         _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
         aria-label={label}
-        aria-roledescription="막대 그래프"
+        aria-roledescription={still ? undefined : '막대 그래프'}
         borderRadius="4px"
         gap={`${gap}px`}
         h={height}
@@ -76,8 +79,8 @@ export function DailyBars({
         onKeyDown={key}
         onPointerLeave={clear}
         onPointerMove={pick}
-        role="application"
-        tabIndex={0}
+        role={still ? 'img' : 'application'}
+        tabIndex={still ? undefined : 0}
       >
         {bars.map((bar, i) => (
           <Box
@@ -96,6 +99,11 @@ export function DailyBars({
             flex="1"
             outline={active === i ? 'solid 2px $primary' : undefined}
             outlineOffset="1px"
+            title={
+              still
+                ? [bar.title, bar.detail].filter(Boolean).join(' · ')
+                : undefined
+            }
           />
         ))}
       </Flex>
@@ -161,9 +169,11 @@ export function DailyBars({
           </Text>
         </Flex>
       )}
-      <VisuallyHidden as="output">
-        {shown ? [shown.title, shown.detail].filter(Boolean).join(' ') : ''}
-      </VisuallyHidden>
+      {!still && (
+        <VisuallyHidden as="output">
+          {shown ? [shown.title, shown.detail].filter(Boolean).join(' ') : ''}
+        </VisuallyHidden>
+      )}
     </Box>
   )
 }

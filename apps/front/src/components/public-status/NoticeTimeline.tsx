@@ -20,18 +20,22 @@ export function NoticeTimeline({
   timeZone,
   now,
   all,
+  part,
 }: {
   updates: PublicNotice['updates']
   timeZone: string
   now: Date
   /** false: a phone shows only the newest line. true: the others were just asked for, and open. */
   all?: boolean
+  /** On a phone in a 정적 상태 페이지: the newest line, or the others, which a <details> after it holds. */
+  part?: 'first' | 'rest'
 }) {
   const every = all !== false
   return (
     <VStack as="ol" listStyle="none" m="0" p="0">
       {updates.map((u, i) => {
         const newest = i === 0
+        if (part && newest !== (part === 'first')) return null
         const last = i === updates.length - 1
         return (
           <Flex
@@ -93,8 +97,15 @@ export function NoticeTimeline({
               {!last && (
                 <Box
                   bg="$borderDefault"
-                  display={[every ? 'block' : 'none', null, 'block']}
+                  display={
+                    part === 'first'
+                      ? 'none'
+                      : [every ? 'block' : 'none', null, 'block']
+                  }
                   flex="1"
+                  selectors={{
+                    'ol:has(+ details[open]) &': { display: 'block' },
+                  }}
                   w="2px"
                 />
               )}
