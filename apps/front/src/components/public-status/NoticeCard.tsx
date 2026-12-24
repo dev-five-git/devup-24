@@ -10,18 +10,30 @@ import { NoticeTimeline } from './NoticeTimeline'
 
 /**
  * 진행 중인 장애 (4:2825): the notice, its 영향 and its 기록. A phone shows the newest line and
- * [기록 모두 보기 (N)] (4:3571).
+ * [기록 모두 보기 (N)] (4:3571), which opens without a script in a 정적 상태 페이지 (`copy`).
  */
 export function NoticeCard({
   notice,
   timeZone,
   now,
+  copy = false,
 }: {
   notice: PublicNotice
   timeZone: string
   now: Date
+  copy?: boolean
 }) {
   const [all, setAll] = useState(false)
+  const lines = { now, timeZone, updates: notice.updates }
+  const folded = notice.updates.length > 1
+  const words = (
+    <>
+      <Text typography="devup24Body14SemiBold" whiteSpace="pre">
+        {`기록 모두 보기 (${notice.updates.length})`}
+      </Text>
+      <Icon bg="$link" name="caret-down" size="16px" />
+    </>
+  )
   return (
     <VStack
       as="article"
@@ -65,38 +77,67 @@ export function NoticeCard({
           </Flex>
         )}
       </VStack>
-      <Box>
-        <NoticeTimeline
-          all={all}
-          now={now}
-          timeZone={timeZone}
-          updates={notice.updates}
-        />
-        {!all && notice.updates.length > 1 && (
-          <Flex
-            _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
-            alignItems="center"
-            appearance="none"
-            as="button"
-            bg="transparent"
-            border="none"
-            borderRadius="4px"
-            color="$link"
-            cursor="pointer"
-            display={['flex', null, 'none']}
-            gap="2px"
-            h="44px"
-            onClick={() => setAll(true)}
-            p="0"
-            type="button"
-          >
-            <Text typography="devup24Body14SemiBold" whiteSpace="pre">
-              {`기록 모두 보기 (${notice.updates.length})`}
-            </Text>
-            <Icon bg="$link" name="caret-down" size="16px" />
-          </Flex>
-        )}
-      </Box>
+      {copy && folded ? (
+        <>
+          <Box display={['none', null, 'block']}>
+            <NoticeTimeline {...lines} />
+          </Box>
+          <Box display={['block', null, 'none']}>
+            <NoticeTimeline {...lines} part="first" />
+            <details>
+              <Flex
+                _focusVisible={{
+                  outline: '2px solid $ring',
+                  outlineOffset: '2px',
+                }}
+                alignItems="center"
+                as="summary"
+                borderRadius="4px"
+                color="$link"
+                cursor="pointer"
+                gap="2px"
+                h="44px"
+                selectors={{
+                  '&::-webkit-details-marker': { display: 'none' },
+                  'details[open] > &': { display: 'none' },
+                }}
+                w="fit-content"
+              >
+                {words}
+              </Flex>
+              <NoticeTimeline {...lines} part="rest" />
+            </details>
+          </Box>
+        </>
+      ) : (
+        <Box>
+          <NoticeTimeline {...lines} all={all} />
+          {!all && folded && (
+            <Flex
+              _focusVisible={{
+                outline: '2px solid $ring',
+                outlineOffset: '2px',
+              }}
+              alignItems="center"
+              appearance="none"
+              as="button"
+              bg="transparent"
+              border="none"
+              borderRadius="4px"
+              color="$link"
+              cursor="pointer"
+              display={['flex', null, 'none']}
+              gap="2px"
+              h="44px"
+              onClick={() => setAll(true)}
+              p="0"
+              type="button"
+            >
+              {words}
+            </Flex>
+          )}
+        </Box>
+      )}
     </VStack>
   )
 }

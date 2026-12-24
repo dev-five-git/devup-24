@@ -60,6 +60,21 @@ describe('a link past the pages that were saved', () => {
   })
 })
 
+it('has no file to make: [지금 만들어 내려받기] is stopped, by the words on it', () => {
+  const words = new Function(
+    `${shim.slice(shim.indexOf('var SENDS'), shim.indexOf('// Run buttons'))}; return SENDS`,
+  )() as string[]
+  const row = readFileSync(
+    join(
+      import.meta.dir,
+      '../../apps/front/src/components/pages/status-pages/[id]/static/DownloadRow.tsx',
+    ),
+    'utf8',
+  )
+  expect(words).toContain('지금 만들어 내려받기')
+  expect(row).toContain("'지금 만들어 내려받기'")
+})
+
 describe('a server action', () => {
   const ask = (action: string, body: string) => {
     const said: string[] = []

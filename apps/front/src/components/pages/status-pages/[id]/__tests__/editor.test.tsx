@@ -214,6 +214,7 @@ describe('/status-pages/:id 편집 (08-2)', () => {
       ['내용', '/status-pages/2', 'page'],
       ['장애 공지', '/status-pages/2/notices', null],
       ['공개 설정', '/status-pages/2/visibility', null],
+      ['정적 내보내기', '/status-pages/2/static', null],
     ])
     expect(field('page-title').value).toBe('데브파이브 서비스 상태')
     expect(field('page-slug').value).toBe('devfive')

@@ -73,6 +73,22 @@ export async function loadVisibility(id: number) {
   }
 }
 
+/** Everything 08-X1 정적 내보내기 needs; null when the page is not there. */
+export async function loadStaticExport(id: number) {
+  const api = await serverApi()
+  const [me, page, visibility] = await Promise.all([
+    api.get('/api/auth/me'),
+    api.get('/api/status-pages/{id}', { params: { id } }),
+    api.get('/api/status-pages/{id}/visibility', { params: { id } }),
+  ])
+  if (!page.data || !visibility.data) return null
+  return {
+    isPrivate: visibility.data.isPrivate,
+    page: page.data,
+    username: me.data?.username ?? '',
+  }
+}
+
 /** Everything 08-2 상태 페이지 편집 needs; null when the page is not there. */
 export async function loadEditor(id: number, now = new Date()) {
   const api = await serverApi()

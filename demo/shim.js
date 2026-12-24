@@ -272,7 +272,14 @@
   )
 
   // Buttons that save or send without a form (명세 32:25986): their label says what they do.
-  var SENDS = ['저장', '게시', '시험 보내기', '연결 확인', '새 버전 확인']
+  var SENDS = [
+    '저장',
+    '게시',
+    '시험 보내기',
+    '연결 확인',
+    '새 버전 확인',
+    '지금 만들어 내려받기',
+  ]
   // Run buttons of a confirm window.
   var CONFIRMS = ['삭제', '줄이기', '다시 만들기']
   // '90일' or '90'.

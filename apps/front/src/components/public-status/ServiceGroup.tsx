@@ -9,10 +9,12 @@ export function ServiceGroup({
   name,
   services,
   timeZone,
+  copy,
 }: {
   name: string | null
   services: PublicService[]
   timeZone: string
+  copy?: boolean
 }) {
   return (
     <VStack
@@ -44,7 +46,12 @@ export function ServiceGroup({
       {/* The first row of a nameless group has no line above it. */}
       <VStack mt={name ? '0' : '-1px'}>
         {services.map((s) => (
-          <ServiceRow key={s.name} service={s} timeZone={timeZone} />
+          <ServiceRow
+            key={s.name}
+            copy={copy}
+            service={s}
+            timeZone={timeZone}
+          />
         ))}
       </VStack>
     </VStack>
