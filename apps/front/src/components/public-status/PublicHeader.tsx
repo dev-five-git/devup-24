@@ -5,18 +5,21 @@ import { Icon } from '@/components/common/Icon'
 /**
  * Top of the public page (SCR-09 4:2825, 09-M 4:3571): the customer's logo and 서비스 상태,
  * or the page title without a logo, and the 화면 언어 (1차 한국어 only). `named`: the title beside
- * the logo too, where nothing else on the screen says it (09-5 31:47863).
+ * the logo too, where nothing else on the screen says it (09-5 31:47863). `language`: not on a 정적
+ * 상태 페이지, which is in one (09-X5 124:38843).
  */
 export function PublicHeader({
   logoUrl,
   logoAlt,
   title,
   named = false,
+  language = true,
 }: {
   logoUrl: string | null
   logoAlt: string | null
   title: string
   named?: boolean
+  language?: boolean
 }) {
   return (
     <Center
@@ -51,34 +54,36 @@ export function PublicHeader({
         >
           {logoUrl && !named ? '서비스 상태' : title}
         </Text>
-        <Flex
-          alignItems="center"
-          border="solid 1px $borderDefault"
-          borderRadius="8px"
-          color="$textDefault"
-          flexShrink="0"
-          gap="4px"
-          h="36px"
-          px={['8px', null, '12px']}
-        >
-          <Icon bg="$sub" name="translate" size="16px" />
-          <Text
-            display={['none', null, 'inline']}
-            typography="devup24Body14Medium"
-            whiteSpace="pre"
+        {language && (
+          <Flex
+            alignItems="center"
+            border="solid 1px $borderDefault"
+            borderRadius="8px"
+            color="$textDefault"
+            flexShrink="0"
+            gap="4px"
+            h="36px"
+            px={['8px', null, '12px']}
           >
-            한국어
-          </Text>
-          <Text
-            aria-label="한국어"
-            display={['inline', null, 'none']}
-            typography="devup24Body14Medium"
-            whiteSpace="pre"
-          >
-            한
-          </Text>
-          <Icon bg="$sub" name="caret-down" size="16px" />
-        </Flex>
+            <Icon bg="$sub" name="translate" size="16px" />
+            <Text
+              display={['none', null, 'inline']}
+              typography="devup24Body14Medium"
+              whiteSpace="pre"
+            >
+              한국어
+            </Text>
+            <Text
+              aria-label="한국어"
+              display={['inline', null, 'none']}
+              typography="devup24Body14Medium"
+              whiteSpace="pre"
+            >
+              한
+            </Text>
+            <Icon bg="$sub" name="caret-down" size="16px" />
+          </Flex>
+        )}
       </Flex>
     </Center>
   )

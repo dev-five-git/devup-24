@@ -15,20 +15,11 @@ import { ToastRegion } from '@/components/common/ToastRegion'
 import { PasswordFields } from '@/components/pages/settings/security/PasswordFields'
 import { askConfigFile, type Problem } from '@/lib/config-client'
 import type { Customer } from '@/lib/customer'
+import { saveFile } from '@/lib/save-file'
 
 interface ExportedFile {
   name: string
   content: string
-}
-
-/** Hands the file over as a download of the browser. */
-function save({ name, content }: ExportedFile) {
-  const url = URL.createObjectURL(new Blob([content]))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  URL.revokeObjectURL(url)
 }
 
 /**
@@ -62,7 +53,7 @@ export function ExportCard({
       secrets,
     })
     if (problem) return problem
-    save(data)
+    saveFile(data.name, data.content)
     // The next one is without them again, unless it is asked for.
     setSecrets(false)
     setFailed(0)
