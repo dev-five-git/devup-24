@@ -90,6 +90,28 @@ it('says that a file cannot be had, for the buttons that make one (하린 12/24)
   expect(shim).toContain("'체험판에서는 파일을 내려받을 수 없습니다.'")
 })
 
+describe('the bar moves into the page', () => {
+  const matched = (skip: { parentNode: object } | null) =>
+    (
+      new Function(
+        'skipLink',
+        `${shim.slice(shim.indexOf('function matched('), shim.indexOf('var waited'))}; return matched`,
+      )(() => skip) as () => boolean
+    )()
+
+  it.each([
+    [
+      'while React is still matching what is around it',
+      { parentNode: {} },
+      false,
+    ],
+    ['once React has marked it', { parentNode: { __reactFiber$x1: {} } }, true],
+    ['on a screen without 본문으로 건너뛰기', null, true],
+  ])('%s: %p is %p', (_, skip, now) => {
+    expect(matched(skip)).toBe(now)
+  })
+})
+
 describe('a server action', () => {
   const ask = (action: string, body: string) => {
     const said: string[] = []
