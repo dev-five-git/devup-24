@@ -7,6 +7,7 @@ import { rotateToken } from '@/actions/monitor'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
 import { closeDialog, escapeDialog } from '@/components/common/leave'
+import { outsideDialog, pressBegins } from '@/components/common/outside'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 
@@ -46,6 +47,8 @@ export function RotateToken({ id }: { id: number }) {
         boxShadow="0 16px 48px 0 #12121A33"
         maxW="calc(100% - 32px)"
         onCancel={escapeDialog}
+        onClick={outsideDialog}
+        onPointerDown={pressBegins}
         p="24px"
         selectors={{
           '&::backdrop': {

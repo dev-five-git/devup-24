@@ -18,8 +18,7 @@ interface StaticExportPageProps {
 }
 
 /**
- * /status-pages/:id/static 상태 페이지 편집 · 정적 내보내기 (08-X1 30:13710, 08-X1-3 123:35669). Its [사용]
- * switch and 자동 올리기 come with the uploads (FR-071 9, 2단계).
+ * /status-pages/:id/static 상태 페이지 편집 · 정적 내보내기 (08-X1 30:13710, 08-X1-3 123:35669).
  */
 export default async function StaticExportPage({
   params,

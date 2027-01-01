@@ -68,7 +68,7 @@ function statusJson(page: PublicPage) {
   }
 }
 
-/** Everything the 정적 상태 페이지 is made of. index.html is the last (FR-071 5). */
+/** Everything the 정적 상태 페이지 is made of. index.html is the last. */
 export async function staticFiles(page: PublicPage): Promise<ZipFile[]> {
   const own = ownOrigin()
   const html = await whileHeld(page, async (id) => {

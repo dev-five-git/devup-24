@@ -5,6 +5,7 @@ import { type MouseEvent, useRef } from 'react'
 
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
+import { pressBegins, pressedOutside } from '@/components/common/outside'
 
 import { openDeleteMonitor } from './DeleteMonitor'
 import { PauseToast } from './PauseToast'
@@ -65,7 +66,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
   }
   // A press on the dimmed area outside the panel lands on the dialog itself.
   function outside(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) close()
+    if (pressedOutside(event)) close()
   }
   function remove() {
     close()
@@ -105,6 +106,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
         maxH="100%"
         maxW="100%"
         onClick={outside}
+        onPointerDown={pressBegins}
         p="0"
         selectors={{
           '&::backdrop': {

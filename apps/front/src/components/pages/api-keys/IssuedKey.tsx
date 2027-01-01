@@ -21,7 +21,7 @@ const NOT_KEPT = {
 
 /**
  * The key, told this once (SCR-12-3 31:39693, 12-3-2, 12-3-M 79:30844), as the 복구 코드 are: [다
- * 했습니다] waits for the checkbox, and ✕ without it asks (12-3-3). A press outside does nothing.
+ * 했습니다] waits for the checkbox, and closing without it asks (12-3-3).
  */
 export function IssuedKey({
   apiKey,
@@ -37,7 +37,6 @@ export function IssuedKey({
       focus="title"
       onClose={onDone}
       open
-      still
       title="API 키를 발급했습니다"
       titleId="issued-key-title"
       width="560px"

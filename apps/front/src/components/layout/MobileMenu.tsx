@@ -3,6 +3,8 @@
 import { Box } from '@devup-ui/react'
 import type { MouseEvent, ReactNode } from 'react'
 
+import { pressBegins, pressedOutside } from '@/components/common/outside'
+
 import { ADMIN_MENU_ID } from './menu'
 
 /**
@@ -15,7 +17,10 @@ export function MobileMenu({ children }: { children: ReactNode }) {
     const dialog = event.currentTarget
     if (!(dialog instanceof HTMLDialogElement)) return
     const target = event.target
-    if (target === dialog || (target instanceof Element && target.closest('a')))
+    if (
+      pressedOutside(event) ||
+      (target instanceof Element && target.closest('a'))
+    )
       dialog.close()
   }
   return (
@@ -33,6 +38,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
       maxH="100dvh"
       maxW="100vw"
       onClick={closeOnOutsideOrLink}
+      onPointerDown={pressBegins}
       p="0"
       selectors={{
         '&::backdrop': {

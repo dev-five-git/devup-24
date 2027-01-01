@@ -1,10 +1,11 @@
 'use client'
 
 import { Box, Flex, Text, VStack } from '@devup-ui/react'
-import { type SyntheticEvent, useEffect, useRef } from 'react'
+import { type MouseEvent, type SyntheticEvent, useEffect, useRef } from 'react'
 
 import { Button } from './Button'
 import { closeDialog } from './leave'
+import { pressBegins, pressedOutside } from './outside'
 
 export interface ConfirmOptions {
   title: string
@@ -20,7 +21,8 @@ export interface ConfirmOptions {
 
 /**
  * A short yes/no in the 04-6 frame at 400 wide (검수 19:48), instead of the browser's own
- * confirm, which shows the address on top and cannot name its buttons. Esc is the stay answer.
+ * confirm, which shows the address on top and cannot name its buttons. Esc and a press outside are
+ * the stay answer.
  */
 export function ConfirmDialog({
   title,
@@ -44,6 +46,9 @@ export function ConfirmDialog({
     event.preventDefault()
     answer(false)
   }
+  function outside(event: MouseEvent<HTMLDialogElement>) {
+    if (pressedOutside(event)) answer(false)
+  }
   return (
     <Box
       ref={dialog}
@@ -56,6 +61,8 @@ export function ConfirmDialog({
       boxShadow="0 16px 48px 0 #12121A33"
       maxW="calc(100% - 32px)"
       onCancel={cancel}
+      onClick={outside}
+      onPointerDown={pressBegins}
       p="24px"
       role="alertdialog"
       selectors={{

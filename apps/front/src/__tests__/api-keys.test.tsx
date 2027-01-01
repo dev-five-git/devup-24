@@ -285,10 +285,12 @@ describe('발급 (12-2)', () => {
     const docs = top()?.querySelector('a[href="/api-docs"]')
     expect(docs?.getAttribute('target')).toBe('_blank')
     expect(button('다 했습니다').disabled).toBe(true)
-    // A press outside is no answer; ✕ asks.
+    // A press outside asks, as ✕ does.
     await act(async () => {
       fireEvent.click(top() as Element)
     })
+    expect(top()?.textContent).toContain('API 키를 보관하지 않고 닫을까요?')
+    await press('계속 보기')
     expect(top()?.textContent).toContain('이 키는 지금 한 번만 보입니다')
     await press('닫기')
     expect(top()?.textContent).toContain('API 키를 보관하지 않고 닫을까요?')

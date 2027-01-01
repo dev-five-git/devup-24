@@ -6,6 +6,7 @@ import { type MouseEvent, useRef } from 'react'
 import { Link } from '@/components/common/Link'
 
 import { Icon } from './Icon'
+import { pressBegins, pressedOutside } from './outside'
 import type { RowAction } from './RowMenu'
 
 /** One row of the sheet: 52px, icon and label (04-M2 11:11470). */
@@ -48,7 +49,7 @@ export function ActionSheet({
   }
   // A press on the dimmed area outside the panel lands on the dialog itself.
   function outside(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) close()
+    if (pressedOutside(event)) close()
   }
   function pick(action: RowAction) {
     if (action.why) return
@@ -119,6 +120,7 @@ export function ActionSheet({
         maxH="100%"
         maxW="100%"
         onClick={outside}
+        onPointerDown={pressBegins}
         p="0"
         selectors={{
           '&::backdrop': {
