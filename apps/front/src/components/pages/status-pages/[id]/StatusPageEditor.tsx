@@ -205,7 +205,13 @@ export function StatusPageEditor({
           <Button onClick={cancel} touch variant="ghost">
             취소
           </Button>
-          <Button disabled={saving} onClick={save} touch variant="primary">
+          <Button
+            aria-busy={saving}
+            disabled={saving}
+            onClick={save}
+            touch
+            variant="primary"
+          >
             {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

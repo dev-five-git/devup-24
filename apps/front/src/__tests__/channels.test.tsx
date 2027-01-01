@@ -268,6 +268,24 @@ describe('/channels (SCR-07)', () => {
     expect(dialog().textContent).toContain('6초 뒤에 다시 시험할 수 있습니다')
   })
 
+  it('says so when the test has no connection, and keeps what was typed', async () => {
+    serve(api)
+    const container = await page()
+    fireEvent.click(button(container, 'Slack #장애알림 수정'))
+    const name = dialog().querySelector('[name=name]') as HTMLInputElement
+    name.value = '새 이름'
+    fireEvent.input(name)
+    post.mockRejectedValueOnce(new Error('no connection'))
+    await act(async () => {
+      fireEvent.click(button(dialog(), '시험 보내기'))
+    })
+    expect(dialog().querySelector('output')?.textContent).toContain(
+      '시험을 보내지 못했습니다잠시 뒤 다시 시도해 주세요.',
+    )
+    expect(name.value).toBe('새 이름')
+    expect(button(dialog(), '시험 보내기').disabled).toBe(false)
+  })
+
   it('edits without showing the saved webhook, and keeps it when left empty', async () => {
     serve(api)
     const container = await page()
@@ -468,6 +486,50 @@ describe('/channels (SCR-07)', () => {
     )
     expect(box.querySelector('a')).toBeNull()
     expect(dialog().querySelectorAll('a[href="/settings"]')).toHaveLength(1)
+  })
+
+  it('says 시험 보내는 중… in 최근 발송 of each channel until its own answer', async () => {
+    serve(api)
+    const container = await page()
+    const row = (name: string) =>
+      [...container.querySelectorAll('tr')].find((tr) =>
+        tr.textContent?.includes(name),
+      ) as HTMLElement
+    const card = (name: string) =>
+      [...container.querySelectorAll('li')].find((li) =>
+        li.textContent?.includes(name),
+      ) as HTMLElement
+    const first = Promise.withResolvers<object>()
+    const second = Promise.withResolvers<object>()
+    post.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    const names = ['개발팀 Slack #dev-alert', 'Slack #장애알림']
+    for (const name of names)
+      await act(async () => {
+        fireEvent.click(button(container, `${name} 시험 보내기`))
+      })
+    for (const name of names) {
+      expect(row(name).textContent).toContain('시험 보내는 중…')
+      expect(card(name).textContent).toContain('최근 발송시험 보내는 중…')
+      const pressed = button(container, `${name} 시험 보내기`)
+      expect(pressed.getAttribute('aria-busy')).toBe('true')
+      expect(pressed.disabled).toBe(true)
+    }
+    expect(row(names[0]).textContent).not.toContain('실패 · ')
+    await act(async () =>
+      first.resolve({
+        data: { message: '시험 메시지를 보냈습니다', ok: true },
+      }),
+    )
+    expect(row(names[0]).textContent).not.toContain('시험 보내는 중…')
+    expect(row(names[0]).textContent).toContain('실패 · ')
+    expect(row(names[1]).textContent).toContain('시험 보내는 중…')
+    // No connection: a failure like any other, and the button is free again.
+    await act(async () => second.reject(new Error('no connection')))
+    expect(container.textContent).not.toContain('시험 보내는 중…')
+    expect(button(container, `${names[1]} 시험 보내기`).disabled).toBe(false)
+    expect(document.body.textContent).toContain(
+      '시험을 보내지 못했습니다잠시 뒤 다시 시도해 주세요.',
+    )
   })
 
   it('tests a row and says how it went', async () => {

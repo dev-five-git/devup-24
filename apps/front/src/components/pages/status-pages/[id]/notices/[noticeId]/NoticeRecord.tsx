@@ -91,6 +91,7 @@ export function NoticeRecord({
               취소
             </Button>
             <Button
+              aria-busy={saving}
               disabled={saving || over}
               onClick={save}
               size="sm"

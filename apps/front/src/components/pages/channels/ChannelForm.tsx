@@ -170,7 +170,13 @@ export function ChannelForm({
   function tryNow() {
     const data = new FormData(form.current as HTMLFormElement)
     startTry(async () => {
-      const said = await tryChannel(data)
+      // No connection is a failure like any other: what was typed stays.
+      const said = await tryChannel(data).catch((): TryResult => ({
+        hint: '잠시 뒤 다시 시도해 주세요.',
+        message: '시험을 보내지 못했습니다',
+        ok: false,
+        wait: 0,
+      }))
       if (works || webhook)
         setTried({ after: state, errors: said.errors ?? {} })
       // Too soon: nothing was sent, so the last result stays and only the wait shows.
@@ -335,6 +341,7 @@ export function ChannelForm({
           gap={['8px', '12px']}
         >
           <Button
+            aria-busy={trying}
             disabled={trying || wait > 0 || noServer}
             icon="play"
             onClick={tryNow}

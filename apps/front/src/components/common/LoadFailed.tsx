@@ -45,6 +45,7 @@ export function LoadFailed({
         </Text>
       </VStack>
       <Button
+        aria-busy={pending}
         disabled={pending}
         icon="arrow-clockwise"
         onClick={retry}

@@ -265,7 +265,7 @@ export function MaintenanceForm({
           <Button href={LIST} touch variant="ghost">
             취소
           </Button>
-          <Button touch type="submit">
+          <Button aria-busy={pending} touch type="submit">
             {pending ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

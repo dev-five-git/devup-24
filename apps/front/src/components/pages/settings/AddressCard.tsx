@@ -150,6 +150,7 @@ export function AddressCard({
             selectors={{ '& > button': { h: ['48px', null, '40px'] } }}
           >
             <Button
+              aria-busy={checking}
               disabled={checking}
               icon="plugs-connected"
               onClick={ask}
@@ -211,7 +212,7 @@ export function AddressCard({
         </VStack>
         <Box bg="$borderDefault" h="1px" />
         <Flex flexDirection={['column', null, 'row']} justifyContent="flex-end">
-          <Button disabled={saving} touch type="submit">
+          <Button aria-busy={saving} disabled={saving} touch type="submit">
             {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

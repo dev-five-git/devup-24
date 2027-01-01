@@ -30,6 +30,9 @@ const COLUMNS: { label: string; w?: string }[] = [
   { label: '최근 발송', w: '284px' },
 ]
 
+/** In place of 최근 발송 while a test is on its way: up to 20 seconds (명세 11:17354). */
+const SENDING = '시험 보내는 중…'
+
 /**
  * 알림 채널 목록 (SCR-07 11:14802): kind, 기본, how many monitors use it (opens the list), the
  * last send — a failed one in red with why — and 시험 · 수정 · 삭제.
@@ -228,7 +231,11 @@ export function ChannelTable({
                       </Text>
                     </Box>
                     <Box as="td" p="0" pl="12px">
-                      {sent ? (
+                      {testing.has(c.id) ? (
+                        <Text color="$sub" typography="devup24Body14Regular">
+                          {SENDING}
+                        </Text>
+                      ) : sent ? (
                         <Flex alignItems="center" gap="6px" minW="0">
                           <Icon
                             bg={sendsWell(c) ? '$statusUpFg' : '$statusDownFg'}
@@ -271,7 +278,7 @@ export function ChannelTable({
                         <RowMenu
                           actions={[
                             {
-                              disabled: testing === c.id,
+                              disabled: testing.has(c.id),
                               icon: 'play',
                               label: '시험',
                               onSelect: () => test(c),
@@ -297,8 +304,9 @@ export function ChannelTable({
                         justifyContent="flex-end"
                       >
                         <Button
+                          aria-busy={testing.has(c.id)}
                           aria-label={`${c.name} 시험 보내기`}
-                          disabled={testing === c.id}
+                          disabled={testing.has(c.id)}
                           icon="play"
                           onClick={() => test(c)}
                           size="sm"
@@ -369,13 +377,13 @@ export function ChannelTable({
                   badge={c.isDefault && defaultBadge}
                   facts={[
                     ['연결된 감시', `${c.monitorCount}개`],
-                    ['최근 발송', lastSend],
+                    ['최근 발송', testing.has(c.id) ? SENDING : lastSend],
                   ]}
                   menu={
                     <ActionSheet
                       actions={[
                         {
-                          disabled: testing === c.id,
+                          disabled: testing.has(c.id),
                           icon: 'play',
                           label: '시험',
                           onSelect: () => test(c),
