@@ -17,6 +17,7 @@ import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
 import { ToneBadge } from '@/components/common/ToneBadge'
+import { useConfirm } from '@/components/common/useConfirm'
 import { isoDate } from '@/lib/format'
 
 import { CodesWindow } from './CodesWindow'
@@ -32,13 +33,22 @@ export interface TwoFactorStatus {
 }
 
 type Window =
-  | { name: 'on'; setup: TwoFactorSetup }
+  | { name: 'on'; setup: TwoFactorSetup; typed: boolean }
   | { name: 'codes'; codes: string[]; kept: boolean }
   | { name: 'renew' }
   | { name: 'off' }
 
 /** From this many left the card says so in orange (SCR-13-2-3). */
 const FEW = 3
+
+/** A number typed means the QR code is in the app already, and the next one is another. */
+const NOT_ON = {
+  body: '지금 찍은 QR 코드는 다시 쓸 수 없습니다. 앱에 넣은 항목은 지우고, 다음에 켤 때 새로 찍어 주세요.',
+  cancelLabel: '계속 입력',
+  confirmLabel: '닫기',
+  danger: true,
+  title: '2단계 인증을 켜지 않고 닫을까요?',
+}
 
 const NOT_KEPT = {
   body: '이 코드는 다시 볼 수 없습니다. 보관하지 않았으면 먼저 내려받거나 복사해 주세요.',
@@ -79,6 +89,10 @@ export function TwoFactorCard({
   function close() {
     setOpen(null)
   }
+  const { confirm, dialog: asking } = useConfirm()
+  async function cancelTurnOn(typed: boolean) {
+    if (!typed || (await confirm(NOT_ON))) close()
+  }
   function say(text: string) {
     setToast((last) => ({ id: (last?.id ?? 0) + 1, text }))
   }
@@ -89,7 +103,7 @@ export function TwoFactorCard({
     begin(async () => {
       const setup = await beginTwoFactor()
       setFailed(!setup)
-      if (setup) setOpen({ name: 'on', setup })
+      if (setup) setOpen({ name: 'on', setup, typed: false })
     })
   }
 
@@ -189,6 +203,7 @@ export function TwoFactorCard({
         )}
       </FormCard>
       <Modal
+        dirty={open?.name === 'on' && open.typed && NOT_ON}
         focus="code"
         onClose={close}
         open={open?.name === 'on'}
@@ -196,8 +211,14 @@ export function TwoFactorCard({
         titleId="two-factor-on-title"
       >
         {open?.name === 'on' && (
-          <TurnOnWindow onCancel={close} onCodes={show} setup={open.setup} />
+          <TurnOnWindow
+            onCancel={() => cancelTurnOn(open.typed)}
+            onCodes={show}
+            onTyped={(typed) => setOpen({ ...open, typed })}
+            setup={open.setup}
+          />
         )}
+        {asking}
       </Modal>
       <Modal
         dirty={open?.name === 'codes' && !open.kept && NOT_KEPT}
