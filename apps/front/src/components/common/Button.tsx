@@ -143,7 +143,7 @@ export function Button({
         tall === 'phone'
           ? ['44px', null, '32px']
           : tall === 'touch'
-            ? ['44px', null, null, size === 'md' ? '40px' : '32px']
+            ? ['44px', null, null, '40px']
             : tall
               ? '44px'
               : wide
