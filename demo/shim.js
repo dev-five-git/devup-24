@@ -352,7 +352,8 @@
     // 고객 관리's [열기] chooses a customer; '메뉴 열기' only opens the menu.
     if (label === '열기') return true
     if (says(SENDS)) return !(label === '저장' && retentionGoesOn(button))
-    if (says(CONFIRMS) && button.closest('dialog')) {
+    // A phone's ⋯ sheet is a dialog too, but its [삭제] only opens the 확인 창.
+    if (says(CONFIRMS) && button.closest('dialog:not([data-motion="sheet"])')) {
       // 상태 페이지 편집의 묶음 삭제 only changes the draft; [저장] is what is stopped there.
       return !/^\/status-pages\/\d+\/?$/.test(
         location.pathname.slice(BASE.length),

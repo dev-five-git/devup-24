@@ -102,19 +102,26 @@ export function ChannelWindows({
     start(async () => setLinked(await linkedMonitors(c.id)))
   }
   function test(c: Channel) {
+    // Several can be on their way: which one this answer is of.
+    const tell = (tone: Note['tone'], text: string, detail?: string) =>
+      say(tone, `${c.name}: ${text}`, detail)
     setTesting((ids) => new Set(ids).add(c.id))
     start(async () => {
       // No connection is a failure like any other.
       const r = await testChannel(c.id).catch(() => null)
       setTesting((ids) => new Set([...ids].filter((id) => id !== c.id)))
       if (!r) {
-        say('danger', '시험을 보내지 못했습니다', '잠시 뒤 다시 시도해 주세요.')
+        tell(
+          'danger',
+          '시험을 보내지 못했습니다',
+          '잠시 뒤 다시 시도해 주세요.',
+        )
         return
       }
       // 네이버웍스: where it stopped; its message only says that it was not sent.
       const step = STEPS.find((s) => s.key === r.stoppedAt)
       const why = step ? `${step.label}에서 멈췄습니다` : r.message
-      say(
+      tell(
         r.ok ? 'success' : 'danger',
         r.ok || r.waited ? r.message : `시험 실패: ${why}`,
       )

@@ -191,3 +191,39 @@ describe('the saved screen an address gets', () => {
     expect(screens[keyOf(path, search)]).toBe(screen as string)
   })
 })
+
+describe('[삭제] on a phone (하린 2027-01-02)', () => {
+  // The address is a list's: /status-pages/1 has its own rule.
+  const isWrite = new Function(
+    'BASE',
+    'location',
+    `${shim.slice(
+      shim.indexOf('var SENDS'),
+      shim.indexOf("window.addEventListener(\n    'click'"),
+    )}; return isWrite`,
+  )('/devup-24', { pathname: '/devup-24/channels/' }) as (
+    button: Element,
+  ) => boolean
+  const within = (dialog: string) => {
+    const box = document.createElement('div')
+    box.innerHTML = `${dialog}<button>삭제</button></dialog>`
+    return isWrite(box.querySelector('button') as Element)
+  }
+
+  it('opens the 확인 창 from the ⋯ sheet, and is stopped in the 확인 창', () => {
+    expect(within('<dialog data-motion="sheet">')).toBe(false)
+    expect(within('<dialog>')).toBe(true)
+  })
+
+  it.each(['common/ActionSheet.tsx', 'pages/monitors/[id]/MonitorSheet.tsx'])(
+    '%s is the sheet it knows',
+    (file) => {
+      expect(
+        readFileSync(
+          join(import.meta.dir, '../../apps/front/src/components', file),
+          'utf8',
+        ),
+      ).toContain('data-motion="sheet"')
+    },
+  )
+})
