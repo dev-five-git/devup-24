@@ -179,6 +179,7 @@ export function ExportCard({
           says="파일에 토큰, 비밀번호, 웹훅 주소가 그대로 들어갑니다. 확인을 위해 관리자 비밀번호를 넣어 주세요."
           send={confirm}
           submit="내보내기"
+          waiting="내보내는 중…"
         />
       </Modal>
       <ToastRegion>

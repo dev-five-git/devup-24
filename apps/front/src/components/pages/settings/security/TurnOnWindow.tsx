@@ -133,7 +133,7 @@ export function TurnOnWindow({
           취소
         </Button>
         <Button aria-busy={pending} disabled={pending} touch type="submit">
-          다음
+          {pending ? '확인하는 중…' : '다음'}
         </Button>
       </Flex>
     </VStack>

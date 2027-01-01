@@ -1,7 +1,7 @@
 'use client'
 
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import { type MouseEvent, useRef } from 'react'
+import { type MouseEvent, type SyntheticEvent, useRef } from 'react'
 
 import { Icon, type IconName } from '@/components/common/Icon'
 import { Link } from '@/components/common/Link'
@@ -9,7 +9,7 @@ import { pressBegins, pressedOutside } from '@/components/common/outside'
 
 import { openDeleteMonitor } from './DeleteMonitor'
 import { PauseToast } from './PauseToast'
-import { usePause } from './usePause'
+import { pauseLabel, usePause } from './usePause'
 
 export interface MonitorSheetProps {
   id: number
@@ -35,12 +35,16 @@ const ROW = {
 } as const
 
 /** Icon and label of a row (a helper, not a component). */
-function rowBody(icon: IconName, label: string, danger = false) {
+function rowBody(icon: IconName, label: string, danger = false, dim = false) {
   return (
     <>
-      <Icon bg={danger ? '$danger' : '$textDefault'} name={icon} size="20px" />
+      <Icon
+        bg={dim ? '$disabled' : danger ? '$danger' : '$textDefault'}
+        name={icon}
+        size="20px"
+      />
       <Text
-        color={danger ? '$danger' : '$title'}
+        color={dim ? '$disabled' : danger ? '$danger' : '$title'}
         typography="devup24Body16Medium"
         whiteSpace="pre"
       >
@@ -56,13 +60,20 @@ function rowBody(icon: IconName, label: string, danger = false) {
  */
 export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
   const sheet = useRef<HTMLDialogElement>(null)
-  const pause = usePause()
+  const pause = usePause(shut)
 
   function open() {
     sheet.current?.showModal()
   }
-  function close() {
+  function shut() {
     sheet.current?.close()
+  }
+  // Not while [일시 정지] is sent: the row says so until the answer.
+  function close() {
+    if (!pause.pending) shut()
+  }
+  function cancel(event: SyntheticEvent<HTMLDialogElement>) {
+    if (pause.pending) event.preventDefault()
   }
   // A press on the dimmed area outside the panel lands on the dialog itself.
   function outside(event: MouseEvent<HTMLDialogElement>) {
@@ -105,6 +116,7 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
         m="0"
         maxH="100%"
         maxW="100%"
+        onCancel={cancel}
         onClick={outside}
         onPointerDown={pressBegins}
         p="0"
@@ -134,13 +146,21 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
               {name}
             </Text>
           </Flex>
-          <form action={pause.action} onSubmit={close}>
+          <form action={pause.action}>
             <input name="id" type="hidden" value={id} />
             <input name="paused" type="hidden" value={String(paused)} />
-            <Flex {...ROW} as="button" type="submit">
+            <Flex
+              {...ROW}
+              aria-busy={pause.pending}
+              as="button"
+              disabled={pause.pending}
+              type="submit"
+            >
               {rowBody(
                 paused ? 'play' : 'pause',
-                paused ? '다시 켜기' : '일시 정지',
+                pauseLabel(paused, pause.pending),
+                false,
+                pause.pending,
               )}
             </Flex>
           </form>
@@ -150,8 +170,14 @@ export function MonitorSheet({ id, name, paused }: MonitorSheetProps) {
           <Flex {...ROW} as={Link} props={{ href: `/monitors/new?copy=${id}` }}>
             {rowBody('copy', '복제')}
           </Flex>
-          <Flex {...ROW} as="button" onClick={remove} type="button">
-            {rowBody('trash', '삭제', true)}
+          <Flex
+            {...ROW}
+            as="button"
+            disabled={pause.pending}
+            onClick={remove}
+            type="button"
+          >
+            {rowBody('trash', '삭제', true, pause.pending)}
           </Flex>
         </VStack>
       </Box>

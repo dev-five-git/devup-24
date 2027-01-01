@@ -14,6 +14,7 @@ import { useAnswer } from './useAnswer'
 export function PasswordFields({
   says,
   submit,
+  waiting,
   danger = false,
   send,
   onCancel,
@@ -23,6 +24,8 @@ export function PasswordFields({
   says: string
   /** The button that goes on. */
   submit: string
+  /** What it says while it is sent. */
+  waiting: string
   danger?: boolean
   send: (data: FormData) => Promise<TwoFactorError | null>
   onCancel: () => void
@@ -78,7 +81,7 @@ export function PasswordFields({
           type="submit"
           variant={danger ? 'danger' : 'primary'}
         >
-          {submit}
+          {pending ? waiting : submit}
         </Button>
       </Flex>
     </VStack>

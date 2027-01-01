@@ -386,7 +386,14 @@ describe('진행 중 (SCR-10-4)', () => {
     // Pressed twice it is still 30 minutes, and the focus stays.
     await press(more)
     expect(document.activeElement).toBe(more)
+    expect(more.textContent).toBe('늘리는 중…')
+    expect(more.getAttribute('aria-label')).toBe('배포 점검 늘리는 중…')
+    // The window opened meanwhile is not waiting for anything.
+    await press(button(container, '배포 점검 지금 끝내기'))
+    expect(button(box(), '지금 끝내기').disabled).toBe(false)
+    await press(button(box(), '계속 점검'))
     await act(async () => answered(answer))
+    expect(more.textContent).toBe('30분 늘리기')
     expect(post.mock.calls).toEqual([
       ['/api/maintenances/turns/{id}/extend', { params: { id: 21 } }],
     ])

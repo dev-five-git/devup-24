@@ -348,6 +348,7 @@ export function MaintenanceTable({
           pending={pending}
           stay="그대로 두기"
           title={asked.cancel.title}
+          waiting="취소하는 중…"
           when={
             <>
               {asked.cancel.when}

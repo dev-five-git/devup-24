@@ -114,7 +114,13 @@ export function SecondStepForm({
           w="100%"
         />
         <Button aria-busy={pending} disabled={pending} touch type="submit">
-          {recovery ? '로그인' : '확인'}
+          {recovery
+            ? pending
+              ? '로그인하는 중…'
+              : '로그인'
+            : pending
+              ? '확인하는 중…'
+              : '확인'}
         </Button>
       </VStack>
     </>

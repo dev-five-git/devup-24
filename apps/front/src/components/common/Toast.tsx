@@ -89,6 +89,7 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
         <VStack gap="2px" minW="0">
           <Text
             color="$title"
+            overflowWrap="anywhere"
             typography="devup24Body14SemiBold"
             wordBreak="keep-all"
           >
@@ -96,6 +97,7 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
           </Text>
           <Text
             color="$textDefault"
+            overflowWrap="anywhere"
             typography="devup24Body14Regular"
             wordBreak="keep-all"
           >
@@ -106,6 +108,7 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
         <Text
           color="$title"
           minW="0"
+          overflowWrap="anywhere"
           typography="devup24Body14SemiBold"
           wordBreak="keep-all"
         >
