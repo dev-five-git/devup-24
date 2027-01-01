@@ -1,12 +1,12 @@
-import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import type { Ref } from 'react'
 
 import { Button } from '@/components/common/Button'
 import { CopyField } from '@/components/common/CopyField'
-import { Icon } from '@/components/common/Icon'
 import { escapeDialog } from '@/components/common/leave'
 import { outsideDialog, pressBegins } from '@/components/common/outside'
 import { TextLink } from '@/components/common/TextLink'
+import { WindowClose } from '@/components/common/WindowClose'
 
 export interface CommandDialogProps {
   title: string
@@ -67,25 +67,7 @@ export function CommandDialog({
           >
             {title}
           </Text>
-          <Center
-            _active={{ bg: '$pressed' }}
-            _focusVisible={{ outline: '2px solid $ring', outlineOffset: '2px' }}
-            _hover={{ bg: '$muted' }}
-            appearance="none"
-            aria-label="닫기"
-            as="button"
-            bg="transparent"
-            border="none"
-            borderRadius="8px"
-            boxSize="36px"
-            cursor="pointer"
-            flexShrink="0"
-            onClick={onClose}
-            p="0"
-            type="button"
-          >
-            <Icon bg="$sub" name="x" size="20px" />
-          </Center>
+          <WindowClose onClick={onClose} />
         </Flex>
         <VStack gap="16px">
           <Text

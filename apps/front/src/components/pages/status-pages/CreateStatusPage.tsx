@@ -64,7 +64,6 @@ export function CreateStatusPage({
   }
   const { confirm, dialog: asking } = useConfirm()
   async function cancel() {
-    if (pending) return
     if (!dirty || (await confirm(DISCARD))) close()
   }
   function typed(event: ChangeEvent<HTMLInputElement>) {
@@ -82,6 +81,7 @@ export function CreateStatusPage({
         dirty={dirty}
         onClose={close}
         open={open && (!customers || customer !== null)}
+        sending={pending}
         title="상태 페이지 만들기"
         titleId="create-page-title"
         width="520px"
@@ -136,7 +136,12 @@ export function CreateStatusPage({
             w="100%"
           />
           <Flex gap="12px" justifyContent="flex-end">
-            <Button onClick={cancel} touch variant="secondary">
+            <Button
+              disabled={pending}
+              onClick={cancel}
+              touch
+              variant="secondary"
+            >
               취소
             </Button>
             <Button aria-busy={pending} disabled={pending} touch type="submit">

@@ -34,6 +34,8 @@ const { DeleteMonitor } =
 const { MonitorSheet } =
   await import('@/components/pages/monitors/[id]/MonitorSheet')
 const { AskWindow } = await import('@/components/pages/maintenances/AskWindow')
+const { PasswordFields } =
+  await import('@/components/pages/settings/security/PasswordFields')
 const { RotateToken } =
   await import('@/components/pages/monitors/[id]/RotateToken')
 
@@ -91,6 +93,11 @@ const WINDOWS: Record<string, ReactNode> = {
   ),
   'pages/monitors/[id]/RotateToken.tsx': <RotateToken id={8} />,
 }
+
+const named = (dialog: Element, label: string) =>
+  [...dialog.querySelectorAll('button')].find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent) === label,
+  ) as HTMLButtonElement
 
 const INSIDE = { clientX: 110, clientY: 110 }
 const OUTSIDE = { clientX: 20, clientY: 20 }
@@ -165,17 +172,23 @@ describe('a press on the dimmed page closes every window', () => {
 })
 
 describe('what is sent says so, and how it ended', () => {
-  // The common window stays open while a button in it is aria-busy.
-  it('every window with a label for it has aria-busy on that button', () => {
+  it('every window that sends is told so: nothing closes it, and ✕ and 취소 are dim', () => {
     const dir = join(import.meta.dir, '../components')
     const without = readdirSync(dir, { encoding: 'utf8', recursive: true })
       .filter((file) => file.endsWith('.tsx') && !file.includes('__tests__'))
       .filter((file) => {
         const text = readFileSync(join(dir, file), 'utf8')
-        return (
-          /<Modal|as="dialog"/.test(text) &&
-          /\b(pending|saving)\b/.test(text) &&
-          !/aria-busy=\{(pending|saving)\}/.test(text)
+        // The form of these two is in PasswordFields and TurnOnWindow, which use useAnswer.
+        const inside = /<(PasswordFields|TurnOnWindow)\b/.test(text)
+        const modal = /<Modal\b/.test(text) && !inside
+        const own = text.includes('as="dialog"')
+        if (!/\b(pending|saving)\b/.test(text)) return false
+        if (!modal && !own && !text.includes('useAnswer(')) return false
+        return !(
+          /aria-busy=\{(pending|saving)\}/.test(text) &&
+          (!modal || /sending=\{(pending|saving)\}/.test(text)) &&
+          (!own || /<WindowClose\s+disabled=\{pending\}/.test(text)) &&
+          /disabled=\{(pending|saving)\}[^>]*>\s*(취소|\{stay\})/.test(text)
         )
       })
     expect(without).toEqual([])
@@ -200,32 +213,36 @@ describe('what is sent says so, and how it ended', () => {
       dialog.querySelector('button[name=stay]') as HTMLButtonElement
     const sending = opened(ask(true))
     await press([sending, OUTSIDE])
+    expect(named(sending, '닫기').disabled).toBe(true)
+    expect(stay(sending).disabled).toBe(true)
     await press([stay(sending), INSIDE])
     expect(onClose).not.toHaveBeenCalled()
     cleanup()
-    await press([stay(opened(ask(false))), INSIDE])
+    const still = opened(ask(false))
+    expect(named(still, '닫기').disabled).toBe(false)
+    await press([stay(still), INSIDE])
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   const failures: [string, string, () => void][] = [
     [
       'pages/monitors/[id]/DeleteMonitor.tsx',
-      '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      '삭제하지 못했습니다잠시 뒤 다시 시도해 주세요.',
       () => remove.mockResolvedValueOnce({ isError: true }),
     ],
     [
       'pages/monitors/[id]/DeleteMonitor.tsx',
-      '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      '삭제하지 못했습니다잠시 뒤 다시 시도해 주세요.',
       () => remove.mockRejectedValueOnce(new Error('no connection')),
     ],
     [
       'pages/monitors/[id]/RotateToken.tsx',
-      '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      '새 신호 주소를 만들지 못했습니다잠시 뒤 다시 시도해 주세요.',
       () => post.mockResolvedValueOnce({ isError: true }),
     ],
     [
       'pages/monitors/[id]/RotateToken.tsx',
-      '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      '새 신호 주소를 만들지 못했습니다잠시 뒤 다시 시도해 주세요.',
       () => post.mockRejectedValueOnce(new Error('no connection')),
     ],
   ]
@@ -261,10 +278,6 @@ describe('what was typed is asked about first', () => {
     act(async () => {
       if (dialog) fireEvent(dialog, new Event('cancel', { cancelable: true }))
     })
-  const named = (dialog: Element, label: string) =>
-    [...dialog.querySelectorAll('button')].find(
-      (b) => (b.getAttribute('aria-label') ?? b.textContent) === label,
-    ) as HTMLButtonElement
 
   it('비밀번호 바꾸기: in each of the four ways', async () => {
     const dialog = opened(WINDOWS['layout/PasswordDialog.tsx'])
@@ -352,7 +365,8 @@ describe('what was typed is asked about first', () => {
     expect(button.disabled).toBe(true)
     await press([dialog, OUTSIDE])
     await esc(dialog)
-    await press([named(dialog, '취소'), INSIDE])
+    expect(named(dialog, '취소').disabled).toBe(true)
+    expect(named(dialog, '닫기').disabled).toBe(true)
     expect(dialog.open).toBe(true)
     // Deleted, on the way to the dashboard, and brought back by Back.
     await act(async () => resolve({ isError: false }))
@@ -365,18 +379,30 @@ describe('what was typed is asked about first', () => {
     expect(dialog.open).toBe(false)
   })
 
-  it('the common window: asks, and stays while a button in it is busy', async () => {
+  it('the common window: asks, and stays while it is sent', async () => {
+    const { promise, resolve } = Promise.withResolvers<null>()
     const dialog = opened(
       <Modal dirty onClose={onClose} open title="창" titleId="window-title">
-        <button type="button">저장</button>
+        <PasswordFields
+          onCancel={() => {}}
+          says="설명"
+          send={() => promise}
+          submit="끄기"
+        />
       </Modal>,
     )
-    const save = dialog.querySelector('button:not([aria-label])') as Element
-    save.setAttribute('aria-busy', 'true')
+    const field = dialog.querySelector('input') as HTMLInputElement
+    field.value = 'devup24-pass!'
+    await act(async () => {
+      fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    })
+    expect(named(dialog, '닫기').disabled).toBe(true)
+    expect(named(dialog, '취소').disabled).toBe(true)
     await press([dialog, OUTSIDE])
     await esc(dialog)
     expect(question()).toBeNull()
-    save.setAttribute('aria-busy', 'false')
+    await act(async () => resolve(null))
+    expect(named(dialog, '닫기').disabled).toBe(false)
     await press([dialog, OUTSIDE])
     expect(question()).not.toBeNull()
     // Esc on the question answers it, and does not ask again.
@@ -386,5 +412,35 @@ describe('what was typed is asked about first', () => {
     await press([dialog, OUTSIDE])
     await answer('닫기')
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('신호 주소 다시 만들기', () => {
+  it('stays with 만드는 중… until the answer, then says it is made', async () => {
+    const { promise, resolve } = Promise.withResolvers<object>()
+    post.mockReturnValue(promise)
+    const dialog = opened(WINDOWS['pages/monitors/[id]/RotateToken.tsx'])
+    const make = dialog.querySelector('[type=submit]') as HTMLButtonElement
+    expect(make.textContent).toBe('다시 만들기')
+    await act(async () => {
+      fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    })
+    expect(make.textContent).toBe('만드는 중…')
+    expect(make.getAttribute('aria-busy')).toBe('true')
+    expect(make.disabled).toBe(true)
+    expect(named(dialog, '닫기').disabled).toBe(true)
+    expect(named(dialog, '취소').disabled).toBe(true)
+    await press([dialog, OUTSIDE])
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    expect(dialog.open).toBe(true)
+    await act(async () => resolve({ isError: false }))
+    expect(dialog.open).toBe(false)
+    expect(document.querySelector('output')?.textContent).toBe(
+      '새 신호 주소를 만들었습니다',
+    )
+    // Esc, when nothing is sent.
+    dialog.showModal()
+    fireEvent(dialog, new Event('cancel', { cancelable: true }))
+    expect(dialog.open).toBe(false)
   })
 })

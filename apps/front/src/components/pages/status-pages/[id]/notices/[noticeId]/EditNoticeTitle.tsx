@@ -50,7 +50,6 @@ export function EditNoticeTitle({
 
   // 취소 asks like ✕ when something was changed (명세 11:17348).
   async function cancel() {
-    if (saving) return
     if (!dirty || (await confirm(DISCARD))) setOpen(false)
   }
 
@@ -92,6 +91,7 @@ export function EditNoticeTitle({
         dirty={dirty}
         onClose={() => setOpen(false)}
         open={open}
+        sending={saving}
         title="제목·영향 고치기"
         titleId="notice-edit-title-heading"
         width="520px"
@@ -124,7 +124,7 @@ export function EditNoticeTitle({
             value={affected}
           />
           <Flex gap="8px" justifyContent="flex-end">
-            <Button onClick={cancel} touch variant="ghost">
+            <Button disabled={saving} onClick={cancel} touch variant="ghost">
               취소
             </Button>
             <Button

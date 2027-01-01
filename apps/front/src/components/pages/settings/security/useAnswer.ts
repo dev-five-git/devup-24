@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import type { TwoFactorError } from '@/actions/two-factor-state'
+import { useSending } from '@/components/common/sending'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
 /**
@@ -29,6 +30,7 @@ export function useAnswer(
 } {
   const [error, setError] = useState<TwoFactorError | null>(null)
   const [pending, start] = useTransition()
+  useSending(pending)
   const form = useRef<HTMLFormElement>(null)
   const [errors, onInput] = useClearableErrors(
     error?.field ? { [error.field]: error.message } : {},

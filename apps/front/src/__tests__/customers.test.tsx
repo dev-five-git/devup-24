@@ -362,7 +362,7 @@ describe('고객 삭제 (11-3)', () => {
 
   it.each([
     [true, { data: { id: 2 } }, '삭제했습니다'],
-    [false, {}, '삭제하지 못했습니다. 지워진 것은 없습니다.'],
+    [false, {}, '삭제하지 못했습니다지워진 것은 없습니다.'],
   ])('deleted %p', async (ok, answer, says) => {
     await open(NONE)
     del.mockResolvedValue(answer)

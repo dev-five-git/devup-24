@@ -57,6 +57,7 @@ export function DeleteCustomer({
     <Modal
       onClose={onClose}
       open
+      sending={pending}
       title={`‘${customer.name}’ 고객을 지울까요?`}
       titleId="delete-customer-title"
       width="520px"
@@ -108,11 +109,7 @@ export function DeleteCustomer({
         />
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button
-          onClick={pending ? undefined : onClose}
-          touch
-          variant="secondary"
-        >
+        <Button disabled={pending} onClick={onClose} touch variant="secondary">
           취소
         </Button>
         <Button

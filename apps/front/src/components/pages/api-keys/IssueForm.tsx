@@ -84,7 +84,6 @@ export function IssueForm({
   }
 
   async function cancel() {
-    if (pending) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
 
@@ -94,6 +93,7 @@ export function IssueForm({
       focus="name"
       onClose={onClose}
       open
+      sending={pending}
       title="API 키 발급"
       titleId="issue-key-title"
       width="520px"
@@ -206,7 +206,7 @@ export function IssueForm({
           />
         </VStack>
         <Flex gap="12px" justifyContent="flex-end">
-          <Button onClick={cancel} touch variant="secondary">
+          <Button disabled={pending} onClick={cancel} touch variant="secondary">
             취소
           </Button>
           <Button aria-busy={pending} disabled={pending} touch type="submit">

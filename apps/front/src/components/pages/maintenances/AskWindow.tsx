@@ -43,6 +43,7 @@ export function AskWindow({
       focus="stay"
       onClose={onStay}
       open={open}
+      sending={pending}
       title={title}
       titleId={id}
       width="480px"
@@ -77,8 +78,9 @@ export function AskWindow({
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
         <Button
+          disabled={pending}
           name="stay"
-          onClick={pending ? undefined : onStay}
+          onClick={onStay}
           touch
           variant="secondary"
         >

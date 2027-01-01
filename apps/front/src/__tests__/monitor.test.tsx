@@ -628,16 +628,16 @@ describe('monitor actions', () => {
     [
       'pause',
       undefined,
-      '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
-      undefined,
+      '일시 정지하지 못했습니다',
+      '잠시 뒤 다시 시도해 주세요.',
     ],
     // The badge and the button say it.
     ['resume', { id: 4 }, undefined, undefined],
     [
       'resume',
       undefined,
-      '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
-      undefined,
+      '다시 켜지 못했습니다',
+      '잠시 뒤 다시 시도해 주세요.',
     ],
   ])('%s, answered %j: %s', async (kind, data, text, detail) => {
     const redrawn = revalidatePath as ReturnType<typeof mock>
@@ -676,7 +676,9 @@ describe('monitor actions', () => {
     expect(toast()?.textContent).toBe('일시 정지했습니다')
     expect(toast()?.innerHTML).toContain('4000ms')
     await press({})
-    expect(toast()?.textContent).toContain('일시 정지하지 못했습니다.')
+    expect(toast()?.textContent).toBe(
+      '일시 정지하지 못했습니다잠시 뒤 다시 시도해 주세요.',
+    )
     await act(async () => {
       fireEvent.click(toast()?.querySelector('button') as HTMLElement)
     })

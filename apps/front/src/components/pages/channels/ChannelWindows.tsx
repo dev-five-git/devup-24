@@ -28,6 +28,7 @@ type Open =
   | { what: 'monitors'; channel: Channel }
 
 interface Note {
+  detail?: string
   n: number
   tone: 'success' | 'danger'
   text: string
@@ -77,9 +78,12 @@ export function ChannelWindows({
   const [testing, setTesting] = useState<number | null>(null)
   const [, start] = useTransition()
 
-  const say = useCallback((tone: Note['tone'], text: string) => {
-    setNote((prev) => ({ n: (prev?.n ?? 0) + 1, text, tone }))
-  }, [])
+  const say = useCallback(
+    (tone: Note['tone'], text: string, detail?: string) => {
+      setNote((prev) => ({ detail, n: (prev?.n ?? 0) + 1, text, tone }))
+    },
+    [],
+  )
   const close = useCallback(() => {
     setOpen({ what: 'none' })
     showAddress('/channels')
@@ -115,7 +119,8 @@ export function ChannelWindows({
     setOpen({ what: 'none' })
     say(
       ok ? 'success' : 'danger',
-      ok ? '삭제했습니다' : '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      ok ? '삭제했습니다' : '삭제하지 못했습니다',
+      ok ? undefined : '잠시 뒤 다시 시도해 주세요.',
     )
   }
   function add() {
@@ -200,6 +205,7 @@ export function ChannelWindows({
         {note && (
           <Toast
             key={note.n}
+            detail={note.detail}
             onClose={note.tone === 'danger' ? () => setNote(null) : undefined}
             text={note.text}
             tone={note.tone}

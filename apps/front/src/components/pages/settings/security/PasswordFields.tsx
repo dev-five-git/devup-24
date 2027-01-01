@@ -68,7 +68,7 @@ export function PasswordFields({
         {children?.(errors)}
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button onClick={onCancel} touch variant="secondary">
+        <Button disabled={pending} onClick={onCancel} touch variant="secondary">
           취소
         </Button>
         <Button

@@ -31,9 +31,10 @@ const NOT_DONE: Record<BulkKind, string> = {
   resume: '다시 켜지 못했습니다',
 }
 
-/** Nothing changed: '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.' */
+/** Nothing changed: '일시 정지하지 못했습니다', and under it '잠시 뒤 다시 시도해 주세요.' */
 export const notDone = (kind: BulkKind): BulkToast => ({
-  text: `${NOT_DONE[kind]}. 잠시 뒤 다시 시도해 주세요.`,
+  detail: '잠시 뒤 다시 시도해 주세요.',
+  text: NOT_DONE[kind],
   tone: 'danger',
 })
 
@@ -43,7 +44,7 @@ export const closedLine = (what: string) =>
 
 /**
  * Result toast (11:5443; wording from the dashboard spec card): '2개를 일시 정지했습니다',
- * '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.', '2개 중 1개를 일시 정지하지 못했습니다.'
+ * '일시 정지하지 못했습니다', '2개 중 1개를 일시 정지하지 못했습니다.'
  * Outages the pauses closed go on a second line.
  */
 export function bulkToast(state: BulkState): BulkToast | null {

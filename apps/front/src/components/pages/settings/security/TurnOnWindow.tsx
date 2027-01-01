@@ -129,7 +129,7 @@ export function TurnOnWindow({
         </VStack>
       </Flex>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button onClick={onCancel} touch variant="ghost">
+        <Button disabled={pending} onClick={onCancel} touch variant="ghost">
           취소
         </Button>
         <Button aria-busy={pending} disabled={pending} touch type="submit">
