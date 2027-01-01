@@ -430,8 +430,8 @@ describe('네이버웍스 알림 채널 (SCR-07-4)', () => {
   })
 
   it.each([
-    [{ stoppedAt: 'channel' }, '시험 실패: 채널 찾기에서 멈췄습니다'],
-    [{ stoppedAt: null }, '시험 실패: 네이버웍스에 연결하지 못했습니다'],
+    [{ stoppedAt: 'channel' }, '시험 실패채널 찾기에서 멈췄습니다'],
+    [{ stoppedAt: null }, '시험 실패네이버웍스에 연결하지 못했습니다'],
   ])('시험 of a row says where it stopped: %j', async (answer, text) => {
     serve()
     const { container } = render(await ChannelsPage())

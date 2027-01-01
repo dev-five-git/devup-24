@@ -110,7 +110,7 @@ export function ChannelWindows({
       // No connection is a failure like any other.
       const r = await testChannel(c.id).catch(() => null)
       setTesting((ids) => new Set([...ids].filter((id) => id !== c.id)))
-      if (!r) {
+      if (!r || r.unexplained) {
         tell(
           'danger',
           '시험을 보내지 못했습니다',
@@ -118,12 +118,16 @@ export function ChannelWindows({
         )
         return
       }
+      if (r.ok || r.waited) {
+        tell(r.ok ? 'success' : 'danger', r.message)
+        return
+      }
       // 네이버웍스: where it stopped; its message only says that it was not sent.
       const step = STEPS.find((s) => s.key === r.stoppedAt)
-      const why = step ? `${step.label}에서 멈췄습니다` : r.message
       tell(
-        r.ok ? 'success' : 'danger',
-        r.ok || r.waited ? r.message : `시험 실패: ${why}`,
+        'danger',
+        '시험 실패',
+        step ? `${step.label}에서 멈췄습니다` : r.message,
       )
     })
   }

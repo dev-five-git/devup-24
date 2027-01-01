@@ -175,6 +175,7 @@ function refused(error: unknown): TryResult {
   return {
     message: p?.message ?? '시험을 보내지 못했습니다',
     ok: false,
+    unexplained: !p?.message,
     wait: p?.retryAfterSeconds ?? 0,
     waited: Boolean(p?.retryAfterSeconds),
   }

@@ -552,7 +552,7 @@ describe('/channels (SCR-07)', () => {
       params: { id: 4 },
     })
     expect(document.body.textContent).toContain(
-      '개발팀 Slack #dev-alert: 시험 실패: 채널을 찾을 수 없습니다 (404 channel_not_found)',
+      '개발팀 Slack #dev-alert: 시험 실패채널을 찾을 수 없습니다 (404 channel_not_found)',
     )
     // A failure toast stays until its ✕.
     const toast = [...document.querySelectorAll('output')].find((o) =>
@@ -572,6 +572,15 @@ describe('/channels (SCR-07)', () => {
     expect(document.body.textContent).toContain(
       '개발팀 Slack #dev-alert: 4초 뒤에 다시 시험할 수 있습니다',
     )
+    // Refused without a word why: the same as no connection.
+    post.mockResolvedValueOnce({})
+    await act(async () => {
+      fireEvent.click(button(container, '개발팀 Slack #dev-alert 시험 보내기'))
+    })
+    expect(document.body.textContent).toContain(
+      '개발팀 Slack #dev-alert: 시험을 보내지 못했습니다잠시 뒤 다시 시도해 주세요.',
+    )
+    expect(document.body.textContent).not.toContain('시험 실패')
     post.mockResolvedValueOnce({
       data: {
         message: '시험 메시지를 보냈습니다',
