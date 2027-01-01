@@ -1,12 +1,19 @@
 'use client'
 
 import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import { type ChangeEvent, useRef, useState } from 'react'
+import {
+  type ChangeEvent,
+  type MouseEvent,
+  type SyntheticEvent,
+  useRef,
+  useState,
+} from 'react'
 
 import { deleteMonitor } from '@/actions/monitor'
 import { Button } from '@/components/common/Button'
 import { Icon } from '@/components/common/Icon'
-import { closeDialog, escapeDialog } from '@/components/common/leave'
+import { closeDialog } from '@/components/common/leave'
+import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { TextField } from '@/components/common/TextField'
 import { leaving } from '@/lib/leave-for'
 
@@ -34,6 +41,7 @@ export function openDeleteMonitor() {
 
 export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const sending = useRef(false)
   // What goes with it; 0건 items are left out (명세 11:11604).
   const gone = [
     impact.checks > 0 && `확인 기록 ${count.format(impact.checks)}건`,
@@ -43,8 +51,24 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   ].filter((item) => item !== false)
   const [typed, setTyped] = useState('')
 
+  // Closed at once in every way: the name typed is a check, nothing to lose. Not while it is sent.
   function close() {
-    closeDialog(dialog.current)
+    if (!sending.current) closeDialog(dialog.current)
+  }
+  function cancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault()
+    close()
+  }
+  function outside(event: MouseEvent<HTMLDialogElement>) {
+    if (pressedOutside(event)) close()
+  }
+  async function remove(data: FormData) {
+    sending.current = true
+    try {
+      await leaving(deleteMonitor)(data)
+    } finally {
+      sending.current = false
+    }
   }
   function reset() {
     setTyped('')
@@ -76,8 +100,10 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         boxShadow="0 16px 48px 0 #12121A33"
         id={DIALOG_ID}
         maxW="calc(100% - 32px)"
-        onCancel={escapeDialog}
+        onCancel={cancel}
+        onClick={outside}
         onClose={reset}
+        onPointerDown={pressBegins}
         p="24px"
         selectors={{
           '&::backdrop': {
@@ -86,13 +112,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         }}
         w="520px"
       >
-        <VStack
-          action={async (data: FormData) => {
-            await leaving(deleteMonitor)(data)
-          }}
-          as="form"
-          gap="24px"
-        >
+        <VStack action={remove} as="form" gap="24px">
           <input name="id" type="hidden" value={id} />
           <Flex alignItems="center" gap="8px">
             <Text

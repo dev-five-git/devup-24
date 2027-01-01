@@ -12,6 +12,7 @@ import {
 import type { ConfirmOptions } from './ConfirmDialog'
 import { Icon } from './Icon'
 import { closeDialog } from './leave'
+import { pressBegins, pressedOutside } from './outside'
 import { DISCARD, useConfirm } from './useConfirm'
 
 /**
@@ -31,7 +32,6 @@ export function Modal({
   width = '560px',
   dirty = false,
   sheet = false,
-  still = false,
   focus,
   children,
 }: {
@@ -43,8 +43,6 @@ export function Modal({
   /** With a question of its own when it is not about something typed. */
   dirty?: boolean | ConfirmOptions
   sheet?: boolean
-  /** A press outside does nothing: what it shows is shown once (12-3). */
-  still?: boolean
   focus?: string
   children: ReactNode
 }) {
@@ -63,16 +61,19 @@ export function Modal({
   }, [open, focus, onTitle])
   const { confirm, dialog: asking } = useConfirm()
   async function requestClose() {
+    // Being sent: it closes, or says what went wrong, by itself.
+    if (dialog.current?.querySelector('[aria-busy="true"]')) return
     if (dirty && !(await confirm(dirty === true ? DISCARD : dirty))) return
     closeDialog(dialog.current, onClose)
   }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
     // Esc: the dialog would close itself; it asks first instead.
     event.preventDefault()
-    requestClose()
+    // React passes on the Esc of the question on top of it, which has been answered there.
+    if (event.target === event.currentTarget) requestClose()
   }
   function outside(event: MouseEvent<HTMLDialogElement>) {
-    if (!still && event.target === event.currentTarget) requestClose()
+    if (pressedOutside(event)) requestClose()
   }
   return (
     <Box
@@ -89,6 +90,7 @@ export function Modal({
       maxW={sheet ? ['100%', null, 'calc(100% - 32px)'] : 'calc(100% - 32px)'}
       onCancel={cancel}
       onClick={outside}
+      onPointerDown={pressBegins}
       overflow="auto"
       p="0"
       selectors={{

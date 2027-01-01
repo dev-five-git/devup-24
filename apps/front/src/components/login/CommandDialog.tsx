@@ -5,6 +5,7 @@ import { Button } from '@/components/common/Button'
 import { CopyField } from '@/components/common/CopyField'
 import { Icon } from '@/components/common/Icon'
 import { escapeDialog } from '@/components/common/leave'
+import { outsideDialog, pressBegins } from '@/components/common/outside'
 import { TextLink } from '@/components/common/TextLink'
 
 export interface CommandDialogProps {
@@ -41,6 +42,8 @@ export function CommandDialog({
       boxShadow="0 16px 48px 0 #12121A33"
       maxW="calc(100% - 32px)"
       onCancel={escapeDialog}
+      onClick={outsideDialog}
+      onPointerDown={pressBegins}
       p="24px"
       selectors={{
         '&::backdrop': {

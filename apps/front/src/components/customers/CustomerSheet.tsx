@@ -4,6 +4,7 @@ import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
 import { type MouseEvent, useRef } from 'react'
 
 import { Icon } from '@/components/common/Icon'
+import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { ADMIN_MENU_ID } from '@/components/layout/menu'
 import type { Customer } from '@/lib/customer'
 
@@ -33,7 +34,7 @@ export function CustomerSheet({
   }
   // A press on the dimmed area outside the panel lands on the dialog itself.
   function outside(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) event.currentTarget.close()
+    if (pressedOutside(event)) event.currentTarget.close()
   }
   return (
     <VStack gap="6px" pb="12px" pt="4px" px="16px">
@@ -88,6 +89,7 @@ export function CustomerSheet({
         maxH="100%"
         maxW="100%"
         onClick={outside}
+        onPointerDown={pressBegins}
         outline="none"
         p="0"
         selectors={{
