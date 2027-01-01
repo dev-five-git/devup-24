@@ -18,11 +18,11 @@ import { ToastRegion } from '@/components/common/ToastRegion'
 export function RotateToken({ id }: { id: number }) {
   const dialog = useRef<HTMLDialogElement>(null)
   // Each new address shows the toast again (명세 11:11613).
-  const [made, setMade] = useState(0)
+  const [note, setNote] = useState<{ made: boolean; n: number }>()
 
   async function rotate(formData: FormData) {
-    await rotateToken(formData)
-    setMade((n) => n + 1)
+    const made = await rotateToken(formData).catch(() => false)
+    setNote((before) => ({ made, n: (before?.n ?? 0) + 1 }))
   }
 
   function open() {
@@ -121,8 +121,17 @@ export function RotateToken({ id }: { id: number }) {
         </VStack>
       </Box>
       <ToastRegion>
-        {made > 0 && (
-          <Toast key={made} text="새 신호 주소를 만들었습니다" tone="success" />
+        {note && (
+          <Toast
+            key={note.n}
+            onClose={note.made ? undefined : () => setNote(undefined)}
+            text={
+              note.made
+                ? '새 신호 주소를 만들었습니다'
+                : '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+            }
+            tone={note.made ? 'success' : 'danger'}
+          />
         )}
       </ToastRegion>
     </>

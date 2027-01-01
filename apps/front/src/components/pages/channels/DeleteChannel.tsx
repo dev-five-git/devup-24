@@ -85,10 +85,11 @@ export function DeleteChannel({
         )}
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button onClick={onClose} variant="secondary">
+        <Button onClick={pending ? undefined : onClose} variant="secondary">
           취소
         </Button>
         <Button
+          aria-busy={pending}
           disabled={pending || monitors === undefined}
           icon="trash"
           onClick={remove}

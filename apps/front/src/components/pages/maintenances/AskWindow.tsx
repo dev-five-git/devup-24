@@ -76,10 +76,16 @@ export function AskWindow({
         </Text>
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button name="stay" onClick={onStay} touch variant="secondary">
+        <Button
+          name="stay"
+          onClick={pending ? undefined : onStay}
+          touch
+          variant="secondary"
+        >
           {stay}
         </Button>
         <Button
+          aria-busy={pending}
           disabled={pending}
           onClick={onGo}
           touch

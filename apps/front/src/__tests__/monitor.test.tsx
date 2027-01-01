@@ -688,6 +688,7 @@ describe('monitor actions', () => {
   })
 
   it('deletes and goes to the dashboard with 삭제했습니다', async () => {
+    del.mockResolvedValueOnce({ data: { ok: true }, isError: false })
     expect(await deleteMonitor(form({ id: '4' }))).toEqual({
       to: '/?deleted=1',
     })
@@ -697,11 +698,22 @@ describe('monitor actions', () => {
   })
 
   it('makes a new push address, then refreshes (04-3)', async () => {
-    await rotateToken(form({ id: '8' }))
+    post.mockResolvedValueOnce({ data: {}, isError: false })
+    expect(await rotateToken(form({ id: '8' }))).toBe(true)
     expect(post).toHaveBeenCalledWith('/api/monitors/{id}/heartbeat-token', {
       params: { id: 8 },
     })
     expect(refresh).toHaveBeenCalled()
+  })
+
+  it('does not say it is done when the server refused', async () => {
+    const drawn = refresh as ReturnType<typeof mock>
+    drawn.mockClear()
+    del.mockResolvedValueOnce({ error: {}, isError: true })
+    expect(await deleteMonitor(form({ id: '4' }))).toEqual({})
+    post.mockResolvedValueOnce({ error: {}, isError: true })
+    expect(await rotateToken(form({ id: '8' }))).toBe(false)
+    expect(drawn).not.toHaveBeenCalled()
   })
 
   it('ignores a form without a valid id', async () => {

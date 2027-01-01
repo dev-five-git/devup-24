@@ -22,7 +22,11 @@ mock.module('next/navigation', () => ({
   useRouter: () => ({ push, refresh: () => undefined }),
 }))
 mock.module('@/lib/api', () => ({
-  serverApi: async () => ({ delete: mock(), get: mock(), post: mock() }),
+  serverApi: async () => ({
+    delete: async () => ({ isError: false }),
+    get: mock(),
+    post: async () => ({ isError: false }),
+  }),
 }))
 
 const { ChartPanel } = await import('../ChartPanel')

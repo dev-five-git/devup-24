@@ -613,6 +613,20 @@ describe('08-5 공지', () => {
     expect(title().value).toBe('Golden5 API 응답 오류')
     fireEvent.click(button('취소', dialog()))
     expect(dialog().hasAttribute('open')).toBe(false)
+    // 취소 asks when something was changed, as ✕ does.
+    fireEvent.click(button('제목·영향 고치기'))
+    fireEvent.change(title(), { target: { value: '바꾼 제목' } })
+    fireEvent.click(button('취소', dialog()))
+    expect(text(ask())).toContain('저장하지 않고 닫을까요?')
+    await act(async () => {
+      fireEvent.click(button('계속 입력', ask()))
+    })
+    expect(title().value).toBe('바꾼 제목')
+    fireEvent.click(button('취소', dialog()))
+    await act(async () => {
+      fireEvent.click(button('닫기', ask()))
+    })
+    expect(dialog().hasAttribute('open')).toBe(false)
     // ✕ closes it too while nothing changed.
     fireEvent.click(button('제목·영향 고치기'))
     await act(async () => {

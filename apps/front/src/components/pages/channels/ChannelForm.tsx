@@ -192,6 +192,7 @@ export function ChannelForm({
   const { confirm, dialog: asking } = useConfirm()
   // 취소 asks like ✕ when something was typed (명세 11:17348).
   async function cancel() {
+    if (saving) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   const noServer = email && !smtp
@@ -360,7 +361,13 @@ export function ChannelForm({
             <Button boxed onClick={cancel} touch variant="ghost" wide>
               취소
             </Button>
-            <Button disabled={saving} touch type="submit" wide>
+            <Button
+              aria-busy={saving}
+              disabled={saving}
+              touch
+              type="submit"
+              wide
+            >
               {saving ? '저장하는 중…' : '저장'}
             </Button>
           </Grid>

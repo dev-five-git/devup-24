@@ -248,8 +248,8 @@ export function PasswordDialog({
             <Button onClick={cancel} touch variant="ghost">
               취소
             </Button>
-            <Button disabled={pending} touch type="submit">
-              바꾸기
+            <Button aria-busy={pending} disabled={pending} touch type="submit">
+              {pending ? '바꾸는 중…' : '바꾸기'}
             </Button>
           </Flex>
         </VStack>

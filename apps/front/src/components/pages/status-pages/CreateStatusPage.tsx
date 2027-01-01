@@ -64,6 +64,7 @@ export function CreateStatusPage({
   }
   const { confirm, dialog: asking } = useConfirm()
   async function cancel() {
+    if (pending) return
     if (!dirty || (await confirm(DISCARD))) close()
   }
   function typed(event: ChangeEvent<HTMLInputElement>) {
@@ -138,7 +139,7 @@ export function CreateStatusPage({
             <Button onClick={cancel} touch variant="secondary">
               취소
             </Button>
-            <Button disabled={pending} touch type="submit">
+            <Button aria-busy={pending} disabled={pending} touch type="submit">
               {pending ? '만드는 중…' : '만들고 편집하기'}
             </Button>
           </Flex>

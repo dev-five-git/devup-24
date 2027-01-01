@@ -9,6 +9,7 @@ import { Modal } from '@/components/common/Modal'
 import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { DISCARD, useConfirm } from '@/components/common/useConfirm'
 import { AffectedServices } from '@/components/notices/AffectedServices'
 import type { AdminNotice, PageService } from '@/lib/notices'
 
@@ -33,6 +34,7 @@ export function EditNoticeTitle({
   const [failed, setFailed] = useState<string | null>(null)
   const [toast, setToast] = useState(0)
   const [saving, startSaving] = useTransition()
+  const { confirm, dialog: asking } = useConfirm()
   const dirty =
     title !== notice.title ||
     affected.length !== notice.affected.length ||
@@ -44,6 +46,12 @@ export function EditNoticeTitle({
     setError(undefined)
     setFailed(null)
     setOpen(true)
+  }
+
+  // 취소 asks like ✕ when something was changed (명세 11:17348).
+  async function cancel() {
+    if (saving) return
+    if (!dirty || (await confirm(DISCARD))) setOpen(false)
   }
 
   function save() {
@@ -116,14 +124,21 @@ export function EditNoticeTitle({
             value={affected}
           />
           <Flex gap="8px" justifyContent="flex-end">
-            <Button onClick={() => setOpen(false)} touch variant="ghost">
+            <Button onClick={cancel} touch variant="ghost">
               취소
             </Button>
-            <Button disabled={saving} onClick={save} touch variant="primary">
+            <Button
+              aria-busy={saving}
+              disabled={saving}
+              onClick={save}
+              touch
+              variant="primary"
+            >
               {saving ? '저장하는 중…' : '저장'}
             </Button>
           </Flex>
         </VStack>
+        {asking}
       </Modal>
       <ToastRegion>
         {toast > 0 && (
