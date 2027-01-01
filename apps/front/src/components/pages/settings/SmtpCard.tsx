@@ -163,7 +163,7 @@ export function SmtpCard({
             flexDirection={['column', null, 'row']}
             justifyContent="flex-end"
           >
-            <Button disabled={saving} touch type="submit">
+            <Button aria-busy={saving} disabled={saving} touch type="submit">
               {saving ? '저장하는 중…' : '저장'}
             </Button>
           </Flex>

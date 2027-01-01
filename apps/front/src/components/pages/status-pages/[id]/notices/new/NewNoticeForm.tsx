@@ -125,6 +125,7 @@ export function NewNoticeForm({
             취소
           </Button>
           <Button
+            aria-busy={posting}
             disabled={posting || over}
             onClick={post}
             touch

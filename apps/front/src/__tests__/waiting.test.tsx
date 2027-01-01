@@ -112,21 +112,58 @@ describe('a button says what it waits for', () => {
     expect(button.disabled).toBe(false)
   })
 
-  it('every button that is aria-busy changes its words', () => {
-    const dir = join(import.meta.dir, '../components')
-    const silent = readdirSync(dir, { encoding: 'utf8', recursive: true })
-      .filter((file) => file.endsWith('.tsx') && !file.includes('__tests__'))
-      .flatMap((file) =>
-        (
-          readFileSync(join(dir, file), 'utf8').match(
-            /<(Button|Flex)\b(?:(?!<\/\1>)[\s\S])*?aria-busy=[\s\S]*?<\/\1>/g,
-          ) ?? []
-        )
-          .filter((text) => !/중…|waiting|pauseLabel/.test(text))
-          .map(() => file.replaceAll('\\', '/')),
+  /** Each button of the components: its file, its tag with all it holds. */
+  const dir = join(import.meta.dir, '../components')
+  const buttons = readdirSync(dir, { encoding: 'utf8', recursive: true })
+    .filter((file) => file.endsWith('.tsx') && !file.includes('__tests__'))
+    .flatMap((file) => {
+      const source = readFileSync(join(dir, file), 'utf8')
+      // What the file waits with: of useTransition and useActionState, and those handed down.
+      const waits = [
+        ...source.matchAll(
+          /const \[(\w+), \w+\] = useTransition\(|, (\w+)\] = useActionState/g,
+        ),
+      ].map((m) => m[1] ?? m[2])
+      const wait = new RegExp(
+        `\\b(${['pending', 'checking', 'connecting', 'testing', ...waits].join('|')})\\b`,
       )
-    // It opens another screen and sends nothing of the user's.
-    expect(silent).toEqual(['pages/home/KeysButton.tsx'])
+      return [
+        ...source.matchAll(/<(Button)\b[\s\S]*?<\/\1>/g),
+        ...source.matchAll(
+          /<(\w+)\b(?:(?!<[A-Z/])[\s\S])*?\bas="button"[\s\S]*?<\/\1>/g,
+        ),
+      ].map(([text]) => ({
+        busy: text.includes('aria-busy='),
+        file: file.replaceAll('\\', '/'),
+        says: /중…|waiting|pauseLabel/.test(text),
+        stops: wait.test(/\bdisabled=\{([^}]*)\}/.exec(text)?.[1] ?? ''),
+        text,
+      }))
+    })
+
+  it('every button that is aria-busy changes its words, and the other way round', () => {
+    expect(buttons.length).toBeGreaterThan(100)
+    expect(
+      buttons
+        .filter((b) => b.busy !== b.says)
+        .map((b) => b.file)
+        .sort(),
+    ).toEqual([
+      // [시험] is too narrow: 최근 발송 of its row says it.
+      'pages/channels/ChannelTable.tsx',
+      // It opens another screen and sends nothing of the user's.
+      'pages/home/KeysButton.tsx',
+    ])
+  })
+
+  it('no button is only dimmed while it is waited for', () => {
+    // 취소 and the like wait for the button beside them.
+    const beside = />\s*(취소|계속 점검|\{stay\})\s*<|'삭제', true, pause/
+    expect(
+      buttons
+        .filter((b) => b.stops && !b.busy && !beside.test(b.text))
+        .map((b) => `${b.file} ${b.text.replace(/\s+/g, ' ').slice(-60)}`),
+    ).toEqual([])
   })
 })
 

@@ -65,7 +65,7 @@ export function MonitorForm({
     initial,
   )
   const [errors, clearOnInput] = useClearableErrors(state.errors, state)
-  const [intent, setIntent] = useState<'test' | 'save'>('save')
+  const [intent, setIntent] = useState<'test' | 'save' | 'peek'>('save')
   // Drawn once: the 신호 주기 line counts from the moment the form opened.
   const [openedAt] = useState(() => new Date())
   const v = state.values
@@ -82,6 +82,9 @@ export function MonitorForm({
   }
   function save() {
     setIntent('save')
+  }
+  function peek() {
+    setIntent('peek')
   }
 
   return (
@@ -144,6 +147,8 @@ export function MonitorForm({
       {v.kind === 'json' && (
         <JsonFields
           errors={errors}
+          onPeek={peek}
+          peeking={pending && intent === 'peek'}
           pending={pending}
           preview={state.peek}
           values={v}
@@ -199,6 +204,7 @@ export function MonitorForm({
         {/* A batch job is checked by its own signal; there is nothing to try (11:12442). */}
         {!job && (
           <Button
+            aria-busy={pending && intent === 'test'}
             disabled={pending}
             icon="play"
             name="intent"
@@ -212,6 +218,7 @@ export function MonitorForm({
           </Button>
         )}
         <Button
+          aria-busy={pending && intent === 'save'}
           disabled={pending}
           name="intent"
           onClick={save}

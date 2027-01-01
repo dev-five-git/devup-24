@@ -19,6 +19,7 @@ export function ConnectionBanner() {
     <Banner
       action={
         <Button
+          aria-busy={connecting}
           disabled={connecting}
           icon="arrow-clockwise"
           onClick={reconnect}

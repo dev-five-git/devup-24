@@ -1153,13 +1153,24 @@ describe('응답 보기 (05-3)', () => {
     target.value = 'https://a.kr'
     fireEvent.input(target)
     expect(peek.disabled).toBe(false)
-    // Pressed: it asks once and opens the box.
-    post.mockResolvedValueOnce({
-      data: { body: '{"status":"none"}', ok: true, testedAt: '' },
-    })
+    // Pressed: it asks once, says so itself and not [저장], and opens the box.
+    const { promise, resolve } = Promise.withResolvers<object>()
+    post.mockReturnValueOnce(promise)
     await act(async () => {
       fireEvent.click(peek)
     })
+    expect(peek.textContent).toBe('불러오는 중…')
+    expect(peek.getAttribute('aria-busy')).toBe('true')
+    const save = container.querySelector(
+      'button[value=save]',
+    ) as HTMLButtonElement
+    expect(save.textContent).toBe('저장')
+    expect(save.getAttribute('aria-busy')).toBe('false')
+    await act(async () =>
+      resolve({
+        data: { body: '{"status":"none"}', ok: true, testedAt: '' },
+      }),
+    )
     expect(
       container.querySelector('section[aria-label="받은 응답"] output')
         ?.textContent,

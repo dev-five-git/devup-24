@@ -20,6 +20,7 @@ export interface MonitorSheetProps {
 /** One row of the sheet: 52px, icon and label (04-M2 11:11470). */
 const ROW = {
   _active: { bg: '$pressed' },
+  _disabled: { bg: 'transparent', cursor: 'not-allowed' },
   _focusVisible: { outline: '2px solid $ring', outlineOffset: '-2px' },
   _hover: { bg: '$subtle' },
   alignItems: 'center',

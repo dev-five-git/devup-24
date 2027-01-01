@@ -27,12 +27,18 @@ export function JsonFields({
   errors,
   preview,
   pending,
+  peeking,
+  onPeek,
 }: {
   values: MonitorValues
   errors: FieldErrors
   /** What [응답 보기] brought back; null before it is pressed. */
   preview: Peek | null
+  /** The form is on its way, by any of its buttons. */
   pending: boolean
+  /** By [응답 보기]. */
+  peeking: boolean
+  onPeek: () => void
 }) {
   const [path, setPath] = useState(values.jsonPath)
   // Shown once it came back; [응답 접기] folds it without asking again.
@@ -50,6 +56,10 @@ export function JsonFields({
     return () => target.removeEventListener('input', typed)
   }, [])
   const shown = open && preview !== null
+  function peek() {
+    setOpen(true)
+    onPeek()
+  }
   return (
     <FormCard
       description="응답 코드가 정상이면 응답 속 값을 꺼내 기대값과 비교합니다."
@@ -86,16 +96,17 @@ export function JsonFields({
               </Button>
             ) : (
               <Button
+                aria-busy={peeking}
                 disabled={pending || !hasTarget}
                 icon="eye"
                 name="intent"
-                onClick={() => setOpen(true)}
+                onClick={peek}
                 stacked
                 type="submit"
                 value="peek"
                 variant="secondary"
               >
-                응답 보기
+                {peeking ? '불러오는 중…' : '응답 보기'}
               </Button>
             )}
           </VStack>

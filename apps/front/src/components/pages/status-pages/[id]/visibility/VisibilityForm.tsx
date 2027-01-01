@@ -284,7 +284,7 @@ export function VisibilityForm({
         <Button onClick={cancel} touch variant="ghost">
           취소
         </Button>
-        <Button disabled={saving} onClick={save} touch>
+        <Button aria-busy={saving} disabled={saving} onClick={save} touch>
           {saving ? '저장하는 중…' : '저장'}
         </Button>
       </Flex>

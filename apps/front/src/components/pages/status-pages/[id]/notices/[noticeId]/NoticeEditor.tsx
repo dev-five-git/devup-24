@@ -209,6 +209,7 @@ export function NoticeEditor({
               취소
             </Button>
             <Button
+              aria-busy={posting}
               disabled={posting || over}
               icon="broadcast"
               onClick={post}

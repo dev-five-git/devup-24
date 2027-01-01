@@ -99,6 +99,7 @@ export function IncidentNote({ id, note }: { id: number; note: string }) {
           )}
           <Box flex="1" />
           <Button
+            aria-busy={pending}
             disabled={pending || over}
             touch
             type="submit"
