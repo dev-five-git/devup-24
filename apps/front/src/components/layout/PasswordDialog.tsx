@@ -178,7 +178,7 @@ export function PasswordDialog({
             >
               비밀번호 바꾸기
             </Text>
-            <WindowClose disabled={pending} onClick={cancel} touch />
+            <WindowClose disabled={pending} onClick={cancel} />
           </Flex>
           <VStack gap="16px">
             <TextField

@@ -171,6 +171,41 @@ describe('a press on the dimmed page closes every window', () => {
   })
 })
 
+describe('a window under the PC breakpoint', () => {
+  it('has no button lower than 44 (명세 139:10665)', () => {
+    const dir = join(import.meta.dir, '../components')
+    const files = readdirSync(dir, { encoding: 'utf8', recursive: true })
+      .filter((f) => f.endsWith('.tsx') && !f.includes('__tests__'))
+      .map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8') }))
+    // What stands in a window, in its own file or in one it draws.
+    const windows = files.flatMap(({ file, text }) => {
+      const from = text.search(/<Modal\b|as="dialog"/)
+      return from < 0 ? [] : [{ file, text: text.slice(from) }]
+    })
+    const drawn = files.filter(({ file }) => {
+      const name = file.split('/').at(-1)?.replace('.tsx', '')
+      return (
+        name !== 'Button' &&
+        windows.every((w) => w.file !== file) &&
+        windows.some((w) => new RegExp(`<${name}\\b`).test(w.text))
+      )
+    })
+    const buttons = [...windows, ...drawn].flatMap(({ file, text }) =>
+      [...text.matchAll(/<Button\b[\s\S]*?<\/Button>/g)].map(([button]) => ({
+        button,
+        file,
+      })),
+    )
+    expect(buttons.length).toBeGreaterThan(50)
+    // stacked and wide alone go back to 40 before the PC breakpoint.
+    expect(
+      buttons
+        .filter((b) => !/\s(touch|tall)\b/.test(b.button))
+        .map((b) => `${b.file} ${b.button.replace(/\s+/g, ' ').slice(-60)}`),
+    ).toEqual([])
+  })
+})
+
 describe('what is sent says so, and how it ended', () => {
   it('every window that sends is told so: nothing closes it, and ✕ and 취소 are dim', () => {
     const dir = join(import.meta.dir, '../components')

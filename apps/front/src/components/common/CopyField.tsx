@@ -30,7 +30,7 @@ export function CopyField({
           border={failed ? 'solid 1px $ring' : 'solid 1px $borderDefault'}
           borderRadius="8px"
           flex="1"
-          h="40px"
+          h={['44px', null, null, '40px']}
           minW="0"
           px="12px"
         >
@@ -55,6 +55,7 @@ export function CopyField({
           icon={copied ? 'check' : 'copy'}
           iconColor={copied ? '$statusUpFg' : undefined}
           onClick={copy}
+          tall="touch"
           variant="secondary"
         >
           {copied ? <Text color="$statusUpFg">복사됨</Text> : '복사'}

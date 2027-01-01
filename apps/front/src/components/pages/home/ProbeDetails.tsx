@@ -69,7 +69,7 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
             >
               {`함께 실패한 대상 ${rows.length}개`}
             </Text>
-            <WindowClose onClick={close} touch />
+            <WindowClose onClick={close} />
           </Flex>
           <Text
             color="$textDefault"
@@ -152,7 +152,7 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
             </Box>
           </Box>
           <Flex alignItems="center" justifyContent="flex-end">
-            <Button onClick={close} variant="secondary">
+            <Button onClick={close} touch variant="secondary">
               닫기
             </Button>
           </Flex>

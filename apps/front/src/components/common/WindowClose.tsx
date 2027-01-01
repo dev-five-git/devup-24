@@ -2,19 +2,19 @@ import { Center } from '@devup-ui/react'
 
 import { Icon } from './Icon'
 
-/** ✕ of a window. Dim while something is sent: nothing closes the window then. */
+/**
+ * ✕ of a window, 44px up to the PC breakpoint (명세 139:10665). Dim while something is sent: nothing
+ * closes the window then.
+ */
 export function WindowClose({
   disabled = false,
   onClick,
   sheet = false,
-  touch = false,
 }: {
   disabled?: boolean
   onClick: () => void
   /** A sheet under 768 has a handle in its place. */
   sheet?: boolean
-  /** 44px up to the PC breakpoint. */
-  touch?: boolean
 }) {
   return (
     <Center
@@ -28,7 +28,7 @@ export function WindowClose({
       bg="transparent"
       border="none"
       borderRadius="8px"
-      boxSize={touch ? ['44px', null, null, '36px'] : '36px'}
+      boxSize={['44px', null, null, '36px']}
       cursor="pointer"
       disabled={disabled}
       display={sheet ? ['none', null, 'flex'] : undefined}

@@ -89,7 +89,7 @@ export function CodesWindow({
           <Button
             icon="download-simple"
             onClick={() => download(codes, username)}
-            stacked
+            touch
             variant="secondary"
           >
             내려받기
@@ -98,7 +98,7 @@ export function CodesWindow({
             icon={copied ? 'check' : 'copy'}
             iconColor={copied ? '$statusUpFg' : undefined}
             onClick={copy}
-            stacked
+            touch
             variant="secondary"
           >
             {copied ? <Text color="$statusUpFg">복사됨</Text> : '복사'}

@@ -49,6 +49,7 @@ export function LoadFailed({
         disabled={pending}
         icon="arrow-clockwise"
         onClick={retry}
+        tall="touch"
         variant="secondary"
       >
         {pending ? '불러오는 중…' : '다시 시도'}

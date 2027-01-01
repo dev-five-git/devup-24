@@ -190,6 +190,7 @@ export function SecretsWindow({ warning }: { warning: SecretsWarning }) {
                   aria-label={`${p.name} ${p.again ?? '다시 넣기'}`}
                   href={p.href}
                   size="sm"
+                  touch
                   variant="secondary"
                 >
                   {p.again ?? '다시 넣기'}

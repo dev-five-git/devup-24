@@ -86,7 +86,7 @@ export function DeleteChannel({
         )}
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button disabled={pending} onClick={onClose} variant="secondary">
+        <Button disabled={pending} onClick={onClose} touch variant="secondary">
           취소
         </Button>
         <Button
@@ -94,6 +94,7 @@ export function DeleteChannel({
           disabled={pending || monitors === undefined}
           icon="trash"
           onClick={remove}
+          touch
           variant="danger"
         >
           {pending ? '삭제하는 중…' : '삭제'}

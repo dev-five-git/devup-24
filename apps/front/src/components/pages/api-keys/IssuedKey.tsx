@@ -66,7 +66,7 @@ export function IssuedKey({
         />
       </VStack>
       <VStack alignItems={['stretch', null, 'flex-end']}>
-        <Button disabled={!kept} onClick={onDone} stacked>
+        <Button disabled={!kept} onClick={onDone} touch>
           다 했습니다
         </Button>
       </VStack>
