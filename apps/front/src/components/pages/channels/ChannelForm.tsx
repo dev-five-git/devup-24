@@ -192,7 +192,6 @@ export function ChannelForm({
   const { confirm, dialog: asking } = useConfirm()
   // 취소 asks like ✕ when something was typed (명세 11:17348).
   async function cancel() {
-    if (saving) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   const noServer = email && !smtp
@@ -204,6 +203,7 @@ export function ChannelForm({
       focus={lost ? (works ? 'clientSecret' : 'webhookUrl') : 'title'}
       onClose={onClose}
       open
+      sending={saving}
       title={title}
       titleId="channel-form-title"
       width={email ? '640px' : works ? '720px' : '800px'}
@@ -358,7 +358,14 @@ export function ChannelForm({
             gridTemplateColumns={['1fr 1fr', 'auto auto']}
             ml={[null, 'auto']}
           >
-            <Button boxed onClick={cancel} touch variant="ghost" wide>
+            <Button
+              boxed
+              disabled={saving}
+              onClick={cancel}
+              touch
+              variant="ghost"
+              wide
+            >
               취소
             </Button>
             <Button

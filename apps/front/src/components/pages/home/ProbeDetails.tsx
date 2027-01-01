@@ -1,13 +1,13 @@
 'use client'
 
-import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import { useRef } from 'react'
 
 import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
 import { closeDialog, escapeDialog } from '@/components/common/leave'
 import { outsideDialog, pressBegins } from '@/components/common/outside'
 import { VisuallyHidden } from '@/components/common/VisuallyHidden'
+import { WindowClose } from '@/components/common/WindowClose'
 
 export interface FailedRow {
   id: number
@@ -69,28 +69,7 @@ export function ProbeDetails({ rows }: { rows: FailedRow[] }) {
             >
               {`함께 실패한 대상 ${rows.length}개`}
             </Text>
-            <Center
-              _active={{ bg: '$pressed' }}
-              _focusVisible={{
-                outline: '2px solid $ring',
-                outlineOffset: '2px',
-              }}
-              _hover={{ bg: '$muted' }}
-              appearance="none"
-              aria-label="닫기"
-              as="button"
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              boxSize={['44px', null, null, '36px']}
-              cursor="pointer"
-              flexShrink="0"
-              onClick={close}
-              p="0"
-              type="button"
-            >
-              <Icon bg="$sub" name="x" size="20px" />
-            </Center>
+            <WindowClose onClick={close} touch />
           </Flex>
           <Text
             color="$textDefault"

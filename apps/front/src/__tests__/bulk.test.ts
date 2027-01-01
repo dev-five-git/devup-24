@@ -95,11 +95,12 @@ describe('bulkAction', () => {
     })
     expect(revalidatePath).not.toHaveBeenCalled()
     expect(bulkToast(state)).toEqual({
-      text: '일시 정지하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      detail: '잠시 뒤 다시 시도해 주세요.',
+      text: '일시 정지하지 못했습니다',
       tone: 'danger',
     })
     expect(bulkToast({ ...state, kind: 'resume' })?.text).toBe(
-      '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      '다시 켜지 못했습니다',
     )
   })
 

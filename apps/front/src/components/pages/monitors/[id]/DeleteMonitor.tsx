@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import {
   type ChangeEvent,
   type MouseEvent,
@@ -12,12 +12,12 @@ import {
 
 import { deleteMonitor } from '@/actions/monitor'
 import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
 import { closeDialog } from '@/components/common/leave'
 import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { TextField } from '@/components/common/TextField'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { WindowClose } from '@/components/common/WindowClose'
 import { leaving } from '@/lib/leave-for'
 
 export interface DeleteMonitorProps {
@@ -133,28 +133,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
             >
               {`‘${name}’ 감시 대상을 삭제할까요?`}
             </Text>
-            <Center
-              _active={{ bg: '$pressed' }}
-              _focusVisible={{
-                outline: '2px solid $ring',
-                outlineOffset: '2px',
-              }}
-              _hover={{ bg: '$muted' }}
-              appearance="none"
-              aria-label="닫기"
-              as="button"
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              boxSize={['44px', null, null, '36px']}
-              cursor="pointer"
-              flexShrink="0"
-              onClick={close}
-              p="0"
-              type="button"
-            >
-              <Icon bg="$sub" name="x" size="20px" />
-            </Center>
+            <WindowClose disabled={pending} onClick={close} touch />
           </Flex>
           <VStack gap="12px">
             <Text
@@ -199,7 +178,12 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
             w="100%"
           />
           <Flex alignItems="center" gap="12px" justifyContent="flex-end">
-            <Button onClick={close} touch variant="secondary">
+            <Button
+              disabled={pending}
+              onClick={close}
+              touch
+              variant="secondary"
+            >
               취소
             </Button>
             <Button
@@ -219,8 +203,9 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
         {failed > dismissed && (
           <Toast
             key={failed}
+            detail="잠시 뒤 다시 시도해 주세요."
             onClose={() => setDismissed(failed)}
-            text="삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
+            text="삭제하지 못했습니다"
             tone="danger"
           />
         )}

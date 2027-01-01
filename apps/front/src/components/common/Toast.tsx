@@ -43,7 +43,9 @@ export interface ToastProps {
 
 /**
  * Toast (Figma 11:5443, 12:10460): bottom centre inside ToastRegion. Success fades after
- * 4 seconds, 8 with a second line; danger has a red icon and ✕ and stays until closed.
+ * 4 seconds, 8 with a second line; danger has a red icon and ✕ and stays until closed. Longer
+ * than the screen it breaks, so that ✕ is never pushed out of it; what to do after a failure goes
+ * in `detail` (명세 12:11132).
  */
 export function Toast({ tone, text, detail, onClose }: ToastProps) {
   const danger = tone === 'danger'
@@ -70,13 +72,13 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
       data-motion="toast"
       data-tone={tone}
       gap={detail ? '10px' : '8px'}
-      maxW={detail ? 'calc(100vw - 32px)' : undefined}
+      maxW="calc(100vw - 32px)"
       pl="16px"
       pointerEvents={danger ? 'auto' : 'none'}
       pr={danger ? '8px' : '16px'}
       py={danger ? '8px' : '12px'}
       transform="translateX(-50%)"
-      w={detail ? 'max-content' : undefined}
+      w="max-content"
     >
       <Icon
         bg={danger ? '$danger' : '$statusUpFg'}
@@ -103,8 +105,9 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
       ) : (
         <Text
           color="$title"
+          minW="0"
           typography="devup24Body14SemiBold"
-          whiteSpace="pre"
+          wordBreak="keep-all"
         >
           {text}
         </Text>
@@ -125,6 +128,7 @@ export function Toast({ tone, text, detail, onClose }: ToastProps) {
           borderRadius="6px"
           boxSize="28px"
           cursor="pointer"
+          flexShrink="0"
           onClick={close}
           p="0"
           type="button"

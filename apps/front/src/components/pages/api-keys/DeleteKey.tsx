@@ -23,6 +23,7 @@ export function DeleteKey({
       focus="stay"
       onClose={onClose}
       open
+      sending={pending}
       title={`‘${apiKey.name}’ 키를 지울까요?`}
       titleId="delete-key-title"
       width="480px"
@@ -39,8 +40,9 @@ export function DeleteKey({
       </Text>
       <Flex gap="12px" justifyContent="flex-end">
         <Button
+          disabled={pending}
           name="stay"
-          onClick={pending ? undefined : onClose}
+          onClick={onClose}
           touch
           variant="secondary"
         >

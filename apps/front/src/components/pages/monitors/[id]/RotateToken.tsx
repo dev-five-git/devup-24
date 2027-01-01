@@ -1,15 +1,21 @@
 'use client'
 
-import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
-import { useRef, useState } from 'react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
+import {
+  type MouseEvent,
+  type SyntheticEvent,
+  useActionState,
+  useRef,
+  useState,
+} from 'react'
 
 import { rotateToken } from '@/actions/monitor'
 import { Button } from '@/components/common/Button'
-import { Icon } from '@/components/common/Icon'
-import { closeDialog, escapeDialog } from '@/components/common/leave'
-import { outsideDialog, pressBegins } from '@/components/common/outside'
+import { closeDialog } from '@/components/common/leave'
+import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { Toast } from '@/components/common/Toast'
 import { ToastRegion } from '@/components/common/ToastRegion'
+import { WindowClose } from '@/components/common/WindowClose'
 
 /**
  * [신호 주소 다시 만들기] (04-3, 와이어 1:8876): asks first in the 04-6 window, because jobs
@@ -17,19 +23,30 @@ import { ToastRegion } from '@/components/common/ToastRegion'
  */
 export function RotateToken({ id }: { id: number }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  // Each new address shows the toast again (명세 11:11613).
-  const [note, setNote] = useState<{ made: boolean; n: number }>()
-
-  async function rotate(formData: FormData) {
-    const made = await rotateToken(formData).catch(() => false)
-    setNote((before) => ({ made, n: (before?.n ?? 0) + 1 }))
-  }
+  // Each answer shows the toast again (명세 11:11613).
+  const [note, rotate, pending] = useActionState(
+    async (before: { made: boolean; n: number }, data: FormData) => {
+      const made = await rotateToken(data).catch(() => false)
+      closeDialog(dialog.current)
+      return { made, n: before.n + 1 }
+    },
+    { made: false, n: 0 },
+  )
+  const [dismissed, setDismissed] = useState(0)
 
   function open() {
     dialog.current?.showModal()
   }
+  // Not while it is sent: the window says so until the answer.
   function close() {
-    closeDialog(dialog.current)
+    if (!pending) closeDialog(dialog.current)
+  }
+  function cancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault()
+    close()
+  }
+  function outside(event: MouseEvent<HTMLDialogElement>) {
+    if (pressedOutside(event)) close()
   }
 
   return (
@@ -46,8 +63,8 @@ export function RotateToken({ id }: { id: number }) {
         borderRadius="16px"
         boxShadow="0 16px 48px 0 #12121A33"
         maxW="calc(100% - 32px)"
-        onCancel={escapeDialog}
-        onClick={outsideDialog}
+        onCancel={cancel}
+        onClick={outside}
         onPointerDown={pressBegins}
         p="24px"
         selectors={{
@@ -70,28 +87,7 @@ export function RotateToken({ id }: { id: number }) {
             >
               신호 주소를 다시 만들까요?
             </Text>
-            <Center
-              _active={{ bg: '$pressed' }}
-              _focusVisible={{
-                outline: '2px solid $ring',
-                outlineOffset: '2px',
-              }}
-              _hover={{ bg: '$muted' }}
-              appearance="none"
-              aria-label="닫기"
-              as="button"
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              boxSize={['44px', null, null, '36px']}
-              cursor="pointer"
-              flexShrink="0"
-              onClick={close}
-              p="0"
-              type="button"
-            >
-              <Icon bg="$sub" name="x" size="20px" />
-            </Center>
+            <WindowClose disabled={pending} onClick={close} touch />
           </Flex>
           <Text
             color="$textDefault"
@@ -108,27 +104,39 @@ export function RotateToken({ id }: { id: number }) {
             as="form"
             gap="12px"
             justifyContent="flex-end"
-            onSubmit={close}
           >
             <input name="id" type="hidden" value={id} />
-            <Button onClick={close} touch variant="secondary">
+            <Button
+              disabled={pending}
+              onClick={close}
+              touch
+              variant="secondary"
+            >
               취소
             </Button>
-            <Button icon="arrow-clockwise" touch type="submit" variant="danger">
-              다시 만들기
+            <Button
+              aria-busy={pending}
+              disabled={pending}
+              icon="arrow-clockwise"
+              touch
+              type="submit"
+              variant="danger"
+            >
+              {pending ? '만드는 중…' : '다시 만들기'}
             </Button>
           </Flex>
         </VStack>
       </Box>
       <ToastRegion>
-        {note && (
+        {note.n > dismissed && (
           <Toast
             key={note.n}
-            onClose={note.made ? undefined : () => setNote(undefined)}
+            detail={note.made ? undefined : '잠시 뒤 다시 시도해 주세요.'}
+            onClose={note.made ? undefined : () => setDismissed(note.n)}
             text={
               note.made
                 ? '새 신호 주소를 만들었습니다'
-                : '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
+                : '새 신호 주소를 만들지 못했습니다'
             }
             tone={note.made ? 'success' : 'danger'}
           />

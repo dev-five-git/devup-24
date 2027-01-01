@@ -41,6 +41,7 @@ export function DeleteChannel({
     <Modal
       onClose={onClose}
       open
+      sending={pending}
       title={`‘${name}’ 채널을 삭제할까요?`}
       titleId="delete-channel-title"
       width="520px"
@@ -85,7 +86,7 @@ export function DeleteChannel({
         )}
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button onClick={pending ? undefined : onClose} variant="secondary">
+        <Button disabled={pending} onClick={onClose} variant="secondary">
           취소
         </Button>
         <Button

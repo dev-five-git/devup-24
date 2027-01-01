@@ -1,6 +1,6 @@
 'use client'
 
-import { Box, Center, Flex, Text, VStack } from '@devup-ui/react'
+import { Box, Flex, Text, VStack } from '@devup-ui/react'
 import {
   type FormEvent,
   type MouseEvent,
@@ -25,6 +25,7 @@ import { closeDialog } from '@/components/common/leave'
 import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { TextField } from '@/components/common/TextField'
 import { DISCARD, useConfirm } from '@/components/common/useConfirm'
+import { WindowClose } from '@/components/common/WindowClose'
 import { useClearableErrors } from '@/lib/useClearableErrors'
 
 export interface PasswordDialogProps {
@@ -177,28 +178,7 @@ export function PasswordDialog({
             >
               비밀번호 바꾸기
             </Text>
-            <Center
-              _active={{ bg: '$pressed' }}
-              _focusVisible={{
-                outline: '2px solid $ring',
-                outlineOffset: '2px',
-              }}
-              _hover={{ bg: '$muted' }}
-              appearance="none"
-              aria-label="닫기"
-              as="button"
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              boxSize={['44px', null, null, '36px']}
-              cursor="pointer"
-              flexShrink="0"
-              onClick={cancel}
-              p="0"
-              type="button"
-            >
-              <Icon bg="$sub" name="x" size="20px" />
-            </Center>
+            <WindowClose disabled={pending} onClick={cancel} touch />
           </Flex>
           <VStack gap="16px">
             <TextField
@@ -245,7 +225,7 @@ export function PasswordDialog({
             </Flex>
           </VStack>
           <Flex alignItems="center" gap="12px" justifyContent="flex-end">
-            <Button onClick={cancel} touch variant="ghost">
+            <Button disabled={pending} onClick={cancel} touch variant="ghost">
               취소
             </Button>
             <Button aria-busy={pending} disabled={pending} touch type="submit">

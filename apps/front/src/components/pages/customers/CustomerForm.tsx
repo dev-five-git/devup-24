@@ -53,7 +53,6 @@ export function CustomerForm({
     if (state.saved) done.current()
   }, [state.saved])
   async function cancel() {
-    if (saving) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   return (
@@ -62,6 +61,7 @@ export function CustomerForm({
       focus="name"
       onClose={onClose}
       open
+      sending={saving}
       title={customer ? '고객 수정' : '고객 추가'}
       titleId="customer-form-title"
       width="480px"
@@ -119,7 +119,7 @@ export function CustomerForm({
           />
         </VStack>
         <Flex gap="12px" justifyContent="flex-end">
-          <Button onClick={cancel} touch variant="secondary">
+          <Button disabled={saving} onClick={cancel} touch variant="secondary">
             취소
           </Button>
           <Button aria-busy={saving} disabled={saving} touch type="submit">

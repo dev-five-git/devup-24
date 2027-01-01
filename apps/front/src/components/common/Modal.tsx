@@ -7,13 +7,15 @@ import {
   type SyntheticEvent,
   useEffect,
   useRef,
+  useState,
 } from 'react'
 
 import type { ConfirmOptions } from './ConfirmDialog'
-import { Icon } from './Icon'
 import { closeDialog } from './leave'
 import { pressBegins, pressedOutside } from './outside'
+import { SendingContext } from './sending'
 import { DISCARD, useConfirm } from './useConfirm'
+import { WindowClose } from './WindowClose'
 
 /**
  * 창 (SCR-07-2 11:15111 and the 04-6 frame): a modal dialog with its title and ✕. Esc, ✕ and a
@@ -32,6 +34,7 @@ export function Modal({
   width = '560px',
   dirty = false,
   sheet = false,
+  sending = false,
   focus,
   children,
 }: {
@@ -43,6 +46,8 @@ export function Modal({
   /** With a question of its own when it is not about something typed. */
   dirty?: boolean | ConfirmOptions
   sheet?: boolean
+  /** What it asks for is being sent: nothing closes it until the answer. */
+  sending?: boolean
   focus?: string
   children: ReactNode
 }) {
@@ -60,9 +65,11 @@ export function Modal({
     if (!open && d.open) d.close()
   }, [open, focus, onTitle])
   const { confirm, dialog: asking } = useConfirm()
+  const [inside, setInside] = useState(false)
+  const busy = sending || inside
   async function requestClose() {
-    // Being sent: it closes, or says what went wrong, by itself.
-    if (dialog.current?.querySelector('[aria-busy="true"]')) return
+    // It closes, or says what went wrong, by itself.
+    if (busy) return
     if (dirty && !(await confirm(dirty === true ? DISCARD : dirty))) return
     closeDialog(dialog.current, onClose)
   }
@@ -125,31 +132,9 @@ export function Modal({
             >
               {title}
             </Text>
-            <Center
-              _active={{ bg: '$pressed' }}
-              _focusVisible={{
-                outline: '2px solid $ring',
-                outlineOffset: '2px',
-              }}
-              _hover={{ bg: '$muted' }}
-              appearance="none"
-              aria-label="닫기"
-              as="button"
-              bg="transparent"
-              border="none"
-              borderRadius="8px"
-              boxSize="36px"
-              cursor="pointer"
-              display={sheet ? ['none', null, 'flex'] : undefined}
-              flexShrink="0"
-              onClick={requestClose}
-              p="0"
-              type="button"
-            >
-              <Icon bg="$sub" name="x" size="20px" />
-            </Center>
+            <WindowClose disabled={busy} onClick={requestClose} sheet={sheet} />
           </Flex>
-          {children}
+          <SendingContext value={setInside}>{children}</SendingContext>
         </VStack>
       )}
       {asking}

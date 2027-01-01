@@ -155,7 +155,7 @@ describe('SelectionScope', () => {
     })
     await waitFor(() =>
       expect(c.querySelector('output')?.textContent).toBe(
-        '다시 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+        '다시 켜지 못했습니다잠시 뒤 다시 시도해 주세요.',
       ),
     )
     expect(action.mock.calls[0]?.[1].get('action')).toBe('resume')

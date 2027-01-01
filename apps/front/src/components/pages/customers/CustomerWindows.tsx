@@ -61,12 +61,7 @@ export function CustomerWindows({
           customer={open.customer}
           onClose={close}
           onDeleted={(ok) =>
-            done(
-              ok,
-              ok
-                ? '삭제했습니다'
-                : '삭제하지 못했습니다. 지워진 것은 없습니다. 잠시 뒤 다시 시도해 주세요.',
-            )
+            done(ok, ok ? '삭제했습니다' : '삭제하지 못했습니다')
           }
         />
       )}
@@ -74,6 +69,12 @@ export function CustomerWindows({
         {note && (
           <Toast
             key={note.n}
+            // Only a deletion fails here.
+            detail={
+              note.ok
+                ? undefined
+                : '지워진 것은 없습니다. 잠시 뒤 다시 시도해 주세요.'
+            }
             onClose={note.ok ? undefined : () => setNote(undefined)}
             text={note.text}
             tone={note.ok ? 'success' : 'danger'}
