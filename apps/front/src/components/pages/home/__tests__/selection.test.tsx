@@ -141,6 +141,28 @@ describe('SelectionScope', () => {
     expect(c.querySelector('output button')).toBeNull()
   })
 
+  it.each([
+    ['일시 정지', '정지하는 중…', 1],
+    ['다시 켜기', '켜는 중…', 2],
+  ])('[%s] says %s, the other one nothing', async (label, waiting, row) => {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    const action = mock<Action>(async (state) => {
+      await promise
+      return { ...state, id: state.id + 1 }
+    })
+    const { boxes, button, c } = setup(action)
+    fireEvent.click(boxes[row])
+    const pressed = button(label)
+    await act(async () => {
+      fireEvent.click(pressed)
+    })
+    expect(pressed.textContent).toBe(waiting)
+    expect(pressed.getAttribute('aria-busy')).toBe('true')
+    expect(c.querySelectorAll('[aria-busy=true]')).toHaveLength(1)
+    await act(async () => resolve())
+    expect(c.textContent).not.toContain(waiting)
+  })
+
   it('keeps the failed rows checked and the toast open until closed', async () => {
     const action = mock<Action>(async (state) => ({
       failedIds: [3],

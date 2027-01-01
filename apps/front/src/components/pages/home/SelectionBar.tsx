@@ -2,6 +2,7 @@
 
 import { Box, Flex, Text } from '@devup-ui/react'
 import { useContext } from 'react'
+import { useFormStatus } from 'react-dom'
 
 import { Button } from '@/components/common/Button'
 
@@ -15,6 +16,8 @@ import { SelectionContext } from './selection'
  */
 export function SelectionBar() {
   const selection = useContext(SelectionContext)
+  // Which of the two was pressed; nothing once it is answered.
+  const sent = useFormStatus().data?.get('action')
   if (!selection || selection.count === 0) return null
   const { count, paused, pending, clear } = selection
   return (
@@ -35,6 +38,7 @@ export function SelectionBar() {
       </Text>
       <Box flex="1" />
       <Button
+        aria-busy={sent === 'pause'}
         disabled={pending || paused === count}
         icon="pause"
         name="action"
@@ -44,9 +48,10 @@ export function SelectionBar() {
         value="pause"
         variant="secondary"
       >
-        일시 정지
+        {sent === 'pause' ? '정지하는 중…' : '일시 정지'}
       </Button>
       <Button
+        aria-busy={sent === 'resume'}
         disabled={pending || paused === 0}
         icon="play"
         name="action"
@@ -56,7 +61,7 @@ export function SelectionBar() {
         value="resume"
         variant="secondary"
       >
-        다시 켜기
+        {sent === 'resume' ? '켜는 중…' : '다시 켜기'}
       </Button>
       <Button onClick={clear} size="sm" touch variant="ghost">
         선택 해제

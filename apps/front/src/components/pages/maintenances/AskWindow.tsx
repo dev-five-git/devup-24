@@ -18,6 +18,7 @@ export function AskWindow({
   body,
   stay,
   go,
+  waiting,
   danger = false,
   pending,
   onStay,
@@ -32,6 +33,8 @@ export function AskWindow({
   /** The answer that changes nothing: [그대로 두기], [계속 점검]. */
   stay: string
   go: string
+  /** What `go` says while it is sent. */
+  waiting: string
   danger?: boolean
   pending: boolean
   onStay: () => void
@@ -93,7 +96,7 @@ export function AskWindow({
           touch
           variant={danger ? 'danger' : 'primary'}
         >
-          {go}
+          {pending ? waiting : go}
         </Button>
       </Flex>
     </Modal>

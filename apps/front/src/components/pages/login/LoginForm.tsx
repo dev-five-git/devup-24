@@ -66,7 +66,7 @@ export function LoginForm({
           </Text>
         )}
         <Button aria-busy={pending} disabled={pending} touch type="submit">
-          로그인
+          {pending ? '로그인하는 중…' : '로그인'}
         </Button>
       </VStack>
     </>

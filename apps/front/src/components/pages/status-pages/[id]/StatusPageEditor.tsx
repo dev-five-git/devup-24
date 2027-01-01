@@ -206,7 +206,7 @@ export function StatusPageEditor({
             취소
           </Button>
           <Button disabled={saving} onClick={save} touch variant="primary">
-            {saving ? '저장 중' : '저장'}
+            {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>
       </VStack>

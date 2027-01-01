@@ -110,7 +110,7 @@ export function TwoFactorCard({
                   onClick={turnOn}
                   stacked
                 >
-                  켜기
+                  {beginning ? '준비하는 중…' : '켜기'}
                 </Button>
               </VStack>
             </>
@@ -235,6 +235,7 @@ export function TwoFactorCard({
             return null
           }}
           submit="새로 받기"
+          waiting="받는 중…"
         />
       </Modal>
       <Modal
@@ -272,6 +273,7 @@ export function TwoFactorCard({
             return null
           }}
           submit="끄기"
+          waiting="끄는 중…"
         >
           {(errors) =>
             secretLost ? (

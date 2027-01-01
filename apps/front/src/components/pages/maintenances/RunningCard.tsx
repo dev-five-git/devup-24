@@ -41,14 +41,16 @@ export function RunningCard({
   const say = useSay()
   const left = useTimeLeft(new Date(turn.endsAt).getTime() - now.getTime())
   const [asking, setAsking] = useState(false)
-  const [pending, start] = useTransition()
+  // Apart: the window of [지금 끝내기] can be opened while it is being extended.
+  const [extending, startExtending] = useTransition()
+  const [ending, startEnding] = useTransition()
   const when = spanText(turn.startsAt, turn.endsAt, turn.timezone, now)
   const zone = ` (${zoneText(turn.startsAt, turn.timezone)})`
   const pages = firstOf(turn.pages, '곳')
   // The buttons are not greyed out meanwhile: the focus would be lost with it.
   function extend() {
-    if (pending) return
-    start(async () => {
+    if (extending) return
+    startExtending(async () => {
       const answer = await extendTurn(turn.id)
       if (answer === 'failed') say(false, '늘리지 못했습니다', LATER)
       else if (answer === 'over') say(false, '이미 끝난 점검입니다')
@@ -60,7 +62,7 @@ export function RunningCard({
     })
   }
   function end() {
-    start(async () => {
+    startEnding(async () => {
       const answer = await endTurn(turn.id)
       setAsking(false)
       if (answer === 'failed') say(false, '끝내지 못했습니다', LATER)
@@ -164,13 +166,14 @@ export function RunningCard({
         gridTemplateColumns={['1fr 1fr', null, 'auto auto']}
       >
         <Button
-          aria-label={`${turn.title} 30분 늘리기`}
+          aria-busy={extending}
+          aria-label={`${turn.title} ${extending ? '늘리는 중…' : '30분 늘리기'}`}
           icon="clock"
           onClick={extend}
           stacked
           variant="secondary"
         >
-          30분 늘리기
+          {extending ? '늘리는 중…' : '30분 늘리기'}
         </Button>
         <Button
           aria-label={`${turn.title} 지금 끝내기`}
@@ -200,9 +203,10 @@ export function RunningCard({
         onGo={end}
         onStay={() => setAsking(false)}
         open={asking}
-        pending={pending}
+        pending={ending}
         stay="계속 점검"
         title="점검을 지금 끝낼까요?"
+        waiting="끝내는 중…"
         when={
           <>
             {when}

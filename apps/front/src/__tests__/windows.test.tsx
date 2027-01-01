@@ -181,7 +181,9 @@ describe('what is sent says so, and how it ended', () => {
         // The form of these two is in PasswordFields and TurnOnWindow, which use useAnswer.
         const inside = /<(PasswordFields|TurnOnWindow)\b/.test(text)
         const modal = /<Modal\b/.test(text) && !inside
-        const own = text.includes('as="dialog"')
+        // A sheet has neither ✕ nor 취소.
+        const own =
+          text.includes('as="dialog"') && !text.includes('data-motion="sheet"')
         if (!/\b(pending|saving)\b/.test(text)) return false
         if (!modal && !own && !text.includes('useAnswer(')) return false
         return !(
@@ -206,6 +208,7 @@ describe('what is sent says so, and how it ended', () => {
         pending={pending}
         stay="계속 점검"
         title="끝낼까요?"
+        waiting="끝내는 중…"
         when="오늘"
       />
     )
@@ -388,6 +391,7 @@ describe('what was typed is asked about first', () => {
           says="설명"
           send={() => promise}
           submit="끄기"
+          waiting="끄는 중…"
         />
       </Modal>,
     )

@@ -1171,7 +1171,7 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     expect(empty(true)).toContain('아직 신호 기록이 없습니다.')
   })
 
-  it('gathers the actions in the ⋯ sheet', () => {
+  it('gathers the actions in the ⋯ sheet', async () => {
     const { container } = render(
       <>
         <MonitorSheet id={1} name="Golden5 API" paused={false} />
@@ -1198,7 +1198,9 @@ describe('Mobile 360 (04-M, 04-M2)', () => {
     fireEvent.click(sheet)
     expect(sheet.hasAttribute('open')).toBe(false)
     fireEvent.click(more)
-    fireEvent.submit(sheet.querySelector('form') as HTMLFormElement)
+    await act(async () => {
+      fireEvent.submit(sheet.querySelector('form') as HTMLFormElement)
+    })
     expect(sheet.hasAttribute('open')).toBe(false)
     // 삭제 closes the sheet and opens 04-6 with the name field focused.
     fireEvent.click(more)
