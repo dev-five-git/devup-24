@@ -84,6 +84,7 @@ export function IssueForm({
   }
 
   async function cancel() {
+    if (pending) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
 

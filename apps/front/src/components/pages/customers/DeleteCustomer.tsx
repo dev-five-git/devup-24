@@ -108,10 +108,15 @@ export function DeleteCustomer({
         />
       </VStack>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button onClick={onClose} touch variant="secondary">
+        <Button
+          onClick={pending ? undefined : onClose}
+          touch
+          variant="secondary"
+        >
           취소
         </Button>
         <Button
+          aria-busy={pending}
           disabled={
             pending ||
             impact === undefined ||

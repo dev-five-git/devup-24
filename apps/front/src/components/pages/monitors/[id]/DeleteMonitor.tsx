@@ -5,6 +5,7 @@ import {
   type ChangeEvent,
   type MouseEvent,
   type SyntheticEvent,
+  useActionState,
   useRef,
   useState,
 } from 'react'
@@ -15,6 +16,8 @@ import { Icon } from '@/components/common/Icon'
 import { closeDialog } from '@/components/common/leave'
 import { pressBegins, pressedOutside } from '@/components/common/outside'
 import { TextField } from '@/components/common/TextField'
+import { Toast } from '@/components/common/Toast'
+import { ToastRegion } from '@/components/common/ToastRegion'
 import { leaving } from '@/lib/leave-for'
 
 export interface DeleteMonitorProps {
@@ -41,7 +44,6 @@ export function openDeleteMonitor() {
 
 export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const sending = useRef(false)
   // What goes with it; 0건 items are left out (명세 11:11604).
   const gone = [
     impact.checks > 0 && `확인 기록 ${count.format(impact.checks)}건`,
@@ -50,10 +52,23 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
       `상태 페이지 연결 ${count.format(impact.statusPages)}곳`,
   ].filter((item) => item !== false)
   const [typed, setTyped] = useState('')
+  // Counts the failures: each shows the toast again.
+  const [failed, remove, pending] = useActionState(
+    async (before: number, data: FormData) => {
+      const { to } = await leaving(deleteMonitor)(data).catch(
+        (): { to?: string } => ({}),
+      )
+      if (to) return before
+      closeDialog(dialog.current)
+      return before + 1
+    },
+    0,
+  )
+  const [dismissed, setDismissed] = useState(0)
 
   // Closed at once in every way: the name typed is a check, nothing to lose. Not while it is sent.
   function close() {
-    if (!sending.current) closeDialog(dialog.current)
+    if (!pending) closeDialog(dialog.current)
   }
   function cancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault()
@@ -61,14 +76,6 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
   }
   function outside(event: MouseEvent<HTMLDialogElement>) {
     if (pressedOutside(event)) close()
-  }
-  async function remove(data: FormData) {
-    sending.current = true
-    try {
-      await leaving(deleteMonitor)(data)
-    } finally {
-      sending.current = false
-    }
   }
   function reset() {
     setTyped('')
@@ -196,17 +203,28 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
               취소
             </Button>
             <Button
-              disabled={typed !== name}
+              aria-busy={pending}
+              disabled={pending || typed !== name}
               icon="trash"
               touch
               type="submit"
               variant="danger"
             >
-              삭제
+              {pending ? '삭제하는 중…' : '삭제'}
             </Button>
           </Flex>
         </VStack>
       </Box>
+      <ToastRegion>
+        {failed > dismissed && (
+          <Toast
+            key={failed}
+            onClose={() => setDismissed(failed)}
+            text="삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요."
+            tone="danger"
+          />
+        )}
+      </ToastRegion>
     </>
   )
 }

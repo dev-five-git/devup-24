@@ -38,10 +38,16 @@ export function DeleteKey({
           : '지우면 되돌릴 수 없고, 이 키를 쓰는 프로그램은 다시 쓸 수 없습니다.'}
       </Text>
       <Flex gap="12px" justifyContent="flex-end">
-        <Button name="stay" onClick={onClose} touch variant="secondary">
+        <Button
+          name="stay"
+          onClick={pending ? undefined : onClose}
+          touch
+          variant="secondary"
+        >
           취소
         </Button>
         <Button
+          aria-busy={pending}
           disabled={pending}
           icon="trash"
           onClick={() => start(onDelete)}

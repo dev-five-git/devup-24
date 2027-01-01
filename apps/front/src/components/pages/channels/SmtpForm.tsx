@@ -46,6 +46,7 @@ export function SmtpForm({
   const { confirm, dialog: asking } = useConfirm()
   // 취소 asks like ✕ when something was typed (명세 11:17348).
   async function cancel() {
+    if (saving) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   return (
@@ -134,7 +135,7 @@ export function SmtpForm({
           <Button onClick={cancel} touch variant="ghost">
             취소
           </Button>
-          <Button disabled={saving} touch type="submit">
+          <Button aria-busy={saving} disabled={saving} touch type="submit">
             {saving ? '저장하는 중…' : '저장'}
           </Button>
         </Flex>

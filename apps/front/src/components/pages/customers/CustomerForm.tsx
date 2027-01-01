@@ -53,6 +53,7 @@ export function CustomerForm({
     if (state.saved) done.current()
   }, [state.saved])
   async function cancel() {
+    if (saving) return
     if (!dirty || (await confirm(DISCARD))) onClose()
   }
   return (
@@ -121,7 +122,7 @@ export function CustomerForm({
           <Button onClick={cancel} touch variant="secondary">
             취소
           </Button>
-          <Button disabled={saving} touch type="submit">
+          <Button aria-busy={saving} disabled={saving} touch type="submit">
             {customer
               ? saving
                 ? '저장하는 중…'

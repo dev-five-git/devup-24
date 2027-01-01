@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import { act, cleanup, fireEvent, render } from 'bun-test-env-dom'
 import { createRef, type ReactNode } from 'react'
 
+const post = mock()
 const put = mock()
 const remove = mock()
 mock.module('@/lib/api', () => ({
-  serverApi: async () => ({ delete: remove, put }),
+  serverApi: async () => ({ delete: remove, post, put }),
 }))
 // Same exports as every other next/navigation mock (Bun patches a mocked module in place).
 mock.module('next/navigation', () => ({
@@ -32,6 +33,7 @@ const { DeleteMonitor } =
   await import('@/components/pages/monitors/[id]/DeleteMonitor')
 const { MonitorSheet } =
   await import('@/components/pages/monitors/[id]/MonitorSheet')
+const { AskWindow } = await import('@/components/pages/maintenances/AskWindow')
 const { RotateToken } =
   await import('@/components/pages/monitors/[id]/RotateToken')
 
@@ -116,6 +118,7 @@ beforeEach(() => {
   cleanup()
   onClose.mockClear()
   onAnswer.mockClear()
+  post.mockReset()
   put.mockReset()
   remove.mockReset()
 })
@@ -158,6 +161,89 @@ describe('a press on the dimmed page closes every window', () => {
   it('takes it for the answer that stays', async () => {
     await press([opened(WINDOWS['common/ConfirmDialog.tsx']), OUTSIDE])
     expect(onAnswer.mock.calls).toEqual([[false]])
+  })
+})
+
+describe('what is sent says so, and how it ended', () => {
+  // The common window stays open while a button in it is aria-busy.
+  it('every window with a label for it has aria-busy on that button', () => {
+    const dir = join(import.meta.dir, '../components')
+    const without = readdirSync(dir, { encoding: 'utf8', recursive: true })
+      .filter((file) => file.endsWith('.tsx') && !file.includes('__tests__'))
+      .filter((file) => {
+        const text = readFileSync(join(dir, file), 'utf8')
+        return (
+          /<Modal|as="dialog"/.test(text) &&
+          /\b(pending|saving)\b/.test(text) &&
+          !/aria-busy=\{(pending|saving)\}/.test(text)
+        )
+      })
+    expect(without).toEqual([])
+  })
+
+  it('stays in every way while the answer is sent, 취소 too', async () => {
+    const ask = (pending: boolean) => (
+      <AskWindow
+        body="본문"
+        go="점검 끝내기"
+        name="정기 점검"
+        onGo={() => {}}
+        onStay={onClose}
+        open
+        pending={pending}
+        stay="계속 점검"
+        title="끝낼까요?"
+        when="오늘"
+      />
+    )
+    const stay = (dialog: Element) =>
+      dialog.querySelector('button[name=stay]') as HTMLButtonElement
+    const sending = opened(ask(true))
+    await press([sending, OUTSIDE])
+    await press([stay(sending), INSIDE])
+    expect(onClose).not.toHaveBeenCalled()
+    cleanup()
+    await press([stay(opened(ask(false))), INSIDE])
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  const failures: [string, string, () => void][] = [
+    [
+      'pages/monitors/[id]/DeleteMonitor.tsx',
+      '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      () => remove.mockResolvedValueOnce({ isError: true }),
+    ],
+    [
+      'pages/monitors/[id]/DeleteMonitor.tsx',
+      '삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      () => remove.mockRejectedValueOnce(new Error('no connection')),
+    ],
+    [
+      'pages/monitors/[id]/RotateToken.tsx',
+      '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      () => post.mockResolvedValueOnce({ isError: true }),
+    ],
+    [
+      'pages/monitors/[id]/RotateToken.tsx',
+      '새 신호 주소를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      () => post.mockRejectedValueOnce(new Error('no connection')),
+    ],
+  ]
+  it.each(failures)('%s: %s', async (file, text, fail) => {
+    fail()
+    const dialog = opened(WINDOWS[file])
+    await act(async () => {
+      fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
+    })
+    expect(dialog.open).toBe(false)
+    const told = () => document.querySelector('output')?.textContent
+    expect(told()).toBe(text)
+    await act(async () => {
+      fireEvent.click(
+        document.querySelector('output button') as HTMLButtonElement,
+      )
+    })
+    expect(told()).toBe('')
   })
 })
 
@@ -216,6 +302,10 @@ describe('what was typed is asked about first', () => {
       fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
     })
     expect(put).toHaveBeenCalledTimes(1)
+    const change = dialog.querySelector('[type=submit]') as HTMLButtonElement
+    expect(change.textContent).toBe('바꾸는 중…')
+    expect(change.getAttribute('aria-busy')).toBe('true')
+    expect(change.disabled).toBe(true)
     await press([dialog, OUTSIDE])
     await esc(dialog)
     expect(dialog.open).toBe(true)
@@ -230,6 +320,8 @@ describe('what was typed is asked about first', () => {
       }),
     )
     expect(dialog.textContent).toContain('지금 비밀번호가 맞지 않습니다')
+    expect(change.textContent).toBe('바꾸기')
+    expect(change.getAttribute('aria-busy')).toBe('false')
     await press([dialog, OUTSIDE])
     expect(dialog.open).toBe(false)
   })
@@ -245,14 +337,25 @@ describe('what was typed is asked about first', () => {
     await esc(dialog)
     expect(dialog.open).toBe(false)
     dialog.showModal()
+    fireEvent.change(
+      dialog.querySelector('input[name=confirmName]') as HTMLInputElement,
+      { target: { value: '결제 API' } },
+    )
+    const button = dialog.querySelector('[type=submit]') as HTMLButtonElement
+    expect(button.textContent).toBe('삭제')
     await act(async () => {
       fireEvent.submit(dialog.querySelector('form') as HTMLFormElement)
     })
+    expect(button.textContent).toBe('삭제하는 중…')
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    // Not pressed twice.
+    expect(button.disabled).toBe(true)
     await press([dialog, OUTSIDE])
     await esc(dialog)
+    await press([named(dialog, '취소'), INSIDE])
     expect(dialog.open).toBe(true)
     // Deleted, on the way to the dashboard, and brought back by Back.
-    await act(async () => resolve({}))
+    await act(async () => resolve({ isError: false }))
     await press([dialog, OUTSIDE])
     expect(dialog.open).toBe(true)
     await act(async () => {
