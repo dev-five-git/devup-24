@@ -34,11 +34,14 @@ function drawing(qr: string[]) {
 export function TurnOnWindow({
   setup,
   onCodes,
+  onTyped,
   onCancel,
 }: {
   setup: TwoFactorSetup
   /** It is on: the ten codes to keep. */
   onCodes: (codes: string[]) => void
+  /** Whether there is a number in the field: closing asks first then (13-3). */
+  onTyped: (typed: boolean) => void
   onCancel: () => void
 }) {
   const { error, errors, form, onInput, onSubmit, pending } = useAnswer(
@@ -123,6 +126,9 @@ export function TurnOnWindow({
             label="인증 번호"
             maxLength={7}
             name="code"
+            onInput={(event) =>
+              onTyped(event.currentTarget.value.trim() !== '')
+            }
             placeholder="6자리 숫자"
             w="100%"
           />

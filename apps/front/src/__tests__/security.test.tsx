@@ -290,6 +290,47 @@ describe('turning 2단계 인증 on (13-3)', () => {
     expect(document.activeElement).toBe(button('복구 코드 새로 받기'))
   })
 
+  it('asks first with a number typed, in each of the four ways', async () => {
+    post.mockResolvedValue({ data: { qr: ['1'], secret: 'JBSWY3DPEHPK3PXP' } })
+    card(OFF)
+    const window = () =>
+      document.querySelector(
+        '[aria-labelledby=two-factor-on-title]',
+      ) as HTMLDialogElement
+    const esc = () =>
+      fireEvent(window(), new Event('cancel', { cancelable: true }))
+    const ways: (() => unknown)[] = [
+      esc,
+      () => fireEvent.click(button('취소')),
+      () =>
+        fireEvent.click(window().querySelector('[aria-label=닫기]') as Element),
+      () => {
+        fireEvent.pointerDown(window(), { clientX: -9, clientY: -9 })
+        fireEvent.click(window(), { clientX: -9, clientY: -9 })
+      },
+    ]
+    for (const way of ways) {
+      await press('켜기')
+      await type('code', '123 456')
+      await act(async () => void way())
+      expect(open()?.textContent).toBe(
+        '2단계 인증을 켜지 않고 닫을까요?지금 찍은 QR 코드는 다시 쓸 수 없습니다. 앱에 넣은 항목은 지우고, 다음에 켤 때 새로 찍어 주세요.계속 입력닫기',
+      )
+      await press('계속 입력')
+      expect(open()).toBe(window())
+      expect(field('code').value).toBe('123 456')
+      await act(async () => void way())
+      await press('닫기')
+      expect(open()).toBeUndefined()
+      // Typed and taken out again: nothing is lost.
+      await press('켜기')
+      await type('code', '1')
+      await type('code', ' ')
+      await act(async () => void way())
+      expect(open()).toBeUndefined()
+    }
+  })
+
   it('goes away without a number', async () => {
     card(OFF)
     post.mockResolvedValue({ data: SETUP })
