@@ -39,9 +39,10 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'color'> {
   stacked?: boolean
   /**
    * 44 high on every width, for a lone link on a public page (09-6-4); 'phone': under 768 only, the
-   * look staying as it is (14-M's [복사]).
+   * look staying as it is (14-M's [복사]); 'touch': up to the PC breakpoint, a small one in a window
+   * (명세 139:10665).
    */
-  tall?: boolean | 'phone'
+  tall?: boolean | 'phone' | 'touch'
   /** Renders a link that looks like the button (navigation, not an action). */
   href?: string
   /** With href: false keeps the page where it is ([더 보기]). */
@@ -141,21 +142,23 @@ export function Button({
       h={
         tall === 'phone'
           ? ['44px', null, '32px']
-          : tall
-            ? '44px'
-            : wide
-              ? touch
-                ? ['48px', null, null, '40px']
-                : ['48px', '40px']
-              : stacked
-                ? size === 'md'
-                  ? ['48px', null, '40px']
-                  : ['48px', null, '32px']
-                : touch
+          : tall === 'touch'
+            ? ['44px', null, null, size === 'md' ? '40px' : '32px']
+            : tall
+              ? '44px'
+              : wide
+                ? touch
+                  ? ['48px', null, null, '40px']
+                  : ['48px', '40px']
+                : stacked
                   ? size === 'md'
-                    ? ['48px', null, null, '40px']
-                    : ['44px', null, null, '32px']
-                  : { md: '40px', sm: '32px' }[size]
+                    ? ['48px', null, '40px']
+                    : ['48px', null, '32px']
+                  : touch
+                    ? size === 'md'
+                      ? ['48px', null, null, '40px']
+                      : ['44px', null, null, '32px']
+                    : { md: '40px', sm: '32px' }[size]
       }
       props={href ? link : { type }}
       px={

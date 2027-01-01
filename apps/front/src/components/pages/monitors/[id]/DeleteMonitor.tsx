@@ -133,7 +133,7 @@ export function DeleteMonitor({ id, name, impact }: DeleteMonitorProps) {
             >
               {`‘${name}’ 감시 대상을 삭제할까요?`}
             </Text>
-            <WindowClose disabled={pending} onClick={close} touch />
+            <WindowClose disabled={pending} onClick={close} />
           </Flex>
           <VStack gap="12px">
             <Text

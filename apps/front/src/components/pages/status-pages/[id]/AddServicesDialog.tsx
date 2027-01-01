@@ -50,12 +50,13 @@ export function AddServicesDialog({
         </VStack>
       )}
       <Flex gap="8px" justifyContent="flex-end">
-        <Button onClick={onClose} variant="ghost">
+        <Button onClick={onClose} touch variant="ghost">
           취소
         </Button>
         <Button
           disabled={picked.length === 0}
           onClick={() => onAdd(picked)}
+          touch
           variant="primary"
         >
           {picked.length > 0 ? `${picked.length}개 추가` : '추가'}

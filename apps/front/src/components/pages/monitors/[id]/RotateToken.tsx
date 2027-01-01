@@ -87,7 +87,7 @@ export function RotateToken({ id }: { id: number }) {
             >
               신호 주소를 다시 만들까요?
             </Text>
-            <WindowClose disabled={pending} onClick={close} touch />
+            <WindowClose disabled={pending} onClick={close} />
           </Flex>
           <Text
             color="$textDefault"

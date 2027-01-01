@@ -94,7 +94,11 @@ export function CommandDialog({
           )}
         </VStack>
         <Flex alignItems="center" justifyContent="flex-end">
-          <Button onClick={onClose} variant={doc ? 'secondary' : 'primary'}>
+          <Button
+            onClick={onClose}
+            touch
+            variant={doc ? 'secondary' : 'primary'}
+          >
             닫기
           </Button>
         </Flex>

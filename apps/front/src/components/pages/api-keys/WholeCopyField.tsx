@@ -55,7 +55,7 @@ export function WholeCopyField({
           icon={copied ? 'check' : 'copy'}
           iconColor={copied ? '$statusUpFg' : undefined}
           onClick={copy}
-          stacked
+          touch
           variant="secondary"
         >
           {copied ? <Text color="$statusUpFg">복사됨</Text> : '복사'}

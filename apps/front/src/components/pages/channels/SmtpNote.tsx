@@ -52,7 +52,7 @@ export function SmtpNote({
           모든 메일 채널이 함께 씁니다.
         </Text>
       </VStack>
-      <Button onClick={onSetUp} size="sm" variant="secondary">
+      <Button onClick={onSetUp} size="sm" tall="touch" variant="secondary">
         메일 서버 정하기
       </Button>
     </Flex>
